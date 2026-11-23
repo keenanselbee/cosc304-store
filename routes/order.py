@@ -29,8 +29,10 @@ def place_order():
 
         connection = get_connection()
         cursor = connection.cursor()
-        cursor.execute("SELECT customerId FROM customer WHERE customerId = ?", customer_id)
-        if cursor.fetchone() is None:
+        cursor.execute("SELECT address, city, state, postalCode, country "
+                       "FROM customer WHERE customerId = ?", customer_id)
+        shipping_address = cursor.fetchone()
+        if shipping_address is None:
             raise ValueError("Customer ID not found")
 
         # use current database prices before saving the order
@@ -96,8 +98,11 @@ def place_order():
                 + '<button type="submit">Confirm Order</button></form>' + cart_link)
 
         # save the order and its items in one transaction
-        cursor.execute("INSERT INTO ordersummary (customerId, orderDate, totalAmount) "
-                       "OUTPUT INSERTED.orderId VALUES (?, GETDATE(), 0)", customer_id)
+        # Keep the destination as it was when the order was placed.
+        cursor.execute("INSERT INTO ordersummary (customerId, orderDate, totalAmount, "
+                       "shiptoAddress, shiptoCity, shiptoState, shiptoPostalCode, shiptoCountry) "
+                       "OUTPUT INSERTED.orderId VALUES (?, GETDATE(), 0, ?, ?, ?, ?, ?)",
+                       customer_id, *shipping_address)
         order_id = cursor.fetchone()[0]
         for item in products:
             cursor.execute("INSERT INTO orderproduct (orderId, productId, quantity, price) "

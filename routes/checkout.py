@@ -12,6 +12,7 @@ def checkout():
         <h1>Checkout</h1>
         <p class="gruk-aside">Count gear. Count ears. Then we do business.</p>
         <p>Enter your customer ID to complete the transaction:</p>
+        <p>Orders ship to the address saved on your customer account.</p>
         <form method="post" action="/order">
             <label for="customerId">Customer ID:</label>
             <input type="text" id="customerId" name="customerId" required>

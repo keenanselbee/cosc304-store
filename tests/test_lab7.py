@@ -83,6 +83,10 @@ class Lab7Tests(DatabaseTest):
         order_id = self.order_ids[0]
         self.assertEqual(read_rows("SELECT customerId, totalAmount FROM ordersummary WHERE orderId = ?",
                                    [order_id]), [(self.customer_id, Decimal("32.57"))])
+        self.assertEqual(read_rows("SELECT shiptoAddress, shiptoCity, shiptoState, shiptoPostalCode, "
+                                   "shiptoCountry FROM ordersummary WHERE orderId = ?", [order_id]),
+                         read_rows("SELECT address, city, state, postalCode, country "
+                                   "FROM customer WHERE customerId = ?", [self.customer_id]))
         self.assertEqual(read_rows("SELECT productId, quantity, price FROM orderproduct "
                                    "WHERE orderId = ? ORDER BY productId", [order_id]),
                          [(product_id, 2, price), (self.products[1][0], 1, self.products[1][2])])

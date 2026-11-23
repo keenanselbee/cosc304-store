@@ -106,6 +106,23 @@ SAMPLE_ORDERS = [
     (5, 5, "2026-10-15 10:25:55", "277.40", [(5, 4, "21.35"), (19, 2, "81"), (20, 3, "10")])]
 
 
+def _backfill_sample_shipping_addresses(cursor):
+    # Demo destinations only: the original seed orders did not save addresses.
+    updated = 0
+    for order_id, customer_id, date, total, items in SAMPLE_ORDERS:
+        cursor.execute("""UPDATE o SET shiptoAddress = c.address, shiptoCity = c.city,
+                          shiptoState = c.state, shiptoPostalCode = c.postalCode,
+                          shiptoCountry = c.country
+                          FROM ordersummary o JOIN customer c ON c.customerId = o.customerId
+                          WHERE o.orderId = ? AND o.customerId = ? AND o.orderDate = ?
+                          AND o.shiptoAddress IS NULL AND o.shiptoCity IS NULL
+                          AND o.shiptoState IS NULL AND o.shiptoPostalCode IS NULL
+                          AND o.shiptoCountry IS NULL""",
+                       [order_id, customer_id, datetime.fromisoformat(date)])
+        updated += cursor.rowcount
+    return updated
+
+
 def apply_theme(database="orders"):
     # check files before changing any data
     pictures = {}
@@ -193,8 +210,10 @@ def apply_theme(database="orders"):
                         "Stonefang", "Ironlands", "GG8 001", "Orc Territories", "gruk", "axe"])
         if cursor.rowcount != 1:
             raise ValueError("Sample customer 1 is missing; account change stopped")
+        addresses_filled = _backfill_sample_shipping_addresses(cursor)
         connection.commit()
-        return "Gruk catalogue ready; sample orders converted" if convert_history else "Gruk catalogue ready; saved orders unchanged"
+        history_status = "sample orders converted" if convert_history else "saved order prices unchanged"
+        return f"Gruk catalogue ready; {history_status}; sample shipping addresses filled: {addresses_filled}"
     except Exception:
         connection.rollback()
         raise

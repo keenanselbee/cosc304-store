@@ -3,11 +3,45 @@
 from decimal import Decimal
 from urllib.parse import parse_qs, urlparse
 
-from theme import apply_theme
+from db import get_connection
+from theme import apply_theme, _backfill_sample_shipping_addresses
 from support import DatabaseTest, Page, read_rows
 
 
 class ThemeTests(DatabaseTest):
+    def test_sample_shipping_backfill_preserves_saved_destinations(self):
+        product_id, name, price = self.create_product("shipping", Decimal("7.12"))
+        later_order_id = self.create_order([(product_id, 1, price)])
+        connection = get_connection()
+        try:
+            cursor = connection.cursor()
+            # Exercise all cases in a transaction that is always rolled back.
+            cursor.execute("UPDATE ordersummary SET shiptoAddress = NULL, shiptoCity = NULL, "
+                           "shiptoState = NULL, shiptoPostalCode = NULL, shiptoCountry = NULL "
+                           "WHERE orderId IN (1, 2, 3)")
+            cursor.execute("UPDATE ordersummary SET shiptoAddress = ? WHERE orderId = 2",
+                           ["Saved destination"])
+            cursor.execute("UPDATE ordersummary SET orderDate = '2000-01-01' WHERE orderId = 3")
+            columns = "shiptoAddress, shiptoCity, shiptoState, shiptoPostalCode, shiptoCountry"
+
+            _backfill_sample_shipping_addresses(cursor)
+            cursor.execute("SELECT address, city, state, postalCode, country FROM customer WHERE customerId = 1")
+            expected = tuple(cursor.fetchone())
+            cursor.execute("SELECT " + columns + " FROM ordersummary WHERE orderId = 1")
+            self.assertEqual(tuple(cursor.fetchone()), expected)
+            cursor.execute("SELECT " + columns + " FROM ordersummary WHERE orderId = 2")
+            self.assertEqual(tuple(cursor.fetchone()), ("Saved destination", None, None, None, None))
+            for order_id in (3, later_order_id):
+                cursor.execute("SELECT " + columns + " FROM ordersummary WHERE orderId = ?", [order_id])
+                self.assertEqual(tuple(cursor.fetchone()), (None,) * 5)
+            cursor.execute("UPDATE customer SET address = ? WHERE customerId = 1", ["Changed profile address"])
+            self.assertEqual(_backfill_sample_shipping_addresses(cursor), 0)
+            cursor.execute("SELECT " + columns + " FROM ordersummary WHERE orderId = 1")
+            self.assertEqual(tuple(cursor.fetchone()), expected)
+        finally:
+            connection.rollback()
+            connection.close()
+
     def test_category_search_and_past_stock(self):
         product_id, name, price = self.create_product("search", Decimal("3.25"))
         for category, expected in (("", {product_id}), ("Weapons", {product_id}), ("Potions", set())):
