@@ -63,7 +63,7 @@ Build on the existing Python store with the required Lab 8 features and a simple
 ## Currency and Product Data
 
 - Elf ears replace the displayed currency label. Retain the existing numeric price fields and decimal arithmetic.
-- Display prices as a number followed by `static/images/elf-ear-bloody.png` in a 32 px icon box, preserving the image's aspect ratio. Use the same icon at a larger size on the wooden sign. Keep `static/images/elf-ear.png` as the clean source variant.
+- Display prices as a number followed by `static/images/elf-ear-bloody.png` in a 32 px icon box, preserving the image's aspect ratio. Use the same icon at a larger size on the wooden sign. The clean source variant is retained at `images/references/elf-ear.png`, outside the public asset directory.
 - Prefer whole-number prices for new themed products; preserve any fractional values in existing records accurately. Retain `elf ear` or `elf ears` in accessible labels and plain-text fallbacks.
 - Keep saved order prices in `orderproduct` unchanged when current product prices change. Order totals and history must use the saved prices. The explicit initial conversion of supplied grocery sample orders into themed demonstration data is the exception described below; normal theme reapplication must not reprice history.
 - Preserve existing product IDs, order relationships and inventory quantities while introducing the theme. Do not delete referenced sample products just to shrink the catalogue.

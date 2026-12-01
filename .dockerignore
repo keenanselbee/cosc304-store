@@ -9,3 +9,14 @@ assets/audio/masters/
 .env*
 *.bak
 login_credentials.md
+# Design/history and development tools do not belong in the runtime image.
+docs/
+images/
+tests/
+scripts/
+examples/
+.vscode/
+AGENTS.md
+README.md
+*.tar
+*.tar.gz

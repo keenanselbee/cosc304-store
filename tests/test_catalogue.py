@@ -7,7 +7,7 @@ from database_setup import setup_database
 from support import DatabaseTest, Page, read_rows
 
 
-class ThemeTests(DatabaseTest):
+class CatalogueTests(DatabaseTest):
     def test_category_search_and_past_stock(self):
         product_id, name, price = self.create_product("search", Decimal("3.25"))
         for category, expected in (("", {product_id}), ("Weapons", {product_id}), ("Potions", set())):

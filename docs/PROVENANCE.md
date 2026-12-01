@@ -109,7 +109,9 @@ Cloudflare Tunnel. The guide uses the official
 [DigitalOcean Droplet guide](https://docs.digitalocean.com/products/droplets/how-to/create/)
 and [firewall documentation](https://docs.digitalocean.com/products/networking/firewalls/how-to/configure-rules/).
 Codex preserved the private marker-credentials workflow and excluded that file from
-Git and Docker images. The actual cloud server and domain have not been deployed or tested.
+Git and Docker images. At that preparation stage the cloud server and domain had
+not been deployed or tested; subsequent endpoint verification is recorded below
+and in [hosting](hosting.md).
 
 ## Shipment duplicate protection
 
@@ -143,3 +145,25 @@ DigitalOcean server and verified the user's published route through public HTTPS
 Checks covered the redirect, shop/assets, guest entrance, Grog/Gruk access and CSRF
 protection without placing orders or resetting store data. Token values were not
 printed or committed. Browser audiovisual review remains a separate manual check.
+
+## Repository organization
+
+On 2026-12-01, [OpenAI Codex](https://openai.com/codex/) checkpointed the existing
+account, hosting and auction-room work, reconciled current deployment notes,
+excluded design/development files from Docker packaging, renamed the catalogue
+test module, and organized selected history and external archives. Archived
+artwork retains its original prompts and AI attribution; the public location map
+records where superseded files were moved. The general website-artwork credit
+above remains applicable.
+
+The two PNGs in `docs/history/screenshots/` are browser captures of historical
+project interfaces, preserved by Codex from temporary diagnostics. They are not
+new AI-generated pictures; the interfaces contain artwork credited above.
+
+Validation: all 100 regression tests passed in a disposable SQL database, which
+was removed afterward. The built image passed checks for required runtime files,
+all 16 product pictures, auction access/rendering and static assets, and absence
+of private/configuration, history and development files. Local browser checks
+verified the room and shop assets. Archive copies were SHA-256 verified before
+workspace removal. See the [cleanup record](history/repository-cleanup-2026-12-01.md)
+for scope and recovery limitations.

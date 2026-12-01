@@ -49,9 +49,10 @@ docker compose exec app python database_setup.py --configure-admin
 Fresh setup and database reset use the configured password. Normal restarts preserve
 existing credentials. See the hosting guide to apply password changes on the server too.
 
-**Live website:** https://gruk.bid runs on a DigitalOcean server through Cloudflare
-Tunnel. HTTPS, guest entrance and account permissions have been smoke-tested publicly.
-See the [hosting guide](docs/hosting.md) for server setup and recovery.
+**Live website:** https://gruk.bid hosts the shop and original entrance on
+DigitalOcean through Cloudflare Tunnel. The atmospheric room is available locally
+and awaits deployment. See the [hosting guide](docs/hosting.md) for endpoint-test
+scope, normal DNS/browser follow-up, server setup and recovery.
 
 **Feature walkthrough**
 
@@ -131,6 +132,9 @@ records; database setup tests use separate temporary databases.
 - [Store schema](ddl/store-schema.sql), [database setup](database_setup.py) and
   [sample data](seed_data.py): database structure and initialization.
 - `routes/`, `views/` and `static/`: application behavior, templates and visual/audio assets.
+- [History and archive map](docs/history/README.md): selected design evidence and
+  locations of older assets and recovery material.
+- [Course references](docs/course/README.md): where original lab instructions belong.
 - [Source and AI credits](docs/PROVENANCE.md): external resources, artwork, sound
   recordings and AI assistance.
 

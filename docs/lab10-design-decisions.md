@@ -8,9 +8,9 @@ This document records the agreed design as of 2026-12-01 and separates implement
 
 ## Repository milestones and cleanup
 
-Continue from the working entrance. Use short branches from `main`, verify each milestone, then merge locally. No public push or deployment is authorized by this plan.
+Continue from the working atmospheric room. Use short branches from `main`, verify each milestone, then merge locally. Subsequent public releases require separate authorization; the local room has not been deployed.
 
-**Security review:** Keenan approved the reviewed security branch for local merge on 2026-12-01, together with DigitalOcean documentation and a separate duplicate-shipping fix. Preserve the two security/hosting commits. The Workers/D1 migration is not proceeding. Server provisioning and actual public deployment remain pending; no public push is authorized.
+**Security review:** Keenan approved the reviewed security branch for local merge on 2026-12-01, together with DigitalOcean documentation and a separate duplicate-shipping fix. Preserve the two security/hosting commits. The Workers/D1 migration is not proceeding. Server provisioning and public HTTPS endpoint checks were subsequently completed; their scope and remaining DNS/browser follow-up are recorded in [hosting](hosting.md).
 
 | Branch | Outcome | Completion evidence |
 | --- | --- | --- |
@@ -19,8 +19,8 @@ Continue from the working entrance. Use short branches from `main`, verify each 
 | `refactor/database-setup` | Creates the fantasy store directly, with no separate theme conversion command | 51 tests pass; disposable fresh container serves the fantasy store and both images; all 11 existing store tables preserved after startup |
 | `security/demo-hardening` | Protect administration and customer data and prepare the app for a public classroom demo | Negative authorization/CSRF tests, secure production configuration, abuse-limit checks and recovery walkthrough |
 | `fix/duplicate-shipping` | Prevent repeat and simultaneous shipment submissions from deducting inventory twice | Unique order-to-shipment link, transactional locking, migration and regression checks |
-| Auction room concepts (next design review) | Several mockups based on the actual shop and agreed rectangular room | Keenan selects/approves a direction before room implementation |
-| `feature/live-auction` (deferred until design review) | Rectangular room, SQL participants, bids, balances and settlement | Concurrent bidding, idempotency, moderation, reconnect and classroom-load checks, plus browser walkthrough |
+| Atmospheric room (local) | Approved rectangular background, four swinging lanterns and two brazier flames | 12 entrance tests and browser layout/motion/fallback checks passed; not publicly deployed |
+| `feature/live-auction` (future milestone) | Characters, SQL participants, bids, balances and settlement | Concurrent bidding, idempotency, moderation, reconnect and classroom-load checks, plus browser walkthrough |
 
 Keep the Lab 7/8 design documents, asset prompts, selected mockups, tests and provenance as useful history. The root README is authoritative for running the current version. Removed starter files remain recoverable at the entrance checkpoint; do not maintain a second runnable legacy application. Remove obsolete TODO labels only where the behavior is already implemented. Keep course test names where they help marking.
 
@@ -43,7 +43,10 @@ Verified on 2026-12-01: all 51 tests passed, including nine disposable-database 
 
 The security branch and DigitalOcean documentation were fast-forward merged into
 local `main` after Keenan's approval on 2026-12-01. The private DigitalOcean deployment
-is verified; the Cloudflare tunnel and public domain connection remain pending.
+is verified. The Cloudflare tunnel and public HTTPS endpoint checks were subsequently
+completed. Those checks used the resolved Cloudflare address with hostname/TLS
+verification; normal DNS access and an audiovisual browser walkthrough remain
+separate follow-up checks. See [hosting](hosting.md).
 
 **Scope clarification:** keep this proportionate to a classroom demo. There are exactly two account types: the **Gruk administrator** and **regular users**, represented by the existing `isAdmin` flag. Do not introduce a role hierarchy, permission-management interface, external identity service, MFA or a password-recovery system for this milestone. Multiple regular-user accounts may exist; the two types do not require classmates to share one account or order history.
 
@@ -65,7 +68,7 @@ Migration 3 adds a small SQL `request_limit` table. Production enables 60-second
 
 A thread-safe in-memory burst guard runs before route/database work for all matched dynamic routes, including reads, HEAD and mutations. Each worker permits 30 requests per browser and 600 per IP in a 10-second window, stores at most 4,096 counter entries, and rejects excess requests with 429/Retry-After without SQL. Static assets are excluded. These short-window counters are independent per worker and reset on worker restart; the existing two-worker deployment can admit up to twice those allowances. SQL action counters remain authoritative across workers. These are classroom abuse controls, not a guarantee against deliberate denial-of-service attacks.
 
-Validation on 2026-12-01: all 93 regression tests passed, including 35 browsers sharing one regular account/IP through checkout and Gruk dialogue. An isolated two-worker Gunicorn run completed 35 shared-Grog checkouts, verified valid administrator login despite guesses from another browser, and rejected catalogue bursts while another browser stayed usable. A disposable production stack verified real Gunicorn HTTP requests for private login, secure cookies, proxy/host validation, CSRF rejection, administrator access, blocked default Gruk login and database reset, checkout, shipping, logout and SQL rate limits. The restricted SQL login could not change administrator privileges. Repeating production setup preserved account and business checksums. SQL backup verification, an explicit reset and a restore recovered identical account/business records in the disposable database. The normal local database was not reset. Public DNS, the actual tunnel and HTTPS still require deployment approval and a real-domain smoke check. No push, merge or public deployment has occurred.
+Validation on 2026-12-01: all 93 regression tests passed, including 35 browsers sharing one regular account/IP through checkout and Gruk dialogue. An isolated two-worker Gunicorn run completed 35 shared-Grog checkouts, verified valid administrator login despite guesses from another browser, and rejected catalogue bursts while another browser stayed usable. A disposable production stack verified real Gunicorn HTTP requests for private login, secure cookies, proxy/host validation, CSRF rejection, administrator access, blocked default Gruk login and database reset, checkout, shipping, logout and SQL rate limits. The restricted SQL login could not change administrator privileges. Repeating production setup preserved account and business checksums. SQL backup verification, an explicit reset and a restore recovered identical account/business records in the disposable database. The normal local database was not reset. At that security checkpoint, public deployment had not yet occurred. Subsequent tunnel/HTTPS endpoint checks are recorded in the hosting guide; they do not establish normal DNS/browser behavior or validate live bidding.
 
 1. **Configuration and access:** separate development and production settings; require strong environment-provided secrets in production and reject known demo values. Add server-enforced administrator authorization for reports, shipping and auction management. Keep personal Gruk reset separate from destructive database reset. Disable browser database reset in production; provide an explicit operator command instead.
 2. **Accounts and customer data:** hash passwords, identify customers by authenticated identity, restrict order history and checkout to their owner (with explicit administrator access), and rotate authentication-related session state at login/logout. Retain public Grog for convenient testing and private Gruk for administration in both environments.
@@ -84,7 +87,7 @@ Auction participant identity, eligibility and balances must ultimately be valida
 - Preserve the current products and filter values when returning to browsing. Search/category submission returns to the corresponding catalogue results.
 - Support keyboard activation, Escape to close, visible focus, a selected-question indicator and a polite announcement of explicit replies. Decorative idle quotes remain unannounced.
 - A wooden board with a closed padlock covers **Auction**, replacing the earlier seven-question-mark teaser. Clicking it gives the exact reply **Not sure Gruk trust you yet.** Links from other pages return to the shop with the same message.
-- The trust sequence below grants access to a plain auction placeholder. The auction room and bidding remain future work.
+- The trust sequence grants access to the atmospheric room locally. The last recorded public release has the original entrance destination. Live bidding remains future work.
 
 | Prompt | Gruk's reply |
 | --- | --- |
@@ -195,7 +198,7 @@ No local reset, public deployment or auction-room implementation was performed.
 ## Voice and hosting
 
 - Add Gruk's voice after the conversation and multiplayer flow work. Use dialogue state and committed auction events to trigger speech and character reactions. Provide captions and mute controls; cache reusable generated lines if that approach is selected.
-- Proposed domain: **gruk.bid**, with **gruk.bid/auction** for the room. Domain registration was discussed but has not been verified as completed.
+- Published domain: **gruk.bid**, with **gruk.bid/auction** as the guarded destination. The tunnel and HTTPS endpoint were checked on 2026-12-01; normal DNS/browser follow-up and deployment of the new room remain separate.
 - Run Flask and SQL Server on a DigitalOcean Basic Droplet using the standalone production Docker configuration behind Cloudflare Tunnel. Start with Ubuntu 24.04 LTS on Intel/AMD x86-64, 4 GB RAM and 2 CPUs; verify memory and classroom load on the actual server. No paid Workers subscription or separate managed database is needed. Keep the existing local Docker setup; defer configuration consolidation unless deployment demonstrates a concrete need.
 - The previously agreed starting budget is approximately US$24/month for the VM, plus domain costs and applicable taxes. Confirm pricing and capacity when provisioning. Keep the site available through marking.
 - Before public deployment, protect admin/reset/shipping actions, configure secrets outside source code, use a production application server, and keep database access private to the application and authorized administration.
@@ -216,15 +219,17 @@ CSRF rejection and catalogue burst limits. It created no customer or order recor
 Observed available host memory was about 2.6 GB during the run. A production backup
 was checksum-verified, restored into a disposable database, compared successfully
 and copied off the server. The disposable restore database was removed. This is
-not a public-domain, static-asset load or future auction-bidding test; those remain.
+not a public-domain, static-asset load or future auction-bidding test. Later public
+HTTPS endpoint checks are recorded in hosting; full asset-load and bidding tests
+remain outstanding.
 
 ## Implementation and submission order
 
 1. Completed: trust questions, centered name popup, server-side moderation and entry state, rejection shutter, falling lock board, and entry transition to the atmospheric room.
-2. Complete the cleanup, default database setup and security milestones above; then design the rectangular room with stable named positions and add SQL participant persistence, duplicate-name checks and moderation controls.
+2. The default database, security and atmospheric-room milestones are implemented. Next design stable named audience positions and add SQL participant persistence, duplicate-name checks and moderation controls.
 3. Implement transactional bidding, balances, reservations, settlement and admin controls.
 4. Verify invalid names, unauthorized entry, simultaneous and late bids, duplicate requests, rollback, reload/reconnect behavior and classroom-sized traffic.
-5. Deploy and verify the existing shop before implementing live auctions, including actual-domain guest/login checks and backup/recovery. Add voice and final visual polish after the auction works.
+5. Before a further public release, verify normal DNS/browser access and deploy the reviewed room changes. Preserve the recorded shop endpoint and backup/recovery checks. Add voice after auction behavior works.
 6. Complete the feature marking checklist, one-page executive summary, screenshot walkthrough, setup instructions, sample data, demo credentials, source/AI documentation and submission ZIP. Include both students' email addresses for badge eligibility.
 
 The other suggested store enhancements are optional and are not all part of this agreed scope. Confirm auction/custom-feature credit with the TA rather than assuming the same work earns several categories.
@@ -289,6 +294,6 @@ Future `characters/` and `items/` overlays still need bench/desk foreground mask
 equivalent clipping. Reserve `foreground/` for those masks; character seating and
 auction interaction are outside this atmospheric-room pass.
 
-Temporary concept images and generation prompts remain under `tmp/lab10-auction-concepts-20261201/`. The latest toolbar/product-area concept guides placement; use the actual page's assets and dimensions when implementing it. Existing mockups are design explorations, not finished website assets.
+Selected entrance concepts and prompt records are retained in `images/mockups/lab10-entry-20261201/`. Superseded concepts and private diagnostics are archived at `Z:\backup\grukdemo\2026-12-01-repo-cleanup`; see [history and archive locations](history/README.md). Mockups are design references, not runtime assets.
 
 See [Provenance](PROVENANCE.md) for the assistance used and completed validation. Document feature credit with the TA before relying on custom-auction marks.

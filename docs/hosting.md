@@ -6,10 +6,14 @@ without publishing app or database ports. The home computer can be switched off.
 The normal `docker compose up` setup remains local with a separate database volume.
 Workers, D1 and a separately managed database are not used.
 
-The deployment is running on DigitalOcean through the healthy `gruk-demo` tunnel.
-The published route sends `gruk.bid` to `http://app:5000`; Always Use HTTPS redirects
-unencrypted requests. Public HTTPS smoke checks pass; review the audiovisual flow
-in a browser before the classroom demonstration.
+The shop and original auction entrance are deployed on DigitalOcean through the
+`gruk-demo` tunnel. The published route sends `gruk.bid` to `http://app:5000`;
+Always Use HTTPS redirects unencrypted requests. Recorded HTTPS endpoint checks
+passed on 2026-12-01 using the resolved Cloudflare address with hostname/TLS
+verification. Normal DNS access and the audiovisual browser flow need a separate
+check before the demonstration. The new atmospheric room is local and has not
+been released publicly. This guide records prior verification, not continuous
+monitoring of the live service.
 Do not combine the production
 file with `docker-compose.yml` or expose the local teaching stack to the Internet.
 
@@ -32,7 +36,10 @@ and protected paths if using a non-root administrator.
 ## Upload the reviewed source
 
 Export a committed revision locally in PowerShell. This includes tracked project
-files, not your environment file, private marker credentials or untracked mockups.
+files, not your environment file, private marker credentials or external archives.
+`.dockerignore` excludes documentation, tests and design/reference artwork from
+the runtime image even when they are present in the source archive. Local tests
+remain available through the development Compose bind mount.
 Replace `SERVER_IP` with the Droplet's address. Verify the SSH host fingerprint
 against the server console before accepting it.
 
@@ -107,17 +114,19 @@ public regular customer, and disables unused sample accounts and extra administr
 Supply the shared local/live Gruk credentials privately to markers. The old public
 administrator password is not used in either environment.
 People sharing Grog have separate browser carts and action limits but share its
-profile and orders. Guests can browse and enter the auction
-placeholder without a customer account. Live bidding is not implemented yet.
+profile and orders. Guests can browse and complete auction entry without a customer account. The
+local source displays the atmospheric room; the recorded public release predates
+that room. Live bidding is not implemented yet.
 
 Setup preserves store records when repeated. It applies migrations and updates
 the private Gruk password if changed, and ensures Grog uses `ale` with regular-user
 permissions. Normal app restarts neither run setup nor
 reset passwords/data. Database reset is unavailable through the public website.
 
-## Connect the domain
+## Configure or recover the domain connection
 
-When the server is healthy and public deployment is approved:
+The published connection is already configured. These steps document setup or
+recovery; use them for a new installation or an explicitly approved change:
 
 1. In Cloudflare, create a remotely managed Cloudflare Tunnel for the domain.
    Put its connector token in `TUNNEL_TOKEN` in `.env.production`.
@@ -162,7 +171,9 @@ redirect, guest entrance, retained guest name after Grog login, regular-user den
 of Admin, private Gruk access, disabled public database reset and CSRF rejection.
 HTML responses use `no-store`. Checks used the domain's resolved Cloudflare address
 while local negative DNS caches expired, retaining hostname and TLS certificate
-verification. These checks did not place orders or test future live bidding.
+verification. This does not establish that ordinary browser DNS resolution had
+recovered. Recheck normal access from the classroom network before the demo.
+These checks did not place orders or test future live bidding.
 
 Production also limits dynamic requests before database work: per Gunicorn worker,
 30 requests per browser and 600 per IP in a 10-second window. Static artwork, CSS,

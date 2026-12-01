@@ -1,0 +1,170 @@
+{
+  "date": "2026-12-01",
+  "files": [
+    {
+      "original": "static/images/hanging-sign.png",
+      "archived": "artwork/static/images/hanging-sign.png",
+      "bytes": 1842462,
+      "sha256": "99911FB86F50D3A37BFC2952ECE9098AC13EB16D8FC06F6CC98EA083C97FBD2A"
+    },
+    {
+      "original": "static/images/hanging-sign-gold.png",
+      "archived": "artwork/static/images/hanging-sign-gold.png",
+      "bytes": 1551680,
+      "sha256": "0B501019F7BFAF4131E4A67E85E416A87AC3EE62E807F23FF91DF158306E96BA"
+    },
+    {
+      "original": "static/images/hanging-sign-engraved.png",
+      "archived": "artwork/static/images/hanging-sign-engraved.png",
+      "bytes": 2276401,
+      "sha256": "886F577F64E361949FF7F2B67B1F517785CADF49CB3BA3E1F35B3BCAE0373201"
+    },
+    {
+      "original": "static/images/auction/shutter-hinge-v1.png",
+      "archived": "artwork/static/images/auction/shutter-hinge-v1.png",
+      "bytes": 444533,
+      "sha256": "B50BF12169F7527CA9D186FF94B7DA4E5866F633C3769AB93775FF24F2B9C3D4"
+    },
+    {
+      "original": "static/images/auction/shutter-strap-v2.png",
+      "archived": "artwork/static/images/auction/shutter-strap-v2.png",
+      "bytes": 397779,
+      "sha256": "C703DE7CF26B7F1A0AB2DC6C5F19E7DD2818975DE0DCB0C534D7481E9D7E83D9"
+    },
+    {
+      "original": "static/images/auction/lanterns/hanging-lantern.png",
+      "archived": "artwork/static/images/auction/lanterns/hanging-lantern.png",
+      "bytes": 1248967,
+      "sha256": "7ABA6459A682D31ED71331FA66FA0B11FCF641BF064A88918DE21E25390BCAC7"
+    },
+    {
+      "original": "static/images/auction/lanterns/hanging-lantern-dark-metal.png",
+      "archived": "artwork/static/images/auction/lanterns/hanging-lantern-dark-metal.png",
+      "bytes": 1222704,
+      "sha256": "8AB3635749F5CD3CE31751EB6797123A6E1D64610C4240CF00D4363AB5DDDD77"
+    },
+    {
+      "original": "static/images/auction/lanterns/hanging-lantern-rusted.png",
+      "archived": "artwork/static/images/auction/lanterns/hanging-lantern-rusted.png",
+      "bytes": 1235285,
+      "sha256": "FAA642797ACAC4E54EC3A107D58D4286DB941E1AB2C6D606A0DC2AAA9D914577"
+    },
+    {
+      "original": "images/mockups/lab10-auction-cellars-20261201/02-stone-vault.png",
+      "archived": "artwork/images/mockups/lab10-auction-cellars-20261201/02-stone-vault.png",
+      "bytes": 2782349,
+      "sha256": "35ACEA99CFDBB8F2DDF784B9D0049DE647EFFC85AFD9D0A0949C7767140EF32C"
+    },
+    {
+      "original": "images/mockups/lab10-auction-cellars-20261201/03-stepped-deep-cellar.png",
+      "archived": "artwork/images/mockups/lab10-auction-cellars-20261201/03-stepped-deep-cellar.png",
+      "bytes": 2649729,
+      "sha256": "CF4CE1C5479EA7E7FF8E129511A8666FEF67B4D0457882E2BA8A86B7FF5B1A2E"
+    },
+    {
+      "original": "images/mockups/lab10-auction-cellars-20261201/04-warm-timber-no-ui.png",
+      "archived": "artwork/images/mockups/lab10-auction-cellars-20261201/04-warm-timber-no-ui.png",
+      "bytes": 2885179,
+      "sha256": "10798E4A0A4D0CEFE3A5F6E6DD3A3479866D688E38BF8AD98B490904591F1A6D"
+    },
+    {
+      "original": "images/mockups/lab10-auction-cellars-20261201/06-stone-and-timber-no-ui.png",
+      "archived": "artwork/images/mockups/lab10-auction-cellars-20261201/06-stone-and-timber-no-ui.png",
+      "bytes": 2760777,
+      "sha256": "51B14E1D2633D1DB9E50B0A95333FBC5C7672C1275406D2F10531FC9E287C57D"
+    },
+    {
+      "original": "images/mockups/lab10-auction-cellars-20261201/07-overhead-amber.png",
+      "archived": "artwork/images/mockups/lab10-auction-cellars-20261201/07-overhead-amber.png",
+      "bytes": 2280099,
+      "sha256": "61042505B4EC13AAD55D1BFC328981D2B5A0B26E6744E6EF84F4087466E9403C"
+    },
+    {
+      "original": "images/mockups/lab10-auction-cellars-20261201/08-deep-shadow.png",
+      "archived": "artwork/images/mockups/lab10-auction-cellars-20261201/08-deep-shadow.png",
+      "bytes": 2104022,
+      "sha256": "2350E0D21C714EB432AE541C3F5956946E02BE9413283C14AFD9C49651255F2E"
+    },
+    {
+      "original": "images/mockups/lab10-auction-cellars-20261201/09-dusty-overhead-haze.png",
+      "archived": "artwork/images/mockups/lab10-auction-cellars-20261201/09-dusty-overhead-haze.png",
+      "bytes": 2370053,
+      "sha256": "411935BA9F1F472A955453DA037AC7BE828AB4128EA294F9B2C65E694E44BD1F"
+    },
+    {
+      "original": "images/mockups/lab10-auction-cellars-20261201/10-flat-aisle-stage-torches.png",
+      "archived": "artwork/images/mockups/lab10-auction-cellars-20261201/10-flat-aisle-stage-torches.png",
+      "bytes": 2358818,
+      "sha256": "D23746E89058BB7C02F3AFBF87F365A26CE9658BCBFADD8D8C524B450299EE64"
+    },
+    {
+      "original": "images/mockups/lab10-auction-cellars-20261201/11-narrow-aisle-open-rows.png",
+      "archived": "artwork/images/mockups/lab10-auction-cellars-20261201/11-narrow-aisle-open-rows.png",
+      "bytes": 2429068,
+      "sha256": "7BAA26A49DA2C69C8BFE0BC0C1CC2C9ED6FB093B48EC62F6386EEE24AF94E94B"
+    },
+    {
+      "original": "images/mockups/lab10-auction-cellars-20261201/12-dark-aisle-balanced-rows.png",
+      "archived": "artwork/images/mockups/lab10-auction-cellars-20261201/12-dark-aisle-balanced-rows.png",
+      "bytes": 2257459,
+      "sha256": "19BC0610F6EA0232777A9C61431830A09BEDFCBB2D9A61E5DB56BB52ED5449A6"
+    },
+    {
+      "original": "images/mockups/lab10-auction-cellars-20261201/13-continuous-rows-soft-shadow.png",
+      "archived": "artwork/images/mockups/lab10-auction-cellars-20261201/13-continuous-rows-soft-shadow.png",
+      "bytes": 2277074,
+      "sha256": "9866D064D65688E57EBCD385BF7F41D5799B42084DA8E9AE677DFE21EC8012A8"
+    },
+    {
+      "original": "images/mockups/lab10-auction-cellars-20261201/14-continuous-rows-deep-shadow.png",
+      "archived": "artwork/images/mockups/lab10-auction-cellars-20261201/14-continuous-rows-deep-shadow.png",
+      "bytes": 2249245,
+      "sha256": "CE1ECDD32DD8FAD2E02BB9B5120E4FB394C9A5799396CB8033094A85F4F5C36A"
+    },
+    {
+      "original": "images/mockups/lab10-auction-cellars-20261201/15-continuous-rows-dusty-amber.png",
+      "archived": "artwork/images/mockups/lab10-auction-cellars-20261201/15-continuous-rows-dusty-amber.png",
+      "bytes": 2273702,
+      "sha256": "33EFA47B5306AC785CCE5BC5BBA9FB6DEB64CED6D8EB992A2C960F8C4117F6DC"
+    },
+    {
+      "original": "images/mockups/lab10-auction-cellars-20261201/16-aligned-back-row.png",
+      "archived": "artwork/images/mockups/lab10-auction-cellars-20261201/16-aligned-back-row.png",
+      "bytes": 2098303,
+      "sha256": "F05A4571003B2F44A45EDF39AA647AF8EEF581E2D4AC9E23F144662F375452D8"
+    },
+    {
+      "original": "images/mockups/lab10-auction-cellars-20261201/17-full-width-back-row.png",
+      "archived": "artwork/images/mockups/lab10-auction-cellars-20261201/17-full-width-back-row.png",
+      "bytes": 2036983,
+      "sha256": "A4E845EC7A3E41961471D872D853960F90BD60C30D4B71FC62994856BD273C02"
+    },
+    {
+      "original": "images/mockups/lab10-auction-cellars-20261201/18-back-row-perspective.png",
+      "archived": "artwork/images/mockups/lab10-auction-cellars-20261201/18-back-row-perspective.png",
+      "bytes": 2041120,
+      "sha256": "7325BE08B23F28ACA6755F95193598D6097D98CC9EFC74DF2B7EC3F1EFF14B6E"
+    },
+    {
+      "original": "images/mockups/lab10-auction-cellars-20261201/20-fuller-row-even-spacing.png",
+      "archived": "artwork/images/mockups/lab10-auction-cellars-20261201/20-fuller-row-even-spacing.png",
+      "bytes": 2098446,
+      "sha256": "FC43D7B2D378F9C6728583FF3BFDC4E61C7280756120067F6449E6F8862DC145"
+    },
+    {
+      "original": "images/mockups/lab10-auction-cellars-20261201/21-fuller-row-continuous-seating.png",
+      "archived": "artwork/images/mockups/lab10-auction-cellars-20261201/21-fuller-row-continuous-seating.png",
+      "bytes": 2070479,
+      "sha256": "6A41BA6FEEDFE11EDDD616252FF503CFFA27340AB6F3E0DBCCD99EF66C99DA08"
+    },
+    {
+      "original": "static/images/elf-ear.png",
+      "current": "images/references/elf-ear.png"
+    },
+    {
+      "original": "static/images/auction/emblems/gruk-crossed-axes-reference.png",
+      "current": "images/references/gruk-crossed-axes-reference.png"
+    }
+  ],
+  "archive_root": "Z:\\backup\\grukdemo\\2026-12-01-repo-cleanup"
+}

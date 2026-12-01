@@ -1,0 +1,14 @@
+{
+  "reviewed": "2026-12-01",
+  "validation": "All seven generated images visually inspected. PNGs and local review gallery saved. Concept imagery only; no functional UI, animation or audio produced.",
+  "selectionNotes": {
+    "A": "Closest visual continuity with shop; intimate frontal stage.",
+    "B": "Strongest sense of scale and a large live audience.",
+    "C": "Most lavish high-fantasy black-market atmosphere."
+  },
+  "limitations": [
+    "Generated navigation and decorative details vary between boards; implementation should use the existing shared navigation and the selected design.",
+    "Transition board includes draft question wording; the conversation board is the fuller preset dialogue exploration.",
+    "Sound cue on transition board is an annotation, not an audio file."
+  ]
+}
