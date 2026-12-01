@@ -1,4 +1,4 @@
-"""Auction entrance preview: signed-session access, no bidding or participant writes."""
+"""Auction entrance and atmospheric room; no bidding or participant writes."""
 
 import re
 import secrets
@@ -6,7 +6,6 @@ import unicodedata
 from uuid import uuid4
 
 from flask import Blueprint, jsonify, redirect, render_template, request, session, url_for
-from html_utils import html_page
 from request_limits import require_limit
 
 bp = Blueprint("auction", __name__)
@@ -155,7 +154,7 @@ def entry():
 def auction_page():
     if not session.get("auction_guest"):
         return redirect(url_for("listprod.list_products", gruk="auction", _anchor="gruk-quote"))
-    return html_page("Auction", render_template("auction.html"))
+    return render_template("auction.html")
 
 
 @bp.after_request
