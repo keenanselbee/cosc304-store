@@ -6,8 +6,9 @@ without publishing app or database ports. The home computer can be switched off.
 The normal `docker compose up` setup remains local with a separate database volume.
 Workers, D1 and a separately managed database are not used.
 
-The configuration is tested locally; the real domain and tunnel still need to be
-configured and checked before inviting classmates. Do not combine the production
+The private deployment is running and verified on the DigitalOcean server. The real
+domain and tunnel still need to be configured and checked before inviting classmates.
+Do not combine the production
 file with `docker-compose.yml` or expose the local teaching stack to the Internet.
 
 ## Prepare the server
@@ -143,7 +144,15 @@ Before inviting the class, check `docker stats --no-stream` during a 35-browser
 guest-entry run and optional shared Grog logins. Check that another browser can still
 use the administrator account during rejected login attempts. Verify backup and
 restore on a disposable database before relying on the recovery procedure. These
-checks are still pending on the actual DigitalOcean server.
+private-server checks passed on 2026-12-01: 35 guest browsers, with eight active at
+a time, completed entry and optional shared Grog login in 65 seconds. Guest names
+survived login, regular users were denied administration, failed guesses did not
+block a separate Gruk browser, and catalogue bursts received HTTP 429. A sample
+during the run showed approximately 2.6 GB available host memory. This does not test
+public network latency, asset loading or future live bidding. A checksum-verified
+backup was restored to a separate disposable database with matching account and
+business records; an off-server copy is retained privately. Real-domain testing is
+still pending.
 
 Production also limits dynamic requests before database work: per Gunicorn worker,
 30 requests per browser and 600 per IP in a 10-second window. Static artwork, CSS,

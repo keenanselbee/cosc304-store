@@ -42,7 +42,8 @@ Verified on 2026-12-01: all 51 tests passed, including nine disposable-database 
 ## Public-demo security
 
 The security branch and DigitalOcean documentation were fast-forward merged into
-local `main` after Keenan's approval on 2026-12-01. Public deployment remains pending.
+local `main` after Keenan's approval on 2026-12-01. The private DigitalOcean deployment
+is verified; the Cloudflare tunnel and public domain connection remain pending.
 
 **Scope clarification:** keep this proportionate to a classroom demo. There are exactly two account types: the **Gruk administrator** and **regular users**, represented by the existing `isAdmin` flag. Do not introduce a role hierarchy, permission-management interface, external identity service, MFA or a password-recovery system for this milestone. Multiple regular-user accounts may exist; the two types do not require classmates to share one account or order history.
 
@@ -198,6 +199,24 @@ No local reset, public deployment or auction-room implementation was performed.
 - Run Flask and SQL Server on a DigitalOcean Basic Droplet using the standalone production Docker configuration behind Cloudflare Tunnel. Start with Ubuntu 24.04 LTS on Intel/AMD x86-64, 4 GB RAM and 2 CPUs; verify memory and classroom load on the actual server. No paid Workers subscription or separate managed database is needed. Keep the existing local Docker setup; defer configuration consolidation unless deployment demonstrates a concrete need.
 - The previously agreed starting budget is approximately US$24/month for the VM, plus domain costs and applicable taxes. Confirm pricing and capacity when provisioning. Keep the site available through marking.
 - Before public deployment, protect admin/reset/shipping actions, configure secrets outside source code, use a production application server, and keep database access private to the application and authorized administration.
+
+Private server validation on 2026-12-01: deployed revision `8516c36` on the selected
+SFO2 Ubuntu 24.04 x86-64 Droplet with 4 GB RAM and two CPUs. The ED25519 host key was
+verified against the user's DigitalOcean Web Console. Docker and Compose were
+installed using Docker's official Ubuntu repository. UFW permits only rate-limited
+SSH inbound; SSH password authentication is disabled. App/SQL containers publish
+no host ports. Private configuration uses generated database/session secrets and the
+user's existing private Gruk password; no secret values were committed or printed.
+
+A private HTTP run through the actual Gunicorn server completed 35 guest entrance
+and shared-Grog login flows with eight concurrent clients in 65 seconds. The run
+verified retained guest names, regular-user admin denial, secure-cookie flags,
+administrator access after another browser's failed guesses, disabled public reset,
+CSRF rejection and catalogue burst limits. It created no customer or order records.
+Observed available host memory was about 2.6 GB during the run. A production backup
+was checksum-verified, restored into a disposable database, compared successfully
+and copied off the server. The disposable restore database was removed. This is
+not a public-domain, static-asset load or future auction-bidding test; those remain.
 
 ## Implementation and submission order
 
