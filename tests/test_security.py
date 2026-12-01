@@ -6,10 +6,10 @@ from unittest.mock import patch
 from flask import Flask
 from werkzeug.security import generate_password_hash
 from argon2 import PasswordHasher
-from passwords import hash_password, verify_password, needs_rehash
+from gruk.security.passwords import hash_password, verify_password, needs_rehash
 from app import app
-from db import get_connection
-from security import configure_security, DEVELOPMENT_SECRET
+from gruk.database.connection import get_connection
+from gruk.security.config import configure_security, DEVELOPMENT_SECRET
 from support import DatabaseTest, read_rows
 
 
@@ -75,7 +75,7 @@ class AccountSecurityTests(DatabaseTest):
         self.login_client(regular_id)
         for path in ('/admin', '/ship?orderId=1', '/loaddata'):
             self.assertEqual(self.client.get(path).status_code, 403)
-        with patch('routes.loaddata.setup_database') as reset, patch('routes.ship.get_connection') as ship:
+        with patch('gruk.routes.loaddata.setup_database') as reset, patch('gruk.routes.ship.get_connection') as ship:
             for path in ('/loaddata', '/ship'):
                 self.assertEqual(self.client.post(path, data={'csrf_token': 'invented'}).status_code, 403)
             reset.assert_not_called()
@@ -123,7 +123,7 @@ class AccountSecurityTests(DatabaseTest):
             old_token = state['csrf_token']
             state.update(productList={'1': {'id': '1', 'name': 'Axe', 'price': 40, 'quantity': 1}},
                          auction_csrf='old-auction', tools_csrf='old-tools')
-        with patch('routes.validate_login.get_connection') as connect:
+        with patch('gruk.routes.validate_login.get_connection') as connect:
             self.assertEqual(self.client.post('/validateLogin', data={'username': 'gruk', 'password': 'axe'}).status_code, 403)
             connect.assert_not_called()
         self.login_client()
@@ -145,7 +145,7 @@ class AccountSecurityTests(DatabaseTest):
 
     def test_auth_database_failure_never_grants_access(self):
         self.login_client()
-        with patch('routes.auth.get_connection', side_effect=RuntimeError('Unavailable')), self.assertLogs(app.logger, level='ERROR'):
+        with patch('gruk.security.auth.get_connection', side_effect=RuntimeError('Unavailable')), self.assertLogs(app.logger, level='ERROR'):
             self.assertEqual(self.client.get('/admin').status_code, 503)
 
     def test_logout_only_signs_out_current_browser(self):
@@ -161,7 +161,7 @@ class AccountSecurityTests(DatabaseTest):
 
     def test_production_browser_reset_disabled_even_for_admin(self):
         self.login_client()
-        with patch.dict(app.config, ALLOW_DATABASE_RESET=False), patch('routes.loaddata.setup_database') as reset:
+        with patch.dict(app.config, ALLOW_DATABASE_RESET=False), patch('gruk.routes.loaddata.setup_database') as reset:
             self.assertEqual(self.client.get('/loaddata').status_code, 404)
             self.client.get('/')
             with self.client.session_transaction() as state:

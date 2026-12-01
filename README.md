@@ -38,16 +38,8 @@ Both accounts use the same credentials locally and on the live demo. There are t
 account types: administrator and regular user. Regular users can access their own
 orders; Gruk can also access sales reports, shipping and local database tools.
 
-To apply a changed private password to an existing local database without resetting
-store data, update `.env`, then run:
-
-```powershell
-docker compose up -d app
-docker compose exec app python database_setup.py --configure-admin
-```
-
-Fresh setup and database reset use the configured password. Normal restarts preserve
-existing credentials. See the hosting guide to apply password changes on the server too.
+For password changes and explicit resets, see
+[local database maintenance](docs/architecture.md#local-database-maintenance).
 
 **Live website:** https://gruk.bid hosts the shop and original entrance on
 DigitalOcean through Cloudflare Tunnel. The atmospheric room is available locally
@@ -92,15 +84,6 @@ The **Tools** button appears at the bottom right while logged in.
 - **Database setup/reset:** available to Gruk in local development. Reset deletes
   current store data and restores the sample catalogue, accounts, orders and stock.
 
-The equivalent database reset command is:
-
-```powershell
-docker exec -w /app cosc304-python python database_setup.py --reset --confirm-reset orders
-```
-
-Use this only when you intend to discard current store data. A failed reset rolls
-back the operation.
-
 **Useful commands**
 
 ```powershell
@@ -129,10 +112,10 @@ records; database setup tests use separate temporary databases.
 
 | Folder | Contents |
 | --- | --- |
-| `routes/` | Application request handlers |
+| `gruk/` | Routes, database, security and shared application code |
 | `views/`, `static/` | Templates and browser assets |
 | `tests/` | Automated checks |
-| `images/`, `assets/` | Design sources and audio masters |
+| `assets/` | Design sources and audio masters |
 | `scripts/` | Development utilities |
 
 Read [architecture](docs/architecture.md) for code and database conventions,

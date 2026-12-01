@@ -5,8 +5,8 @@ import re
 from unittest.mock import patch
 
 from app import app
-from db import get_connection
-from request_limits import BurstGuard, consume, limit_key
+from gruk.database.connection import get_connection
+from gruk.security.limits import BurstGuard, consume, limit_key
 from support import DatabaseTest, read_rows
 
 
@@ -26,7 +26,7 @@ class RequestLimitTests(DatabaseTest):
         def tracked_consume(scope, identity, maximum, seconds=60):
             self.key(scope, identity)
             return consume(scope, identity, maximum, seconds)
-        tracker = patch('request_limits.consume', side_effect=tracked_consume)
+        tracker = patch('gruk.security.limits.consume', side_effect=tracked_consume)
         tracker.start()
         self.addCleanup(tracker.stop)
 
@@ -104,7 +104,7 @@ class RequestLimitTests(DatabaseTest):
         for _ in range(2):
             fresh = app.test_client()
             fresh.environ_base['REMOTE_ADDR'] = self.network
-            with patch('routes.validate_login.verify_password') as verify:
+            with patch('gruk.routes.validate_login.verify_password') as verify:
                 self.assertEqual(self.post_login('anything', 'wrong', fresh).status_code, 429)
                 verify.assert_not_called()
 
@@ -207,13 +207,13 @@ class RequestLimitTests(DatabaseTest):
         with app.app_context():
             for _ in range(10):
                 consume('order-visitor', visitor, 10)
-        with patch('routes.order.get_connection') as orders:
+        with patch('gruk.routes.order.get_connection') as orders:
             self.assertEqual(self.post_form('/order').status_code, 429)
             orders.assert_not_called()
 
     def test_unavailable_counter_database_does_not_allow_mutation(self):
         self.authenticate_session()
-        with patch('request_limits.get_connection', side_effect=RuntimeError('Unavailable')), \
-                patch('routes.order.get_connection') as orders, self.assertLogs(app.logger, level='ERROR'):
+        with patch('gruk.security.limits.get_connection', side_effect=RuntimeError('Unavailable')), \
+                patch('gruk.routes.order.get_connection') as orders, self.assertLogs(app.logger, level='ERROR'):
             self.assertEqual(self.post_form('/order').status_code, 503)
             orders.assert_not_called()

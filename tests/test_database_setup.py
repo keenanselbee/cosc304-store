@@ -8,12 +8,12 @@ from unittest.mock import patch
 from uuid import uuid4
 
 from app import app
-from db import get_connection
-from database_setup import ensure_database, setup_database, STORE_TABLES, SCHEMA, VERSION
-from seed_data import seed_store
-from passwords import verify_password
-from deployment import prepare_demo_accounts
-from migrations import MIGRATIONS
+from gruk.database.connection import get_connection
+from gruk.database.setup import ensure_database, setup_database, STORE_TABLES, SCHEMA, VERSION
+from gruk.database.seed import seed_store
+from gruk.security.passwords import verify_password
+from gruk.deployment import prepare_demo_accounts
+from gruk.database.migrations import MIGRATIONS
 from pyodbc import IntegrityError
 
 
@@ -87,8 +87,8 @@ class DatabaseSetupTests(unittest.TestCase):
 
     def test_shipment_migration_preserves_history_and_enforces_order_link(self):
         previous = {v: migrate for v, migrate in MIGRATIONS.items() if v < 4}
-        with patch.dict('database_setup.MIGRATIONS', previous, clear=True), \
-                patch('database_setup.VERSION', 3):
+        with patch.dict('gruk.database.setup.MIGRATIONS', previous, clear=True), \
+                patch('gruk.database.setup.VERSION', 3):
             setup_database(self.database)
         self.sql("""INSERT INTO shipment(shipmentDate,shipmentDesc,warehouseId)
             VALUES ('2026-01-01','Order 1',1), ('2026-01-02','Order 1',1),
@@ -196,14 +196,14 @@ class DatabaseSetupTests(unittest.TestCase):
             cursor.execute("INSERT INTO category(categoryName) VALUES ('Partial')")
             raise RuntimeError('Simulated seed failure')
 
-        with patch('database_setup.seed_store', side_effect=fail_mid_seed):
+        with patch('gruk.database.setup.seed_store', side_effect=fail_mid_seed):
             with self.assertRaisesRegex(RuntimeError, 'Simulated'):
                 setup_database(self.database, reset=True)
         self.assertEqual(self.snapshot(), before)
         self.assertEqual(self.sql('SELECT version FROM schema_version ORDER BY version'), [(v,) for v in range(1, VERSION + 1)])
 
     def test_failed_first_seed_leaves_empty_database_and_can_retry(self):
-        with patch('database_setup.seed_store', side_effect=RuntimeError('Missing artwork')):
+        with patch('gruk.database.setup.seed_store', side_effect=RuntimeError('Missing artwork')):
             with self.assertRaises(RuntimeError):
                 setup_database(self.database)
         self.assertEqual(self.sql('SELECT name FROM sys.tables'), [])
@@ -241,7 +241,7 @@ class DatabaseSetupTests(unittest.TestCase):
             session.update(authenticatedUser='gruk', customer_id=1, auth_version=1, tools_csrf='test-reset-token')
         with patch.dict(os.environ, DB_NAME=self.database):
             before = self.snapshot()
-            with patch('database_setup.seed_store', side_effect=RuntimeError('Failure')), self.assertLogs(app.logger, level='ERROR'):
+            with patch('gruk.database.setup.seed_store', side_effect=RuntimeError('Failure')), self.assertLogs(app.logger, level='ERROR'):
                 self.assertEqual(client.post('/loaddata', data={'csrf_token': 'test-reset-token'}).status_code, 500)
             self.assertEqual(self.snapshot(), before)
             self.sql('UPDATE productinventory SET quantity=0 WHERE productId=1')
@@ -249,7 +249,7 @@ class DatabaseSetupTests(unittest.TestCase):
             self.assertEqual(self.snapshot(), before)
 
     def test_system_or_unsafe_database_names_rejected_before_connecting(self):
-        with patch('database_setup.get_connection') as connect:
+        with patch('gruk.database.setup.get_connection') as connect:
             for name in ('', 'master', 'tempdb', 'orders]; DROP DATABASE orders;--', '../orders'):
                 with self.assertRaises(ValueError):
                     setup_database(name, reset=True)

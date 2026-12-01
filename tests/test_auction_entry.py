@@ -3,7 +3,7 @@
 import unittest
 from flask import session
 from app import app
-from routes.auction import prepare_shop_visit, validate_name
+from gruk.routes.auction import prepare_shop_visit, validate_name
 
 
 class AuctionEntryTests(unittest.TestCase):

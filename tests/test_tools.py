@@ -2,14 +2,14 @@
 import unittest
 from unittest.mock import patch
 from app import app
-from html_utils import html_page
+from gruk.presentation import html_page
 from support import DatabaseTest, read_rows
 
 
 class ToolsTests(DatabaseTest):
     def setUp(self):
         super().setUp()
-        reset = patch('routes.loaddata.setup_database')
+        reset = patch('gruk.routes.loaddata.setup_database')
         self.reset_database = reset.start()
         self.addCleanup(reset.stop)
 
@@ -23,7 +23,7 @@ class ToolsTests(DatabaseTest):
             for method in ('get', 'post'):
                 if path == '/tools/reset-gruk' and method == 'get':
                     continue
-                with self.subTest(path=path, method=method), patch('routes.loaddata.get_connection') as reset_db, patch('routes.ship.get_connection') as ship_db:
+                with self.subTest(path=path, method=method), patch('gruk.routes.loaddata.get_connection') as reset_db, patch('gruk.routes.ship.get_connection') as ship_db:
                     response = getattr(self.client, method)(path)
                     self.assertEqual(response.status_code, 302)
                     self.assertIn('/login', response.location)
@@ -35,7 +35,7 @@ class ToolsTests(DatabaseTest):
         self.login()
         for path in ('/loaddata', '/ship', '/tools/reset-gruk'):
             for token in ('', 'wrong', '\u00e9'):
-                with self.subTest(path=path, token=token), patch('routes.loaddata.get_connection') as reset_db, patch('routes.ship.get_connection') as ship_db:
+                with self.subTest(path=path, token=token), patch('gruk.routes.loaddata.get_connection') as reset_db, patch('gruk.routes.ship.get_connection') as ship_db:
                     self.assertEqual(self.client.post(path, data={'csrf_token': token}).status_code, 403)
                     reset_db.assert_not_called()
                     ship_db.assert_not_called()
@@ -57,7 +57,7 @@ class ToolsTests(DatabaseTest):
 
     def test_shipment_get_only_renders_confirmation(self):
         self.login()
-        with patch('routes.ship.get_connection') as connect:
+        with patch('gruk.routes.ship.get_connection') as connect:
             response = self.client.get('/ship?orderId=1')
             self.assertEqual(response.status_code, 200)
             self.assertIn(b'Confirm shipment', response.data)
@@ -66,7 +66,7 @@ class ToolsTests(DatabaseTest):
 
     def test_database_reset_form_has_token(self):
         self.login()
-        with patch('routes.loaddata.get_counts', return_value=(1, 8, 3)):
+        with patch('gruk.routes.loaddata.get_counts', return_value=(1, 8, 3)):
             response = self.client.get('/loaddata')
             self.assertEqual(response.status_code, 200)
             self.assertIn(b'value="tools-token"', response.data)

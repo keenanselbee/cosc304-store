@@ -15,7 +15,7 @@ Build on the existing Python store with the required Lab 8 features and a simple
 
 ## Appearance
 
-- **Mockup A (Timber Shop) is the selected visual direction:** [shop mockup](../../images/mockups/lab8-shop-mockup.png). Keep this reference in `images/mockups`.
+- **Mockup A (Timber Shop) is the selected visual direction:** [shop mockup](../../assets/design/mockups/lab8-shop-mockup.png). Keep this reference in `assets/design/mockups`.
 - Use a simple layout with dark brown backgrounds, readable parchment-coloured panels, and green and gold accents.
 - Reuse `static/images/timber-post.png` and `static/images/counter-plank.png` for rough wooden framing and the shop counter. Keep their source PNGs intact and fit them with CSS; keep text and controls in HTML.
 - Turn the post artwork sideways for the shop bottom rail and both horizontal rails on inner-page panels. Use `header-slab.png` for the broad navigation slab and `hanging-sign-lettered.png` for the sign, with the wooden face filling most of the header height, short visible chains and a slight overhang. The sign artwork includes large bright gold lettering with carved detailing and the purple ear emblem, with an accessible HTML link label. Spread navigation links across the remaining header width. Extend the shop posts underneath the header.
@@ -34,7 +34,7 @@ Build on the existing Python store with the required Lab 8 features and a simple
 - Keep the immersive Gruk welcome scene on the shop page: shop interior behind Gruk, real HTML title and speech bubble, and a wooden counter edge directly above the shopping area. Do not put the whole scene inside a separate parchment card. Use a compact shared header on detail pages, forms and reports.
 - Keep the desktop shop layout readable at the intended demonstration window size.
 - Reuse the same stylesheet, navigation and panel styles for Lab 9 and Lab 10 features.
-- Keep design references in `images/mockups`, reusable website artwork in `static/images`, product artwork in `static/images/products`, and the shared stylesheet in `static/css`. Create folders as their files are added.
+- Keep design references in `assets/design/mockups`, reusable website artwork in `static/images`, product artwork in `static/images/products`, and the shared stylesheet in `static/css`. Create folders as their files are added.
 - The initial reusable artwork is `static/images/gruk.png`, `static/images/wood-background.png` and `static/images/parchment-background.png`. Gruk has a transparent background for placement over the shop layout. Check texture repetition at the intended display size when styling the pages.
 
 ### Gruk's Shop Speech Bubble
@@ -61,7 +61,7 @@ Build on the existing Python store with the required Lab 8 features and a simple
 ## Currency and Product Data
 
 - Elf ears replace the displayed currency label. Retain the existing numeric price fields and decimal arithmetic.
-- Display prices as a number followed by `static/images/elf-ear-bloody.png` in a 32 px icon box, preserving the image's aspect ratio. Use the same icon at a larger size on the wooden sign. The clean source variant is retained at `images/references/elf-ear.png`, outside the public asset directory.
+- Display prices as a number followed by `static/images/elf-ear-bloody.png` in a 32 px icon box, preserving the image's aspect ratio. Use the same icon at a larger size on the wooden sign. The clean source variant is retained at `assets/design/references/elf-ear.png`, outside the public asset directory.
 - Prefer whole-number prices for new themed products; preserve any fractional values in existing records accurately. Retain `elf ear` or `elf ears` in accessible labels and plain-text fallbacks.
 - Keep saved order prices in `orderproduct` unchanged when current product prices change. Order totals and history must use the saved prices. The explicit initial conversion of supplied grocery sample orders into themed demonstration data is the exception described below; normal theme reapplication must not reprice history.
 - Preserve existing product IDs, order relationships and inventory quantities while introducing the theme. Do not delete referenced sample products just to shrink the catalogue.

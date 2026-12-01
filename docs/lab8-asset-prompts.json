@@ -70,7 +70,7 @@
       "reference": "Peach elf-ear preview supplied in the planning conversation",
       "prompt_summary": "Recolour the supplied long cartoon elf ear purple while preserving its silhouette, orientation, painted fantasy style and transparent background. No blood.",
       "note": "Summary of the earlier edit request; its exact generation prompt is not retained here. Full-resolution clean source artwork.",
-      "current_path": "images/references/elf-ear.png"
+      "current_path": "assets/design/references/elf-ear.png"
     },
     {
       "path": "static/images/elf-ear-bloody.png",

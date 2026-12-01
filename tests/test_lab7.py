@@ -5,7 +5,7 @@ from decimal import Decimal
 from urllib.parse import urlparse
 
 from app import app
-from routes import order
+from gruk.routes import order
 from support import DatabaseTest, Page, read_rows
 
 

@@ -1,5 +1,8 @@
 # Provenance
 
+Earlier entries retain the filenames used when the work was contributed. The
+[current architecture](architecture.md) lists the active module locations.
+
 ## Atmospheric auction room
 
 On 2026-12-01, OpenAI Codex implemented the approved atmospheric room in
@@ -57,7 +60,7 @@ Codex implemented the agreed default fantasy-data setup in `database_setup.py`, 
 | Keenan | lab7-design-decisions.md | `docs/lab7-design-decisions.md` | AI-GENERATED | Codex drafted the document from agreed design decisions. | Keenan reviewed and approved the content. |
 | Keenan / Mathijs | lab8-design-decisions.md | `docs/lab8-design-decisions.md` | AI-GENERATED / AI-REVISED | Codex drafted the Lab 8 plan from Keenan and Mathijs's theme, currency, scope preferences, the Lab 8 requirements, and the existing Lab 7 decisions. | Keenan and Mathijs checked the plan against the lab requirements and existing planning documents. |
 | Keenan / Mathijs | lab8-shop-content.md | `docs/lab8-shop-content.md` | AI-GENERATED / AI-REVISED | Codex drafted Gruk's personality, shop copy, quotes, proposed products and prices, and image ideas from Keenan's cartoon orc shop concept, elf-ear currency choice, and other specifications. | Keenan and Mathijs confirmed the shop name, currency and general direction. |
-| Keenan | Website mockups | `images/mockups/` | AI-GENERATED | OpenAI's built-in image generation tool created and revised mockups from the agreed cartoon orc shop theme. | Keenan reviewed and selected the designs as references for implementation. |
+| Keenan | Website mockups | `assets/design/mockups/` | AI-GENERATED | OpenAI's built-in image generation tool created and revised mockups from the agreed cartoon orc shop theme. | Keenan reviewed and selected the designs as references for implementation. |
 | Keenan | test_lab7.py and shared test support | `tests/test_lab7.py`, `tests/support.py` | AI-GENERATED | Codex reorganized the order tests into Lab 7 checks for search, cart quantities and totals, order history, saved orders, validation and rollback. Shared helpers create and clean up test records and simulate database failures. | All 10 Lab 7 tests passed against local SQL Server. A before-and-after database comparison confirmed that the combined test run preserved existing records. |
 | Keenan | test_lab8.py | `tests/test_lab8.py` | AI-GENERATED | Codex created tests for product details and both image methods, login/logout, customer isolation, daily sales and shipment transactions. Shipment tests use test-created products and orders instead of consuming sample stock. | All 12 Lab 8 tests passed, including insufficient-stock, mid-update and commit failures. After the combined run, product, customer, order, order-item, inventory and shipment rows matched their starting state. |
 | Keenan | ship.py | `routes/ship.py` | AI-ASSISTED | Codex cleaned up the code and fixed errors. | Keenan checked the logic and ensured successful shipments update inventory and failed shipments roll back all changes. |
@@ -156,6 +159,13 @@ artwork retains its original prompts and AI attribution; the public location map
 records where superseded files were moved. The general website-artwork credit
 above remains applicable.
 
+At Keenan's request, Codex also grouped application modules under `gruk/` and
+design sources under `assets/design/`, updated imports, mock targets and module
+commands, and consolidated current conventions into the architecture guide.
+The README and project instructions now direct readers to current guidance;
+older lab plans are kept separately. The reorganization adds no auction behavior
+and preserves the existing artwork, route contracts and transaction logic.
+
 The two PNGs in `docs/history/screenshots/` are browser captures of historical
 project interfaces, preserved by Codex from temporary diagnostics. They are not
 new AI-generated pictures; the interfaces contain artwork credited above.
@@ -165,5 +175,12 @@ was removed afterward. The built image passed checks for required runtime files,
 all 16 product pictures, auction access/rendering and static assets, and absence
 of private/configuration, history and development files. Local browser checks
 verified the room and shop assets. Archive copies were SHA-256 verified before
-workspace removal. See the [cleanup record](history/repository-cleanup-2026-12-01.md)
-for scope and recovery limitations.
+workspace removal. Copy verification is not a new SQL backup restore test.
+
+After the package reorganization, the full 100-test suite passed again in a
+disposable database. Route URLs, endpoint names and HTTP methods matched the
+baseline; local store signatures matched across all 13 tables after restart and
+testing. All 12 relocated design PNGs remained byte-identical. Image checks also
+covered the new schema path, module commands, Gunicorn import and both Compose
+configurations. The local shop and animated room loaded without missing assets
+or browser errors. Nothing was pushed or deployed publicly.

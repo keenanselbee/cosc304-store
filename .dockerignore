@@ -11,10 +11,9 @@ assets/audio/masters/
 login_credentials.md
 # Design/history and development tools do not belong in the runtime image.
 docs/
-images/
+assets/design/
 tests/
 scripts/
-examples/
 .vscode/
 AGENTS.md
 README.md

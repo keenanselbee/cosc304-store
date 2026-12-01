@@ -159,12 +159,22 @@
     },
     {
       "original": "static/images/elf-ear.png",
-      "current": "images/references/elf-ear.png"
+      "current": "assets/design/references/elf-ear.png"
     },
     {
       "original": "static/images/auction/emblems/gruk-crossed-axes-reference.png",
-      "current": "images/references/gruk-crossed-axes-reference.png"
+      "current": "assets/design/references/gruk-crossed-axes-reference.png"
     }
   ],
-  "archive_root": "Z:\\backup\\grukdemo\\2026-12-01-repo-cleanup"
+  "archive_root": "Z:\\backup\\grukdemo\\2026-12-01-repo-cleanup",
+  "directory_moves": [
+    {
+      "original": "images/mockups/",
+      "current": "assets/design/mockups/"
+    },
+    {
+      "original": "images/references/",
+      "current": "assets/design/references/"
+    }
+  ]
 }

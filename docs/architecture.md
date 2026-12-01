@@ -11,16 +11,16 @@ The [README](../README.md) covers running and demonstrating the app. The
 | Responsibility | Location |
 | --- | --- |
 | Flask entry point and blueprint registration | `app.py` |
-| HTTP handlers | `routes/` |
-| SQL connections | `db.py` |
-| Schema, setup, migrations and sample data | `ddl/store-schema.sql`, `database_setup.py`, `migrations.py`, `seed_data.py` |
-| Account provisioning | `account_setup.py` |
-| Authentication, password hashing and request protection | `routes/auth.py`, `passwords.py`, `security.py`, `request_limits.py` |
-| Shared HTML and currency helpers | `html_utils.py` |
+| HTTP handlers | `gruk/routes/` |
+| SQL connections | `gruk/database/connection.py` |
+| Schema, setup, migrations and sample data | `gruk/database/store-schema.sql`, `gruk/database/setup.py`, `gruk/database/migrations.py`, `gruk/database/seed.py` |
+| Account provisioning | `gruk/database/accounts.py` |
+| Authentication, password hashing and request protection | `gruk/security/auth.py`, `gruk/security/passwords.py`, `gruk/security/config.py`, `gruk/security/limits.py` |
+| Shared HTML and currency helpers | `gruk/presentation.py` |
 | Templates and browser assets | `views/`, `static/` |
-| Production setup and readiness checks | `deployment.py` |
+| Production setup and readiness checks | `gruk/deployment.py` |
 | Regression checks | `tests/` |
-| Design sources and development tools | `images/`, `assets/`, `scripts/` |
+| Design sources and development tools | `assets/design/`, `assets/audio/masters/`, `scripts/` |
 
 Routes use Flask blueprints and `url_for()` for links. Preserve existing URLs,
 endpoint names, form fields and responses when reorganizing code. Most store
@@ -56,6 +56,28 @@ store. SQL application locks serialize creation/setup. Unknown tables, incomplet
 schemas and unsupported versions stop setup rather than silently replacing data.
 An explicit reset recreates known tables and seeds data in one transaction.
 Exercise destructive setup and migration checks only in disposable databases.
+
+## Local database maintenance
+
+To apply a changed private Gruk password without resetting store data, update
+`GRUK_PASSWORD` in `.env`, then run:
+
+```powershell
+docker compose up -d app
+docker compose exec app python -m gruk.database.setup --configure-admin
+```
+
+Fresh setup and reset use that configured password; ordinary restarts preserve
+existing credentials. Use [hosting](hosting.md) to apply the same change live.
+
+Only when deliberately discarding the local store and restoring sample data:
+
+```powershell
+docker compose exec app python -m gruk.database.setup --reset --confirm-reset orders
+```
+
+Reset removes current store records. Its table recreation and seed writes share
+one transaction, so a failure rolls the reset back.
 
 ## Accounts and request protection
 

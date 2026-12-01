@@ -4,10 +4,10 @@ import unittest
 from html.parser import HTMLParser
 from unittest.mock import patch
 from uuid import uuid4
-from passwords import hash_password
+from gruk.security.passwords import hash_password
 
 from app import app
-from db import get_connection
+from gruk.database.connection import get_connection
 
 
 def read_rows(query, parameters=()):

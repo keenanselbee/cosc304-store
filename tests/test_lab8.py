@@ -10,7 +10,7 @@ from unittest.mock import patch
 from urllib.parse import urlparse
 
 from app import app
-from routes import admin, customer, ship
+from gruk.routes import admin, customer, ship
 from support import DatabaseTest, Page, read_rows
 
 
@@ -228,7 +228,7 @@ class Lab8Tests(DatabaseTest):
         self.shipment_order(second_stock=0)
         self.watch(ship, "shipment")
         self.assert_shipment_rollback(400)
-        from db import get_connection
+        from gruk.database.connection import get_connection
         connection = get_connection()
         try:
             connection.execute('UPDATE productinventory SET quantity=3 WHERE productId=? AND warehouseId=1',

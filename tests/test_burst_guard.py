@@ -3,23 +3,23 @@ from concurrent.futures import ThreadPoolExecutor
 import unittest
 from unittest.mock import patch
 from flask import Flask
-from request_limits import BurstGuard, configure_request_limits
+from gruk.security.limits import BurstGuard, configure_request_limits
 
 
 class BurstGuardTests(unittest.TestCase):
     def test_concurrent_requests_obey_allowance_and_expire(self):
         guard = BurstGuard()
-        with patch('request_limits.monotonic', return_value=100):
+        with patch('gruk.security.limits.monotonic', return_value=100):
             with ThreadPoolExecutor(max_workers=8) as workers:
                 results = list(workers.map(lambda _: guard.consume('one', 'network'), range(80)))
         self.assertEqual(results.count(0), 30)
         self.assertTrue(all(wait == 10 for wait in results if wait))
-        with patch('request_limits.monotonic', return_value=110):
+        with patch('gruk.security.limits.monotonic', return_value=110):
             self.assertEqual(guard.consume('one', 'network'), 0)
 
     def test_classroom_burst_passes_but_cookie_churn_hits_network_limit(self):
         guard = BurstGuard()
-        with patch('request_limits.monotonic', return_value=100):
+        with patch('gruk.security.limits.monotonic', return_value=100):
             for visitor in range(35):
                 for _ in range(10):
                     self.assertEqual(guard.consume(str(visitor), 'classroom'), 0)
@@ -47,7 +47,7 @@ class BurstGuardTests(unittest.TestCase):
             return 'route reached'
 
         client = app.test_client()
-        with patch('request_limits.monotonic', return_value=100), patch('request_limits.get_connection') as sql:
+        with patch('gruk.security.limits.monotonic', return_value=100), patch('gruk.security.limits.get_connection') as sql:
             for _ in range(30):
                 self.assertEqual(client.get('/database').status_code, 200)
             for method in ('GET', 'HEAD', 'POST'):

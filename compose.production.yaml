@@ -36,7 +36,7 @@ services:
       DB_PASSWORD: ${DB_ADMIN_PASSWORD:?Set DB_ADMIN_PASSWORD}
       DB_APP_PASSWORD: ${DB_APP_PASSWORD:?Set DB_APP_PASSWORD}
       GRUK_PASSWORD: ${GRUK_PASSWORD:?Set GRUK_PASSWORD}
-    command: [python, deployment.py, setup]
+    command: [python, -m, gruk.deployment, setup]
     depends_on:
       sqlserver:
         condition: service_healthy
@@ -54,7 +54,7 @@ services:
       TRUSTED_HOSTS: ${PUBLIC_HOST:?Set PUBLIC_HOST}
       TRUST_CLOUDFLARE_TUNNEL: '1'
       PYTHONDONTWRITEBYTECODE: '1'
-    command: [sh, -c, 'python deployment.py check && exec gunicorn --bind 0.0.0.0:5000 --workers 2 --threads 2 --timeout 30 --forwarded-allow-ips="" app:app']
+    command: [sh, -c, 'python -m gruk.deployment check && exec gunicorn --bind 0.0.0.0:5000 --workers 2 --threads 2 --timeout 30 --forwarded-allow-ips="" app:app']
     depends_on:
       sqlserver:
         condition: service_healthy
@@ -65,7 +65,7 @@ services:
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     healthcheck:
-      test: [CMD, python, deployment.py, health]
+      test: [CMD, python, -m, gruk.deployment, health]
       interval: 15s
       timeout: 10s
       retries: 4

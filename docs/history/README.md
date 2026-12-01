@@ -10,17 +10,17 @@ and validation.
 
 ## Selected references
 
-- [Original timber cellar](../../images/mockups/lab10-auction-cellars-20261201/01-timber-cellar.png)
-  and [shadowy cellar direction](../../images/mockups/lab10-auction-cellars-20261201/05-shadowy-cellar-no-ui.png).
-- [Selected audience composition, mockup 19](../../images/mockups/lab10-auction-cellars-20261201/19-fuller-row-subtle.png).
-- [Lantern and brazier placement study, mockup 22](../../images/mockups/lab10-auction-cellars-20261201/22-lighting-source-study.png).
-- [Entrance storyboard](../../images/mockups/lab10-entry-20261201/04-entry-transition.png),
-  [centered dialogue](../../images/mockups/lab10-entry-20261201/10-centered-dialogue-choices.png)
-  and [toolbar concept](../../images/mockups/lab10-entry-20261201/12-toolbar-chat-product-area.png).
+- [Original timber cellar](../../assets/design/mockups/lab10-auction-cellars-20261201/01-timber-cellar.png)
+  and [shadowy cellar direction](../../assets/design/mockups/lab10-auction-cellars-20261201/05-shadowy-cellar-no-ui.png).
+- [Selected audience composition, mockup 19](../../assets/design/mockups/lab10-auction-cellars-20261201/19-fuller-row-subtle.png).
+- [Lantern and brazier placement study, mockup 22](../../assets/design/mockups/lab10-auction-cellars-20261201/22-lighting-source-study.png).
+- [Entrance storyboard](../../assets/design/mockups/lab10-entry-20261201/04-entry-transition.png),
+  [centered dialogue](../../assets/design/mockups/lab10-entry-20261201/10-centered-dialogue-choices.png)
+  and [toolbar concept](../../assets/design/mockups/lab10-entry-20261201/12-toolbar-chat-product-area.png).
 - [Name-entry browser screenshot](screenshots/auction-name-1366.png) and
   [aligned shutter browser screenshot](screenshots/shutter-aligned-bands.png).
-- [Clean ear source](../../images/references/elf-ear.png) and
-  [crossed-axe emblem reference](../../images/references/gruk-crossed-axes-reference.png).
+- [Clean ear source](../../assets/design/references/elf-ear.png) and
+  [crossed-axe emblem reference](../../assets/design/references/gruk-crossed-axes-reference.png).
 
 The screenshots show historical interface states. Concept art is not proof of
 implemented behavior. See [Lab 10](../auction-plan.md) for current scope
@@ -59,7 +59,7 @@ design file, use the manifest to locate it and compare its SHA-256 before use.
 - Retain original assignment instructions and rubrics when supplied; keep them distinct from project notes.
 - Retain selected final screenshots, major design alternatives, prompts and reasons
   for decisions. Archive routine iterations externally.
-- Keep runtime artwork in `static/`; put reusable design sources in `images/references/`.
+- Keep runtime artwork in `static/`; put reusable design sources in `assets/design/references/`.
 - Keep `tmp/` disposable. Promote useful evidence or archive private material before
   clearing it; never treat temporary-file age alone as permission to delete backups.
 - Promote a diagnostic script to `scripts/` only after reviewing credentials,

@@ -1,12 +1,12 @@
 """Gruk's Glorious Gear store and auction entrance, served by Flask."""
 
 from flask import Flask
-from security import configure_security, csrf_token
-from request_limits import configure_request_limits
+from gruk.security.config import configure_security, csrf_token
+from gruk.security.limits import configure_request_limits
 
-from routes import addcart, checkout, listorder, listprod, loaddata, order, showcart
-from routes import admin, customer, display_image, login, logout, product, ship, validate_login
-from routes import auction, lab_tools
+from gruk.routes import addcart, checkout, listorder, listprod, loaddata, order, showcart
+from gruk.routes import admin, customer, display_image, login, logout, product, ship, validate_login
+from gruk.routes import auction, lab_tools
 
 app = Flask(__name__, template_folder="views")
 configure_security(app)

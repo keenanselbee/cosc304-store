@@ -2,8 +2,8 @@
 
 from decimal import Decimal
 
-from db import get_connection
-from database_setup import setup_database
+from gruk.database.connection import get_connection
+from gruk.database.setup import setup_database
 from support import DatabaseTest, Page, read_rows
 
 

@@ -2,7 +2,7 @@
 
 Gruk's Glorious Gear is a cartoon fantasy shop selling war axes, potions and equipment for elf ears. This document records the implemented shop content alongside unused copy and early image ideas.
 
-The shop identity, catalogue, product subtext and speech-bubble pool below are implemented. Draft copy and early image directions are labelled separately; `seed_data.py` is the source of truth for initial product data. See [architecture](architecture.md#database-and-transactions) for setup conventions.
+The shop identity, catalogue, product subtext and speech-bubble pool below are implemented. Draft copy and early image directions are labelled separately; `gruk/database/seed.py` is the source of truth for initial product data. See [architecture](architecture.md#database-and-transactions) for setup conventions.
 
 ## Shop Identity
 
@@ -42,7 +42,7 @@ Use an original cartoon orc design with the chunky shapes and exaggerated equipm
 
 ## Current Catalogue
 
-Eight current products across three categories. Prices are per item in elf ears. Product IDs 1-8 follow the order below. `seed_data.py` defines the initial catalogue, past stock and sample orders; existing database edits are preserved at startup.
+Eight current products across three categories. Prices are per item in elf ears. Product IDs 1-8 follow the order below. `gruk/database/seed.py` defines the initial catalogue, past stock and sample orders; existing database edits are preserved at startup.
 
 | Product | Category | Price | Description |
 |---|---|---:|---|
@@ -176,17 +176,17 @@ The selected artwork provides two images per product: a standalone item for URL-
 | Gruk | `static/images/gruk.png` | Transparent character illustration for the welcome banner |
 | Wood texture | `static/images/wood-background.png` | Warm dark timber background for the page and navigation |
 | Parchment texture | `static/images/parchment-background.png` | Light background for content panels and product cards |
-| Clean elf ear | `static/images/elf-ear.png` | Transparent source variant without blood |
+| Clean elf ear | `assets/design/references/elf-ear.png` | Transparent design source without blood; not served publicly |
 | Bloody elf ear | `static/images/elf-ear-bloody.png` | Currency icon beside prices and on the wooden sign |
 | Shop interior | `static/images/shop-interior.png` | Cluttered weapons-and-potions background behind the welcome Gruk |
 | Timber post | `static/images/timber-post.png` | Side posts and rotated horizontal panel rails |
 | Counter plank | `static/images/counter-plank.png` | Shop counter beneath Gruk's hand and elbow |
 | Header slab | `static/images/header-slab.png` | Wooden background behind navigation |
-| Hanging sign | `static/images/hanging-sign.png` | Wooden sign and chains behind the HTML currency heading |
+| Hanging sign | `static/images/hanging-sign-lettered.png` | Current shop sign with integrated lettering and chains |
 | Eight product pairs | `static/images/products/` | Full-resolution selected item sources and matching `-gruk` demonstration images |
 
 These assets were generated with OpenAI's built-in image generation tool using the selected visual references. Retained prompts and summaries of earlier edits are recorded in [Lab 8 Asset Prompts](lab8-asset-prompts.json), with a general credit in [Provenance](PROVENANCE.md). The listed assets are imported and used in the frontend. Texture repetition, sizing and composition were checked in the desktop browser during styling. Earlier image directions above are creative drafts; the selected source images take precedence for visual details.
 
-This file holds current content, labelled draft ideas, reusable quotes and image notes. The setup module `theme.py` is the source of truth for active product names, descriptions and prices. Unused ideas remain here.
+This file holds current content, labelled draft ideas, reusable quotes and image notes. `gruk/database/seed.py` defines initial product names, descriptions and prices; existing database edits are preserved at startup. Unused ideas remain here.
 
 Draft prepared with ChatGPT during the Lab 8 planning conversation. Include the conversation link in the project's source documentation when available.

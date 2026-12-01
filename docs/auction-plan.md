@@ -113,9 +113,9 @@ Shutter closure uses Keenan's combined Pixabay sound effect, credited separately
 
 ## Room artwork and animation
 
-Keenan selected `images/mockups/lab10-auction-cellars-20261201/19-fuller-row-subtle.png`
+Keenan selected `assets/design/mockups/lab10-auction-cellars-20261201/19-fuller-row-subtle.png`
 as the starting reference for reusable room artwork. Keep design explorations in
-`images/mockups/` and reusable assets under `static/images/auction/`. Record prompts,
+`assets/design/mockups/` and reusable assets under `static/images/auction/`. Record prompts,
 source relationships, dimensions and validation in `docs/lab10-asset-prompts.json`.
 
 The approved background is `backgrounds/auction-room.png`. Its room layout, repaired

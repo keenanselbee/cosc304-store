@@ -3,10 +3,10 @@ import os
 import unittest
 from unittest.mock import MagicMock, patch
 from flask import Flask, request
-from security import configure_security
-from deployment import secret, check_production, prepare_production
-from database_setup import VERSION
-from passwords import hash_password
+from gruk.security.config import configure_security
+from gruk.deployment import secret, check_production, prepare_production
+from gruk.database.setup import VERSION
+from gruk.security.passwords import hash_password
 
 
 class DeploymentConfigurationTests(unittest.TestCase):
@@ -15,7 +15,7 @@ class DeploymentConfigurationTests(unittest.TestCase):
                                     'DB_PASSWORD': 'test-database-password-long-enough',
                                     'DB_APP_PASSWORD': 'test-app-password-long-enough',
                                     'GRUK_PASSWORD': 'short-key'}, clear=True), \
-                patch('deployment.setup_database', side_effect=RuntimeError('stop before SQL')) as setup:
+                patch('gruk.deployment.setup_database', side_effect=RuntimeError('stop before SQL')) as setup:
             with self.assertRaisesRegex(ValueError, 'GRUK_PASSWORD'):
                 prepare_production()
             setup.assert_not_called()
@@ -32,7 +32,7 @@ class DeploymentConfigurationTests(unittest.TestCase):
         with patch.dict(os.environ, {'APP_ENV': 'production', 'DB_USER': 'gruk_app',
                                     'DB_PASSWORD': 'test-database-password-long-enough',
                                     'FLASK_SECRET_KEY': 'test-secret-' * 4, 'TRUSTED_HOSTS': 'gruk.test'}, clear=True), \
-                patch('deployment.get_connection', return_value=connection):
+                patch('gruk.deployment.get_connection', return_value=connection):
             for grog in ([good], [], [good, good], [(good[0], True, True)],
                          [(good[0], False, False)], [(hash_password('wrong'), False, True)]):
                 def query(sql):

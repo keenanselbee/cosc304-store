@@ -2,7 +2,7 @@
 from decimal import Decimal
 from unittest.mock import patch
 
-from routes import order
+from gruk.routes import order
 from support import DatabaseTest, Page, read_rows
 
 
@@ -12,7 +12,7 @@ class ShopSecurityTests(DatabaseTest):
         self.product = self.create_product('secure cart', Decimal('3.25'))
 
     def test_anonymous_cannot_read_or_place_orders(self):
-        with patch('routes.order.get_connection') as checkout_db, patch('routes.listorder.get_connection') as history_db:
+        with patch('gruk.routes.order.get_connection') as checkout_db, patch('gruk.routes.listorder.get_connection') as history_db:
             for path in ('/checkout', '/listorder'):
                 response = self.client.get(path)
                 self.assertEqual(response.status_code, 302)
@@ -24,7 +24,7 @@ class ShopSecurityTests(DatabaseTest):
     def test_cart_and_checkout_require_csrf_before_database_mutation(self):
         self.authenticate_session()
         self.client.get('/login')
-        with patch('routes.addcart.get_connection') as cart_db, patch('routes.order.get_connection') as checkout_db:
+        with patch('gruk.routes.addcart.get_connection') as cart_db, patch('gruk.routes.order.get_connection') as checkout_db:
             self.assertEqual(self.client.get('/addcart?id=1').status_code, 405)
             for path in ('/addcart', '/order'):
                 for token in ('', 'invented'):
