@@ -125,7 +125,7 @@ class RequestLimitTests(DatabaseTest):
             self.assertEqual(order.status_code, 200)
             self.order_ids.append(int(re.search(r'Order (\d+) placed successfully', order.get_data(as_text=True))[1]))
             for choice in ({'action': 'start'}, {'action': 'elf', 'answer': 'no'},
-                           {'action': 'count', 'answer': 'few'}, {'action': 'name', 'name': f'Guest {number}'}):
+                           {'action': 'count', 'answer': 'dozens'}, {'action': 'name', 'name': f'Guest {number}'}):
                 response = browser.post('/auction/entry', json=choice, headers={'X-CSRF-Token': entry_csrf})
                 self.assertEqual(response.status_code, 200)
             self.assertEqual(response.json['stage'], 'accepted')
@@ -162,7 +162,7 @@ class RequestLimitTests(DatabaseTest):
                 csrf, visitor = state['auction_csrf'], state['rate_visitor']
             name = f'Visitor {number}'
             for choice in ({'action': 'start'}, {'action': 'elf', 'answer': 'no'},
-                           {'action': 'count', 'answer': 'few'}, {'action': 'name', 'name': name}):
+                           {'action': 'count', 'answer': 'dozens'}, {'action': 'name', 'name': name}):
                 response = browser.post('/auction/entry', json=choice, headers={'X-CSRF-Token': csrf})
                 self.assertEqual(response.status_code, 200)
             with browser.session_transaction() as state:

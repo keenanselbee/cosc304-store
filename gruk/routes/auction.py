@@ -11,6 +11,12 @@ from gruk.presentation import html_page
 
 bp = Blueprint("auction", __name__)
 
+_COUNT_OPTIONS = {
+    "dozens": ("Good work! What's your name?", 40, 60),
+    "hundreds": ("Amazing! What's your name?", 200, 400),
+    "lost-count": ("Gruk impressed! What's your name?", 400, 1000),
+}
+
 # Local best-effort moderation: explicit variants and compounds, never fuzzy matching.
 _BLOCKED_WORDS = {
     "fuck", "fucker", "fucking", "motherfucker", "shit", "bitch", "cunt",
@@ -57,6 +63,7 @@ _LOOKALIKES = str.maketrans({
 def prepare_shop_visit():
     """A new shop document permits another attempt; accepted identity survives reload."""
     session["auction_stage"] = "accepted" if session.get("auction_guest") else "idle"
+    session.pop("auction_count", None)
     if "auction_csrf" not in session:
         session["auction_csrf"] = secrets.token_urlsafe(32)
 
@@ -100,6 +107,8 @@ def validate_name(raw):
 
 def state_reply(stage, speech, **extra):
     session["auction_stage"] = stage
+    if stage == "rejected":
+        session.pop("auction_count", None)
     return jsonify(stage=stage, speech=speech, **extra)
 
 
@@ -120,7 +129,9 @@ def entry():
     if action == "start":
         guest = session.get("auction_guest")
         if guest:
-            return state_reply("accepted", "Gruk remembers you. Come around back.", name=guest["name"])
+            return state_reply("accepted", "Gruk remembers you. Come around back.",
+                               name=guest["name"], starting_ears=guest.get("starting_ears"))
+        session.pop("auction_count", None)
         return state_reply("elf", "You not an elf, are you?")
     if action == "elf" and stage == "elf":
         if data.get("answer") == "yes":
@@ -130,24 +141,29 @@ def entry():
     if action == "count" and stage == "count":
         if data.get("answer") == "none":
             return state_reply("rejected", "None? Gruk thinks you in wrong shop.")
-        count_replies = {
-            "few": "Respectable. What's your name?",
-            "dozens": "Good work! What's your name?",
-            "hundreds": "Gruk impressed! What's your name?",
-            "lost-count": "Amazing! What's your name?",
-        }
+        if data.get("answer") == "few":
+            return state_reply("rejected", "Not worth Gruk time.")
         answer = data.get("answer")
-        if isinstance(answer, str) and answer in count_replies:
-            return state_reply("name", count_replies[answer])
+        if isinstance(answer, str) and answer in _COUNT_OPTIONS:
+            session["auction_count"] = answer
+            return state_reply("name", _COUNT_OPTIONS[answer][0])
     if action == "name" and stage == "name":
+        count = session.get("auction_count")
+        if count not in _COUNT_OPTIONS:
+            return jsonify(error="Reload the shop and answer Gruk's questions again."), 409
         name, error, prohibited = validate_name(data.get("name"))
         if prohibited:
             return state_reply("rejected", "Gruk will not have that name in his shop. Out.")
         if error:
             return jsonify(stage="name", speech="Gruk needs a proper name.", field_error=error), 422
-        guest = {"id": uuid4().hex, "name": name}
+        _, minimum, maximum = _COUNT_OPTIONS[count]
+        starting_ears = minimum + secrets.randbelow(maximum - minimum + 1)
+        guest = {"id": uuid4().hex, "name": name, "elf_count": count,
+                 "starting_ears": starting_ears}
         session["auction_guest"] = guest
-        return state_reply("accepted", "Hmm. You look a trustable sort. Come around back.", name=name)
+        session.pop("auction_count", None)
+        return state_reply("accepted", "Hmm. You look a trustable sort. Come around back.",
+                           name=name, starting_ears=starting_ears)
     return jsonify(error="That choice is no longer available. Talk to Gruk again."), 409
 
 

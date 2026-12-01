@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/auction-room.css') }}">
   <script defer src="{{ url_for('static', filename='js/auction-room.js') }}"></script>
   {% endif %}
-  {% if user_name %}<script defer src="{{ url_for('static', filename='js/tools.js') }}"></script>{% endif %}
+  <script defer src="{{ url_for('static', filename='js/tools.js') }}"></script>
   {% if shop %}
   <script defer src="{{ url_for('static', filename='js/gruk.js') }}"></script>
   <script defer src="{{ url_for('static', filename='js/auction-entry.js') }}"></script>
@@ -60,8 +60,7 @@
       <span>Gruk's Glorious Gear. Proudly counting ears since breakfast.</span>
     </footer>{% endif %}
   </div>
-  <div class="utility-controls" aria-label="Site controls">
-    {% if user_name %}
+  {% if not auction %}<div class="utility-controls" aria-label="Site controls">
     <details class="tools-menu" id="tools-menu">
       <summary class="utility-button">Tools</summary>
       <div class="tools-panel">
@@ -72,15 +71,11 @@
         </form>
         {% if is_admin %}
         {% if allow_database_reset %}<a class="tools-action" href="{{ url_for('loaddata.check_database') }}">Database setup / reset</a>{% endif %}
-        <a class="tools-action" href="{{ url_for('ship.ship_order', orderId=1) }}">Ship order 1…</a>
-        <a class="tools-action" href="{{ url_for('ship.ship_order', orderId=3) }}">Test shipment of order 3…</a>
         {% endif %}
       </div>
     </details>
-    {% endif %}
     {% if shop %}<button id="shop-sound-toggle" class="utility-button" type="button" data-sound-toggle aria-pressed="false" hidden>Mute sound</button>{% endif %}
-    {% if auction %}<button id="room-motion" class="utility-button" type="button" aria-pressed="false" hidden>Pause motion</button>{% endif %}
-  </div>
+  </div>{% endif %}
   {% if shop %}{% include 'auction-effects.html' %}{% endif %}
 </body>
 </html>

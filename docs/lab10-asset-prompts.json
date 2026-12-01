@@ -3,6 +3,16 @@
   "date": "2026-12-01",
   "assets": [
     {
+      "file": "static/images/auction/ui/bidding-iron-frame.png",
+      "reference": "assets/design/mockups/auction-bottom-bar/rusty-iron/02-full-iron-frame.png",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a23287-168c-7292-bb1d-5b386fa69dd7/exec-dd362efe-13ec-4207-86bd-c38af1ac857d.png",
+      "size_px": [2132, 240],
+      "transparent_background": true,
+      "prompt": "Use case: background-extraction. Extract ONLY the full rectangular hammered iron frame from the supplied auction bottom-bar mockup as a reusable transparent UI border asset. Straight-on front orthographic view. Preserve the dark hammered iron rails with subtly rusty copper edges and four round copper rivets on broader corner plates, one per corner. Two slim straight horizontal rails, two slightly wider vertical end plates, complete closed rectangular frame. Very wide landscape shape roughly 9:1, tightly fitted canvas with only minimal transparent outer padding. INSIDE the frame must be entirely transparent: remove ALL text, numbers, buttons, wood panel, room, black letterboxing and background. Outside frame also transparent. No lettering, no UI, no wooden surface, no shadows across the transparent hole. Continuous straight rails suitable for nine-slice CSS border-image scaling. Match original subtle warm lighting, uneven hammered texture and copper bolt style. Keep four corner plates equal size, equal rail thickness top/bottom. Output only the clean complete iron border on genuine alpha.",
+      "preparation": "Built-in image_gen extraction; trimmed transparent outer padding to source rectangle x=20, y=242, width=2132, height=240 without resampling. Original generated asset retained. CSS slices at 85 source pixels with 42px rendered corners.",
+      "validation": "Alpha confirmed in the open center. Visually checked live bar with separate HTML text and controls; fixed-size copper rivets and full dark iron rails match the approved mockup. Decorative layer ignores pointer events."
+    },
+    {
       "file": "static/images/auction/fire/brazier-flame-sheet-right.png",
       "reference": "static/images/auction/fire/brazier-flame-sheet.png",
       "source": "C:\\Users\\Keenan\\.codex\\generated_images\\01a23287-168c-7292-bb1d-5b386fa69dd7\\exec-78e50430-fc16-40f6-90c1-be5945428862.png",

@@ -100,8 +100,13 @@ Never restore a public administrator password or put secrets in source/tests.
 Read role, active status and account version from SQL for protected requests.
 Require administrator access for sales, shipping and database tools; regular
 customers see only their own orders. Both order history and the account's recent
-orders are bounded to 25 entries. Personal Gruk reset requires login and affects
-only that browser's dialogue. Login/logout and mutations require CSRF tokens.
+orders are bounded to 25 entries. Tools is available to every visitor on store
+pages and is currently omitted from the auction room; personal
+Gruk reset requires a CSRF-protected POST and affects only that browser's dialogue
+and auction identity. Database tools remain administrator-only and disabled in
+production. Add future auction administration to the admin Tools menu as those
+features are implemented, with server-side administrator checks on every action.
+Login/logout and mutations require CSRF tokens.
 Login/logout rotate tokens while preserving the cart and auction visit. Ordinary
 logout does not revoke another browser; a copied cookie remains usable until
 expiry or explicit account revocation.
@@ -139,9 +144,12 @@ labelled drafts; seed data is authoritative for initial products and prices.
 Idle quotes and product pitches must yield to explicit dialogue and transaction
 feedback. Support keyboard controls, visible focus, reduced motion and hidden-tab
 pausing. Audio failure must not block navigation. The auction scene fits the
-space below the shared header without cropping and uses percentage-positioned
-layers. Inner page frames sit directly beneath the header, with the hanging sign
-painted above their top rail.
+space below the shared header and above the bidding bar by scaling proportionally
+to fill the frame, with excess foreground cropped. Its layers share percentage
+coordinates. Inner page frames sit directly beneath the header, with the hanging sign
+painted above their top rail. The bidding bar's decorative iron border uses a
+transparent nine-slice image so the riveted corners retain their proportions;
+text and controls remain HTML.
 
 Serve only runtime files from `static/`. Keep design sources and audio masters
 outside it. Record image prompts and source relationships in the lab asset logs;

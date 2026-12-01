@@ -39,15 +39,15 @@ reports and use shipping tools.
    and both file-based and database-stored images.
 2. **Buy:** add gear, log in as Grog and check out. Orders use the account's saved
    address; changed prices require confirmation. Review **Orders** and **Account**.
-3. **Administer:** log in as Gruk to view sales and open **Tools** for shipping.
-   With fresh sample data, order **1** ships successfully and order **3** demonstrates
+3. **Administer:** log in as Gruk to view sales. Open `/ship?orderId=1` for shipment
+   confirmation. With fresh sample data, order **1** ships successfully and order **3** demonstrates
    insufficient stock with rollback. An order can be shipped only once.
 4. **Enter the auction:** click the speech bubble beside search, then choose
-   **Show me the good stuff. → No → any count except None**. Enter a display name
+   **Show me the good stuff. → No → Dozens, Hundreds or Lost count**. Enter a display name
    to descend into the cellar. This guest identity does not require a customer login.
 
 JavaScript is required for the dialogue. **Mute**, transition skip and reduced
-motion are supported. Rejection closes the shop until reload; signed-in visitors
+motion are supported. Rejection closes the shop until reload; all visitors
 can use **Tools → Reset Gruk dialogue** to repeat entry without changing store data.
 For deliberate database resets or password changes, see
 [local maintenance](docs/architecture.md#local-database-maintenance).

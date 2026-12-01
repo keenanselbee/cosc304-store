@@ -20,3 +20,27 @@
     </div>
     <p class="room-load-error" role="status" hidden>The room artwork could not load. Reload the page or return to the shop.</p>
   </section>
+  <section class="auction-hud" aria-label="Auction controls">
+    <div class="hud-item-group">
+      <small>On the block</small>
+      <strong>Awaiting auction</strong>
+      <span class="hud-current">Highest bid: —</span>
+    </div>
+    <div class="hud-action-group">
+      <div class="hud-timer"><small>Time left</small><strong>—</strong></div>
+      <div>
+        <button class="hud-bid" type="button" disabled aria-describedby="bid-status">Bid</button>
+        <span class="hud-hint" id="bid-status">Bidding is not open yet</span>
+      </div>
+      <div class="hud-balance">
+        <small>Your balance</small>
+        {% if auction_guest.starting_ears is defined %}
+        <strong class="hud-amount" aria-label="{{ auction_guest.starting_ears }} elf ears">{{ auction_guest.starting_ears }}<img src="{{ url_for('static', filename='images/elf-ear-bloody.png') }}" alt=""></strong>
+        {% else %}<strong aria-label="Balance not assigned">—</strong>{% endif %}
+      </div>
+    </div>
+    <div class="hud-secondary">
+      <button type="button" disabled>Winnings <span>0</span></button>
+      <button type="button" disabled>Bidders</button>
+    </div>
+  </section>

@@ -1,6 +1,7 @@
-"""Session-only auction entry checks. No database reads or writes are needed."""
+"""Auction entry, starting allocations and identity preservation on shop reload."""
 
 import unittest
+from unittest.mock import patch
 from flask import session
 from app import app
 from gruk.routes.auction import prepare_shop_visit, validate_name
@@ -20,7 +21,7 @@ class AuctionEntryTests(unittest.TestCase):
     def reach_name(self):
         self.assertEqual(self.choose('start').json['stage'], 'elf')
         self.assertEqual(self.choose('elf', answer='no').json['stage'], 'count')
-        self.assertEqual(self.choose('count', answer='few').json['stage'], 'name')
+        self.assertEqual(self.choose('count', answer='dozens').json['stage'], 'name')
 
     def test_requires_csrf_and_ordered_dialogue(self):
         self.assertEqual(self.client.post('/auction/entry', json={'action': 'start'}).status_code, 403)
@@ -55,12 +56,63 @@ class AuctionEntryTests(unittest.TestCase):
         self.assertEqual(self.choose('count', answer='none').json['stage'], 'rejected')
         self.assertEqual(self.choose('name', name='Keenan').status_code, 409)
 
-    def test_each_positive_count_reaches_name(self):
-        for answer in ('few', 'dozens', 'hundreds', 'lost-count'):
+    def test_few_closes_shop_without_granting_entry(self):
+        self.choose('start')
+        self.choose('elf', answer='no')
+        result = self.choose('count', answer='few')
+        self.assertEqual(result.json['stage'], 'rejected')
+        self.assertEqual(result.json['speech'], 'Not worth Gruk time.')
+        self.assertEqual(self.choose('name', name='Visitor').status_code, 409)
+        self.assertEqual(self.client.get('/auction').status_code, 302)
+        with self.client.session_transaction() as state:
+            self.assertNotIn('auction_guest', state)
+            self.assertNotIn('auction_count', state)
+
+    def test_accepted_counts_have_the_correct_replies(self):
+        for answer, speech in [('dozens', "Good work! What's your name?"),
+                               ('hundreds', "Amazing! What's your name?"),
+                               ('lost-count', "Gruk impressed! What's your name?")]:
             with self.subTest(answer=answer):
                 self.choose('start')
                 self.choose('elf', answer='no')
-                self.assertEqual(self.choose('count', answer=answer).json['stage'], 'name')
+                response = self.choose('count', answer=answer)
+                self.assertEqual(response.json['stage'], 'name')
+                self.assertEqual(response.json['speech'], speech)
+
+    def test_starting_ears_use_inclusive_ranges_and_survive_reloads(self):
+        for answer, minimum, maximum in [('dozens', 40, 60), ('hundreds', 200, 400),
+                                          ('lost-count', 400, 1000)]:
+            for offset, expected in [(0, minimum), (maximum - minimum, maximum)]:
+                with self.subTest(answer=answer, expected=expected):
+                    self.setUp()
+                    self.choose('start')
+                    self.choose('elf', answer='no')
+                    self.choose('count', answer=answer)
+                    with patch('gruk.routes.auction.secrets.randbelow', return_value=offset) as random:
+                        self.assertEqual(self.choose('name', name='A').status_code, 422)
+                        random.assert_not_called()
+                        result = self.choose('name', name='Visitor')
+                        self.assertEqual(result.json['starting_ears'], expected)
+                        random.assert_called_once_with(maximum - minimum + 1)
+                        self.assertEqual(self.choose('name', name='Replacement').status_code, 409)
+                        self.assertEqual(self.choose('start').json['starting_ears'], expected)
+                        self.client.get('/listprod')
+                        self.client.get('/auction')
+                        random.assert_called_once()
+                    with self.client.session_transaction() as state:
+                        self.assertEqual(state['auction_guest']['starting_ears'], expected)
+                        self.assertEqual(state['auction_guest']['elf_count'], answer)
+                        self.assertNotIn('auction_count', state)
+
+    def test_client_cannot_choose_starting_ears_or_skip_count(self):
+        self.reach_name()
+        result = self.choose('name', name='Visitor', starting_ears=999999, elf_count='lost-count')
+        self.assertGreaterEqual(result.json['starting_ears'], 40)
+        self.assertLessEqual(result.json['starting_ears'], 60)
+        self.setUp()
+        with self.client.session_transaction() as state:
+            state['auction_stage'] = 'name'
+        self.assertEqual(self.choose('name', name='Visitor').status_code, 409)
 
     def test_ordinary_name_errors_allow_correction(self):
         self.reach_name()

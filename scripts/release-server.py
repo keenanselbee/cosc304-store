@@ -84,7 +84,7 @@ def smoke(url, internal_host=None, room=True):
         raise RuntimeError('Shop did not expose the guest-entry form')
     request('/auction/entry', 403, {'action': 'start'})
     for choice in ({'action': 'start'}, {'action': 'elf', 'answer': 'no'},
-                   {'action': 'count', 'answer': 'few'}, {'action': 'name', 'name': 'Release Check'}):
+                   {'action': 'count', 'answer': 'dozens'}, {'action': 'name', 'name': 'Release Check'}):
         request('/auction/entry', payload=choice, token=token[1])
     room_html = request('/auction').decode()
     request('/login')
