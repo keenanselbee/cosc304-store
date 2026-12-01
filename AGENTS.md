@@ -1,36 +1,49 @@
-# Project Instructions
+# Project instructions
 
-## Current Project References
+## Project scope
 
-- Read [Architecture](docs/architecture.md) for current code, database, transaction, security and visual conventions. It carries forward the applicable Lab 7/8 rules.
-- Read [Auction Plan](docs/auction-plan.md) for implemented behavior and agreed future scope.
-- Use [Shop Content](docs/shop-content.md) for character copy and asset ideas; respect labelled drafts.
-- Historical lab plans are optional background, not required reading or current instructions. Follow current documentation and explicit user direction when older plans differ.
+Build a laptop-based COSC 304 demo with Flask, SQL Server and plain JavaScript/CSS.
+Keep changes understandable to both students. Preserve the shop while developing
+the approved guest-auction flow, using fictional money and data. Add dependencies
+or infrastructure only for a concrete need.
 
-## README Style and Scope
+## Relevant references
 
-- Keep the root README a concise guide to the project's current state: setup, demo credentials, available features, a short walkthrough, useful commands and links to supporting documentation.
-- Write in the present tense. Revise existing descriptions when behavior changes instead of appending a running history.
-- Do not put changelog entries, migration-by-migration narratives, commit hashes, retired commands, legacy recovery instructions or implementation chronology in the README. Keep relevant history and technical rationale in the design documents or Git history.
-- Keep archive indexes, completed milestone narratives and empty placeholder documents out of the main reading path. Link to history only when it explains a concrete current decision.
-- Preserve the information a TA needs to run and test the project without changing code. State current limitations briefly and link to design documents for future plans.
+- [README](README.md): setup, demo credentials, commands and features.
+- [Architecture](docs/architecture.md): read relevant sections for code, database, security and structural changes.
+- [Auction plan](docs/auction-plan.md): read for auction behavior, artwork layers and future scope.
+- [Shop content](docs/shop-content.md): consult for character copy and artwork; respect labelled drafts.
+- [Hosting](docs/hosting.md): consult for deployment and recovery. Historical lab plans are optional background; explicit user direction and current guidance take precedence.
 
-## Classroom Demo Security
+## Working conventions
 
-- Target a laptop-based class demonstration using fictional products, money and customer data. Protect against quick attempts to disrupt the demo or use administrator tools. Prefer small, understandable controls using the existing Flask/SQL Server stack; do not add account hierarchies, external identity services or new infrastructure without a concrete need.
-- The primary classroom flow is guest auction entry: visitors choose a name through Gruk without signing in or creating a customer account. Each browser has its own auction identity. Signing into a shared shopping account must not merge or replace those guest identities.
-- Keep two customer account types: private Gruk administrator and regular customer. Public `grog / ale` is optional, and the whole class must be able to sign in if desired. Browsers have separate carts, logout and action allowances, but share Grog's profile and orders.
-- Preserve server-side authorization and order ownership, parameterized SQL, escaped output, CSRF-protected mutations, Argon2id password storage and bounded inputs. Hiding buttons or validating only in JavaScript does not enforce permissions.
-- Keep actual administrator credentials, session keys and database secrets in ignored private configuration, excluded from Git and deployment images. Do not copy them into examples, documentation, test fixtures or logs. Keep accepted security tradeoffs explicit; Git exclusion does not make a guessable password strong or erase existing history.
-- Gruk uses the same private password locally and live. Read it from `GRUK_PASSWORD` in private environment files; fresh setup/reset must not restore a public administrator password. Apply credential changes explicitly without resetting business data, and keep the privately supplied marker credentials consistent.
-- Keep action limits browser-based with larger network ceilings that accommodate a classroom sharing one IP. Avoid global username lockouts and shared-Grog allowances that let one visitor block everyone. Preserve the cheap burst guard before database work; keep its memory bounded and document its per-worker limits. Cookie clearing must not bypass network ceilings.
-- Public hosting uses HTTPS, private app/database networks, restricted application SQL credentials and separate privileged setup. Browser database reset stays disabled publicly. Trust proxy headers only through the explicitly private tunnel path. Configuration consolidation must preserve these protections while sharing application/setup logic.
-- For security-related changes, run relevant authorization, CSRF, ownership and limiter tests. Entrance/limiter changes should verify at least 35 guest browsers on one IP without login, plus optional shared-account login preserving their separate auction identities and allowances. Retain checks for valid admin login after another browser's failed guesses. Use disposable records/databases for destructive and load checks. Verify the actual domain/tunnel before declaring public deployment tested; do not claim DDoS immunity.
-- Future live auctions must validate participant identity, eligibility, balances, timing and bids on the server, with SQL transactions and protection against duplicate/concurrent submissions. The current entrance tests do not validate a future bidding system. Follow the auction plan and user-approved scope before adding auction behavior.
+- Use short branches, verify, commit and merge locally. Exclude unrelated user changes. Public pushes and deployments require separate authorization; honor authorization already given.
+- Put code in `gruk/`, templates in `views/`, browser assets in `static/`, design sources in `assets/design/`, audio masters in `assets/audio/masters/`, and utilities in `scripts/`. Keep `app.py` small.
+- Refactors must preserve route contracts and data. Update imports, mock targets, paths and commands together; keep local/production Compose separate.
+- Keep `tmp/` disposable. Archive useful iterations, diagnostics and recovery material under `Z:\backup\grukdemo`. Verify copies before removing originals; preserve backups and exclude private archives from Git and deployment.
 
-## Image Asset Provenance
+## Data and security constraints
 
-- The `static/images/` entry in `docs/PROVENANCE.md` covers AI-generated artwork in that folder and its subfolders.
-- Keep the website image provenance entry as a general statement about the AI tool, purpose and validation. Do not list every asset or expand the entry whenever an image is added.
-- Record individual asset filenames, prompts and any asset-specific validation notes in `docs/lab8-asset-prompts.json` or equivalent lab file. Update the general provenance entry only when the source, tool or overall process changes.
-- Record any externally sourced or manually created images separately rather than including them under the AI-generated credit.
+- Preserve the working database. Use disposable databases for destructive setup, reset, migration and load checks.
+- Preserve parameterized SQL, escaped output, decimal arithmetic, saved order prices, transactional rollback, migration order and duplicate/concurrent shipment protection.
+- Enforce authorization, ownership, CSRF and input bounds on the server; retain Argon2id hashing.
+- Keep private Gruk administrator and regular customer as the two account types. Shared Grog browsers have separate carts, logout and allowances but share profile/orders. Login must preserve independent auction identities.
+- Keep secrets out of source, fixtures, logs and deployment images. Use private `GRUK_PASSWORD` consistently locally/live and in marker credentials; apply changes explicitly without resetting data. Never seed a public administrator password.
+- Preserve browser limits, larger classroom-network ceilings, the bounded guard before SQL and network limits despite cookie clearing. Avoid account-wide lockouts.
+- Preserve HTTPS, private networks, restricted application SQL credentials and privileged setup. Disable public reset; trust proxy headers only through the configured private tunnel.
+- Future bids/settlement require server-validated identity, eligibility, funds and timing, plus transactional duplicate/concurrency protection.
+
+## Verification
+
+- Documentation-only changes: check accuracy, links and whitespace; application tests are unnecessary.
+- Visuals: inspect the browser, assets, keyboard access and relevant motion/audio fallbacks. Cosmetic entrance edits do not require classroom-load testing.
+- Code: run relevant existing tests; structural refactors require the full suite. Packaging/startup changes also require built-image checks. Commands are in README.
+- Transactions/security: check relevant rollback, concurrency, authorization, CSRF and ownership behavior. Changes to server-side entrance identity, authentication isolation or request limits require the 35-browser shared-IP scenarios, preserving guest identities through shared login and admin access after another browser's failed guesses.
+- Report completed checks and limitations. Entrance tests do not validate future bidding. Verify the actual domain/tunnel before claiming deployment tested; distinguish endpoint checks from normal DNS/browser access. Do not claim DDoS immunity.
+
+## Documentation and assets
+
+- Keep README current and concise: setup, demo credentials, features, walkthrough and useful commands. Preserve what a TA needs without code edits.
+- Revise existing guidance instead of appending chronology. Keep archive indexes, retired commands and empty placeholders out of the main reading path. Link to history only for a concrete current decision; use Git for routine history.
+- Keep implementation details in architecture; avoid duplicating them here or creating pages for routine checks.
+- Keep the general `static/images/` artwork credit in `docs/PROVENANCE.md`. Put individual filenames, prompts, sources and validation in the relevant lab asset log, such as `docs/lab10-asset-prompts.json`. Change the general credit only when source/tool/process changes; credit external and manually created images separately.
