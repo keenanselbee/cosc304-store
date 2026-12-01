@@ -1,16 +1,4 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gruk’s Auction House</title>
-  <link rel="icon" href="{{ url_for('static', filename='images/elf-ear-bloody.png') }}">
-  <link rel="preload" as="image" href="{{ url_for('static', filename='images/auction/backgrounds/auction-room.png') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/auction-room.css') }}">
-  <script defer src="{{ url_for('static', filename='js/auction-room.js') }}"></script>
-</head>
-<body>
-  <main class="auction-room" id="auction-room" aria-labelledby="room-title">
+  <section class="auction-room" id="auction-room" aria-labelledby="room-title">
     <h1 class="sr-only" id="room-title">Gruk’s Auction House</h1>
     <p class="sr-only">Your auction name: {{ auction_guest.name }}. The room is open to explore. Live bidding is not available yet.</p>
     <div class="room-scene" aria-hidden="true">
@@ -19,23 +7,16 @@
       <div class="lantern-layer lantern-layer--{{ depth }}">
         {% for side in ['left', 'right'] %}
         <div class="room-lantern room-lantern--{{ depth }}-{{ side }}">
-          <img src="{{ url_for('static', filename='images/auction/lanterns/hanging-lantern-rusted-contrast.png') }}" width="1024" height="1536" alt="" draggable="false">
+          <img src="{{ url_for('static', filename='images/auction/lanterns/hanging-lantern-candlelit.png') }}" width="1024" height="1536" alt="" draggable="false">
         </div>
         {% endfor %}
       </div>
       {% endfor %}
       {% for side in ['left', 'right'] %}
       <div class="brazier-fire brazier-fire--{{ side }}">
-        <img class="flame flame--outer" src="{{ url_for('static', filename='images/auction/fire/brazier-flame.png') }}" width="1100" height="1429" alt="" draggable="false">
-        <img class="flame flame--inner" src="{{ url_for('static', filename='images/auction/fire/brazier-flame.png') }}" width="1100" height="1429" alt="" draggable="false">
+        <img class="flame" src="{{ url_for('static', filename='images/auction/fire/brazier-flame-sheet-right.png' if side == 'right' else 'images/auction/fire/brazier-flame-sheet.png') }}" width="1024" height="1536" alt="" draggable="false">
       </div>
       {% endfor %}
     </div>
     <p class="room-load-error" role="status" hidden>The room artwork could not load. Reload the page or return to the shop.</p>
-  </main>
-  <nav class="room-controls" aria-label="Room controls">
-    <a href="{{ url_for('listprod.list_products') }}">Return to shop</a>
-    <button type="button" id="room-motion" aria-pressed="false" hidden>Pause motion</button>
-  </nav>
-</body>
-</html>
+  </section>

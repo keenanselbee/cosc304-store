@@ -24,8 +24,8 @@ The [README](../README.md) covers running and demonstrating the app. The
 
 Routes use Flask blueprints and `url_for()` for links. Preserve existing URLs,
 endpoint names, form fields and responses when reorganizing code. Most store
-pages use shared HTML helpers and templates; the auction has its own full-screen
-template. There is no frontend build step or ORM.
+pages use shared HTML helpers and the `page.html` header/frame. The auction room
+is a scene fragment inside that same layout. There is no frontend build step or ORM.
 
 ## Database and transactions
 
@@ -139,7 +139,9 @@ labelled drafts; seed data is authoritative for initial products and prices.
 Idle quotes and product pitches must yield to explicit dialogue and transaction
 feedback. Support keyboard controls, visible focus, reduced motion and hidden-tab
 pausing. Audio failure must not block navigation. The auction scene fits the
-viewport without cropping and uses percentage-positioned layers.
+space below the shared header without cropping and uses percentage-positioned
+layers. Inner page frames sit directly beneath the header, with the hanging sign
+painted above their top rail.
 
 Serve only runtime files from `static/`. Keep design sources and audio masters
 outside it. Record image prompts and source relationships in the lab asset logs;
@@ -149,8 +151,9 @@ README. Original assignment handouts can be retained when actually supplied.
 
 ## Development and deployment
 
-Use short branches, verify each milestone and merge locally. Public pushes and
-deployment require separate authorization. The local and production Compose files
+Keep related work on feature branches, verify it, and leave changes uncommitted
+until the user requests a checkpoint or commit. Public pushes and deployment
+require separate authorization. The local and production Compose files
 remain separate: local setup runs before Flask; production uses privileged explicit
 setup followed by restricted application readiness checks and Gunicorn.
 

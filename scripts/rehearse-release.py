@@ -62,7 +62,7 @@ def main():
                 # Real running-image failure: login health is OK, but a required room asset is missing.
                 release.run('docker', 'tag', manifest['image'], base_tag)
                 release.run('docker', 'build', '-t', bad_tag, '-', input=
-                            f'FROM {base_tag}\nRUN rm /app/static/images/auction/fire/brazier-flame.png\n')
+                            f'FROM {base_tag}\nRUN rm -r /app/static/images/auction/fire\n')
                 broken = server.candidate(args.bundle)
                 broken['image'] = release.run('docker', 'image', 'inspect', bad_tag, '--format', '{{.Id}}', capture=True)
                 release.write_json(server.releases / broken['id'] / 'release.json', broken)

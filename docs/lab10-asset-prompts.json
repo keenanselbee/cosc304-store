@@ -3,6 +3,67 @@
   "date": "2026-12-01",
   "assets": [
     {
+      "file": "static/images/auction/fire/brazier-flame-sheet-right.png",
+      "reference": "static/images/auction/fire/brazier-flame-sheet.png",
+      "source": "C:\\Users\\Keenan\\.codex\\generated_images\\01a23287-168c-7292-bb1d-5b386fa69dd7\\exec-78e50430-fc16-40f6-90c1-be5945428862.png",
+      "size_px": [
+        1024,
+        1536
+      ],
+      "transparent_background": true,
+      "animation": {
+        "frames": 16,
+        "grid": [
+          4,
+          4
+        ],
+        "cell_px": [
+          256,
+          384
+        ],
+        "fps": 12
+      },
+      "prompt": "Create a NEW transparent flame animation sprite atlas for the RIGHT brazier of a fantasy auction room. Supplied atlas is STYLE AND REGISTRATION REFERENCE only. Make a genuinely distinct flame animation, not a copy, mirror or phase shift: broad low hot bed with TWO interweaving tongues, a main curl to the right and smaller tongue peeling left, hot streaks rising organically. Match reference gold/yellow core, orange edges, painterly rendering and brightness. Mandatory layout: 1024x1536 transparent PNG, exact 4 columns x4 rows, each cell256x384, no gutters. 16 consecutive temporal frames in reading order, seamless loop at12fps, last transitions into first. Every frame centered x128, wide steady fire bed at y340-356, bottom y356, footprint x25-231. BASE location identical in all16frames. Tips develop within y35-95; never cross cell edges. Shape changes only above the steady base; no bouncing, scaling or whole-object shifting. Smooth small changes between consecutive frames of one evolving flame. Real transparent background, no opaque haze, no checkerboard. No bowl, coals, hardware, smoke, labels, grid lines or detached particles. Each flame fits fully inside its cell with transparent margins. Reference has one dominant S-curve; new right-hand flame must have recognizably different forked twisting tips with matched base width and height.",
+      "validation": "Distinct right-brazier sequence generated with the built-in image tool. Browser canvas confirmed transparent corner and alpha >= 180 base bottoms at y349-350 across all 16 frames. Sampled animation poses visually checked against both rims. CSS lowers each fire bed to slightly overlap its bowl rim, using a small separate right-side offset to compensate for the new sheet's transparent padding."
+    },
+    {
+      "file": "static/images/auction/fire/brazier-flame-sheet.png",
+      "reference": "static/images/auction/fire/brazier-flame.png",
+      "source": "C:\\Users\\Keenan\\.codex\\generated_images\\01a23287-168c-7292-bb1d-5b386fa69dd7\\exec-fa2f822b-a00f-44dd-ade6-a8af1c7e5e07.png",
+      "size_px": [
+        1024,
+        1536
+      ],
+      "transparent_background": true,
+      "animation": {
+        "frames": 16,
+        "grid": [
+          4,
+          4
+        ],
+        "cell_px": [
+          256,
+          384
+        ],
+        "fps": 12,
+        "base_y_px": 356
+      },
+      "prompt": "Create ONE transparent animation sprite atlas for the supplied fantasy brazier flame, matching its orange/gold painted fire style. This is a coherent temporal animation sequence, NOT a collection of alternative designs. Exactly 16 consecutive frames, arranged in a perfectly regular 4-column by 4-row grid in reading order (left to right, then next row). Canvas 1024x1536, each cell exactly 256x384. No gutters, labels, numbers, grid lines or background. Every cell has real transparent background. Each frame contains one complete small flame with a wide glowing fire bed and several narrow rising tongues. ABSOLUTELY FIXED registration: center x=128 in every cell; bottom contact center y=346 in every cell; the same base footprint from x=38 to x=218, at y=332 to y=346. Keep a minimum 20px transparent margin on all sides. Tallest tongue varies organically within y=50 to y=80, never clipping a cell. All sixteen frames have identical camera, scale, brightness range and fixed fire-bed position. Animate the FLAME SHAPE: hot yellow tongues form at the base, curl upward, narrow, split into orange wisps and dissipate; new tongues replace them. Successive poses are closely related, with believable upward flow. Keep a steady full flame silhouette in every frame, not shrinking to nothing. No whole-object bouncing, scaling, bobbing or sideways sliding. Vary individual tips and internal streaks, not the base. Frame 16 should flow naturally back into frame 1 for a seamless 1.33-second loop at 12 fps. Preserve the warm illustrated aesthetic of the reference, but the fire should be fluid rather than rubbery. No bowl or torch hardware, no smoke cloud, no detached particles outside the cell, no external halo, no solid black matte. The sheet must be immediately usable as a 4x4 CSS sprite sheet with aligned cells.",
+      "validation": "RGBA atlas with aligned 4x4 cells. At alpha >= 180, base bounds differ by only one source pixel across all 16 frames. The loop-boundary alpha difference is within the range of adjacent-frame differences. Left-brazier prototype sampled at six points in the loop and visually checked against the bowl before installing both. Runtime uses two clipped atlas images and CSS discrete transforms; no per-frame JavaScript."
+    },
+    {
+      "file": "static/images/auction/lanterns/hanging-lantern-candlelit.png",
+      "reference": "static/images/auction/lanterns/hanging-lantern-rusted-contrast.png",
+      "source": "C:\\Users\\Keenan\\.codex\\generated_images\\01a23287-168c-7292-bb1d-5b386fa69dd7\\exec-1cb22459-4e61-43f8-82f9-aa3d151cda10.png",
+      "size_px": [
+        1024,
+        1536
+      ],
+      "transparent_background": true,
+      "prompt": "Edit target: the supplied existing transparent hanging lantern game sprite. Make a precise LIGHTING-ONLY edit. Preserve its exact portrait 1024x1536 canvas, centered silhouette, object scale, long chain length, attachment, link count and alignment, roof shape, rivets, frame, glass, single candle and painterly worn rusty iron material. This sprite is already aligned to a game background, so do not redesign or move any parts. Lighting request: the candle inside the lower lantern is the dominant local light source. Darken the chain progressively upward: upper chain links and top mounting plate should be near-black charcoal iron with only very faint readable edges, not silver or polished highlights. Keep lower chain, hanging ring and upper roof subdued dark rusty iron. Add warmer and somewhat brighter amber reflections specifically to the INNER edges of the vertical frame bars and the lower horizontal frame next to the candle/flame, strongest adjacent to the flame and fading away naturally. Keep outward-facing iron dark, so the frame retains contrast; do not turn the whole lantern frame gold or orange. Preserve existing candle/flame exposure and glass glow, avoiding a blown-out white lantern. Remove broad glow surrounding the upper chain: the candle cannot illuminate the ceiling attachment. Genuine transparent background, including every hole between chain links, no black rectangle, no checkerboard painted into the image. Preserve transparency; only a subtle localized warm halo around the lower glass body is acceptable. No room, no beam, no floor, no text, no new objects. Output one full-height transparent PNG with the same geometry and framing.",
+      "validation": "RGBA 1024x1536; transparent corner confirmed. Dark upper chain transitions toward warm candle-side reflections. All four lanterns load in the local 1366x900 room; existing coordinates, chain clipping and animation rules are retained. Previous sprite preserved as a source reference."
+    },
+    {
       "file": "static/images/auction/lanterns/hanging-lantern-rusted-contrast.png",
       "reference": "static/images/auction/lanterns/hanging-lantern-rusted.png",
       "source": "C:\\Users\\Keenan\\.codex\\generated_images\\01a23287-168c-7292-bb1d-5b386fa69dd7\\exec-c65a1e25-563a-4cec-ba43-b139bf1d3d0c.png",

@@ -17,7 +17,7 @@ or infrastructure only for a concrete need.
 
 ## Working conventions
 
-- Use short branches, verify, commit and merge locally. Exclude unrelated user changes. Public pushes and deployments require separate authorization; honor authorization already given.
+- Keep related work on feature branches and verify relevant changes. Leave work uncommitted until the user requests a checkpoint or commit; do not automatically commit or merge every change. Exclude unrelated user changes. Public pushes and deployments require separate authorization; honor authorization already given.
 - Put code in `gruk/`, templates in `views/`, browser assets in `static/`, design sources in `assets/design/`, audio masters in `assets/audio/masters/`, and utilities in `scripts/`. Keep `app.py` small.
 - Refactors must preserve route contracts and data. Update imports, mock targets, paths and commands together; keep local/production Compose separate.
 - Keep `tmp/` disposable. Archive useful iterations, diagnostics and recovery material under `Z:\backup\grukdemo`. Verify copies before removing originals; preserve backups and exclude private archives from Git and deployment.

@@ -138,21 +138,31 @@ torch flames, Gruk, attendees and the displayed lot are absent for separate laye
 Entrance steps remain visible only within the center aisle; floor beneath the
 seating continues to the foreground without a raised threshold.
 
-`lanterns/hanging-lantern-rusted-contrast.png` is reused at two depths, with dark, lightly rusted metal,
+`lanterns/hanging-lantern-candlelit.png` is reused at two depths, with dark upper chains
+and warm reflections on the lightly rusted frame nearest the candle,
 a chain-top pivot and independent slow +/-1.4 degree swings. A stationary clipping
-layer hides the distant chain tops behind the upper beam at approximately y=106/941;
-the beam edge stays fixed during the swing. `fire/brazier-flame.png` supplies two layered
-flame images per bowl, animated with modest independent deformation and opacity
-changes. These are lightweight illustrative effects, not simulated combustion.
+layer hides the near chain tops behind the top beam at approximately y=45/941
+and the distant chain tops behind the next beam at y=106/941;
+the beam edge stays fixed during the swing. `fire/brazier-flame-sheet.png` and
+`fire/brazier-flame-sheet-right.png` give each bowl its own flame sequence, using
+4-by-4 atlases of 16 registered 256-by-384 frames. Each bowl clips one atlas
+image; CSS selects frames at 12 fps with a seven-frame phase offset between bowls.
+The illustrated tongues change shape while the fire bed slightly overlaps the rim
+to keep the flame seated on the bowl. There
+is no whole-flame scaling, layered fading, per-frame JavaScript or particle simulation.
+The previous single-frame flame remains the artwork reference.
 The baked room lighting stays fixed; no animated light is spread across the rows.
 
-`views/auction.html` is a dedicated full-viewport scene, with room-specific CSS/JS.
-The 1672:941 scene fits inside the viewport without cropping, and all overlays share
-its percentage coordinates. It retains the existing signed-session entry guard,
-requires no new database writes and exposes no bidding API. A small return link and
-pause button remain available. Pause preference persists locally, reduced motion
+`views/auction.html` is a scene fragment inside the shared `page.html` navigation,
+hanging sign and timber frame, with room-specific CSS/JS. The frame fills the
+space below the header. The 1672:941 scene fits inside it without cropping. On taller
+windows, the entire scene stretches vertically by up to 10% to reduce empty space;
+all overlays share that transform and its percentage coordinates. Larger gaps remain
+instead of adding further distortion. It retains the existing signed-session entry guard,
+requires no new database writes and exposes no bidding API. Shared navigation
+provides the return to Shop; the site controls include Pause motion. Pause preference persists locally, reduced motion
 disables animation/fading, and the visibility handler pauses hidden-tab effects.
-Assets decode before the short reveal, with a three-second fallback; missing optional
+Assets decode before the gradual 2.2-second reveal from black, with a three-second loading fallback; missing optional
 overlays are hidden and a failed background offers a recovery message. The scene
 also remains visible without JavaScript.
 

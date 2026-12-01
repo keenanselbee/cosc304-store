@@ -86,13 +86,20 @@ def smoke(url, internal_host=None, room=True):
     for choice in ({'action': 'start'}, {'action': 'elf', 'answer': 'no'},
                    {'action': 'count', 'answer': 'few'}, {'action': 'name', 'name': 'Release Check'}):
         request('/auction/entry', payload=choice, token=token[1])
-    request('/auction')
+    room_html = request('/auction').decode()
     request('/login')
     assets = ('images/auction/backgrounds/auction-room.png',
-                  'images/auction/lanterns/hanging-lantern-rusted-contrast.png',
-                  'images/auction/fire/brazier-flame.png', 'css/auction-room.css', 'js/auction-room.js')
+                  'css/auction-room.css', 'js/auction-room.js')
     for asset in assets if room else ():
         request('/static/' + asset)
+    if room:
+        # Follow the selected artwork, including when checking an older release.
+        for kind in ('lanterns', 'fire'):
+            paths = set(re.findall(rf'src="(/static/images/auction/{kind}/[^\"]+)"', room_html))
+            if not paths:
+                raise RuntimeError(f'Room did not include its {kind} artwork')
+            for path in paths:
+                request(path)
 
 
 def wait_for_public(url, timeout=60):

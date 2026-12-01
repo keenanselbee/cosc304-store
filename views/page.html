@@ -9,13 +9,18 @@
   <title>{{ title }} · Gruk's Glorious Gear</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/shop.css') }}">
   <link rel="icon" href="{{ url_for('static', filename='images/elf-ear-bloody.png') }}">
+  {% if auction %}
+  <link rel="preload" as="image" href="{{ url_for('static', filename='images/auction/backgrounds/auction-room.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auction-room.css') }}">
+  <script defer src="{{ url_for('static', filename='js/auction-room.js') }}"></script>
+  {% endif %}
   {% if user_name %}<script defer src="{{ url_for('static', filename='js/tools.js') }}"></script>{% endif %}
   {% if shop %}
   <script defer src="{{ url_for('static', filename='js/gruk.js') }}"></script>
   <script defer src="{{ url_for('static', filename='js/auction-entry.js') }}"></script>
   {% endif %}
 </head>
-<body>
+<body{% if auction %} class="auction-view"{% endif %}>
   <a class="skip-link" href="#content">Skip to content</a>
   <div class="store-frame">
     <header class="site-header">
@@ -44,16 +49,16 @@
         {% if user_name %}<span class="signed-in">Signed in as {{ user_name }}</span>{% endif %}
       </div>
     </header>
-    {% if not shop %}<div class="inner-frame">{{ timber_rail('top-rail') }}{% endif %}
-    <main id="content" class="{{ 'shop-page' if shop else 'content-panel' }}">
-      {% if not shop %}<p class="shop-label"><a href="{{ url_for('index') }}" aria-label="Back to Gruk's Glorious Gear shop"><svg class="back-arrow" viewBox="0 0 36 30" width="36" height="30" aria-hidden="true" focusable="false"><path d="M2 15 15 3v7h19v10H15v7Z"/></svg>Gruk's Glorious Gear</a></p>{% endif %}
+    {% if not shop %}<div class="inner-frame{{ ' inner-frame--auction' if auction else '' }}">{{ timber_rail('top-rail') }}{% endif %}
+    <main id="content" class="{{ 'shop-page' if shop else 'auction-panel' if auction else 'content-panel' }}">
+      {% if not shop and not auction %}<p class="shop-label"><a href="{{ url_for('index') }}" aria-label="Back to Gruk's Glorious Gear shop"><svg class="back-arrow" viewBox="0 0 36 30" width="36" height="30" aria-hidden="true" focusable="false"><path d="M2 15 15 3v7h19v10H15v7Z"/></svg>Gruk's Glorious Gear</a></p>{% endif %}
       {{ body|safe }}
       {% if shop %}{{ timber_rail('bottom-rail') }}{% endif %}
     </main>
     {% if not shop %}{{ timber_rail('bottom-rail') }}</div>{% endif %}
-    <footer>
+    {% if not auction %}<footer>
       <span>Gruk's Glorious Gear. Proudly counting ears since breakfast.</span>
-    </footer>
+    </footer>{% endif %}
   </div>
   <div class="utility-controls" aria-label="Site controls">
     {% if user_name %}
@@ -74,6 +79,7 @@
     </details>
     {% endif %}
     {% if shop %}<button id="shop-sound-toggle" class="utility-button" type="button" data-sound-toggle aria-pressed="false" hidden>Mute sound</button>{% endif %}
+    {% if auction %}<button id="room-motion" class="utility-button" type="button" aria-pressed="false" hidden>Pause motion</button>{% endif %}
   </div>
   {% if shop %}{% include 'auction-effects.html' %}{% endif %}
 </body>

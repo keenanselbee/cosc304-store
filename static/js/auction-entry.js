@@ -223,7 +223,7 @@
       const at = audioContext.currentTime + .1 + i * .5;
       const volume = audioContext.createGain();
       volume.gain.setValueAtTime(.0001, at);
-      volume.gain.exponentialRampToValueAtTime(.56 - i * .03, at + .009);
+      volume.gain.exponentialRampToValueAtTime((.56 - i * .03) * 1.5, at + .009);
       volume.gain.exponentialRampToValueAtTime(.0001, at + .36);
       volume.connect(masterGain);
       const thud = audioContext.createOscillator();

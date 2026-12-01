@@ -18,9 +18,9 @@ def format_currency(value):
             '<img class="ear-icon" src="/static/images/elf-ear-bloody.png" alt=""></span>')
 
 
-def html_page(title, body, *, shop=False):
+def html_page(title, body, *, shop=False, auction=False):
     user = current_user()
-    return render_template("page.html", title=title, body=body, shop=shop,
+    return render_template("page.html", title=title, body=body, shop=shop, auction=auction,
                            endpoint=request.endpoint or "", user_name=user['username'] if user else None,
                            is_admin=bool(user and user['is_admin']))
 

@@ -1,56 +1,62 @@
-:root { color-scheme: dark; font-family: Georgia, 'Times New Roman', serif; }
-* { box-sizing: border-box; }
-html, body { margin: 0; width: 100%; height: 100%; background: #080503; }
-body { overflow: hidden; }
-.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.auction-room { width: 100%; height: 100vh; height: 100dvh; display: grid; place-items: center; }
-/* One coordinate system for the background and every overlay; never cover/crop. */
-.room-scene { position: relative; width: min(100vw, calc(100vh * 1672 / 941)); width: min(100vw, calc(100dvh * 1672 / 941)); aspect-ratio: 1672 / 941; overflow: hidden; isolation: isolate; }
+.auction-view .store-frame { height: 100vh; height: 100dvh; min-height: 480px; display: flex; flex-direction: column; }
+.auction-view .site-header { flex-shrink: 0; }
+.inner-frame--auction { flex: 1; min-height: 0; display: flex; }
+.auction-panel { flex: 1; min-width: 0; margin: 0 -30px; padding: 32px; background: #080503; position: relative; }
+.auction-panel::before, .auction-panel::after { content: ''; position: absolute; top: 0; bottom: 0; width: 32px; pointer-events: none; background: url('/static/images/timber-post.png') center/184% 100% no-repeat; }
+.auction-panel::before { left: 0; }
+.auction-panel::after { right: 0; }
+.auction-room { position: relative; width: 100%; height: 100%; container-type: size; display: grid; place-items: center; }
+/* Stretch the complete coordinate system, keeping artwork and overlays aligned. */
+.room-scene { position: relative; width: min(100cqw, calc(100cqh * 1672 / 941)); aspect-ratio: 1672 / 941; transform: scaleY(var(--room-stretch, 1)); overflow: hidden; isolation: isolate; }
 .room-background { display: block; width: 100%; height: 100%; }
 .lantern-layer { position: absolute; inset: 0; pointer-events: none; }
-/* Hide the attachment and last exposed metal at the upper beam's lower edge
-   (y=106/941). Clip the fixed parent so swinging chains stay behind that edge. */
+/* Clip fixed parents at each depth's beam edge so swinging chains emerge below
+   the wood: near y=45/941, far y=106/941. */
+.lantern-layer--near { clip-path: inset(4.8% 0 0); }
 .lantern-layer--far { clip-path: inset(11.25% 0 0); }
 .room-lantern, .brazier-fire { position: absolute; pointer-events: none; }
-.room-lantern { width: 8.25%; top: -.6%; transform-origin: 50% 3%; animation: lantern-sway 6.8s ease-in-out infinite alternate; }
+.room-lantern { width: 7.4%; top: 1.25%; transform-origin: 50% 3%; animation: lantern-sway 6.2s ease-in-out infinite alternate; }
 .room-lantern img { display: block; width: 100%; height: auto; }
 /* Positions follow the source-light study; the background already has the spill. */
-.room-lantern--near-left { left: 10.35%; animation-delay: -2.2s; }
-.room-lantern--near-right { left: 82.05%; animation-duration: 7.6s; animation-delay: -6.5s; }
-.room-lantern--far-left { width: 4.7%; left: 26.65%; top: 10.1%; animation-duration: 5.7s; animation-delay: -4.1s; }
-.room-lantern--far-right { width: 4.7%; left: 68.4%; top: 10.1%; animation-duration: 6.3s; animation-delay: -1.3s; }
-.brazier-fire { width: 2.65%; aspect-ratio: 1100 / 1429; top: 20.65%; }
+/* Keep the nearer candle centers on the baked light pools as their size changes. */
+.room-lantern--near-left { left: 10.775%; animation-delay: -2.2s; }
+.room-lantern--near-right { left: 82.475%; animation-duration: 6.9s; animation-delay: -6.5s; }
+.room-lantern--far-left { width: 4.7%; left: 26.65%; top: 10.1%; animation-duration: 5.2s; animation-delay: -4.1s; }
+.room-lantern--far-right { width: 4.7%; left: 68.4%; top: 10.1%; animation-duration: 5.7s; animation-delay: -1.3s; }
+.brazier-fire { width: 2.65%; aspect-ratio: 2 / 3; top: 20.2%; overflow: hidden; contain: layout paint; }
 .brazier-fire--left { left: 36.9%; }
-.brazier-fire--right { left: 60.65%; }
-.flame { position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: 50% 90%; }
-.flame--outer { opacity: .88; animation: fire-outer 1.9s ease-in-out infinite; }
-.flame--inner { opacity: .3; animation: fire-inner 1.3s ease-in-out infinite; }
-.brazier-fire--right .flame--outer { animation-duration: 2.3s; animation-delay: -1.1s; }
-.brazier-fire--right .flame--inner { animation-duration: 1.65s; animation-delay: -.7s; }
+.brazier-fire--right { left: 60.65%; top: 20.28%; }
+/* Separate 4x4 atlases: 16 registered 256x384 frames at 12 fps. Move between
+   cells in discrete steps; never scale/fade the flame or expose adjacent cells.
+   The fire beds overlap the bowl rims slightly to avoid a floating-flame gap. */
+.flame { position: absolute; left: 0; top: 0; display: block; width: 400%; height: 400%; max-width: none; animation: fire-sprite 1.333333s steps(1, end) infinite; }
+.brazier-fire--right .flame { animation-delay: -.583333s; }
 @keyframes lantern-sway { from { transform: rotate(-1.4deg); } to { transform: rotate(1.4deg); } }
-@keyframes fire-outer {
-  0%, 100% { transform: scale(.96, 1) skewX(-2deg); opacity: .86; }
-  23% { transform: scale(1.03, .92) skewX(3deg); opacity: .94; }
-  51% { transform: scale(.94, 1.06) skewX(-3deg); opacity: .87; }
-  76% { transform: scale(1.02, .97) skewX(2deg); opacity: .92; }
+@keyframes fire-sprite {
+  0%, 100% { transform: translate(0%, 0%); }
+  6.25% { transform: translate(-25%, 0%); }
+  12.5% { transform: translate(-50%, 0%); }
+  18.75% { transform: translate(-75%, 0%); }
+  25% { transform: translate(0%, -25%); }
+  31.25% { transform: translate(-25%, -25%); }
+  37.5% { transform: translate(-50%, -25%); }
+  43.75% { transform: translate(-75%, -25%); }
+  50% { transform: translate(0%, -50%); }
+  56.25% { transform: translate(-25%, -50%); }
+  62.5% { transform: translate(-50%, -50%); }
+  68.75% { transform: translate(-75%, -50%); }
+  75% { transform: translate(0%, -75%); }
+  81.25% { transform: translate(-25%, -75%); }
+  87.5% { transform: translate(-50%, -75%); }
+  93.75% { transform: translate(-75%, -75%); }
 }
-@keyframes fire-inner {
-  0%, 100% { transform: scale(-.67, .75) skewX(3deg); opacity: .25; }
-  37% { transform: scale(-.79, .9) skewX(-4deg); opacity: .4; }
-  72% { transform: scale(-.64, .81) skewX(2deg); opacity: .3; }
-}
-.room-controls { position: fixed; bottom: 12px; left: 16px; display: flex; gap: 8px; z-index: 2; }
-.room-controls a, .room-controls button { color: #d1bb95; background: #160e08e6; border: 1px solid #584126; border-radius: 3px; padding: 7px 11px; font: inherit; font-size: 13px; text-decoration: none; cursor: pointer; }
-.room-controls a:hover, .room-controls button:hover { color: #f5dcac; border-color: #a57a40; }
-:focus-visible { outline: 2px solid #e5b866; outline-offset: 3px; }
-[hidden] { display: none !important; }
 .room-load-error { position: absolute; top: 40%; max-width: 30rem; padding: 20px; color: #ead8ba; background: #160e08; text-align: center; }
 .is-paused .room-lantern, .is-paused .flame { animation-play-state: paused; }
-/* The room works without JS; JS adds an asset-ready fade and motion control. */
+/* Without JS the room keeps its original proportions; CSS animation still works. */
 .is-loading .room-scene { opacity: 0; }
-.is-ready .room-scene { transition: opacity 700ms ease-out; opacity: 1; }
+.is-ready .room-scene { animation: room-reveal 2200ms ease-in-out both; }
+@keyframes room-reveal { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .room-lantern, .flame { animation: none; }
-  .flame--inner { transform: scale(-.7, .8); }
-  .is-ready .room-scene { transition: none; }
+  .is-ready .room-scene { animation: none; }
 }

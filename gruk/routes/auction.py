@@ -7,6 +7,7 @@ from uuid import uuid4
 
 from flask import Blueprint, jsonify, redirect, render_template, request, session, url_for
 from gruk.security.limits import require_limit
+from gruk.presentation import html_page
 
 bp = Blueprint("auction", __name__)
 
@@ -154,7 +155,7 @@ def entry():
 def auction_page():
     if not session.get("auction_guest"):
         return redirect(url_for("listprod.list_products", gruk="auction", _anchor="gruk-quote"))
-    return render_template("auction.html")
+    return html_page("Gruk's Auction House", render_template("auction.html"), auction=True)
 
 
 @bp.after_request

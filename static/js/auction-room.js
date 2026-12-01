@@ -4,6 +4,14 @@
   if (!room) return;
   const motion = document.querySelector('#room-motion');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  // Fill small vertical gaps with at most 10% extra height. Transform the whole
+  // scene so sprite sizes, bowl contact and beam clipping follow the background.
+  new ResizeObserver(([entry]) => {
+    const {width, height} = entry.contentRect;
+    if (!width || !height) return;
+    const naturalHeight = Math.min(width * 941 / 1672, height);
+    room.style.setProperty('--room-stretch', Math.min(1.1, height / naturalHeight));
+  }).observe(room);
   let paused = false;
   try { paused = localStorage.getItem('gruk-room-paused') === 'true'; } catch (_) { /* Optional preference. */ }
 
