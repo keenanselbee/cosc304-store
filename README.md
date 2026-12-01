@@ -26,12 +26,20 @@ If startup fails, check `docker compose logs app`.
 
 | Account | Username | Password |
 | --- | --- | --- |
-| Gruk administrator | `gruk` | `***********` |
+| Gruk administrator | `gruk` | See private credentials file |
 | Grog regular customer | `grog` | `ale` |
 
-These credentials apply to a fresh local setup or database reset. There are two
+See `login_credentials.md`, included separately with the submission, for Gruk's
+local and live website credentials. Keep that file out of Git and the deployed website.
+
+Grog's credentials work locally and on the live demo. Local and live Gruk passwords
+can differ; use the entry for the website you are testing. There are two
 account types: administrator and regular user. Regular users can access their own
 orders; Gruk can also access sales reports, shipping and local database tools.
+
+**Public hosting:** the deployment target is `https://gruk.bid`, running on a
+DigitalOcean server through Cloudflare Tunnel. Public deployment is not yet verified.
+See the [hosting guide](docs/hosting.md) for server setup and recovery.
 
 **Feature walkthrough**
 

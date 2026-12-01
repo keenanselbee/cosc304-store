@@ -8,3 +8,4 @@ tmp/
 assets/audio/masters/
 .env*
 *.bak
+login_credentials.md

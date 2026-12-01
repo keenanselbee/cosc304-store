@@ -10,7 +10,7 @@ This document records the agreed design as of 2026-12-01 and separates implement
 
 Continue from the working entrance. Use short branches from `main`, verify each milestone, then merge locally. No public push or deployment is authorized by this plan.
 
-**Security review gate:** Keenan requested a review before merging `security/demo-hardening`. Keep that branch unmerged until he approves the concrete security changes. Keenan authorized finishing the minimal security/hosting preparation and consolidating two commits; merging and public deployment still require his review. The earlier authorization to merge completed milestones does not bypass this review.
+**Security review:** Keenan approved the reviewed security branch for local merge on 2026-12-01, together with DigitalOcean documentation and a separate duplicate-shipping fix. Preserve the two security/hosting commits. The Workers/D1 migration is not proceeding. Server provisioning and actual public deployment remain pending; no public push is authorized.
 
 | Branch | Outcome | Completion evidence |
 | --- | --- | --- |
@@ -38,13 +38,13 @@ The grocery seed script and its six unused images were removed with the database
 
 Verified on 2026-12-01: all 51 tests passed, including nine disposable-database checks for setup/reset, seed images and totals, migration preservation, failure rollback, concurrency and invalid targets. An isolated container using the default command created and served a fresh store with functional URL/binary images and Gruk login. Rebuilding the normal services preserved the recorded contents of all 11 existing store tables. Security hardening remains the next milestone.
 
-## Public-demo security (ready for review)
+## Public-demo security
 
 **Scope clarification:** keep this proportionate to a classroom demo. There are exactly two account types: the **Gruk administrator** and **regular users**, represented by the existing `isAdmin` flag. Do not introduce a role hierarchy, permission-management interface, external identity service, MFA or a password-recovery system for this milestone. Multiple regular-user accounts may exist; the two types do not require classmates to share one account or order history.
 
 Local demo logins are **gruk / axe** (administrator) and **grog / ale** (regular customer). Grog Stonefist uses the second sample customer record and its existing order relationships. Store the passwords as Argon2id hashes. Production keeps **grog / ale** public as a regular customer and provisions Gruk with a private password supplied privately to markers. Shared Grog sessions have separate browser carts, logout and action limits, but share the profile and order history. Larger network ceilings still apply to everyone on the same IP. Auction guest names remain independent of customer login; no third account type is needed.
 
-**Review notes:** accepted auction names currently create only a UUID/display name in the signed browser session, not a customer account or SQL participant. Guest entrance grants no store-login or administrator permission. Password hashing applies to actual customer accounts. Keenan requested Argon2 on 2026-12-01: `passwords.py` uses argon2-cffi's Argon2id RFC 9106 low-memory profile (64 MiB, three passes, four lanes, random 16-byte salt and 32-byte hash). Fresh setup/reset writes Argon2id hashes. Existing scrypt credentials are verified and replaced with Argon2id only after a successful active-account login; plaintext cannot be recovered from existing hashes for a bulk conversion. Failed logins and disabled accounts do not upgrade credentials. Changed Argon2 parameters also trigger rehashing after successful login. This follows the library's [password hashing guidance](https://argon2-cffi.readthedocs.io/en/stable/howto.html). The security review gate remains in force.
+**Review notes:** accepted auction names currently create only a UUID/display name in the signed browser session, not a customer account or SQL participant. Guest entrance grants no store-login or administrator permission. Password hashing applies to actual customer accounts. Keenan requested Argon2 on 2026-12-01: `passwords.py` uses argon2-cffi's Argon2id RFC 9106 low-memory profile (64 MiB, three passes, four lanes, random 16-byte salt and 32-byte hash). Fresh setup/reset writes Argon2id hashes. Existing scrypt credentials are verified and replaced with Argon2id only after a successful active-account login; plaintext cannot be recovered from existing hashes for a bulk conversion. Failed logins and disabled accounts do not upgrade credentials. Changed Argon2 parameters also trigger rehashing after successful login. This follows the library's [password hashing guidance](https://argon2-cffi.readthedocs.io/en/stable/howto.html). The security implementation was reviewed before the local merge approval.
 
 Keep password hashing through argon2-cffi's standard helpers; it does not add steps to the login experience. The public Gruk account needs a private password; the documented local demo password must not grant public administrator access. Prioritize server-side administrator checks, users accessing only their own orders, CSRF protection, input limits, basic abuse limits and safe hosting settings. Auction-specific moderation controls, bid limits and participant management belong to the deferred live-auction implementation.
 
@@ -169,7 +169,7 @@ Shutter closure uses Keenan's combined Pixabay sound effect, credited separately
 
 - Add Gruk's voice after the conversation and multiplayer flow work. Use dialogue state and committed auction events to trigger speech and character reactions. Provide captions and mute controls; cache reusable generated lines if that approach is selected.
 - Proposed domain: **gruk.bid**, with **gruk.bid/auction** for the room. Domain registration was discussed but has not been verified as completed.
-- Run Flask and SQL Server with the standalone production Docker configuration behind Cloudflare Tunnel. This can run on the demonstration computer or a cloud VM; a VM keeps the site available while the laptop is off. No paid Workers subscription is needed for this architecture.
+- Run Flask and SQL Server on a DigitalOcean Basic Droplet using the standalone production Docker configuration behind Cloudflare Tunnel. Start with Ubuntu 24.04 LTS on Intel/AMD x86-64, 4 GB RAM and 2 CPUs; verify memory and classroom load on the actual server. No paid Workers subscription or separate managed database is needed. Keep the existing local Docker setup; defer configuration consolidation unless deployment demonstrates a concrete need.
 - The previously agreed starting budget is approximately US$24/month for the VM, plus domain costs and applicable taxes. Confirm pricing and capacity when provisioning. Keep the site available through marking.
 - Before public deployment, protect admin/reset/shipping actions, configure secrets outside source code, use a production application server, and keep database access private to the application and authorized administration.
 
@@ -179,7 +179,7 @@ Shutter closure uses Keenan's combined Pixabay sound effect, credited separately
 2. Complete the cleanup, default database setup and security milestones above; then design the rectangular room with stable named positions and add SQL participant persistence, duplicate-name checks and moderation controls.
 3. Implement transactional bidding, balances, reservations, settlement and admin controls.
 4. Verify invalid names, unauthorized entry, simultaneous and late bids, duplicate requests, rollback, reload/reconnect behavior and classroom-sized traffic.
-5. Add voice and final visual polish, then deploy and verify public access.
+5. Deploy and verify the existing shop before implementing live auctions, including actual-domain guest/login checks and backup/recovery. Add voice and final visual polish after the auction works.
 6. Complete the feature marking checklist, one-page executive summary, screenshot walkthrough, setup instructions, sample data, demo credentials, source/AI documentation and submission ZIP. Include both students' email addresses for badge eligibility.
 
 The other suggested store enhancements are optional and are not all part of this agreed scope. Confirm auction/custom-feature credit with the TA rather than assuming the same work earns several categories.

@@ -1,23 +1,81 @@
 # Public classroom demo
 
-Use the standalone `compose.production.yaml` on the computer running Docker.
-Cloudflare Tunnel connects `https://gruk.bid` to the app without opening router,
-Flask or SQL Server ports. Keep that computer awake during the demo. The normal
-`docker compose up` setup remains local and uses a separate database volume.
+Run the existing Flask and SQL Server containers on a DigitalOcean Droplet using
+`compose.production.yaml`. Cloudflare Tunnel connects `https://gruk.bid` to the app
+without publishing app or database ports. The home computer can be switched off.
+The normal `docker compose up` setup remains local with a separate database volume.
+Workers, D1 and a separately managed database are not used.
 
 The configuration is tested locally; the real domain and tunnel still need to be
 configured and checked before inviting classmates. Do not combine the production
 file with `docker-compose.yml` or expose the local teaching stack to the Internet.
 
+## Prepare the server
+
+Create a Basic Droplet with Ubuntu 24.04 LTS, Intel/AMD x86-64, 4 GB RAM and 2 CPUs.
+Confirm the current price before purchasing; this is a starting size to verify under
+classroom load. Use SSH-key authentication and keep the private key on your computer.
+See [DigitalOcean's creation guide](https://docs.digitalocean.com/products/droplets/how-to/create/).
+
+Attach a [DigitalOcean Cloud Firewall](https://docs.digitalocean.com/products/networking/firewalls/how-to/configure-rules/)
+allowing inbound SSH (TCP 22) from your administration IP address only, with outbound
+traffic allowed. Update the SSH allowance if your IP changes. Do not add public
+80, 443, 5000 or 1433 rules: website traffic enters through the outbound tunnel.
+Install Docker Engine and the Compose plugin using the
+[official Ubuntu instructions](https://docs.docker.com/engine/install/ubuntu/).
+The server commands below assume an SSH Bash session as root; use `sudo` for Docker
+and protected paths if using a non-root administrator.
+
+## Upload the reviewed source
+
+Export a committed revision locally in PowerShell. This includes tracked project
+files, not your environment file, private marker credentials or untracked mockups.
+Replace `SERVER_IP` with the Droplet's address. Verify the SSH host fingerprint
+against the server console before accepting it.
+
+```powershell
+New-Item -ItemType Directory -Force tmp | Out-Null
+git archive --format=tar --output=tmp/gruk-deploy.tar HEAD
+scp tmp/gruk-deploy.tar root@SERVER_IP:/root/gruk-deploy.tar
+ssh root@SERVER_IP
+```
+
+On the server, for the first deployment:
+
+```bash
+install -d -m 700 /opt/gruk
+tar -xf /root/gruk-deploy.tar -C /opt/gruk
+cd /opt/gruk
+docker compose version
+```
+
+For later releases, stop the tunnel and take a backup first. Extract the new archive
+into a new release directory, copy the private environment file with mode 600, and
+run setup and startup there. The fixed Compose project name `gruk-demo` keeps the
+same production database volume. Do not switch back to old application code after
+a schema upgrade without checking compatibility or restoring the matching backup.
+
 ## Prepare privately
 
-Copy `.env.production.example` to `.env.production`. Set `PUBLIC_HOST` to your
+On the server, create the private configuration:
+
+```bash
+cd /opt/gruk
+umask 077
+cp .env.production.example .env.production
+chmod 600 .env.production
+nano .env.production
+```
+
+Alternatively, transfer a completed private environment file over SSH and set its
+permissions to 600. Do not overwrite an existing configured file with the example.
+Set `PUBLIC_HOST` to your
 domain without `https://`. Replace all four password/key placeholders with
 different random values; keep the file private. It is excluded from Git and the
 Docker image. For example, generate each value with a local Python installation:
 
-```powershell
-python -c "import secrets; print('Gruk!' + secrets.token_urlsafe(32))"
+```bash
+python3 -c "import secrets; print('Gruk!' + secrets.token_urlsafe(32))"
 ```
 
 `GRUK_PASSWORD` is the private website administrator password (minimum 10 characters).
@@ -28,15 +86,15 @@ is used only by SQL Server and the explicit setup job; the running app receives
 the restricted `DB_APP_PASSWORD` instead. Keep SQL passwords unchanged after
 initial setup unless deliberately rotating the corresponding SQL login.
 
-Run these commands from the repository root in PowerShell:
+Run these commands from the project directory in the server Bash session:
 
-```powershell
-$demo = @('compose', '--env-file', '.env.production', '-f', 'compose.production.yaml')
-docker @demo build
-docker @demo --profile setup run --rm setup
-docker @demo up -d app
-docker @demo ps
-docker @demo logs --tail 30 app
+```bash
+demo() { docker compose --env-file .env.production -f compose.production.yaml "$@"; }
+demo build
+demo --profile setup run --rm setup
+demo up -d app
+demo ps
+demo logs --tail 30 app
 ```
 
 Wait for the app to be healthy. This starts no public connection. Setup creates
@@ -54,7 +112,7 @@ reset passwords/data. Database reset is unavailable through the public website.
 
 ## Connect the domain
 
-After reviewing the security changes and approving deployment:
+When the server is healthy and public deployment is approved:
 
 1. In Cloudflare, create a remotely managed Cloudflare Tunnel for the domain.
    Put its connector token in `TUNNEL_TOKEN` in `.env.production`.
@@ -65,21 +123,27 @@ After reviewing the security changes and approving deployment:
    protection enabled. Do not add a rule that caches application HTML.
 4. Start the connector:
 
-   ```powershell
-   docker @demo --profile public up -d tunnel
-   docker @demo logs --tail 30 tunnel
+   ```bash
+   demo --profile public up -d tunnel
+   demo logs --tail 30 tunnel
    ```
 
 5. From another network, check HTTPS, guest entrance, private Gruk login, admin
    access and logout. Confirm `gruk / axe` fails and `grog / ale` can shop but
    cannot open Admin, confirm shipments or reset the database. Check that app
-   and SQL ports have no public forwarding. Never share the private admin login.
+   and SQL ports have no public forwarding. Provide the private admin login only to authorized markers through the separate submission file.
 
 The app accepts Cloudflare's client-IP and HTTPS headers only with explicit tunnel
 trust enabled. This is safe only while its ingress network stays private and the
 connector is the only external entry point. Other forwarded-IP/host headers are
 ignored. Cloudflare reduces direct flooding risk; these measures cannot guarantee
 an uninterrupted demo against every denial-of-service attempt.
+
+Before inviting the class, check `docker stats --no-stream` during a 35-browser
+guest-entry run and optional shared Grog logins. Check that another browser can still
+use the administrator account during rejected login attempts. Verify backup and
+restore on a disposable database before relying on the recovery procedure. These
+checks are still pending on the actual DigitalOcean server.
 
 Production also limits dynamic requests before database work: per Gunicorn worker,
 30 requests per browser and 600 per IP in a 10-second window. Static artwork, CSS,
@@ -92,29 +156,32 @@ controls, not a substitute for Cloudflare's protection or a large-scale load tes
 
 ## Stop, restart and recover
 
-```powershell
-docker @demo stop tunnel             # Immediately disconnect public access
-docker @demo restart app             # Restart without changing data
-docker @demo --profile public up -d  # Resume after checks
-docker @demo stop                    # Stop the private services too
+```bash
+demo stop tunnel             # Immediately disconnect public access
+demo restart app             # Restart without changing data
+demo --profile public up -d  # Resume after checks
+demo stop                    # Stop the private services too
 ```
 
 Keep the production database volume. Do not use `down -v` unless intentionally
 discarding it. Before a classroom session or database changes, take a SQL Server
 backup and copy it off the container. For example, while public access is stopped:
 
-```powershell
-@'
+```bash
+demo --profile setup run --rm -T setup python - <<'PY'
 from db import get_connection
 with get_connection('master', autocommit=True) as connection:
     cursor = connection.execute("BACKUP DATABASE [orders] TO DISK='/var/opt/mssql/gruk-demo.bak' WITH INIT,CHECKSUM")
     while cursor.nextset():
         pass
 print('Backup saved.')
-'@ | docker @demo --profile setup run --rm -T setup python -
-docker @demo cp sqlserver:/var/opt/mssql/gruk-demo.bak ./gruk-demo.bak
+PY
+demo cp sqlserver:/var/opt/mssql/gruk-demo.bak ./gruk-demo.bak
 ```
 
+The `demo` shell function must be defined again in each new SSH session.
+Copy the backup to your own computer over SSH as well; a file left on the Droplet
+alone does not protect against losing that server. Keep it outside the submission ZIP.
 Treat the backup as private. To recover, stop `tunnel` and `app`, copy the backup
 back into the SQL container, and use SQL Server `RESTORE DATABASE` from the
 privileged setup job, then rerun `setup` and start `app`. Recheck health and login
@@ -126,4 +193,4 @@ To rotate the website administrator password, stop public access, update
 Gruk sessions are invalidated. Ordinary logout affects only the current browser.
 
 For the concrete protection scope and remaining auction work, see
-[Lab 10 security decisions](lab10-design-decisions.md#public-demo-security-ready-for-review).
+[Lab 10 security decisions](lab10-design-decisions.md#public-demo-security).
