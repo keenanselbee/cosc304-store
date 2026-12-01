@@ -223,4 +223,4 @@ To rotate the website administrator password, stop public access, update
 Gruk sessions are invalidated. Ordinary logout affects only the current browser.
 
 For the concrete protection scope and remaining auction work, see
-[Lab 10 security decisions](lab10-design-decisions.md#public-demo-security).
+[Lab 10 security decisions](auction-plan.md#public-demo-security).

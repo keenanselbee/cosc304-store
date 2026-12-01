@@ -1,8 +1,6 @@
 # Lab 8 Design Decisions
 
-Historical Lab 8 plan. [Lab 10](lab10-design-decisions.md) replaces the separate
-theme conversion with default fantasy data in `seed_data.py` and transactional
-setup in `database_setup.py`. References to `theme.py` below describe the earlier implementation.
+Historical Lab 8 plan. Use [current architecture](../architecture.md) for implementation. Paths, credentials and limitations below describe the earlier project and are not current setup instructions.
 
 Build on the existing Python store with the required Lab 8 features and a simple cartoon fantasy theme. Keep the implementation small, readable and easy to maintain.
 
@@ -10,14 +8,14 @@ Build on the existing Python store with the required Lab 8 features and a simple
 
 - The shop is **Gruk's Glorious Gear**, run by a cartoon orc merchant.
 - Sell war axes, potions and equipment using **elf ears** as the displayed currency.
-- Use [Lab 8 Shop Content](lab8-shop-content.md) for Gruk's personality, quotes, proposed products and image ideas. `theme.py` holds the implemented product names and prices; unused ideas in the content document remain drafts.
+- Use [Lab 8 Shop Content](../shop-content.md) for Gruk's personality, quotes, proposed products and image ideas. `theme.py` holds the implemented product names and prices; unused ideas in the content document remain drafts.
 - Use the eight-item catalogue across Weapons, Armour and Potions, mapped onto existing product records without breaking order or inventory relationships.
 - Keep the humour in descriptions and Gruk quotes, including the rotating shop speech bubble described below. Use clear navigation labels and functional messages.
 - Keep internal names such as `product`, `price`, `customer` and `inventory` straightforward.
 
 ## Appearance
 
-- **Mockup A (Timber Shop) is the selected visual direction:** [shop mockup](../images/mockups/lab8-shop-mockup.png). Keep this reference in `images/mockups`.
+- **Mockup A (Timber Shop) is the selected visual direction:** [shop mockup](../../images/mockups/lab8-shop-mockup.png). Keep this reference in `images/mockups`.
 - Use a simple layout with dark brown backgrounds, readable parchment-coloured panels, and green and gold accents.
 - Reuse `static/images/timber-post.png` and `static/images/counter-plank.png` for rough wooden framing and the shop counter. Keep their source PNGs intact and fit them with CSS; keep text and controls in HTML.
 - Turn the post artwork sideways for the shop bottom rail and both horizontal rails on inner-page panels. Use `header-slab.png` for the broad navigation slab and `hanging-sign-lettered.png` for the sign, with the wooden face filling most of the header height, short visible chains and a slight overhang. The sign artwork includes large bright gold lettering with carved detailing and the purple ear emblem, with an accessible HTML link label. Spread navigation links across the remaining header width. Extend the shop posts underneath the header.
@@ -42,7 +40,7 @@ Build on the existing Python store with the required Lab 8 features and a simple
 ### Gruk's Shop Speech Bubble
 
 - On each shop page load, show **Gruk is all ears, financially speaking.** first. Render it in the initial HTML so it also works without JavaScript.
-- After the default, cycle through a shuffled pool of shop quotes from the Spare lines section in [Lab 8 Shop Content](lab8-shop-content.md). Show every quote once before reshuffling, and prevent the same quote appearing twice in a row across cycles. Include the default quote in subsequent shuffled cycles.
+- After the default, cycle through a shuffled pool of shop quotes from the Spare lines section in [Lab 8 Shop Content](../shop-content.md). Show every quote once before reshuffling, and prevent the same quote appearing twice in a row across cycles. Include the default quote in subsequent shuffled cycles.
 - Start with about 10 seconds per quote, including the initial default. Keep timing easy to adjust after seeing the page.
 - Reveal each quote with a quick typewriter effect: letters appear progressively like game dialogue, rather than fading or sliding. Use about 20-30 ms per character as a starting point, including the first default quote when JavaScript is enabled. Start the reading interval after the full quote is visible.
 - Give individual letters a subtle independent jitter as they type in, with a very gentle ongoing wiggle once revealed. Use small offsets and staggered timing so the text stays easy to read. The bubble itself and Gruk's illustration stay still; animate letters without moving their layout positions.

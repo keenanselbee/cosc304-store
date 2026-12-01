@@ -23,7 +23,7 @@ and validation.
   [crossed-axe emblem reference](../../images/references/gruk-crossed-axes-reference.png).
 
 The screenshots show historical interface states. Concept art is not proof of
-implemented behavior. See [Lab 10](../lab10-design-decisions.md) for current scope
+implemented behavior. See [Lab 10](../auction-plan.md) for current scope
 and validation, and the asset prompt logs for generation details.
 
 ## External archive
@@ -56,7 +56,7 @@ design file, use the manifest to locate it and compare its SHA-256 before use.
 
 ## Retention rules
 
-- Keep original assignment instructions and rubrics in [course references](../course/README.md).
+- Retain original assignment instructions and rubrics when supplied; keep them distinct from project notes.
 - Retain selected final screenshots, major design alternatives, prompts and reasons
   for decisions. Archive routine iterations externally.
 - Keep runtime artwork in `static/`; put reusable design sources in `images/references/`.

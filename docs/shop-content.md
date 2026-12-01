@@ -1,8 +1,8 @@
-# Lab 8 Shop Content
+# Shop content
 
 Gruk's Glorious Gear is a cartoon fantasy shop selling war axes, potions and equipment for elf ears. This document records the implemented shop content alongside unused copy and early image ideas.
 
-The shop identity, catalogue, product subtext and speech-bubble pool below are implemented. Draft copy and early image directions are labelled separately; `seed_data.py` is now the source of truth for initial product data. References to `theme.py` below describe the historical Lab 8 conversion, replaced by [Lab 10 setup](lab10-design-decisions.md#default-store-database-setup).
+The shop identity, catalogue, product subtext and speech-bubble pool below are implemented. Draft copy and early image directions are labelled separately; `seed_data.py` is the source of truth for initial product data. See [architecture](architecture.md#database-and-transactions) for setup conventions.
 
 ## Shop Identity
 
@@ -42,7 +42,7 @@ Use an original cartoon orc design with the chunky shapes and exaggerated equipm
 
 ## Current Catalogue
 
-Eight current products across three categories. Prices are per item in elf ears. Product IDs 1-8 follow the order below. `theme.py` is the source of truth for the implemented catalogue, including past stock and sample-order conversion.
+Eight current products across three categories. Prices are per item in elf ears. Product IDs 1-8 follow the order below. `seed_data.py` defines the initial catalogue, past stock and sample orders; existing database edits are preserved at startup.
 
 | Product | Category | Price | Description |
 |---|---|---:|---|
@@ -57,9 +57,9 @@ Eight current products across three categories. Prices are per item in elf ears.
 
 ### Past Stock and Sample Orders
 
-The storefront shows the eight products above. The other 21 supplied product records are themed as past stock so existing order history also fits Gruk's shop. They have themed names and descriptions without product artwork or storefront cards. Their original IDs and order relationships are preserved.
+The storefront shows the eight products above. Fresh sample data also includes past-stock products without artwork or storefront cards, retaining useful order-history examples. Existing databases preserve their product IDs and order relationships.
 
-The initial theme conversion gives the supplied demonstration orders whole-number elf-ear unit prices and matching recalculated totals. Dates, customer IDs, ordered quantities and inventory quantities are preserved so the Lab 8 shipment examples still work. Later purchases retain their saved prices, and reapplying the theme does not reprice history. `theme.py` holds the mapping and values; see [Catalogue and Reset Behaviour](lab8-design-decisions.md#catalogue-and-reset-behaviour).
+Fresh sample orders use whole-number elf-ear prices and matching totals. On fresh data, order 1 demonstrates successful shipping and order 3 demonstrates insufficient stock. Existing purchases retain their saved prices; startup never reprices history.
 
 ### Draft category introductions
 
@@ -71,7 +71,7 @@ The initial theme conversion gives the supplied demonstration orders whole-numbe
 
 ## Page and Event Quotes
 
-This copy bank includes both used and unused page/event lines; it is not a list of implemented messages. Any line used for a page or event stays fixed. The shop welcome line appears first before the speech bubble begins its shuffled quote cycle, as described in [Lab 8 Design Decisions](lab8-design-decisions.md#gruks-shop-speech-bubble). Other page and event lines stay fixed.
+This copy bank includes both used and unused page/event lines; it is not a list of implemented messages. The shop welcome line appears before the shuffled idle quote cycle. Explicit dialogue and transaction feedback take precedence; other page and event lines stay fixed.
 
 | Location or event | Gruk's line |
 |---|---|

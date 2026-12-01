@@ -1,5 +1,7 @@
 # Lab 7 Design Decisions
 
+Historical plan. Use [current architecture](../architecture.md) for implementation.
+
 ## Responsibilities
 
 - **Keenan:** `routes/listprod.py` and `routes/listorder.py`.

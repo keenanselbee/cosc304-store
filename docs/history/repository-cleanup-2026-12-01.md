@@ -15,8 +15,8 @@ the separate local/production Compose configurations.
   verified before removing its workspace source. The collection also retains
   the cleanup helpers and validation receipt separately in `cleanup-tools/`.
 - [History](README.md) explains the archive groups and retention rules.
-  [Course references](../course/README.md) reserves a clear home for original
-  instructions and rubrics; no original handouts were found in `tmp/`.
+  No original assignment handouts were found in `tmp/`; the empty course-reference
+  placeholder was removed in the subsequent readability pass.
 - The [public location map](artifact-locations-2026-12-01.json) connects historical
   artwork filenames to their current locations. Asset logs retain original
   prompts and filenames, with archive/current-location annotations.

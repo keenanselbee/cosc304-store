@@ -125,17 +125,19 @@ Tests cover shopping, order and shipment transactions, database setup, account
 permissions, request protection and the auction entrance. They clean up their test
 records; database setup tests use separate temporary databases.
 
-**Project reference**
+**Where to work**
 
-- [Lab 10 design decisions](docs/lab10-design-decisions.md): scope, architecture,
-  security review and planned auction features.
-- [Store schema](ddl/store-schema.sql), [database setup](database_setup.py) and
-  [sample data](seed_data.py): database structure and initialization.
-- `routes/`, `views/` and `static/`: application behavior, templates and visual/audio assets.
-- [History and archive map](docs/history/README.md): selected design evidence and
-  locations of older assets and recovery material.
-- [Course references](docs/course/README.md): where original lab instructions belong.
-- [Source and AI credits](docs/PROVENANCE.md): external resources, artwork, sound
-  recordings and AI assistance.
+| Folder | Contents |
+| --- | --- |
+| `routes/` | Application request handlers |
+| `views/`, `static/` | Templates and browser assets |
+| `tests/` | Automated checks |
+| `images/`, `assets/` | Design sources and audio masters |
+| `scripts/` | Development utilities |
+
+Read [architecture](docs/architecture.md) for code and database conventions,
+[the auction plan](docs/auction-plan.md) for remaining work, and
+[hosting](docs/hosting.md) for deployment. [Source and AI credits](docs/PROVENANCE.md)
+record artwork, sound and implementation assistance.
 
 Based on the [COSC 304 Python starter](https://github.com/rlawrenc/cosc_304/tree/main/labs/lab7/python).

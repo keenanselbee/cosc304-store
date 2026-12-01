@@ -1,17 +1,18 @@
 # Project Instructions
 
-## Design References
+## Current Project References
 
-- Read [Lab 10 Design Decisions](docs/lab10-design-decisions.md) for the current milestones and scope. Its explicit changes supersede historical Lab 7/8 restrictions.
-- Read [Lab 8 Design Decisions](docs/lab8-design-decisions.md) before implementing project changes. Follow its scope, architecture and selected visual direction.
-- Use [Lab 7 Design Decisions](docs/lab7-design-decisions.md) for the existing database access, cart and order-handling conventions carried forward into Lab 8. Where Lab 8 explicitly updates a decision, use the Lab 8 version.
-- Use [Lab 8 Shop Content](docs/lab8-shop-content.md) for character details, quotes, catalogue ideas and asset notes. Respect items marked as drafts.
+- Read [Architecture](docs/architecture.md) for current code, database, transaction, security and visual conventions. It carries forward the applicable Lab 7/8 rules.
+- Read [Auction Plan](docs/auction-plan.md) for implemented behavior and agreed future scope.
+- Use [Shop Content](docs/shop-content.md) for character copy and asset ideas; respect labelled drafts.
+- Historical lab plans are optional background, not required reading or current instructions. Follow current documentation and explicit user direction when older plans differ.
 
 ## README Style and Scope
 
 - Keep the root README a concise guide to the project's current state: setup, demo credentials, available features, a short walkthrough, useful commands and links to supporting documentation.
 - Write in the present tense. Revise existing descriptions when behavior changes instead of appending a running history.
 - Do not put changelog entries, migration-by-migration narratives, commit hashes, retired commands, legacy recovery instructions or implementation chronology in the README. Keep relevant history and technical rationale in the design documents or Git history.
+- Keep archive indexes, completed milestone narratives and empty placeholder documents out of the main reading path. Link to history only when it explains a concrete current decision.
 - Preserve the information a TA needs to run and test the project without changing code. State current limitations briefly and link to design documents for future plans.
 
 ## Classroom Demo Security
@@ -25,7 +26,7 @@
 - Keep action limits browser-based with larger network ceilings that accommodate a classroom sharing one IP. Avoid global username lockouts and shared-Grog allowances that let one visitor block everyone. Preserve the cheap burst guard before database work; keep its memory bounded and document its per-worker limits. Cookie clearing must not bypass network ceilings.
 - Public hosting uses HTTPS, private app/database networks, restricted application SQL credentials and separate privileged setup. Browser database reset stays disabled publicly. Trust proxy headers only through the explicitly private tunnel path. Configuration consolidation must preserve these protections while sharing application/setup logic.
 - For security-related changes, run relevant authorization, CSRF, ownership and limiter tests. Entrance/limiter changes should verify at least 35 guest browsers on one IP without login, plus optional shared-account login preserving their separate auction identities and allowances. Retain checks for valid admin login after another browser's failed guesses. Use disposable records/databases for destructive and load checks. Verify the actual domain/tunnel before declaring public deployment tested; do not claim DDoS immunity.
-- Future live auctions must validate participant identity, eligibility, balances, timing and bids on the server, with SQL transactions and protection against duplicate/concurrent submissions. The current entrance tests do not validate a future bidding system. Follow the Lab 10 design approval boundary before implementing the room.
+- Future live auctions must validate participant identity, eligibility, balances, timing and bids on the server, with SQL transactions and protection against duplicate/concurrent submissions. The current entrance tests do not validate a future bidding system. Follow the auction plan and user-approved scope before adding auction behavior.
 
 ## Image Asset Provenance
 

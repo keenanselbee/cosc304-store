@@ -1,0 +1,140 @@
+# Application architecture
+
+Gruk's Glorious Gear uses Flask, SQL Server and plain JavaScript/CSS. Keep changes
+small enough for both students to understand and demonstrate. Use the existing
+stack; introduce libraries or infrastructure only for a concrete requirement.
+The [README](../README.md) covers running and demonstrating the app. The
+[auction plan](auction-plan.md) describes the current entrance/room and future work.
+
+## Finding the code
+
+| Responsibility | Location |
+| --- | --- |
+| Flask entry point and blueprint registration | `app.py` |
+| HTTP handlers | `routes/` |
+| SQL connections | `db.py` |
+| Schema, setup, migrations and sample data | `ddl/store-schema.sql`, `database_setup.py`, `migrations.py`, `seed_data.py` |
+| Account provisioning | `account_setup.py` |
+| Authentication, password hashing and request protection | `routes/auth.py`, `passwords.py`, `security.py`, `request_limits.py` |
+| Shared HTML and currency helpers | `html_utils.py` |
+| Templates and browser assets | `views/`, `static/` |
+| Production setup and readiness checks | `deployment.py` |
+| Regression checks | `tests/` |
+| Design sources and development tools | `images/`, `assets/`, `scripts/` |
+
+Routes use Flask blueprints and `url_for()` for links. Preserve existing URLs,
+endpoint names, form fields and responses when reorganizing code. Most store
+pages use shared HTML helpers and templates; the auction has its own full-screen
+template. There is no frontend build step or ORM.
+
+## Database and transactions
+
+Use `get_connection()` and close connections in `finally`. Bind input values with
+SQL `?` placeholders; validate any identifiers before interpolation. Escape text
+in generated HTML and keep currency formatting in the presentation helper.
+
+The cart lives in `session['productList']`, with `id`, `name`, `price` and `quantity`.
+Cart mutations use CSRF-protected POST requests. Product IDs and quantities are
+the inputs; names, eligibility and prices come from SQL. Allow at most 20 distinct
+items and 99 units per item. Past-stock products cannot be purchased.
+
+Checkout requires login and uses that account's saved address. Recheck current
+products and prices, reject an invalid cart without discarding it, and request
+confirmation when prices change. Use decimal arithmetic. Save the order, lines,
+unit prices and total in one transaction; clear the cart only after commit.
+History and sales use saved order prices, never today's catalogue prices.
+
+Shipping locks the order and checks stock before deducting inventory. A shipment
+and all deductions commit together or roll back together. Each order can have
+one linked shipment; a unique filtered index and row locking prevent duplicate
+or concurrent submissions. Failed shipments can be retried after fixing stock.
+Existing migration order and historical records must be preserved.
+
+Fresh setup seeds the fantasy catalogue, fictional customers, saved orders and
+inventory, including URL and binary product images. Startup preserves an existing
+store. SQL application locks serialize creation/setup. Unknown tables, incomplete
+schemas and unsupported versions stop setup rather than silently replacing data.
+An explicit reset recreates known tables and seeds data in one transaction.
+Exercise destructive setup and migration checks only in disposable databases.
+
+## Accounts and request protection
+
+There are two customer account types: private Gruk administrator and regular
+customer. Public `grog / ale` is optional for shopping. Shared Grog browsers have
+separate carts, logout and action allowances, but share the profile and orders.
+Guest auction identities are independent of customer login.
+
+Read administrator credentials from ignored private configuration. Fresh setup
+and reset require `GRUK_PASSWORD`; normal startup preserves credentials. Explicit
+credential updates revoke old sessions when account credentials/access change.
+Use Argon2id helpers; supported legacy hashes upgrade after successful login.
+Never restore a public administrator password or put secrets in source/tests.
+
+Read role, active status and account version from SQL for protected requests.
+Require administrator access for sales, shipping and database tools; regular
+customers see only their own orders. Both order history and the account's recent
+orders are bounded to 25 entries. Personal Gruk reset requires login and affects
+only that browser's dialogue. Login/logout and mutations require CSRF tokens.
+Login/logout rotate tokens while preserving the cart and auction visit. Ordinary
+logout does not revoke another browser; a copied cookie remains usable until
+expiry or explicit account revocation.
+
+Production uses bounded inputs, host validation, Secure/HttpOnly/SameSite cookies,
+no-store HTML and restrictive response headers. Database reset is disabled there.
+The name blocker is best-effort moderation, not an authentication boundary.
+
+Production action allowances use SQL transactions and database time, shared across
+workers. Browser limits are checked before network limits, with larger ceilings
+for a classroom sharing one address. Clearing cookies does not evade network
+limits. There is no account-wide login lockout. Counter keys use HMACs and expired
+rows are pruned; unavailable counters reject protected actions with 503.
+
+| Action | Browser / network requests per 60 seconds |
+| --- | --- |
+| Login | 10 / 120 |
+| Checkout | 10 / 300 |
+| Entrance choices | 60 / 600 |
+| Cart additions | 120 / 1,200 |
+
+A separate in-memory guard precedes dynamic route/database work: 30 requests per
+browser and 600 per IP per 10 seconds, at most 4,096 entries per worker. Static
+assets are excluded. Its allowances are per worker and reset on restart; these
+are classroom abuse controls, not denial-of-service protection guarantees.
+Development disables limits for repeated demonstrations; dedicated tests enable them.
+
+## Presentation and assets
+
+Preserve the desktop timber-shop direction, parchment controls, green/gold accents
+and elf-ear currency. Keep text and controls in HTML. Retain URL and database
+images on product pages. [Shop content](shop-content.md) holds character copy and
+labelled drafts; seed data is authoritative for initial products and prices.
+
+Idle quotes and product pitches must yield to explicit dialogue and transaction
+feedback. Support keyboard controls, visible focus, reduced motion and hidden-tab
+pausing. Audio failure must not block navigation. The auction scene fits the
+viewport without cropping and uses percentage-positioned layers.
+
+Serve only runtime files from `static/`. Keep design sources and audio masters
+outside it. Record image prompts and source relationships in the lab asset logs;
+keep the general artwork credit in [provenance](PROVENANCE.md). Do not generate
+new documentation pages for routine checks or expose archive history in the main
+README. Original assignment handouts can be retained when actually supplied.
+
+## Development and deployment
+
+Use short branches, verify each milestone and merge locally. Public pushes and
+deployment require separate authorization. The local and production Compose files
+remain separate: local setup runs before Flask; production uses privileged explicit
+setup followed by restricted application readiness checks and Gunicorn.
+
+Production publishes no app/database ports, uses private Docker networks and
+Cloudflare Tunnel, and trusts proxy headers only through that configured path.
+Secrets, backups and development/design files are excluded from deployment images.
+See [hosting](hosting.md) for current deployment status and operational commands.
+
+Run the existing regression suite after structural changes. For transaction,
+security or limiter changes, retain rollback/concurrency/ownership checks and
+the 35-browser shared-IP scenarios. Use disposable records/databases. Check the
+actual browser for presentation changes and the built image for packaging changes.
+Record completed checks in the commit/PR and provenance when relevant; do not
+treat old test results as evidence for new code.
