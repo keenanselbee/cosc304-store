@@ -1,5 +1,18 @@
 # Provenance
 
+## Atmospheric auction room
+
+On 2026-12-01, OpenAI Codex implemented the approved atmospheric room in
+`views/auction.html`, `static/css/auction-room.css`, `static/js/auction-room.js` and
+the existing guarded route in `routes/auction.py`. The page scales the selected
+background and overlays together, with gentle lantern motion, layered flame
+animation, pause persistence, reduced motion and loading fallbacks. Asset prompts
+and validation are recorded in `docs/lab10-asset-prompts.json`; artwork remains
+covered by the general `static/images/` credit below. All 12 entrance tests passed,
+with browser checks of entry, laptop sizing, motion controls and missing-asset /
+JavaScript-disabled fallbacks. Hidden-tab handling was checked through a simulated
+visibility event. No bidding functionality or public deployment was added.
+
 ## Production hosting preparation
 
 Guest-first clarification (2026-12-01): at Keenan's request, Codex clarified `AGENTS.md` and the Lab 10 scope so guest auction entry is the primary classroom flow and shared Grog shopping login is optional for everyone. A new targeted integration test passed with 35 guest browsers on one IP entering without login, retaining 35 distinct auction identities when all subsequently sign into the same regular account, and creating no customer accounts. No application behavior changed; the preceding 93-test regression run remains the full-suite baseline.
@@ -109,3 +122,24 @@ concurrency and retry checks. All 98 regression tests passed in a disposable dat
 a restricted-user route check verified the existing production permissions suffice.
 The normal local database was backed up and upgraded without changing existing
 account/business values. Hosting command examples also passed Bash syntax checks.
+
+## Local and live administrator credentials
+
+On 2026-12-01, [OpenAI Codex](https://openai.com/codex/) aligned local Gruk with the
+server's privately configured password, added shared account provisioning and an
+explicit local credential-update command, and updated setup instructions. Fresh
+setup and reset read private configuration instead of seeding a public administrator
+password. The fresh schema accommodates longer passwords before Argon2id migration.
+Local login/access checks confirmed private Gruk and public Grog behavior; a before/
+after comparison confirmed business records were preserved. Private local/server
+configuration and the separate marker credentials were checked for consistency
+without printing passwords or putting them in source control.
+All 34 focused setup, deployment-configuration and authentication/security tests
+passed, including reset rollback, long-password setup, session revocation and
+idempotent credential updates. Setup/reset tests used disposable databases.
+
+Codex also installed the privately supplied Cloudflare connector token on the
+DigitalOcean server and verified the user's published route through public HTTPS.
+Checks covered the redirect, shop/assets, guest entrance, Grog/Gruk access and CSRF
+protection without placing orders or resetting store data. Token values were not
+printed or committed. Browser audiovisual review remains a separate manual check.

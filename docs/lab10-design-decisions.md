@@ -24,7 +24,7 @@ Continue from the working entrance. Use short branches from `main`, verify each 
 
 Keep the Lab 7/8 design documents, asset prompts, selected mockups, tests and provenance as useful history. The root README is authoritative for running the current version. Removed starter files remain recoverable at the entrance checkpoint; do not maintain a second runnable legacy application. Remove obsolete TODO labels only where the behavior is already implemented. Keep course test names where they help marking.
 
-**Current stopping point (Keenan, 2026-12-01):** complete repository/database/security preparation, then produce several auction-room mockups for review. Keep the existing auction placeholder. Do not implement the auction house page before Keenan agrees on a design. The live-auction requirements below remain future scope, not authorization to bypass this review.
+**Current room scope (Keenan, 2026-12-01):** the selected `static/images/auction/backgrounds/auction-room.png` is approved for implementation with four gently swinging lanterns and two animated brazier flames. This atmospheric room replaces the placeholder. Characters, auction items, bidding UI and multiplayer behavior remain future scope.
 
 The grocery seed script and its six unused images were removed with the database milestone. Superseded generated artwork can be removed from deployment after checking runtime references, while retaining its prompt/source record and Git checkpoint.
 
@@ -47,15 +47,15 @@ is verified; the Cloudflare tunnel and public domain connection remain pending.
 
 **Scope clarification:** keep this proportionate to a classroom demo. There are exactly two account types: the **Gruk administrator** and **regular users**, represented by the existing `isAdmin` flag. Do not introduce a role hierarchy, permission-management interface, external identity service, MFA or a password-recovery system for this milestone. Multiple regular-user accounts may exist; the two types do not require classmates to share one account or order history.
 
-Local demo logins are **gruk / axe** (administrator) and **grog / ale** (regular customer). Grog Stonefist uses the second sample customer record and its existing order relationships. Store the passwords as Argon2id hashes. Production keeps **grog / ale** public as a regular customer and provisions Gruk with a private password supplied privately to markers. Shared Grog sessions have separate browser carts, logout and action limits, but share the profile and order history. Larger network ceilings still apply to everyone on the same IP. Auction guest names remain independent of customer login; no third account type is needed.
+Local and live logins use the same private **gruk** administrator password and public **grog / ale** regular-customer credentials. `GRUK_PASSWORD` comes from ignored `.env` locally and `.env.production` on the server; markers receive it privately. Grog Stonefist uses the second sample customer record and its existing order relationships. Store the passwords as Argon2id hashes. Production keeps **grog / ale** public as a regular customer and provisions Gruk with a private password supplied privately to markers. Shared Grog sessions have separate browser carts, logout and action limits, but share the profile and order history. Larger network ceilings still apply to everyone on the same IP. Auction guest names remain independent of customer login; no third account type is needed.
 
 **Review notes:** accepted auction names currently create only a UUID/display name in the signed browser session, not a customer account or SQL participant. Guest entrance grants no store-login or administrator permission. Password hashing applies to actual customer accounts. Keenan requested Argon2 on 2026-12-01: `passwords.py` uses argon2-cffi's Argon2id RFC 9106 low-memory profile (64 MiB, three passes, four lanes, random 16-byte salt and 32-byte hash). Fresh setup/reset writes Argon2id hashes. Existing scrypt credentials are verified and replaced with Argon2id only after a successful active-account login; plaintext cannot be recovered from existing hashes for a bulk conversion. Failed logins and disabled accounts do not upgrade credentials. Changed Argon2 parameters also trigger rehashing after successful login. This follows the library's [password hashing guidance](https://argon2-cffi.readthedocs.io/en/stable/howto.html). The security implementation was reviewed before the local merge approval.
 
-Keep password hashing through argon2-cffi's standard helpers; it does not add steps to the login experience. The public Gruk account needs a private password; the documented local demo password must not grant public administrator access. Prioritize server-side administrator checks, users accessing only their own orders, CSRF protection, input limits, basic abuse limits and safe hosting settings. Auction-specific moderation controls, bid limits and participant management belong to the deferred live-auction implementation.
+Keep password hashing through argon2-cffi's standard helpers; it does not add steps to the login experience. Gruk uses one private password locally and live; no public administrator password is seeded. Fresh setup and explicit reset require the configured password. `database_setup.py --configure-admin` applies it to an existing local account transactionally, revoking old sessions only when credentials or account access change. Ordinary startup preserves existing credentials and business data. Prioritize server-side administrator checks, users accessing only their own orders, CSRF protection, input limits, basic abuse limits and safe hosting settings. Auction-specific moderation controls, bid limits and participant management belong to the deferred live-auction implementation.
 
 The account-security portion is implemented on `security/demo-hardening`: migration 2 replaces plaintext passwords with salted Argon2id hashes and adds `isAdmin`, `isActive` and `authVersion`. Earlier branch builds wrote scrypt hashes, which the login upgrade handles. Permissions and account status are read from SQL each request; cookie-supplied role/username claims are not authority. Login and POST logout require CSRF and rotate tokens, preserving the cart and auction visit. Logout clears only the current browser login and form tokens. Account-version checks remain available for explicit credential changes or revocation; ordinary logout does not revoke other browsers. A copied signed cookie remains usable until expiration or explicit revocation. Admin/reporting, shipment and database tools require administrator permission; personal Gruk reset requires only login. Browser database tools are disabled in production.
 
-Development retains the documented demo logins. Production setup enables private Gruk and public regular Grog, and disables unused sample accounts and extra administrators, including on an already initialized store. It repairs disabled or incorrectly privileged Grog accounts; startup refuses a disabled, ambiguous or administrator Grog login. Production configuration rejects placeholder/short secrets and missing host allowlists, uses Secure/HttpOnly/SameSite cookies and bounds request sizes. The profanity filter is moderation convenience, not an identity or abuse-control boundary.
+Development uses the same private Gruk and public Grog credentials as production. Production setup enables private Gruk and public regular Grog, and disables unused sample accounts and extra administrators, including on an already initialized store. It repairs disabled or incorrectly privileged Grog accounts; startup refuses a disabled, ambiguous or administrator Grog login. Production configuration rejects placeholder/short secrets and missing host allowlists, uses Secure/HttpOnly/SameSite cookies and bounds request sizes. The profanity filter is moderation convenience, not an identity or abuse-control boundary.
 
 The standalone `compose.production.yaml` runs Gunicorn as a non-root user with two workers and two threads each. It publishes no app or SQL ports and keeps SQL Server on an internal Docker network. The app uses a restricted `gruk_app` SQL login; privileged setup credentials are kept out of the app container. Explicit setup applies migrations and provisions the private Gruk password; normal startup checks readiness without reseeding. The optional Cloudflare connector is the only public entry point, and starts only with the `public` profile. Explicit tunnel mode trusts Cloudflare's client IP and HTTPS headers; other forwarded headers are ignored. Secrets and backups are excluded from Git and Docker images. See the [hosting and recovery guide](hosting.md).
 
@@ -68,7 +68,7 @@ A thread-safe in-memory burst guard runs before route/database work for all matc
 Validation on 2026-12-01: all 93 regression tests passed, including 35 browsers sharing one regular account/IP through checkout and Gruk dialogue. An isolated two-worker Gunicorn run completed 35 shared-Grog checkouts, verified valid administrator login despite guesses from another browser, and rejected catalogue bursts while another browser stayed usable. A disposable production stack verified real Gunicorn HTTP requests for private login, secure cookies, proxy/host validation, CSRF rejection, administrator access, blocked default Gruk login and database reset, checkout, shipping, logout and SQL rate limits. The restricted SQL login could not change administrator privileges. Repeating production setup preserved account and business checksums. SQL backup verification, an explicit reset and a restore recovered identical account/business records in the disposable database. The normal local database was not reset. Public DNS, the actual tunnel and HTTPS still require deployment approval and a real-domain smoke check. No push, merge or public deployment has occurred.
 
 1. **Configuration and access:** separate development and production settings; require strong environment-provided secrets in production and reject known demo values. Add server-enforced administrator authorization for reports, shipping and auction management. Keep personal Gruk reset separate from destructive database reset. Disable browser database reset in production; provide an explicit operator command instead.
-2. **Accounts and customer data:** hash passwords, identify customers by authenticated identity, restrict order history and checkout to their owner (with explicit administrator access), and rotate authentication-related session state at login/logout. Retain convenient documented local test accounts without giving a publicly shared account administrator privileges.
+2. **Accounts and customer data:** hash passwords, identify customers by authenticated identity, restrict order history and checkout to their owner (with explicit administrator access), and rotate authentication-related session state at login/logout. Retain public Grog for convenient testing and private Gruk for administration in both environments.
 3. **Requests:** protect all state-changing forms/API requests against CSRF; use POST for cart mutations and logout. Bound request size, cart quantities and pagination. Continue parameter binding and output escaping; add security headers compatible with the shop's scripts, images and audio.
 4. **Abuse controls:** current SQL limits cover login, checkout, entry/name choices and cart additions. Bid limits, bounded polling, administrator pause/resume, close joining and participant removal belong to the deferred live-auction milestone.
 5. **Deployment and recovery:** use a production WSGI server with HTTPS, secure cookies and correctly scoped proxy trust. Keep SQL Server private, use a restricted application DB account, and separate privileged migration/reset credentials. Verify backups/restores and a controlled demo reset before hosting. Do not expose the current development server or use cloud deployment as proof of security.
@@ -147,7 +147,7 @@ The floating **Tools** button is available only to logged-in visitors and sits d
 - The shutter is a rigid sliding timber panel: plain, square-ended iron bands reinforce it, and the top retracts behind the header. Build the bands and bolts in CSS using the same top origin and 64 px pitch as the board seams, with one bolt centered on each board. Use dark metal, subdued highlights and tight contact shadows. The bands extend beneath the thick timber bottom rail; the forged pull handle sits above it. Both pivot hinges and pointed strap artwork are superseded. Visible side guide rails were removed to keep the open storefront clear; the wooden posts frame the opening. The header slot stays fixed while the panel moves.
 - Include keyboard-accessible dialogs and controls, a transition skip/reduced-motion path, captions and mute controls. Audio and animation must not decide access or delay committed auction state. Handle navigation/loading failures with a usable retry or return path.
 
-Both shutter paths and the lock-board reveal are implemented. The entrance currently ends at a plain `/auction` placeholder showing the accepted name and a return link. Footsteps are synthesized with Web Audio, with mute preference saved locally; Gruk voice lines and auction-room artwork remain future work.
+Both shutter paths and the lock-board reveal are implemented. The entrance ends at the atmospheric `/auction` room, with a return link and motion control. The accepted name remains in the signed session and accessible page description. Footsteps are synthesized with Web Audio, with mute preference saved locally; Gruk voice lines remain future work.
 
 Shutter closure uses Keenan's combined Pixabay sound effect, credited separately in [Provenance](PROVENANCE.md). Preload the sound and unlock Web Audio within a user gesture. Use one closure routine for rejection and entry: descend for 1.915 seconds to meet the measured impact onset, then let the recording decay. Preserve the 1.7-second reading pause before a rejection closure. Auction entry holds the closed shutter briefly before fading to black; footsteps start after the shutter recording ends. A persistent sound control is available before closure and during rejection, with the same mute preference as the transition control. Reduced motion closes instantly and plays only the impact and tail. Missing or blocked audio never prevents closure or navigation; skipping stops the remaining sound.
 
@@ -220,7 +220,7 @@ not a public-domain, static-asset load or future auction-bidding test; those rem
 
 ## Implementation and submission order
 
-1. Completed: trust questions, centered name popup, server-side moderation and entry state, rejection shutter, falling lock board, and entry transition to a plain placeholder.
+1. Completed: trust questions, centered name popup, server-side moderation and entry state, rejection shutter, falling lock board, and entry transition to the atmospheric room.
 2. Complete the cleanup, default database setup and security milestones above; then design the rectangular room with stable named positions and add SQL participant persistence, duplicate-name checks and moderation controls.
 3. Implement transactional bidding, balances, reservations, settlement and admin controls.
 4. Verify invalid names, unauthorized entry, simultaneous and late bids, duplicate requests, rollback, reload/reconnect behavior and classroom-sized traffic.
@@ -230,6 +230,64 @@ not a public-domain, static-asset load or future auction-bidding test; those rem
 The other suggested store enhancements are optional and are not all part of this agreed scope. Confirm auction/custom-feature credit with the TA rather than assuming the same work earns several categories.
 
 ## Review and provenance
+
+### Auction artwork layers
+
+Keenan selected `images/mockups/lab10-auction-cellars-20261201/19-fuller-row-subtle.png`
+as the starting reference for reusable room artwork. Keep design explorations in
+`images/mockups/` and reusable assets under `static/images/auction/`. Record prompts,
+source relationships, dimensions and validation in `docs/lab10-asset-prompts.json`.
+
+The approved background is `backgrounds/auction-room.png`. Its room layout, repaired
+storage props, emblems, entrance steps and baked lighting remain unchanged by the
+implementation. Earlier generated versions and their limitations are recorded in
+the asset log; only the selected image is consumed by the room.
+
+Lighting uses mockup 19's four suspended lanterns in two depth pairs and two stage
+braziers. `22-lighting-source-study.png` in the mockup folder shows the sources in
+place before separating lanterns and flames from the background. The final
+background further reduces lantern spill on the nearest three rows, keeping their
+rails and panels in shadow rather than repeating bright patches toward the camera.
+This is an illustrated approximation, not a physical lighting simulation. The
+study predates that foreground adjustment; verify overlay placement and brightness
+against the selected final background. Version 5's inward-shifted source assumptions
+are superseded. Lantern pivots and flame placements are now visually checked against
+the selected background in the browser.
+
+It retains the architecture, empty benches, desk and ledger, empty purple display
+table, metal torch stands and environment lighting. Hanging lanterns and chains,
+torch flames, Gruk, attendees and the displayed lot are absent for separate layers.
+Entrance steps remain visible only within the center aisle; floor beneath the
+seating continues to the foreground without a raised threshold.
+
+`lanterns/hanging-lantern-rusted-contrast.png` is reused at two depths, with dark, lightly rusted metal,
+a chain-top pivot and independent slow +/-1.4 degree swings. A stationary clipping
+layer hides the distant chain tops behind the upper beam at approximately y=106/941;
+the beam edge stays fixed during the swing. `fire/brazier-flame.png` supplies two layered
+flame images per bowl, animated with modest independent deformation and opacity
+changes. These are lightweight illustrative effects, not simulated combustion.
+The baked room lighting stays fixed; no animated light is spread across the rows.
+
+`views/auction.html` is a dedicated full-viewport scene, with room-specific CSS/JS.
+The 1672:941 scene fits inside the viewport without cropping, and all overlays share
+its percentage coordinates. It retains the existing signed-session entry guard,
+requires no new database writes and exposes no bidding API. A small return link and
+pause button remain available. Pause preference persists locally, reduced motion
+disables animation/fading, and the visibility handler pauses hidden-tab effects.
+Assets decode before the short reveal, with a three-second fallback; missing optional
+overlays are hidden and a failed background offers a recovery message. The scene
+also remains visible without JavaScript.
+
+Validation: all 12 existing entrance tests pass. Browser checks cover the normal
+Gruk entry transition, loaded sprites, scene fit at 1366x768, 1440x900 and 1920x1080,
+pause persistence, reduced motion, an aborted flame request and JavaScript disabled.
+The visibility handler was checked with a simulated visibility event because the
+automation browser did not background tabs normally. No console errors occurred in
+the normal room walkthrough. This milestone is local, not publicly deployed.
+
+Future `characters/` and `items/` overlays still need bench/desk foreground masks or
+equivalent clipping. Reserve `foreground/` for those masks; character seating and
+auction interaction are outside this atmospheric-room pass.
 
 Temporary concept images and generation prompts remain under `tmp/lab10-auction-concepts-20261201/`. The latest toolbar/product-area concept guides placement; use the actual page's assets and dimensions when implementing it. Existing mockups are design explorations, not finished website assets.
 

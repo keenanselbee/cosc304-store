@@ -9,7 +9,9 @@ orders and talk to Gruk to discover the hidden auction entrance.
 
 **Run the project**
 
-From the project root, with Docker Desktop running:
+From the project root, with Docker Desktop running, copy `.env.example` to `.env`
+and set `GRUK_PASSWORD` to the private password in the supplied `login_credentials.md`.
+Use the same Gruk password locally and on the live website. Keep `.env` private.
 
 ```powershell
 docker compose up -d --build
@@ -32,13 +34,23 @@ If startup fails, check `docker compose logs app`.
 See `login_credentials.md`, included separately with the submission, for Gruk's
 local and live website credentials. Keep that file out of Git and the deployed website.
 
-Grog's credentials work locally and on the live demo. Local and live Gruk passwords
-can differ; use the entry for the website you are testing. There are two
+Both accounts use the same credentials locally and on the live demo. There are two
 account types: administrator and regular user. Regular users can access their own
 orders; Gruk can also access sales reports, shipping and local database tools.
 
-**Public hosting:** the deployment target is `https://gruk.bid`, running on a
-DigitalOcean server through Cloudflare Tunnel. Public deployment is not yet verified.
+To apply a changed private password to an existing local database without resetting
+store data, update `.env`, then run:
+
+```powershell
+docker compose up -d app
+docker compose exec app python database_setup.py --configure-admin
+```
+
+Fresh setup and database reset use the configured password. Normal restarts preserve
+existing credentials. See the hosting guide to apply password changes on the server too.
+
+**Live website:** https://gruk.bid runs on a DigitalOcean server through Cloudflare
+Tunnel. HTTPS, guest entrance and account permissions have been smoke-tested publicly.
 See the [hosting guide](docs/hosting.md) for server setup and recovery.
 
 **Feature walkthrough**
@@ -58,8 +70,9 @@ See the [hosting guide](docs/hosting.md) for server setup and recovery.
    **Back to products** or Escape returns to shopping.
 6. **Auction entrance:** choose **Show me the good stuff.**, **No**, and any count
    except **None**. Enter a display name to unlock Auction and trigger the shutter
-   and staircase transition. The destination is currently a placeholder showing
-   your accepted name; the auction room and live bidding are not implemented.
+   and staircase transition into the cellar, with gently swinging lanterns and
+   animated brazier flames. The room has pause/resume and reduced-motion support;
+   attendees, Gruk, auction items and live bidding are not implemented yet.
 
 Answering **Yes**, choosing **None**, or entering a name caught by the best-effort
 language filter closes the shop until reload. The accepted name identifies a guest
