@@ -3,12 +3,14 @@
 from flask import Blueprint, request, current_app, render_template
 from db import get_connection
 from html_utils import format_currency, html_page, image_source
+from routes.auction import prepare_shop_visit
 
 bp = Blueprint("listprod", __name__)
 
 
 @bp.get("/listprod")
 def list_products():
+    prepare_shop_visit()
     name = request.args.get("productName", "")
     category = request.args.get("category", "")
     products = []

@@ -7,8 +7,10 @@ from flask import Blueprint, current_app, request
 from db import get_connection
 from html_utils import html_page
 from theme import apply_theme
+from routes.lab_tools import require_tools_access, tools_csrf
 
 bp = Blueprint("loaddata", __name__)
+bp.before_request(require_tools_access)
 
 
 def get_counts():
@@ -39,6 +41,7 @@ def render_status(message="", counts=None):
         and restores the sample data with Gruk's themed catalogue and orders.</p>
         <form method="post" action="/loaddata"
           onsubmit="return confirm('Reset database and delete existing data?');">
+          <input type="hidden" name="csrf_token" value="{tools_csrf()}">
           <input type="submit" value="Reset Database"></form>
         <p><a href="/">Back to Shop</a></p>""")
 

@@ -158,10 +158,16 @@ class Lab8Tests(DatabaseTest):
                          "WHERE warehouseId = 1 AND productId IN (?, ?) ORDER BY productId",
                          [self.first[0], self.second[0]])
 
+    def post_shipment(self, order_id):
+        with self.client.session_transaction() as session:
+            session['authenticatedUser'] = self.token
+            session['tools_csrf'] = 'shipment-test-token'
+        return self.client.post('/ship', data={'orderId': order_id, 'csrf_token': 'shipment-test-token'})
+
     def test_successful_shipment_commits_all_items(self):
         self.shipment_order()
         self.watch(ship, "shipment")
-        response = self.client.get("/ship", query_string={"orderId": self.ship_order_id})
+        response = self.post_shipment(self.ship_order_id)
         self.assertEqual(response.status_code, 200)
         self.assertTrue(self.connections[-1].committed)
         self.assertEqual(self.stock(), [(self.first[0], 2), (self.second[0], 2)])
@@ -188,7 +194,7 @@ class Lab8Tests(DatabaseTest):
             self.assert_shipment_rollback(500)
 
     def assert_shipment_rollback(self, status):
-        response = self.client.get("/ship", query_string={"orderId": self.ship_order_id})
+        response = self.post_shipment(self.ship_order_id)
         self.assertEqual(response.status_code, status)
         self.assertTrue(self.connections[-1].rolled_back)
         self.assertFalse(self.connections[-1].committed)
@@ -201,7 +207,7 @@ class Lab8Tests(DatabaseTest):
         self.watch(ship, "shipment")
         for value in ("", "abc", "0", "-1", "1.5", "2147483648", "1 OR 1=1", "2147483647"):
             with self.subTest(order_id=value):
-                self.assertEqual(self.client.get("/ship", query_string={"orderId": value}).status_code, 400)
+                self.assertEqual(self.post_shipment(value).status_code, 400)
         self.assertEqual(self.shipment_ids, [])
         self.assertEqual(read_rows("SELECT * FROM shipment ORDER BY shipmentId"), before)
 

@@ -58,9 +58,11 @@ Base URL: `http://localhost`. GET routes can be opened in the browser; POST rout
 | GET | `/logout` | Log out while preserving the cart |
 | GET | `/customer` | Show the logged-in customer's information; requires login |
 | GET | `/admin` | Show daily sales totals; requires login |
-| GET | `/ship?orderId=1` | Process a shipment from warehouse 1 and update inventory on success |
-| GET | `/loaddata` | Check the database connection and show the reset form |
-| POST | `/loaddata` | Delete current store data and restore the themed sample data |
+| GET | `/ship?orderId=1` | Show shipment confirmation; requires login and makes no stock changes |
+| POST | `/ship` | Process a shipment from warehouse 1; requires login and a CSRF token |
+| GET | `/loaddata` | Check the database connection and show the reset form; requires login |
+| POST | `/loaddata` | Delete current store data and restore the themed sample data; requires login and a CSRF token |
+| POST | `/tools/reset-gruk` | Reset this visitor's dialogue and auction entry; requires login and a CSRF token |
 
 **Database tables:**
 
@@ -93,6 +95,8 @@ docker exec -w /app cosc304-python python -m unittest discover -s tests -v
 `tests/test_lab8.py` checks images, login, customer information, sales and shipments.\
 Shared helpers are in `tests/support.py`.
 `tests/test_theme.py` checks category search, past-stock restrictions and repeatable theme setup.\
+`tests/test_auction_entry.py` checks the ordered entry dialogue, CSRF protection, name moderation and signed-session access without database writes.\
+`tests/test_tools.py` checks Tools authorization, CSRF protection, safe shipment confirmation and selective Gruk reset.\
 Run the tests after applying the theme. The tests use the local SQL Server database and clean up their records.
 
 **Useful commands:**
@@ -113,6 +117,7 @@ Do not use `docker compose down -v` unless you intend to delete the stored datab
 root/
 |-- routes/               Store routes and database operations
 |   |-- listprod.py        Product search and category filters
+|   |-- auction.py         Trust dialogue, name checks and auction placeholder access
 |   |-- product.py         Product details
 |   |-- display_image.py   Database image response
 |   |-- listorder.py       Order listing
@@ -151,6 +156,52 @@ root/
 `-- README.md
 ```
 
-**Sources:**
+**Lab 10 auction entrance preview:** On the shop page, click **Talk to Gruk** at the
+right of the search/category bar. The products temporarily become preset
+questions, and Gruk answers in his existing speech bubble. **Just browsing**,
+**Back to products**, Escape, or the toolbar button restores the current products.
+The button gently pulses until first clicked, remembered in this browser; reduced
+motion uses a static highlight. Search and category filters remain usable. A wooden padlock board covers **Auction**;
+clicking it before acceptance gives Gruk's locked-entrance hint.
+
+To preview entry, select **Show me the good stuff.**, **No**, and any count except
+**None**. A centered name popup opens below Gruk's visible speech bubble. Enter a
+display name of 2–24 characters using letters, numbers, spaces, apostrophes or
+hyphens. Gruk's lines remain in his original bubble. Acceptance drops the lock
+board and highlights **Auction**. Two seconds after the board falls away, the
+shutter closes automatically and you descend to a plain placeholder showing your
+name. Clicking **Auction** starts entry sooner. The transition supports skip, mute and
+reduced motion; loading failures offer retry or return.
+
+Answering **Yes**, choosing **None**, or submitting a name caught by the
+best-effort profanity filter closes the shop until reload. Ordinary format errors
+can be corrected; cancelling the popup leaves entry locked. Acceptance survives
+reload in the signed Flask session. Use a fresh browser session to repeat the
+first-time flow after acceptance, or use **Tools → Reset Gruk dialogue** when logged
+in. Direct `/auction` requests require acceptance.
+
+**Tools** appears at the bottom right, immediately left of **Mute sound** on the
+shop page, only while logged in. It offers Gruk reset, database setup/reset and
+shipment confirmation. Gruk reset clears your accepted name and auction access,
+reopens the shop and restores the first-click invitation; it preserves your login,
+cart, mute preference and database records. Database reset is a separate destructive
+action with confirmation. Tool actions also enforce login on the server and require
+CSRF tokens for changes. These are local lab tools available to any logged-in
+account; administrator-only deployment controls remain future work.
+
+The room, live bidding, SQL participant records, duplicate-name checks and admin
+moderation remain planned in [Lab 10 Design Decisions](docs/lab10-design-decisions.md).
+The dialogue controls require JavaScript; ordinary browsing still works without it.
+
+The shutter uses Keenan's combined wooden-door sound, with the descent aligned to
+the impact at 1.915 seconds. **Mute sound** is available before closure and persists
+across reloads. Reduced motion uses immediate closure with only the impact and tail.
+The unmodified mixdown is in `assets/audio/masters/shutter-close.wav`; regenerate
+the browser WAV with `node scripts/export-shutter-audio.cjs`. Original recordings,
+creators, license links and editing credits are documented in
+[Sound effects](docs/PROVENANCE.md#sound-effects).
+
+**Sources and assistance:**
 
 Based on the [COSC 304 Python starter](https://github.com/rlawrenc/cosc_304/tree/main/labs/lab7/python).
+See [Provenance](docs/PROVENANCE.md) for AI assistance and validation.

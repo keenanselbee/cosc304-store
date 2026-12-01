@@ -3,13 +3,15 @@
 from flask import Blueprint, current_app, request
 from db import get_connection
 from html_utils import escape_html, html_page
+from routes.lab_tools import require_tools_access, tools_csrf
 
 bp = Blueprint("ship", __name__)
+bp.before_request(require_tools_access)
 
 
-@bp.get("/ship")
+@bp.route("/ship", methods=["GET", "POST"])
 def ship_order():
-    raw_order_id = request.args.get("orderId", "")
+    raw_order_id = (request.form if request.method == 'POST' else request.args).get("orderId", "")
 
     # --------------------------------
     # check the order id
@@ -20,6 +22,15 @@ def ship_order():
             raise ValueError()
     except ValueError:
         return html_page("Shipment Processing", "<p>Invalid order ID</p>" + navigation), 400
+
+    if request.method == 'GET':
+        return html_page('Confirm Shipment', f'''<h1>Ship order {order_id}?</h1>
+            <p>This creates a shipment and deducts stock from warehouse 1.</p>
+            <form method="post" action="/ship">
+              <input type="hidden" name="csrf_token" value="{tools_csrf()}">
+              <input type="hidden" name="orderId" value="{order_id}">
+              <button type="submit">Confirm shipment</button>
+            </form>{navigation}''')
 
     connection = None
     cursor = None

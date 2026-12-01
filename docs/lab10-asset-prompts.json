@@ -1,0 +1,22 @@
+{
+  "tool": "OpenAI built-in image_gen",
+  "date": "2026-12-01",
+  "assets": [
+    {
+      "file": "static/images/auction/shutter-strap-v2.png",
+      "prompt": "Edit the supplied transparent fantasy hardware sprite. Remove the entire projecting hinge barrel/knuckle near the top and replace that area with uninterrupted FLAT hammered iron matching the rest of the strap, with one small domed rivet. This must read as a solid flat reinforcement strap bolted to a sliding wooden shutter, with absolutely no hinge, pivot, cylinder, joint or moving part. Preserve the straight vertical silhouette, slightly pointed flared ends, charcoal hammered metal, bronze edge highlights, warm upper-left lighting, six existing bronze rivets and hand-painted fantasy style. Make the overall strap about 15 percent slimmer, maintaining the original full height. Keep entire object visible. Transparent background preserved. No wood or added objects. Centered composition with the same canvas and scale.",
+      "source": "Built-in image_gen edit of shutter-hinge-v1.png; previous asset retained.",
+      "validation": "Transparency preserved and initially installed with stationary guides. Superseded by CSS bands and board-aligned bolts; retained as an unused design iteration."
+    },
+    {
+      "file": "static/images/auction/shutter-hinge-v1.png",
+      "prompt": "Use case: stylized-concept. Asset type: transparent fantasy game UI hardware sprite for a dark timber orc merchant shop shutter. Generate ONE single long vertical medieval wrought-iron reinforcing hinge strap, straight-on orthographic front view. Tall narrow silhouette, length about six times its width; flat continuous blackened forged iron spine, thick bevelled edges, six large hammered domed bronze rivets evenly spaced, subtly flared pointed decorative ends, a short chunky hinge knuckle at the top. Warm amber highlights from upper left, charcoal iron with restrained worn bronze edges, hand-painted high-quality cartoon fantasy RPG rendering, tactile bevels and scratches. Entire object visible centered with very little transparent padding. Real transparent background including outside the silhouette, no wood, no door, no environment, no floor, no text, no border, no cast shadow rectangle. This is a cutout to mount vertically twice on a dark wooden roller shutter; crisp legible at 60 pixels wide and 420 pixels tall.",
+      "validation": "Transparent PNG confirmed; original generated alpha preserved. Reused for both vertical shutter fittings with CSS background sizing."
+    },
+    {
+      "file": "static/images/auction/shutter-handle-v1.png",
+      "prompt": "Use case: stylized-concept. Asset type: transparent fantasy game UI hardware sprite for the bottom center of an orc merchant's wooden shutter. Generate ONE single heavy medieval forged-iron drawer pull handle, straight-on front elevation, wide horizontal U shaped hanging bail grip connecting two small thick riveted mounting plates. Charcoal blackened hammered iron, warm worn bronze bevel highlights and large bronze domed rivets, handcrafted irregularities, substantial rounded grip for a large orc hand. Restrained angular pointed mounting plates matching medieval hinge straps. Hand-painted polished cartoon fantasy RPG inventory art, realistic tactile scratches and bevels, warm amber upper-left lighting. Whole assembly about three times wider than tall, centered and fills most of a landscape canvas with little transparent padding. Real transparent background, including the opening inside the U grip. NO wood, door, rectangle backing, room, floor, lettering, logo or extra objects. The result must read clearly at 150px wide. Entire hardware visible, no cropped edges.",
+      "validation": "Transparent PNG confirmed; original generated alpha preserved. Centered on the lower shutter with CSS contain sizing."
+    }
+  ]
+}

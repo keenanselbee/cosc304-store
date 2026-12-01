@@ -9,7 +9,11 @@
   <title>{{ title }} · Gruk's Glorious Gear</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/shop.css') }}">
   <link rel="icon" href="{{ url_for('static', filename='images/elf-ear-bloody.png') }}">
-  {% if shop %}<script defer src="{{ url_for('static', filename='js/gruk.js') }}"></script>{% endif %}
+  {% if user_name %}<script defer src="{{ url_for('static', filename='js/tools.js') }}"></script>{% endif %}
+  {% if shop %}
+  <script defer src="{{ url_for('static', filename='js/gruk.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/auction-entry.js') }}"></script>
+  {% endif %}
 </head>
 <body>
   <a class="skip-link" href="#content">Skip to content</a>
@@ -27,6 +31,12 @@
             ('My Account', 'customer.customer_information', endpoint == 'customer.customer_information'),
             ('Admin', 'admin.admin_report', endpoint == 'admin.admin_report')] %}
           <a href="{{ url_for(target) }}" {% if active %}aria-current="page"{% endif %}>{{ label }}</a>
+          {% if loop.first %}
+          <a class="auction-link {{ 'is-unlocked' if auction_unlocked else '' }}" data-gruk-auction data-unlocked="{{ 'true' if auction_unlocked else 'false' }}" data-auction-url="{{ url_for('auction.auction_page') }}" href="{{ url_for('auction.auction_page') if auction_unlocked else url_for('listprod.list_products', gruk='auction', _anchor='gruk-quote') }}" aria-label="{{ 'Auction' if auction_unlocked else 'Locked auction — speak to Gruk first' }}" {% if endpoint == 'auction.auction_page' %}aria-current="page"{% endif %}>
+            <span>Auction</span>
+            <span class="auction-lock" aria-hidden="true"><svg viewBox="0 0 24 28" width="22" height="26" focusable="false"><path d="M6 12V8a6 6 0 0 1 12 0v4" fill="none" stroke="currentColor" stroke-width="3"/><rect x="2" y="11" width="20" height="15" rx="3" fill="currentColor"/><path d="M12 16v5" stroke="#46270e" stroke-width="3" stroke-linecap="round"/></svg></span>
+          </a>
+          {% endif %}
           {% endfor %}
           {% if user_name %}<a href="{{ url_for('logout.log_out') }}">Logout</a>
           {% else %}<a href="{{ url_for('login.login_page') }}" {% if endpoint == 'login.login_page' %}aria-current="page"{% endif %}>Login</a>{% endif %}
@@ -43,13 +53,26 @@
     {% if not shop %}{{ timber_rail('bottom-rail') }}</div>{% endif %}
     <footer>
       <span>Gruk's Glorious Gear. Proudly counting ears since breakfast.</span>
-      <details class="lab-tools">
-        <summary>Lab tools</summary>
-        <a href="/loaddata">Database setup</a>
-        <a href="/ship?orderId=1" onclick="return confirm('Ship sample order 1? This updates inventory.');">Ship order 1</a>
-        <a href="/ship?orderId=3" onclick="return confirm('Test shipment of sample order 3?');">Test order 3</a>
-      </details>
     </footer>
   </div>
+  <div class="utility-controls" aria-label="Site controls">
+    {% if user_name %}
+    <details class="tools-menu" id="tools-menu">
+      <summary class="utility-button">Tools</summary>
+      <div class="tools-panel">
+        <form method="post" action="{{ url_for('lab_tools.reset_gruk') }}">
+          <input type="hidden" name="csrf_token" value="{{ tools_csrf_token }}">
+          <button type="submit" class="tools-action">Reset Gruk dialogue</button>
+          <small>Restart the conversation, reopen the shop and lock Auction again.</small>
+        </form>
+        <a class="tools-action" href="{{ url_for('loaddata.check_database') }}">Database setup / reset</a>
+        <a class="tools-action" href="{{ url_for('ship.ship_order', orderId=1) }}">Ship order 1…</a>
+        <a class="tools-action" href="{{ url_for('ship.ship_order', orderId=3) }}">Test shipment of order 3…</a>
+      </div>
+    </details>
+    {% endif %}
+    {% if shop %}<button id="shop-sound-toggle" class="utility-button" type="button" data-sound-toggle aria-pressed="false" hidden>Mute sound</button>{% endif %}
+  </div>
+  {% if shop %}{% include 'auction-effects.html' %}{% endif %}
 </body>
 </html>

@@ -6,6 +6,7 @@ from flask import Flask
 
 from routes import addcart, checkout, listorder, listprod, loaddata, order, showcart
 from routes import admin, customer, display_image, login, logout, product, ship, validate_login
+from routes import auction, lab_tools
 from examples import register_examples
 
 app = Flask(__name__, template_folder="views")
@@ -19,7 +20,7 @@ def index():
 
 
 for module in (loaddata, listorder, listprod, addcart, showcart, checkout, order,
-               login, validate_login, logout, product, display_image, admin, customer, ship):
+               login, validate_login, logout, product, display_image, admin, customer, ship, auction, lab_tools):
     app.register_blueprint(module.bp)
 register_examples(app)
 

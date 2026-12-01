@@ -4,7 +4,7 @@
     <p class="tagline">Sharp axes. Strong potions. No refunds.</p>
   </div>
   <div class="speech-bubble">
-    <p id="gruk-quote">Gruk is all ears, financially speaking.</p>
+    <p id="gruk-quote" data-default-quote="Gruk is all ears, financially speaking.">{{ 'Not sure Gruk trust you yet.' if request.args.get('gruk') == 'auction' and not auction_unlocked else 'Gruk is all ears, financially speaking.' }}</p>
   </div>
   <img class="welcome-gruk" src="/static/images/gruk.png" alt="Gruk, a grinning orc merchant behind his counter">
   <div class="counter" aria-hidden="true"></div>
@@ -17,6 +17,8 @@
     <g transform="translate(0 -16.25) scale(1 1.025)"><image href="/static/images/gruk.png" width="1448" height="1086" clip-path="url(#gruk-elbow)"/></g>
     <g transform="translate(0 -8)"><image href="/static/images/gruk.png" width="1448" height="1086" clip-path="url(#gruk-hand)"/></g>
   </svg>
+  <div id="shop-shutter" class="shop-shutter" aria-hidden="true"><span class="shutter-bottom-rail"></span><span class="shutter-handle"></span></div>
+  <span class="shutter-header-slot" aria-hidden="true"></span>
 </section>
 <section class="shop-stock" aria-label="Shop products">
   <form class="shop-filters" method="get" action="/listprod">
@@ -31,7 +33,35 @@
       {% endfor %}
     </div>
     {% if name or category %}<a class="reset-search" href="/listprod">Clear</a>{% endif %}
+    <button id="talk-to-gruk" class="talk-to-gruk" type="button" aria-expanded="false" aria-controls="gruk-dialogue" hidden>
+      <svg viewBox="0 0 32 28" width="30" height="27" aria-hidden="true" focusable="false"><path d="M16 2C8 2 2 6 2 13c0 4 2 7 6 9l-1 4 6-3h3c8 0 14-4 14-10S24 2 16 2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="10" cy="13" r="1.7"/><circle cx="16" cy="13" r="1.7"/><circle cx="22" cy="13" r="1.7"/></svg>
+      <span>Talk to Gruk</span>
+    </button>
   </form>
+  <div id="gruk-announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+  <section id="gruk-dialogue" class="gruk-dialogue" aria-label="Questions for Gruk" hidden>
+    <h2 class="sr-only">Choose a question for Gruk</h2>
+    <div class="dialogue-options" data-dialogue-step="main">
+    <button class="dialogue-option" type="button" data-gruk-topic="gear" aria-pressed="false">What gear do you recommend?</button>
+    <button class="dialogue-option" type="button" data-gruk-topic="elves" aria-pressed="false">Why do you hate elves?</button>
+    <button class="dialogue-option" type="button" data-gruk-topic="backroom" aria-pressed="false"><svg class="dialogue-unlock-icon" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path d="M10 13V8a6 6 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><rect x="3" y="12" width="17" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="11.5" cy="18" r="1.8" fill="currentColor"/><path d="M11.5 19v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Show me the good stuff.</span></button>
+    <button class="dialogue-option" type="button" data-gruk-close>Just browsing.</button>
+    </div>
+    <div class="dialogue-options" data-dialogue-step="elf" hidden>
+      <button class="dialogue-option" type="button" data-entry-action="elf" data-answer="yes">Yes</button>
+      <button class="dialogue-option" type="button" data-entry-action="elf" data-answer="no">No</button>
+    </div>
+    <div class="dialogue-options" data-dialogue-step="count" hidden>
+      <button class="dialogue-option" type="button" data-entry-action="count" data-answer="lost-count">Lost count</button>
+      <button class="dialogue-option" type="button" data-entry-action="count" data-answer="hundreds">Hundreds</button>
+      <button class="dialogue-option" type="button" data-entry-action="count" data-answer="dozens">Dozens</button>
+      <button class="dialogue-option" type="button" data-entry-action="count" data-answer="few">A few</button>
+      <button class="dialogue-option" type="button" data-entry-action="count" data-answer="none">None</button>
+    </div>
+    <p id="entry-error" class="entry-error" role="alert" hidden></p>
+    <button class="dialogue-return" type="button" data-gruk-close>Back to products</button>
+  </section>
+  <div id="shop-products">
   {% if error %}<p class="empty-message" role="alert">{{ error }}</p>
   {% elif not products %}<div class="empty-message"><h2>No matches</h2><p>Gruk checked shelves. Even the suspicious shelf.</p><a href="/listprod">Browse all gear</a></div>
   {% else %}
@@ -50,4 +80,16 @@
     {% endfor %}
   </div>
   {% endif %}
+  </div>
 </section>
+<dialog id="auction-name-dialog" class="auction-name-dialog" aria-labelledby="auction-name-title" aria-describedby="auction-name-help" data-entry-url="{{ url_for('auction.entry') }}" data-csrf="{{ auction_csrf }}">
+  <form id="auction-name-form" novalidate>
+    <h2 id="auction-name-title">Your auction name</h2>
+    <label for="auction-name">Display name</label>
+    <input id="auction-name" name="name" type="text" maxlength="128" autocomplete="nickname" aria-describedby="auction-name-help auction-name-error" required>
+    <p id="auction-name-help">Shown with your place in the crowd and your bids. Use 2–24 characters.</p>
+    <p id="auction-name-error" class="entry-error" role="alert" hidden></p>
+    <div id="auction-name-announcement" class="sr-only" role="status" aria-live="polite"></div>
+    <div class="name-actions"><button type="submit">Continue</button><button type="button" class="dialogue-return" id="cancel-auction-name">Cancel</button></div>
+  </form>
+</dialog>
