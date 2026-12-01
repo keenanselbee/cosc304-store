@@ -1,133 +1,74 @@
-# Gruk's Glorious Gear - COSC 304
+# Gruk's Glorious Gear — COSC 304
 
-A fantasy shop built with Python 3.12, Flask and SQL Server. Browse gear, place
-orders and talk to Gruk to discover the hidden auction entrance.
+A fantasy shop built with Python 3.12, Flask and SQL Server by **Mathijs Deelen
+and Keenan Selbee**. Shopping, accounts and shipping are implemented. The auction
+entrance and animated cellar run locally; multiplayer bidding is still planned.
 
-**Team:** Mathijs Deelen and Keenan Selbee\
-**Required software:** Docker Desktop\
-**Local website:** http://localhost
+The live demo at https://gruk.bid has the shop and original entrance. The cellar
+awaits deployment; see [hosting](docs/hosting.md) for verification status.
 
-**Run the project**
+## Run locally
 
-From the project root, with Docker Desktop running, copy `.env.example` to `.env`
-and set `GRUK_PASSWORD` to the private password in the supplied `login_credentials.md`.
-Use the same Gruk password locally and on the live website. Keep `.env` private.
+With **Docker Desktop** running, copy `.env.example` to `.env` and set
+`GRUK_PASSWORD` to the private password supplied in `login_credentials.md`.
+Keep both files private and use the same Gruk password locally and live.
+
+From the project root:
 
 ```powershell
 docker compose up -d --build
 ```
 
-Wait for the services to start, then open **http://localhost**. The database is set
-up automatically with fantasy products, fictional customers, sample orders and
-inventory. Product pages demonstrate both file-based and database-stored images.
-Existing store data is preserved when restarting.
+Wait for startup, then open **http://localhost**. Initial setup creates the sample
+store automatically; restarting preserves existing data. If startup fails, check
+`docker compose logs app`.
 
-If startup fails, check `docker compose logs app`.
-
-**Demo login**
+## Demo accounts
 
 | Account | Username | Password |
 | --- | --- | --- |
-| Gruk administrator | `gruk` | See private credentials file |
+| Gruk administrator | `gruk` | Supplied separately in `login_credentials.md` |
 | Grog regular customer | `grog` | `ale` |
 
-See `login_credentials.md`, included separately with the submission, for Gruk's
-local and live website credentials. Keep that file out of Git and the deployed website.
+Regular customers see their own orders. Gruk can review all orders, view sales
+reports and use shipping tools.
 
-Both accounts use the same credentials locally and on the live demo. There are two
-account types: administrator and regular user. Regular users can access their own
-orders; Gruk can also access sales reports, shipping and local database tools.
+## Demonstrate the project
 
-For password changes and explicit resets, see
-[local database maintenance](docs/architecture.md#local-database-maintenance).
+1. **Browse:** search or filter the catalogue. Open a product to see its details
+   and both file-based and database-stored images.
+2. **Buy:** add gear, log in as Grog and check out. Orders use the account's saved
+   address; changed prices require confirmation. Review **Orders** and **Account**.
+3. **Administer:** log in as Gruk to view sales and open **Tools** for shipping.
+   With fresh sample data, order **1** ships successfully and order **3** demonstrates
+   insufficient stock with rollback. An order can be shipped only once.
+4. **Enter the auction:** click the speech bubble beside search, then choose
+   **Show me the good stuff. → No → any count except None**. Enter a display name
+   to descend into the cellar. This guest identity does not require a customer login.
 
-**Live website:** https://gruk.bid hosts the shop and original entrance on
-DigitalOcean through Cloudflare Tunnel. The atmospheric room is available locally
-and awaits deployment. See the [hosting guide](docs/hosting.md) for endpoint-test
-scope, normal DNS/browser follow-up, server setup and recovery.
+JavaScript is required for the dialogue. **Mute**, transition skip and reduced
+motion are supported. Rejection closes the shop until reload; signed-in visitors
+can use **Tools → Reset Gruk dialogue** to repeat entry without changing store data.
+For deliberate database resets or password changes, see
+[local maintenance](docs/architecture.md#local-database-maintenance).
 
-**Feature walkthrough**
-
-1. **Shop:** search by product name or filter Weapons, Armour and Potions. Open a
-   product to see its description and both image types.
-2. **Cart and checkout:** add gear, review quantities and totals, then log in to
-   place an order. Orders use the signed-in account's saved address. Changed prices
-   require confirmation before purchase.
-3. **Orders and account:** view saved order details, customer information and
-   spending totals. Regular users see their own orders; Gruk can review all orders.
-4. **Admin:** log in as Gruk and open the daily sales report. Use **Tools** for
-   shipment confirmations. On fresh sample data, order 1 demonstrates successful
-   shipping and order 3 demonstrates insufficient stock with rollback.
-5. **Talk to Gruk:** click the speech-bubble button beside the search controls.
-   Dialogue choices replace the products, and Gruk replies through his speech bubble.
-   **Back to products** or Escape returns to shopping.
-6. **Auction entrance:** choose **Show me the good stuff.**, **No**, and any count
-   except **None**. Enter a display name to unlock Auction and trigger the shutter
-   and staircase transition into the cellar, with gently swinging lanterns and
-   animated brazier flames. The room has pause/resume and reduced-motion support;
-   attendees, Gruk, auction items and live bidding are not implemented yet.
-
-Answering **Yes**, choosing **None**, or entering a name caught by the best-effort
-language filter closes the shop until reload. The accepted name identifies a guest
-visit; it does not create a customer account. **Mute sound**, transition skip and
-reduced-motion support are available. Gruk dialogue requires JavaScript.
-
-**Tools and resets**
-
-The **Tools** button appears at the bottom right while logged in.
-
-- **Reset Gruk dialogue:** restarts your entrance walkthrough while preserving your
-  login, cart, mute preference and database records.
-- **Shipment confirmation:** available to Gruk. Confirming processes the shipment
-  as a transaction; failures roll back its changes. Each order can be shipped once;
-  repeat submissions leave inventory unchanged.
-- **Database setup/reset:** available to Gruk in local development. Reset deletes
-  current store data and restores the sample catalogue, accounts, orders and stock.
-
-**Useful commands**
+## Common commands
 
 ```powershell
-docker compose ps                # Check services
-docker compose logs -f app       # View application logs
-docker compose stop              # Stop services
-docker compose up -d             # Restart services
-docker compose down              # Remove containers, keeping the database
+docker compose stop                               # Stop services
+docker compose up -d                              # Restart services
+docker compose logs -f app                        # Follow application logs
+docker compose exec -T app python scripts/test.py # Run tests with services running
 ```
 
-Adding `-v` to `docker compose down` also deletes the database volume.
+Tests use a disposable database and leave the working store untouched. Do not use
+`docker compose down -v` unless you intend to delete the local database.
 
-**Run tests**
+## Supporting guides
 
-With the local services running:
-
-```powershell
-docker compose exec -T app python scripts/test.py
-# For focused work:
-docker compose exec -T app python scripts/test.py --pattern test_checkout.py
-```
-
-Tests cover shopping, order and shipment transactions, database setup, account
-permissions, request protection and the auction entrance. They clean up their test
-records in a new disposable database and remove that database afterward. The
-working store is not used by these tests.
-
-For a release build, run `python scripts/release.py verify --revision HEAD` with
-Python 3.12+, Git and Docker. Follow the [release guide](docs/hosting.md#release-an-update)
-for release checks, optional recovery rehearsals and an explicitly approved live deployment.
-
-**Where to work**
-
-| Folder | Contents |
-| --- | --- |
-| `gruk/` | Routes, database, security and shared application code |
-| `views/`, `static/` | Templates and browser assets |
-| `tests/` | Automated checks |
-| `assets/` | Design sources and audio masters |
-| `scripts/` | Development utilities |
-
-Read [architecture](docs/architecture.md) for code and database conventions,
-[the auction plan](docs/auction-plan.md) for remaining work, and
-[hosting](docs/hosting.md) for deployment. [Source and AI credits](docs/PROVENANCE.md)
-record artwork, sound and implementation assistance.
+- [Architecture](docs/architecture.md): code locations, data rules and focused tests.
+- [Auction plan](docs/auction-plan.md): current behavior, approved design and next work.
+- [Hosting](docs/hosting.md): release, maintenance and recovery commands.
+- [Provenance](docs/PROVENANCE.md): source, artwork, audio and AI credits.
 
 Based on the [COSC 304 Python starter](https://github.com/rlawrenc/cosc_304/tree/main/labs/lab7/python).

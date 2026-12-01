@@ -106,7 +106,7 @@ Successful manual runs retain the bundle for 14 days. Download and extract it,
 then pass its directory to `deploy`. CI uses no production secrets and never
 deploys. The workflow becomes active after an authorized push to GitHub.
 
-During development, use the focused test command in the README. A successful CI
+During development, use [focused tests](architecture.md#development-and-deployment). A successful CI
 release bundle can be deployed directly; do not rebuild/retest the same source
 locally merely to produce another equivalent bundle. Check presentation changes
 in a browser, including keyboard access and reduced motion.
