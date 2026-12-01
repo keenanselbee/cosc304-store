@@ -7,12 +7,14 @@ import re
 
 from db import get_connection
 from seed_data import seed_store
+from migrations import MIGRATIONS
 
 SCHEMA = Path(__file__).resolve().parent / 'ddl/store-schema.sql'
 # Reverse dependency order, also used to restrict destructive resets to known tables.
 STORE_TABLES = ('review', 'shipment', 'productinventory', 'warehouse', 'orderproduct',
                 'incart', 'product', 'category', 'ordersummary', 'paymentmethod', 'customer')
-VERSION = 1
+VERSION = max(MIGRATIONS)
+SUPPORT_TABLES = ('request_limit', 'schema_version')
 
 
 def database_name(value=None):
@@ -74,17 +76,19 @@ def setup_database(database=None, *, reset=False):
             IF @result < 0 THROW 51000, 'Store setup lock unavailable', 1;''')
         tables = {row[0] for row in cursor.execute(
             "SELECT name FROM sys.tables WHERE schema_id=SCHEMA_ID('dbo')")}
-        known = set(STORE_TABLES) | {'schema_version'}
+        known = set(STORE_TABLES) | set(SUPPORT_TABLES)
         if tables - known:
             raise ValueError('Unrecognized tables; use the matching application version before setup/reset')
+        versions = []
         if 'schema_version' in tables:
             versions = [row[0] for row in cursor.execute('SELECT version FROM schema_version ORDER BY version')]
-            if versions != [VERSION]:
+            if not versions or versions != list(range(1, max(versions) + 1)) or max(versions) > VERSION:
                 raise ValueError('Unsupported database version; no changes saved')
         if reset:
-            for table in (*STORE_TABLES, 'schema_version'):
+            for table in (*STORE_TABLES, *SUPPORT_TABLES):
                 cursor.execute(f'DROP TABLE IF EXISTS dbo.[{table}]')
             tables = set()
+            versions = []
         if not tables:
             cursor.execute(schema)
             seed_store(cursor)
@@ -99,6 +103,13 @@ def setup_database(database=None, *, reset=False):
             cursor.execute('''CREATE TABLE schema_version (
                 version int PRIMARY KEY, applied_at datetime2 NOT NULL DEFAULT SYSUTCDATETIME());
                 INSERT INTO schema_version(version) VALUES (1);''')
+            versions = [1]
+        for version, migrate in sorted(MIGRATIONS.items()):
+            if version not in versions:
+                migrate(cursor)
+                cursor.execute('INSERT INTO schema_version(version) VALUES (?)', version)
+        if cursor.execute("SELECT OBJECT_ID('dbo.request_limit', 'U')").fetchone()[0] is None:
+            raise ValueError('Incomplete request-limit schema; no changes saved')
         cursor.execute('COMMIT TRANSACTION')
         return f'{result}; schema version {VERSION}'
     except Exception:

@@ -1,21 +1,25 @@
-"""Provided route: prompt for customer ID and submit checkout to /order."""
+"""Confirm checkout for the authenticated customer."""
 
 from flask import Blueprint
-from html_utils import html_page
+from html_utils import escape_html, html_page
+from routes.auth import current_user, require_login
+from security import csrf_field
 
 bp = Blueprint("checkout", __name__)
 
 
 @bp.get("/checkout")
 def checkout():
-    return html_page("Checkout", """
+    response = require_login()
+    if response is not None:
+        return response
+    return html_page("Checkout", f"""
         <h1>Checkout</h1>
         <p class="gruk-aside">Count gear. Count ears. Then we do business.</p>
-        <p>Enter your customer ID to complete the transaction:</p>
+        <p>Placing this order as <strong>{escape_html(current_user()['username'])}</strong>.</p>
         <p>Orders ship to the address saved on your customer account.</p>
         <form method="post" action="/order">
-            <label for="customerId">Customer ID:</label>
-            <input type="text" id="customerId" name="customerId" required>
+            {csrf_field()}
             <input type="submit" value="Place Order">
         </form>
         <p><a href="/showcart">Return to Shopping Cart</a></p>""")

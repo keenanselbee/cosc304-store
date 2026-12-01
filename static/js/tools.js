@@ -1,4 +1,9 @@
 (() => {
+  document.querySelectorAll('form[data-confirm]').forEach(form => {
+    form.addEventListener('submit', event => {
+      if (!window.confirm(form.dataset.confirm)) event.preventDefault();
+    });
+  });
   const menu = document.querySelector('#tools-menu');
   if (!menu) return;
   document.addEventListener('pointerdown', event => {

@@ -1,13 +1,19 @@
 """Check database status and optionally restore the initial store data."""
 
-from flask import Blueprint, current_app
+from flask import Blueprint, abort, current_app
 from db import get_connection
 from html_utils import html_page
 from database_setup import setup_database
-from routes.lab_tools import require_tools_access, tools_csrf
+from routes.lab_tools import require_admin_tools_access, tools_csrf
 
 bp = Blueprint("loaddata", __name__)
-bp.before_request(require_tools_access)
+@bp.before_request
+def protect_database_tools():
+    response = require_admin_tools_access()
+    if response is not None:
+        return response
+    if not current_app.config['ALLOW_DATABASE_RESET']:
+        abort(404)
 
 
 def get_counts():
@@ -37,7 +43,7 @@ def render_status(message="", counts=None):
         <p>Resetting deletes orders, customers, products, and other changes,
         and restores the sample data with Gruk's themed catalogue and orders.</p>
         <form method="post" action="/loaddata"
-          onsubmit="return confirm('Reset database and delete existing data?');">
+          data-confirm="Reset database and delete existing data?">
           <input type="hidden" name="csrf_token" value="{tools_csrf()}">
           <input type="submit" value="Reset Database"></form>
         <p><a href="/">Back to Shop</a></p>""")

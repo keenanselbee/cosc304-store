@@ -1,16 +1,15 @@
 """Gruk's Glorious Gear store and auction entrance, served by Flask."""
 
-import os
-
 from flask import Flask
+from security import configure_security, csrf_token
 
 from routes import addcart, checkout, listorder, listprod, loaddata, order, showcart
 from routes import admin, customer, display_image, login, logout, product, ship, validate_login
 from routes import auction, lab_tools
 
 app = Flask(__name__, template_folder="views")
-# Local student-development setting; use a random secret stored outside code in production.
-app.secret_key = os.getenv("FLASK_SECRET_KEY", "cosc304-local-lab-session-secret")
+configure_security(app)
+app.jinja_env.globals['csrf_token'] = csrf_token
 
 
 @app.get("/")
@@ -23,5 +22,7 @@ for module in (loaddata, listorder, listprod, addcart, showcart, checkout, order
     app.register_blueprint(module.bp)
 
 if __name__ == "__main__":
+    if app.config['PRODUCTION']:
+        raise RuntimeError('Use the production WSGI server instead of app.py')
     # Reloader picks up student edits; debugger deliberately disabled.
     app.run(host="0.0.0.0", port=5000, debug=False, use_reloader=True)

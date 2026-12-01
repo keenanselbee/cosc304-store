@@ -3,6 +3,7 @@
 from decimal import Decimal
 from html import escape
 from flask import render_template, request, session, url_for
+from routes.auth import current_user
 
 
 def escape_html(value):
@@ -18,8 +19,10 @@ def format_currency(value):
 
 
 def html_page(title, body, *, shop=False):
+    user = current_user()
     return render_template("page.html", title=title, body=body, shop=shop,
-                           endpoint=request.endpoint or "", user_name=session.get("authenticatedUser"))
+                           endpoint=request.endpoint or "", user_name=user['username'] if user else None,
+                           is_admin=bool(user and user['is_admin']))
 
 
 def image_source(image_url):

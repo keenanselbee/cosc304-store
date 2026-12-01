@@ -30,7 +30,7 @@
             ('Orders', 'listorder.list_orders', endpoint == 'listorder.list_orders'),
             ('My Account', 'customer.customer_information', endpoint == 'customer.customer_information'),
             ('Admin', 'admin.admin_report', endpoint == 'admin.admin_report')] %}
-          <a href="{{ url_for(target) }}" {% if active %}aria-current="page"{% endif %}>{{ label }}</a>
+          {% if label != 'Admin' or is_admin %}<a href="{{ url_for(target) }}" {% if active %}aria-current="page"{% endif %}>{{ label }}</a>{% endif %}
           {% if loop.first %}
           <a class="auction-link {{ 'is-unlocked' if auction_unlocked else '' }}" data-gruk-auction data-unlocked="{{ 'true' if auction_unlocked else 'false' }}" data-auction-url="{{ url_for('auction.auction_page') }}" href="{{ url_for('auction.auction_page') if auction_unlocked else url_for('listprod.list_products', gruk='auction', _anchor='gruk-quote') }}" aria-label="{{ 'Auction' if auction_unlocked else 'Locked auction — speak to Gruk first' }}" {% if endpoint == 'auction.auction_page' %}aria-current="page"{% endif %}>
             <span>Auction</span>
@@ -38,7 +38,7 @@
           </a>
           {% endif %}
           {% endfor %}
-          {% if user_name %}<a href="{{ url_for('logout.log_out') }}">Logout</a>
+          {% if user_name %}<form class="nav-logout" method="post" action="{{ url_for('logout.log_out') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="nav-button" type="submit">Logout</button></form>
           {% else %}<a href="{{ url_for('login.login_page') }}" {% if endpoint == 'login.login_page' %}aria-current="page"{% endif %}>Login</a>{% endif %}
         </nav>
         {% if user_name %}<span class="signed-in">Signed in as {{ user_name }}</span>{% endif %}
@@ -65,9 +65,11 @@
           <button type="submit" class="tools-action">Reset Gruk dialogue</button>
           <small>Restart the conversation, reopen the shop and lock Auction again.</small>
         </form>
-        <a class="tools-action" href="{{ url_for('loaddata.check_database') }}">Database setup / reset</a>
+        {% if is_admin %}
+        {% if allow_database_reset %}<a class="tools-action" href="{{ url_for('loaddata.check_database') }}">Database setup / reset</a>{% endif %}
         <a class="tools-action" href="{{ url_for('ship.ship_order', orderId=1) }}">Ship order 1…</a>
         <a class="tools-action" href="{{ url_for('ship.ship_order', orderId=3) }}">Test shipment of order 3…</a>
+        {% endif %}
       </div>
     </details>
     {% endif %}

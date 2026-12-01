@@ -2,7 +2,7 @@
 
 import unittest
 from decimal import Decimal
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import urlparse
 
 from app import app
 from routes import order
@@ -14,16 +14,17 @@ class Lab7Tests(DatabaseTest):
         super().setUp()
         self.products = [self.create_product("A", Decimal("12.34")),
                          self.create_product("B", Decimal("7.89"))]
+        self.authenticate_session()
 
     def add_product(self, product, **changes):
         product_id, name, price = product
         values = {"id": product_id, "name": name, "price": str(price)}
         values.update(changes)
-        response = self.client.get("/addcart", query_string=values, follow_redirects=True)
+        response = self.post_form("/addcart", values, follow_redirects=True)
         self.assertEqual(response.status_code, 200)
 
     def submit(self, **changes):
-        return self.client.post("/order", data={"customerId": str(self.customer_id), **changes})
+        return self.post_form("/order", {"customerId": str(self.customer_id), **changes})
 
     def cart(self):
         with self.client.session_transaction() as session:
@@ -40,8 +41,7 @@ class Lab7Tests(DatabaseTest):
                 response = self.client.get("/listprod", query_string={"productName": term})
                 self.assertEqual(response.status_code, 200)
                 page = Page(response)
-                actual = {int(parse_qs(urlparse(link).query)["id"][0]) for link in page.links
-                          if urlparse(link).path == "/addcart"}
+                actual = {int(form['data']['id']) for form in page.forms if form['action'] == '/addcart'}
                 expected = {row[0] for row in read_rows(
                     "SELECT p.productId FROM product p JOIN category c ON p.categoryId = c.categoryId "
                     "WHERE p.productName LIKE ? AND c.categoryName IN ('Weapons', 'Armour', 'Potions')", [f"%{term}%"])}
@@ -49,7 +49,7 @@ class Lab7Tests(DatabaseTest):
         for term in (self.token + "missing", "' OR 1=1 --"):
             response = self.client.get("/listprod", query_string={"productName": term})
             self.assertEqual(response.status_code, 200)
-            self.assertFalse(any(urlparse(link).path == "/addcart" for link in Page(response).links))
+            self.assertFalse(any(form['action'] == '/addcart' for form in Page(response).forms))
 
     def test_repeated_additions_and_cart_totals(self):
         self.add_product(self.products[0])
@@ -71,8 +71,9 @@ class Lab7Tests(DatabaseTest):
         self.watch(order, "ordersummary")
         product_id, name, price = self.products[0]
         response = self.client.get("/listprod", query_string={"productName": name})
-        link = next(link for link in Page(response).links if urlparse(link).path == "/addcart")
-        self.assertEqual(self.client.get(link, follow_redirects=True).status_code, 200)
+        form = next(form for form in Page(response).forms if form['action'] == '/addcart')
+        self.assertEqual(form['method'], 'post')
+        self.assertEqual(self.client.post(form['action'], data=form['data'], follow_redirects=True).status_code, 200)
         self.add_product(self.products[0])
         self.add_product(self.products[1])
         self.assertEqual(self.client.get("/checkout").status_code, 200)
@@ -113,6 +114,11 @@ class Lab7Tests(DatabaseTest):
     def test_changed_price_requires_confirmation(self):
         self.watch(order, "ordersummary")
         self.add_product(self.products[0], price="0", name="<script>fake</script>")
+        # Cart input cannot change prices; simulate a stale price from an earlier visit.
+        with self.client.session_transaction() as session:
+            cart = session['productList']
+            next(iter(cart.values()))['price'] = '0'
+            session['productList'] = cart
         response = self.submit(confirm="1")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(self.order_ids, [])
@@ -127,14 +133,17 @@ class Lab7Tests(DatabaseTest):
         original = self.cart()
         for value in ("", "0", "-1", "1.5", "2147483648", "1 OR 1=1", "2147483647"):
             with self.subTest(customer=value):
-                self.assertEqual(self.submit(customerId=value).status_code, 400)
+                self.assertEqual(self.submit(customerId=value).status_code, 403)
                 self.assertEqual(self.cart(), original)
                 self.assertEqual(self.order_ids, [])
 
     def test_empty_cart_and_missing_product(self):
         self.watch(order, "ordersummary")
         self.assertEqual(self.submit().status_code, 400)
-        self.add_product((2147483647, "Missing product", Decimal("1.00")))
+        self.assertEqual(self.post_form('/addcart', {'id': 2147483647}).status_code, 404)
+        # A previously valid item may have been removed since it entered the cart.
+        with self.client.session_transaction() as state:
+            state['productList'] = {'2147483647': {'id': '2147483647', 'name': 'Missing product', 'price': '1.00', 'quantity': 1}}
         original = self.cart()
         self.assertEqual(self.submit().status_code, 400)
         self.assertEqual(self.cart(), original)
@@ -146,6 +155,7 @@ class Lab7Tests(DatabaseTest):
                              ("price", "NaN"), ("price", "bad"), ("quantity", 2147483647)):
             with self.subTest(field=field, value=value):
                 self.client = app.test_client()
+                self.authenticate_session()
                 self.add_product(self.products[0])
                 with self.client.session_transaction() as session:
                     cart = session["productList"]

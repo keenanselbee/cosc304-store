@@ -36,6 +36,9 @@ h3 { font-size: 22px; }
 nav { display: flex; align-items: center; justify-content: space-between; gap: clamp(10px, 1vw, 18px); }
 nav a { color: #f9e5bd; text-decoration: none; font-size: clamp(16px, 1.3vw, 21px); font-weight: bold; white-space: nowrap; padding: 12px 0; position: relative; text-shadow: 0 2px 2px #1c0b05, 0 3px 5px #16090480; }
 nav a:hover { color: #ffce53; }
+.nav-logout { margin: 0; }
+nav .nav-logout button.nav-button { border: 0; border-radius: 0; padding: 12px 0; background: transparent; box-shadow: none; color: #f9e5bd; font-size: clamp(16px, 1.3vw, 21px); font-weight: bold; white-space: nowrap; text-shadow: 0 2px 2px #1c0b05, 0 3px 5px #16090480; }
+nav .nav-logout button.nav-button:hover { color: #ffce53; background: transparent; }
 nav a[aria-current=page]::after { content: ''; position: absolute; height: 3px; background: var(--gold); left: 0; right: 0; bottom: 4px; border-radius: 4px; }
 .signed-in { display: block; text-align: right; color: #dbc297; font-size: 13px; margin-top: 2px; }
 .shop-page { position: relative; isolation: isolate; z-index: 0; margin: 0 -32px; padding: 0 32px 28px; background: #482612 url('/static/images/wood-background.png') center top/650px; box-shadow: inset 0 -4px 3px #190b09aa, 0 6px 14px #16090499; }
@@ -157,6 +160,8 @@ input:not([type=submit]) { padding: 9px 13px; color: var(--ink); background: #ff
 .button, button[type=submit]:not(.category-button), input[type=submit] { display: inline-block; background: linear-gradient(#506514, #334506); color: #fff7df; text-decoration: none; font-weight: bold; border: 1px solid #526319; border-radius: 7px; padding: 10px 22px; box-shadow: inset 0 1px 0 #a8ad5a55, 0 2px 1px #3b290b22; }
 .button:hover, button[type=submit]:not(.category-button):hover, input[type=submit]:hover { background: #526b12; color: #fff; }
 .product-card .button { width: 100%; font-size: 21px; padding: 9px 5px; }
+.add-cart-form { margin: 0; }
+.product-card .add-cart-form { width: 100%; }
 .content-panel { margin: 0 -30px; padding: 30px 42px 38px; min-height: 520px; border: 32px solid transparent; border-radius: 6px; background: url('/static/images/parchment-background.png') center/800px padding-box, url('/static/images/timber-post.png') left -13px top/60px 100% no-repeat border-box, url('/static/images/timber-post.png') right -13px top/60px 100% no-repeat border-box, url('/static/images/wood-background.png') center/650px border-box; box-shadow: inset 0 0 0 2px #a77943, inset 0 3px 12px #56301944, 0 6px 14px #16090499; overflow-x: auto; }
 .shop-label { font-size: 20px; font-weight: bold; margin-bottom: 25px; }
 .shop-label a { display: inline-flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; }

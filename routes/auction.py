@@ -1,4 +1,4 @@
-"""Auction entrance preview: signed-session access, no bidding or database writes."""
+"""Auction entrance preview: signed-session access, no bidding or participant writes."""
 
 import re
 import secrets
@@ -7,6 +7,7 @@ from uuid import uuid4
 
 from flask import Blueprint, jsonify, redirect, render_template, request, session, url_for
 from html_utils import html_page
+from request_limits import require_limit
 
 bp = Blueprint("auction", __name__)
 
@@ -108,6 +109,7 @@ def entry():
     expected = session.get("auction_csrf", "")
     if not expected or not secrets.compare_digest(token.encode('utf-8'), expected.encode('utf-8')):
         return jsonify(error="Your visit has expired. Reload the shop and try again."), 403
+    require_limit('entry')
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
         return jsonify(error="Send a valid dialogue choice."), 400

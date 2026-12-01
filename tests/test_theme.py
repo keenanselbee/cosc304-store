@@ -1,7 +1,6 @@
 """Small integration checks for the Gruk catalogue changes."""
 
 from decimal import Decimal
-from urllib.parse import parse_qs, urlparse
 
 from db import get_connection
 from database_setup import setup_database
@@ -14,8 +13,7 @@ class ThemeTests(DatabaseTest):
         for category, expected in (("", {product_id}), ("Weapons", {product_id}), ("Potions", set())):
             response = self.client.get("/listprod", query_string={"productName": name, "category": category})
             self.assertEqual(response.status_code, 200)
-            actual = {int(parse_qs(urlparse(link).query)["id"][0]) for link in Page(response).links
-                      if urlparse(link).path == "/addcart"}
+            actual = {int(form['data']['id']) for form in Page(response).forms if form['action'] == '/addcart'}
             self.assertEqual(actual, expected)
             self.assertIn(name, response.get_data(as_text=True))
         for category in ("Unknown", "' OR 1=1 --"):
@@ -24,12 +22,12 @@ class ThemeTests(DatabaseTest):
             "SELECT TOP 1 p.productId,p.productName,p.productPrice FROM product p JOIN category c "
             "ON p.categoryId=c.categoryId WHERE c.categoryName='Past Stock'")[0]
         listing = self.client.get("/listprod", query_string={"productName": past_name})
-        self.assertFalse(any(urlparse(link).path == "/addcart" for link in Page(listing).links))
+        self.assertFalse(any(form['action'] == '/addcart' for form in Page(listing).forms))
         details = self.client.get("/product", query_string={"id": past_id})
         self.assertEqual(details.status_code, 200)
         self.assertIn("no longer offered", Page(details).text)
-        self.assertFalse(any(urlparse(link).path == "/addcart" for link in Page(details).links))
-        response = self.client.get("/addcart", query_string={"id": past_id, "name": past_name, "price": past_price})
+        self.assertFalse(any(form['action'] == '/addcart' for form in Page(details).forms))
+        response = self.post_form("/addcart", {"id": past_id, "name": past_name, "price": past_price})
         self.assertEqual(response.status_code, 400)
         with self.client.session_transaction() as session:
             self.assertFalse(session.get("productList"))

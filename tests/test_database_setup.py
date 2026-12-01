@@ -9,7 +9,9 @@ from uuid import uuid4
 
 from app import app
 from db import get_connection
-from database_setup import ensure_database, setup_database, STORE_TABLES
+from database_setup import ensure_database, setup_database, STORE_TABLES, SCHEMA, VERSION
+from seed_data import seed_store
+from passwords import verify_password
 
 
 class DatabaseSetupTests(unittest.TestCase):
@@ -40,7 +42,9 @@ class DatabaseSetupTests(unittest.TestCase):
     def snapshot(self):
         def compact(row):
             return tuple(hashlib.sha256(value).hexdigest() if isinstance(value, bytes) else value for value in row)
-        return {table: sorted((compact(row) for row in self.sql('SELECT * FROM ' + table)), key=repr)
+        customer_columns = 'customerId,firstName,lastName,email,phonenum,address,city,state,postalCode,country,userid'
+        return {table: sorted((compact(row) for row in self.sql('SELECT ' +
+                (customer_columns if table == 'customer' else '*') + ' FROM ' + table)), key=repr)
                 for table in STORE_TABLES}
 
     def test_fresh_seed_reset_and_images_match(self):
@@ -49,6 +53,12 @@ class DatabaseSetupTests(unittest.TestCase):
         self.assertEqual({r[1] for r in before['category']}, {'Weapons', 'Armour', 'Potions', 'Past Stock'})
         self.assertEqual(len(before['product']), 29)
         self.assertEqual(len(before['customer']), 5)
+        username, password, admin, active = self.sql(
+            'SELECT userid,password,isAdmin,isActive FROM customer WHERE customerId=2')[0]
+        self.assertEqual(username, 'grog')
+        self.assertTrue(verify_password(password, 'ale'))
+        self.assertFalse(admin)
+        self.assertTrue(active)
         self.assertEqual(len(before['ordersummary']), 5)
         images = self.sql('SELECT productImageURL, productImage FROM product WHERE productId <= 8')
         self.assertEqual(len(images), 8)
@@ -68,18 +78,27 @@ class DatabaseSetupTests(unittest.TestCase):
         self.assertEqual(self.snapshot(), before)
 
     def test_migration_and_repeated_startup_preserve_customized_store(self):
-        setup_database(self.database)
+        self.sql(SCHEMA.read_text(encoding='utf-8-sig'))
+        connection = get_connection(self.database)
+        try:
+            seed_store(connection.cursor())
+            connection.commit()
+        finally:
+            connection.close()
         self.sql("UPDATE product SET productName='Customized axe', productPrice=87 WHERE productId=1")
         self.sql("UPDATE customer SET password='changed', address='Saved new address' WHERE customerId=1")
         self.sql('UPDATE productinventory SET quantity=2 WHERE productId=1')
         self.sql('UPDATE orderproduct SET price=11 WHERE orderId=1 AND productId=1')
         self.sql('UPDATE ordersummary SET totalAmount=66 WHERE orderId=1')
-        self.sql('DROP TABLE schema_version')  # The pre-refactor database has no version table.
         before = self.snapshot()
         for _ in range(2):
             setup_database(self.database)
             self.assertEqual(self.snapshot(), before)
-        self.assertEqual(self.sql('SELECT version FROM schema_version'), [(1,)])
+        self.assertEqual(self.sql('SELECT version FROM schema_version ORDER BY version'), [(v,) for v in range(1, VERSION + 1)])
+        stored = self.sql('SELECT password FROM customer WHERE customerId=1')[0][0]
+        self.assertNotEqual(stored, 'changed')
+        self.assertTrue(stored.startswith('$argon2id$'))
+        self.assertTrue(verify_password(stored, 'changed'))
 
     def test_failed_reset_restores_existing_tables_and_data(self):
         setup_database(self.database)
@@ -93,7 +112,7 @@ class DatabaseSetupTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'Simulated'):
                 setup_database(self.database, reset=True)
         self.assertEqual(self.snapshot(), before)
-        self.assertEqual(self.sql('SELECT version FROM schema_version'), [(1,)])
+        self.assertEqual(self.sql('SELECT version FROM schema_version ORDER BY version'), [(v,) for v in range(1, VERSION + 1)])
 
     def test_failed_first_seed_leaves_empty_database_and_can_retry(self):
         with patch('database_setup.seed_store', side_effect=RuntimeError('Missing artwork')):
@@ -112,7 +131,7 @@ class DatabaseSetupTests(unittest.TestCase):
 
     def test_future_version_blocks_startup_and_reset(self):
         setup_database(self.database)
-        self.sql('UPDATE schema_version SET version=99')
+        self.sql('INSERT INTO schema_version(version) VALUES (99)')
         before = self.snapshot()
         for reset in (False, True):
             with self.assertRaisesRegex(ValueError, 'Unsupported'):
@@ -131,7 +150,7 @@ class DatabaseSetupTests(unittest.TestCase):
         setup_database(self.database)
         client = app.test_client()
         with client.session_transaction() as session:
-            session.update(authenticatedUser='gruk', tools_csrf='test-reset-token')
+            session.update(authenticatedUser='gruk', customer_id=1, auth_version=1, tools_csrf='test-reset-token')
         with patch.dict(os.environ, DB_NAME=self.database):
             before = self.snapshot()
             with patch('database_setup.seed_store', side_effect=RuntimeError('Failure')), self.assertLogs(app.logger, level='ERROR'):

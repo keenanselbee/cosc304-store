@@ -1,44 +1,49 @@
-"""Check customer credentials against SQL Server."""
-
+"""Verify password hashes and renew the signed login session."""
 from flask import Blueprint, current_app, redirect, request, session, url_for
+from passwords import hash_password, verify_password, needs_rehash
 from db import get_connection
+from routes.auth import renew_session
+from security import require_csrf
+from request_limits import require_limit
 
-bp = Blueprint("validate_login", __name__)
+bp = Blueprint('validate_login', __name__)
+_DUMMY_HASH = hash_password('not-a-real-account')
 
 
-@bp.post("/validateLogin")
+@bp.post('/validateLogin')
 def validate_login():
-    username = request.form.get("username", "").strip()
-    password = request.form.get("password", "")
-    valid_login = False  # assume login fails
-
-    if username and password:
-        # --------------------------------
-        # check the login
-        connection = None
-        cursor = None
-        try:
+    require_csrf()
+    username = request.form.get('username', '').strip()
+    require_limit('login', identity=username)
+    password = request.form.get('password', '')
+    row = None
+    connection = None
+    try:
+        if 1 <= len(username) <= 20 and 1 <= len(password) <= 128:
             connection = get_connection()
-            cursor = connection.cursor()
-            query = """SELECT customerId
-                        FROM customer
-                        WHERE userid = ? AND password = ?"""
-            cursor.execute(query, [username, password])
-            valid_login = cursor.fetchone() is not None
-        except Exception:
-            current_app.logger.exception("Unable to check login")
-        finally:
-            if cursor is not None:
-                cursor.close()
-            if connection is not None:
-                connection.close()
-        # --------------------------------
-
-    if valid_login:
-        session["authenticatedUser"] = username
-        session.pop("loginMessage", None)
-        return redirect(url_for("index"))
-
-    session.pop("authenticatedUser", None)
-    session["loginMessage"] = "Invalid username or password."
-    return redirect(url_for("login.login_page"))
+            rows = connection.cursor().execute(
+                'SELECT customerId, userid, password, isActive, authVersion FROM customer WHERE userid=?', username).fetchall()
+            # Reject ambiguous legacy usernames rather than choosing an arbitrary account.
+            row = rows[0] if len(rows) == 1 else None
+        valid = verify_password(row[2] if row else _DUMMY_HASH, password[:128])
+        if valid and row and row[3] and needs_rehash(row[2]):
+            # Do not overwrite a password changed or account revoked during login.
+            cursor = connection.cursor().execute(
+                'UPDATE customer SET password=? WHERE customerId=? AND password=? '
+                'AND isActive=1 AND authVersion=?',
+                [hash_password(password), row[0], row[2], row[4]])
+            valid = cursor.rowcount == 1
+            connection.commit()
+    except Exception:
+        current_app.logger.exception('Unable to check login')
+        renew_session()
+        return 'Login is temporarily unavailable. Please try again.', 503
+    finally:
+        if connection is not None:
+            connection.close()
+    if valid and row and row[3]:
+        renew_session(row)
+        return redirect(url_for('index'))
+    renew_session()
+    session['loginMessage'] = 'Invalid username or password.'
+    return redirect(url_for('login.login_page'))

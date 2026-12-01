@@ -4,6 +4,7 @@ import unittest
 from html.parser import HTMLParser
 from unittest.mock import patch
 from uuid import uuid4
+from passwords import hash_password
 
 from app import app
 from db import get_connection
@@ -24,11 +25,18 @@ class Page(HTMLParser):
         self.images = []
         self.product_images = []
         self.words = []
+        self.forms = []
+        self.current_form = None
         self.feed(response.get_data(as_text=True))
         self.text = " ".join(self.words)
 
     def handle_starttag(self, tag, attributes):
         attributes = dict(attributes)
+        if tag == 'form':
+            self.current_form = {'action': attributes.get('action', ''), 'method': attributes.get('method', 'get'), 'data': {}}
+            self.forms.append(self.current_form)
+        if tag == 'input' and self.current_form is not None and attributes.get('name'):
+            self.current_form['data'][attributes['name']] = attributes.get('value', '')
         if tag == "a":
             self.links.append(attributes.get("href", ""))
         if tag == "img":
@@ -38,6 +46,10 @@ class Page(HTMLParser):
 
     def handle_data(self, text):
         self.words.extend(text.split())
+
+    def handle_endtag(self, tag):
+        if tag == 'form':
+            self.current_form = None
 
 
 class TrackedConnection:
@@ -100,9 +112,53 @@ class DatabaseTest(unittest.TestCase):
         self.client = app.test_client()
         self.token = uuid4().hex[:12]
         self.order_ids, self.product_ids, self.shipment_ids = [], [], []
+        self.customer_ids = []
         self.connections = []
         self.addCleanup(self.remove_test_data)
-        self.customer_id = read_rows("SELECT TOP 1 customerId FROM customer ORDER BY customerId")[0][0]
+        self.password = 'Test-login-' + self.token
+        self.customer_id = self.create_customer(admin=True)
+
+    def create_customer(self, admin=False):
+        connection = get_connection()
+        try:
+            username = 't' + uuid4().hex[:16]
+            cursor = connection.cursor().execute('''INSERT INTO customer
+                (firstName,lastName,email,address,city,state,postalCode,country,userid,password,isAdmin)
+                OUTPUT INSERTED.customerId VALUES ('Test','Customer','test@example.com',
+                '1 Test Lane','Test City','Test State','T1','Test Country',?,?,?)''',
+                [username, hash_password(self.password), admin])
+            customer_id = cursor.fetchone()[0]
+            self.customer_ids.append(customer_id)
+            connection.commit()
+            return customer_id
+        finally:
+            connection.close()
+
+    def post_login(self, username, password, client=None):
+        client = client or self.client
+        client.get('/login')
+        with client.session_transaction() as state:
+            token = state['csrf_token']
+        return client.post('/validateLogin', data={'username': username, 'password': password, 'csrf_token': token})
+
+    def post_form(self, path, data=None, **kwargs):
+        # Exercise normal token issuance; individual security tests deliberately omit it.
+        self.client.get('/login')
+        with self.client.session_transaction() as state:
+            token = state['csrf_token']
+        return self.client.post(path, data={'csrf_token': token, **(data or {})}, **kwargs)
+
+    def login_client(self, customer_id=None, client=None):
+        username = read_rows('SELECT userid FROM customer WHERE customerId=?', [customer_id or self.customer_id])[0][0]
+        response = self.post_login(username, self.password, client)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.location, '/')
+        return username, self.password
+
+    def authenticate_session(self):
+        username, version = read_rows('SELECT userid,authVersion FROM customer WHERE customerId=?', [self.customer_id])[0]
+        with self.client.session_transaction() as state:
+            state.update(customer_id=self.customer_id, authenticatedUser=username, auth_version=version)
 
     def create_product(self, suffix, price, stock=None):
         name = f"Test {self.token} {suffix}"
@@ -169,6 +225,8 @@ class DatabaseTest(unittest.TestCase):
             for product_id in self.product_ids:
                 cursor.execute("DELETE FROM productinventory WHERE productId = ?", [product_id])
                 cursor.execute("DELETE FROM product WHERE productId = ?", [product_id])
+            for customer_id in self.customer_ids:
+                cursor.execute('DELETE FROM customer WHERE customerId=?', customer_id)
             connection.commit()
         finally:
             connection.close()

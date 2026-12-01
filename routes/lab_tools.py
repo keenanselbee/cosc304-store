@@ -1,8 +1,8 @@
 """Logged-in development tools with CSRF-protected mutations."""
 
 import secrets
-from flask import Blueprint, abort, redirect, request, session, url_for
-from routes.auth import require_login
+from flask import Blueprint, abort, current_app, redirect, request, session, url_for
+from routes.auth import current_user, require_login, require_admin
 
 bp = Blueprint('lab_tools', __name__)
 
@@ -27,7 +27,15 @@ def require_tools_access():
 
 @bp.app_context_processor
 def tools_context():
-    return {'tools_csrf_token': tools_csrf() if session.get('authenticatedUser') else ''}
+    return {'tools_csrf_token': tools_csrf() if current_user() else '',
+            'allow_database_reset': current_app.config['ALLOW_DATABASE_RESET']}
+
+
+def require_admin_tools_access():
+    response = require_admin()
+    if response is not None:
+        return response
+    return require_tools_access()
 
 
 @bp.before_request

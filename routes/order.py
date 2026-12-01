@@ -3,29 +3,40 @@
 import re
 from decimal import Decimal, InvalidOperation
 
-from flask import Blueprint, request, session, current_app, url_for
+from flask import Blueprint, request, session, current_app, url_for, abort
 from db import get_connection
 from html_utils import escape_html, format_currency, html_page
+from routes.auth import current_user, require_login
+from routes.addcart import MAX_CART_ITEMS, MAX_ITEM_QUANTITY
+from security import csrf_field, require_csrf
+from request_limits import require_limit
 
 bp = Blueprint("order", __name__)
 
 
 @bp.post("/order")
 def place_order():
-    customer_id = request.form.get("customerId", "").strip()
+    response = require_login()
+    if response is not None:
+        return response
+    require_csrf()
+    customer_id = current_user()['id']
+    # Older forms may include an ID, but cannot select another customer's account.
+    if 'customerId' in request.form and request.form['customerId'] != str(customer_id):
+        abort(403, description='Orders must belong to your signed-in account.')
+    require_limit('order', identity=str(customer_id))
     connection = None
     cart_link = f'<p><a href="{url_for("showcart.show_cart")}">Return to Shopping Cart</a></p>'
 
     try:
         # check the customer and cart
-        if not re.fullmatch(r"[1-9][0-9]{0,9}", customer_id) or int(customer_id) > 2147483647:
-            raise ValueError("Enter a valid customer ID")
-        customer_id = int(customer_id)
         cart = session.get("productList", {})
         if not cart:
             raise ValueError("Your cart is empty")
         if not isinstance(cart, dict):
             raise ValueError("Something is wrong with your cart")
+        if len(cart) > MAX_CART_ITEMS:
+            raise ValueError(f"Limit {MAX_CART_ITEMS} different items per cart")
 
         connection = get_connection()
         cursor = connection.cursor()
@@ -47,8 +58,8 @@ def place_order():
             quantity = str(item.get("quantity", ""))
             if not re.fullmatch(r"[1-9][0-9]{0,9}", product_id) or int(product_id) > 2147483647:
                 raise ValueError("Invalid product ID")
-            if not re.fullmatch(r"[1-9][0-9]{0,9}", quantity) or int(quantity) > 2147483647:
-                raise ValueError("Quantity must be a whole number above 0")
+            if not re.fullmatch(r"[1-9][0-9]{0,9}", quantity) or int(quantity) > MAX_ITEM_QUANTITY:
+                raise ValueError(f"Quantity must be a whole number from 1 to {MAX_ITEM_QUANTITY}")
             quantity = int(quantity)
             if product_id in product_ids:
                 raise ValueError("This product appears twice in your cart")
@@ -60,7 +71,9 @@ def place_order():
             if not cart_price.is_finite() or not 0 <= cart_price <= Decimal("99999999.99"):
                 raise ValueError("Invalid item price")
 
-            cursor.execute("SELECT productName, productPrice FROM product WHERE productId = ?",
+            cursor.execute("SELECT p.productName, p.productPrice FROM product p "
+                           "JOIN category c ON p.categoryId=c.categoryId WHERE p.productId = ? "
+                           "AND c.categoryName IN ('Weapons', 'Armour', 'Potions')",
                            int(product_id))
             product = cursor.fetchone()
             if product is None:
@@ -94,7 +107,7 @@ def place_order():
                 "Confirm Updated Prices", "<h1>Prices updated</h1>"
                 "<p>Prices have changed check the new total before confirming</p>"
                 + table + f'<form method="post" action="{url_for("order.place_order")}">'
-                + f'<input type="hidden" name="customerId" value="{customer_id}">'
+                + csrf_field()
                 + '<button type="submit">Confirm Order</button></form>' + cart_link)
 
         # save the order and its items in one transaction

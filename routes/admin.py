@@ -3,7 +3,7 @@
 from flask import Blueprint, current_app
 from db import get_connection
 from html_utils import escape_html, format_currency, html_page
-from routes.auth import require_login
+from routes.auth import require_admin
 
 bp = Blueprint("admin", __name__)
 
@@ -11,7 +11,7 @@ bp = Blueprint("admin", __name__)
 @bp.get("/admin")
 def admin_report():
     # --------------------------------
-    redirect_response = require_login() # logged in returns None
+    redirect_response = require_admin()
     if redirect_response is not None:
         return redirect_response
 

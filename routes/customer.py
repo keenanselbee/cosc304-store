@@ -3,7 +3,7 @@
 from flask import Blueprint, current_app, session
 from db import get_connection
 from html_utils import escape_html, format_currency, html_page
-from routes.auth import require_login
+from routes.auth import current_user, require_login
 
 bp = Blueprint("customer", __name__)
 
@@ -22,7 +22,7 @@ def customer_information():
     if redirect_response is not None:
         return redirect_response
 
-    username = session["authenticatedUser"]
+    authenticated_id = current_user()['id']
     connection = None
     cursor = None
     navigation = '<p><a href="/">Back to Shop</a></p>'
@@ -34,8 +34,8 @@ def customer_information():
         customer_query = """SELECT customerId, firstName, lastName, email, phonenum,
                                    address, city, state, postalCode, country, userid
                             FROM customer
-                            WHERE userid = ?"""
-        cursor.execute(customer_query, [username])
+                            WHERE customerId = ?"""
+        cursor.execute(customer_query, [authenticated_id])
         customer = cursor.fetchone()
 
         if customer is None:
@@ -52,7 +52,7 @@ def customer_information():
         order_count = int(summary_row[0] or 0) if summary_row else 0
         total_spent = summary_row[1] if summary_row and summary_row[1] is not None else 0
 
-        orders_query = """SELECT orderId, orderDate, totalAmount, shiptoAddress, shiptoCity
+        orders_query = """SELECT TOP 25 orderId, orderDate, totalAmount, shiptoAddress, shiptoCity
                           FROM ordersummary
                           WHERE customerId = ?
                           ORDER BY orderDate DESC, orderId DESC"""
@@ -75,7 +75,7 @@ def customer_information():
         parts.append("</table>")
 
         if orders:
-            parts.append("<h3>Past Orders</h3>")
+            parts.append("<h3>Recent Orders</h3>")
             parts.append('<table border="1">')
             parts.append(
                 "<thead><tr><th>Order ID</th><th>Date</th><th>Total</th>"
@@ -92,6 +92,7 @@ def customer_information():
                     "</tr>"
                 )
             parts.append("</tbody></table>")
+            parts.append('<p><a href="/listorder?mine=1">View all your orders</a></p>')
         else:
             parts.append("<p>No orders placed yet.</p>")
 

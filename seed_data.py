@@ -94,13 +94,13 @@ CATALOGUE = [
      "From Gruk's older stock. No longer offered in the shop.",
      None)]
 
-# Fictional profiles; passwords are local demo fixtures, hardened in the next milestone.
+# Fictional local demo profiles; migrations hash these passwords before setup commits.
 # first, last, email, phone, address, city, state, postal code, country, user, password
 CUSTOMERS = [
     ('Gruk', 'Bargaintusk', 'gruk@example.com', '555-0108', '8 Anvil Lane',
      'Stonefang', 'Ironlands', 'GG8 001', 'Orc Territories', 'gruk', 'axe'),
-    ('Borga', 'Stonefist', 'borga@example.com', '555-0102', '2 Hammer Road',
-     'Stonefang', 'Ironlands', 'GG8 002', 'Orc Territories', 'borga', 'shield'),
+    ('Grog', 'Stonefist', 'grog@example.com', '555-0102', '2 Hammer Road',
+     'Stonefang', 'Ironlands', 'GG8 002', 'Orc Territories', 'grog', 'ale'),
     ('Cinder', 'Ashscale', 'cinder@example.com', '555-0103', '3 Ember Way',
      'Ashfall', 'Firelands', 'GG8 003', 'Dragon Territories', 'cinder', 'ember'),
     ('Drog', 'Mossback', 'drog@example.com', '555-0104', '4 Moss Lane',

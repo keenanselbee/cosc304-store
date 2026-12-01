@@ -14,12 +14,7 @@ from support import DatabaseTest, Page, read_rows
 
 class Lab8Tests(DatabaseTest):
     def login(self):
-        username, password = read_rows("SELECT userid, password FROM customer WHERE customerId = ?",
-                                       [self.customer_id])[0]
-        response = self.client.post("/validateLogin", data={"username": username, "password": password})
-        self.assertEqual(response.status_code, 302)
-        self.assertEqual(urlparse(response.location).path, "/")
-        return username, password
+        return self.login_client()
 
     def test_product_details_and_both_image_sources(self):
         products = read_rows("SELECT TOP 1 productId, productName, productPrice, productDesc, "
@@ -51,8 +46,9 @@ class Lab8Tests(DatabaseTest):
         expected_type = "image/png" if bytes(image_data).startswith(b"\x89PNG") else "image/jpeg"
         self.assertEqual(image.mimetype, expected_type)
         self.assertIn("/listprod", page.links)
-        cart_link = next(link for link in page.links if urlparse(link).path == "/addcart")
-        self.assertEqual(self.client.get(cart_link).status_code, 302)
+        cart_form = next(form for form in page.forms if form['action'] == '/addcart')
+        self.assertEqual(cart_form['method'], 'post')
+        self.assertEqual(self.client.post(cart_form['action'], data=cart_form['data']).status_code, 302)
         with self.client.session_transaction() as session:
             item = session["productList"][str(product_id)]
             self.assertEqual(item["name"], name)
@@ -80,7 +76,10 @@ class Lab8Tests(DatabaseTest):
             self.assertNotIn("loginMessage", session)
             self.assertNotIn("password", session)
         self.assertIn(username, Page(self.client.get("/")).text)
-        self.client.get("/logout")
+        self.client.get('/login')
+        with self.client.session_transaction() as state:
+            token = state['csrf_token']
+        self.client.post('/logout', data={'csrf_token': token})
         with self.client.session_transaction() as session:
             self.assertNotIn("authenticatedUser", session)
             self.assertEqual(session["productList"], cart)
@@ -94,7 +93,7 @@ class Lab8Tests(DatabaseTest):
             with self.subTest(username=user):
                 with self.client.session_transaction() as session:
                     session["authenticatedUser"] = username
-                response = self.client.post("/validateLogin", data={"username": user, "password": secret})
+                response = self.post_login(user, secret)
                 self.assertEqual(response.status_code, 302)
                 self.assertEqual(urlparse(response.location).path, "/login")
                 with self.client.session_transaction() as session:
@@ -123,8 +122,8 @@ class Lab8Tests(DatabaseTest):
         for args in ({"customerId": 2147483647}, {"id": 2147483647}, {"userid": "another user"}):
             self.assertEqual(Page(self.client.get("/customer", query_string=args)).text, text)
         with self.client.session_transaction() as session:
-            session["authenticatedUser"] = self.token
-        self.assertEqual(self.client.get("/customer").status_code, 404)
+            session['customer_id'] = 2147483647
+        self.assertEqual(self.client.get("/customer").status_code, 302)
 
     def test_daily_sales_group_by_date_and_sort(self):
         product_id, name, price = self.create_product("sales", Decimal("2.34"))
@@ -159,8 +158,8 @@ class Lab8Tests(DatabaseTest):
                          [self.first[0], self.second[0]])
 
     def post_shipment(self, order_id):
+        self.authenticate_session()
         with self.client.session_transaction() as session:
-            session['authenticatedUser'] = self.token
             session['tools_csrf'] = 'shipment-test-token'
         return self.client.post('/ship', data={'orderId': order_id, 'csrf_token': 'shipment-test-token'})
 

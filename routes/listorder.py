@@ -1,14 +1,24 @@
 """Question 1 (10 marks): list all orders and their ordered products."""
 
-from flask import Blueprint, current_app
+from flask import Blueprint, current_app, request, abort, url_for
 from db import get_connection
 from html_utils import escape_html, format_currency, html_page
+from routes.auth import current_user, require_login
 
 bp = Blueprint("listorder", __name__)
 
 
 @bp.get("/listorder")
 def list_orders():
+    response = require_login()
+    if response is not None:
+        return response
+    user = current_user()
+    page_text = request.args.get('page', '1')
+    if not page_text.isascii() or not page_text.isdigit() or len(page_text) > 5 or not 1 <= int(page_text) <= 10000:
+        abort(400, description='Invalid order page.')
+    page = int(page_text)
+    own_orders = not user['is_admin'] or request.args.get('mine') == '1'
     connection = None
     try:
         connection = get_connection()
@@ -18,10 +28,17 @@ def list_orders():
             SELECT o.orderId, o.orderDate, o.customerId,
                    c.firstName, c.lastName, o.totalAmount
             FROM ordersummary o
-            LEFT JOIN customer c ON o.customerId = c.customerId
-            ORDER BY o.orderId"""
-        # get all orders first since we reuse the cursor below
-        orders = cursor.execute(sql).fetchall()
+            LEFT JOIN customer c ON o.customerId = c.customerId"""
+        parameters = []
+        if own_orders:
+            sql += ' WHERE o.customerId = ?'
+            parameters.append(user['id'])
+        sql += ' ORDER BY o.orderId DESC OFFSET ? ROWS FETCH NEXT 26 ROWS ONLY'
+        parameters.append((page - 1) * 25)
+        # One extra row determines whether another bounded page exists.
+        orders = cursor.execute(sql, parameters).fetchall()
+        has_next = len(orders) > 25
+        orders = orders[:25]
 
         output = ["<h1>Order List</h1>"]
 
@@ -73,6 +90,10 @@ def list_orders():
 
             output.append("<hr>")
 
+        if page > 1:
+            output.append(f'<p><a href="{escape_html(url_for("listorder.list_orders", page=page-1, mine=int(own_orders)))}">Previous orders</a></p>')
+        if has_next:
+            output.append(f'<p><a href="{escape_html(url_for("listorder.list_orders", page=page+1, mine=int(own_orders)))}">More orders</a></p>')
         return html_page("Orders", "".join(output))
     except Exception:
         # Log the actual error in the terminal; do not display credentials to users.

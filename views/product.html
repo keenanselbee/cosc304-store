@@ -10,7 +10,11 @@
     <p class="product-description">{{ description or '' }}</p>
     <p class="detail-price">{{ format_currency(price)|safe }}</p>
     {% if category == 'Past Stock' %}<p>This item is no longer offered. Gruk has new gear on the shelves.</p>
-    {% else %}<p><a class="button" href="{{ url_for('addcart.add_to_cart', id=product_id, name=name, price=price) }}">Add to Cart</a></p>{% endif %}
+    {% else %}<form class="add-cart-form" method="post" action="{{ url_for('addcart.add_to_cart') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="id" value="{{ product_id }}">
+      <button class="button" type="submit">Add to Cart</button>
+    </form>{% endif %}
     <p><a href="{{ url_for('listprod.list_products') }}">Continue Shopping</a></p>
     {% set gruk_lines = {
       1: 'Previous owner said over his dead body. Gruk respects a deal.',

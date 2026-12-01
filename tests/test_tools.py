@@ -3,18 +3,19 @@ import unittest
 from unittest.mock import patch
 from app import app
 from html_utils import html_page
+from support import DatabaseTest, read_rows
 
 
-class ToolsTests(unittest.TestCase):
+class ToolsTests(DatabaseTest):
     def setUp(self):
-        self.client = app.test_client()
+        super().setUp()
         reset = patch('routes.loaddata.setup_database')
         self.reset_database = reset.start()
         self.addCleanup(reset.stop)
 
     def login(self):
+        self.authenticate_session()
         with self.client.session_transaction() as state:
-            state['authenticatedUser'] = 'tools-test'
             state['tools_csrf'] = 'tools-token'
 
     def test_anonymous_tools_cannot_reach_database(self):
@@ -48,7 +49,7 @@ class ToolsTests(unittest.TestCase):
         self.assertEqual(response.status_code, 303)
         self.assertIn('gruk=reset', response.location)
         with self.client.session_transaction() as state:
-            self.assertEqual(state['authenticatedUser'], 'tools-test')
+            self.assertEqual(state['customer_id'], self.customer_id)
             self.assertEqual(state['productList'], {'1': {'quantity': 2}})
             self.assertFalse(any(key in state for key in ('auction_guest', 'auction_stage', 'auction_csrf')))
         self.assertEqual(self.client.get('/auction').status_code, 302)
@@ -75,5 +76,5 @@ class ToolsTests(unittest.TestCase):
             self.assertNotIn('id="tools-menu"', html_page('Test', ''))
         with app.test_request_context('/'):
             from flask import session
-            session['authenticatedUser'] = 'tools-test'
+            session.update(customer_id=self.customer_id, auth_version=1)
             self.assertIn('id="tools-menu"', html_page('Test', ''))

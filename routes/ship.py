@@ -3,10 +3,10 @@
 from flask import Blueprint, current_app, request
 from db import get_connection
 from html_utils import escape_html, html_page
-from routes.lab_tools import require_tools_access, tools_csrf
+from routes.lab_tools import require_admin_tools_access, tools_csrf
 
 bp = Blueprint("ship", __name__)
-bp.before_request(require_tools_access)
+bp.before_request(require_admin_tools_access)
 
 
 @bp.route("/ship", methods=["GET", "POST"])

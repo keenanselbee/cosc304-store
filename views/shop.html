@@ -75,7 +75,11 @@
       <p class="product-category">{{ product.categoryName }}</p>
       <h2><a href="{{ url_for('product.product_details', id=product.productId) }}">{{ product.productName }}</a></h2>
       {{ format_currency(product.productPrice)|safe }}
-      <a class="button" href="{{ url_for('addcart.add_to_cart', id=product.productId, name=product.productName, price=product.productPrice) }}">Add to Cart<span class="sr-only">: {{ product.productName }}</span></a>
+      <form class="add-cart-form" method="post" action="{{ url_for('addcart.add_to_cart') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="id" value="{{ product.productId }}">
+        <button class="button" type="submit">Add to Cart<span class="sr-only">: {{ product.productName }}</span></button>
+      </form>
     </article>
     {% endfor %}
   </div>

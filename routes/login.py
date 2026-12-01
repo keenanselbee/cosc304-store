@@ -2,6 +2,7 @@
 
 from flask import Blueprint, session, url_for
 from html_utils import escape_html, html_page
+from security import csrf_field
 
 bp = Blueprint("login", __name__)
 
@@ -14,11 +15,12 @@ def login_page():
         <h1>Log In</h1>
         {notice}
         <form method="post" action="{url_for('validate_login.validate_login')}">
+          {csrf_field()}
           <p><label>User ID:
              <input name="username" type="text" maxlength="20" required>
           </label></p>
           <p><label>Password:
-             <input name="password" type="password" maxlength="30" required>
+             <input name="password" type="password" maxlength="128" autocomplete="current-password" required>
           </label></p>
           <p><button type="submit">Log In</button></p>
         </form>
