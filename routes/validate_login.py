@@ -14,7 +14,7 @@ _DUMMY_HASH = hash_password('not-a-real-account')
 def validate_login():
     require_csrf()
     username = request.form.get('username', '').strip()
-    require_limit('login', identity=username)
+    require_limit('login')
     password = request.form.get('password', '')
     row = None
     connection = None

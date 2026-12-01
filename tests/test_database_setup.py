@@ -12,6 +12,7 @@ from db import get_connection
 from database_setup import ensure_database, setup_database, STORE_TABLES, SCHEMA, VERSION
 from seed_data import seed_store
 from passwords import verify_password
+from deployment import prepare_demo_accounts
 
 
 class DatabaseSetupTests(unittest.TestCase):
@@ -76,6 +77,34 @@ class DatabaseSetupTests(unittest.TestCase):
         self.sql("UPDATE product SET productPrice=999 WHERE productId=1")
         setup_database(self.database, reset=True)
         self.assertEqual(self.snapshot(), before)
+
+    def test_production_keeps_public_grog_regular_and_private_gruk(self):
+        with patch.dict(os.environ, APP_ENV='production'):
+            setup_database(self.database)
+        before = self.snapshot()
+        # Cover first provisioning and recovery from a disabled/elevated Grog.
+        for corrupt_grog in (False, True):
+            if corrupt_grog:
+                self.sql("UPDATE customer SET isAdmin=1,isActive=0,password='old' WHERE userid='grog'")
+            connection = get_connection(self.database)
+            try:
+                prepare_demo_accounts(connection.cursor(), 'private-gruk-test-password')
+                connection.commit()
+                accounts = self.sql('SELECT userid,password,isAdmin,isActive,authVersion FROM customer ORDER BY customerId')
+                self.assertTrue(verify_password(accounts[0][1], 'private-gruk-test-password'))
+                self.assertFalse(verify_password(accounts[0][1], 'axe'))
+                self.assertEqual(accounts[0][2:4], (True, True))
+                self.assertEqual(accounts[1][0], 'grog')
+                self.assertTrue(verify_password(accounts[1][1], 'ale'))
+                self.assertTrue(accounts[1][1].startswith('$argon2id$'))
+                self.assertEqual(accounts[1][2:4], (False, True))
+                self.assertTrue(all(not row[3] for row in accounts[2:]))
+                prepare_demo_accounts(connection.cursor(), 'private-gruk-test-password')
+                connection.commit()
+                self.assertEqual(self.sql('SELECT userid,password,isAdmin,isActive,authVersion FROM customer ORDER BY customerId'), accounts)
+                self.assertEqual(self.snapshot(), before)
+            finally:
+                connection.close()
 
     def test_migration_and_repeated_startup_preserve_customized_store(self):
         self.sql(SCHEMA.read_text(encoding='utf-8-sig'))

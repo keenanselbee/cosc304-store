@@ -7,8 +7,8 @@ import pyodbc
 def get_connection(database=None, *, autocommit=False):
     """Return a new pyodbc connection. The caller must close it.
 
-    Inside Docker, the SQL Server host is cosc304_sqlserver (not localhost).
-    The certificate is trusted for this local course database only.
+    The local Docker SQL host is cosc304_sqlserver; production sets DB_HOST.
+    Trust the server certificate only on the private Docker database network.
     """
     host = os.getenv("DB_HOST", "cosc304_sqlserver")
     user = os.getenv("DB_USER", "sa")

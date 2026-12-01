@@ -3,5 +3,8 @@ __pycache__/
 .pytest_cache/
 *.py[cod]
 .env
+.env.*
+!.env.production.example
 .vscode/
 tmp/
+*.bak

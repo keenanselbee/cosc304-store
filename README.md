@@ -26,14 +26,12 @@ If startup fails, check `docker compose logs app`.
 
 | Account | Username | Password |
 | --- | --- | --- |
-| Gruk administrator | `gruk` | `axe` |
+| Gruk administrator | `gruk` | `***********` |
 | Grog regular customer | `grog` | `ale` |
 
 These credentials apply to a fresh local setup or database reset. There are two
 account types: administrator and regular user. Regular users can access their own
 orders; Gruk can also access sales reports, shipping and local database tools.
-
-This build is for local use. Public hosting configuration is not complete.
 
 **Feature walkthrough**
 

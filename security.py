@@ -2,9 +2,28 @@
 from datetime import timedelta
 import os
 import secrets
+from ipaddress import ip_address
 from flask import abort, request, session
+from werkzeug.exceptions import BadRequest
 
 DEVELOPMENT_SECRET = 'cosc304-local-lab-session-secret'
+
+
+class TunnelHeaders:
+    """Trust Cloudflare headers only in the explicitly configured private deployment."""
+    def __init__(self, app):
+        self.app = app
+
+    def __call__(self, environ, start_response):
+        try:
+            visitor = str(ip_address(environ.get('HTTP_CF_CONNECTING_IP', '')))
+            if environ.get('HTTP_X_FORWARDED_PROTO') != 'https':
+                raise ValueError('HTTPS required')
+        except ValueError:
+            return BadRequest('Use the HTTPS website through Cloudflare.')(environ, start_response)
+        environ['REMOTE_ADDR'] = visitor
+        environ['wsgi.url_scheme'] = 'https'
+        return self.app(environ, start_response)
 
 
 def configure_security(app):
@@ -12,6 +31,9 @@ def configure_security(app):
     if mode not in ('development', 'production'):
         raise ValueError('APP_ENV must be development or production')
     production = mode == 'production'
+    tunnel = os.getenv('TRUST_CLOUDFLARE_TUNNEL') == '1'
+    if tunnel and not production:
+        raise ValueError('Tunnel header trust is only for the private production deployment')
     secret = os.getenv('FLASK_SECRET_KEY', DEVELOPMENT_SECRET if not production else '')
     hosts = [host.strip() for host in os.getenv('TRUSTED_HOSTS', '').split(',') if host.strip()]
     if production and (len(secret) < 32 or secret == DEVELOPMENT_SECRET or not hosts):
@@ -24,6 +46,10 @@ def configure_security(app):
         MAX_CONTENT_LENGTH=32 * 1024, MAX_FORM_MEMORY_SIZE=16 * 1024, MAX_FORM_PARTS=32,
         TRUSTED_HOSTS=hosts or ['localhost', '127.0.0.1', '[::1]'],
     )
+    if tunnel:
+        # Production Compose publishes no app ports and places cloudflared on a
+        # private ingress network. Never enable this on a directly exposed app.
+        app.wsgi_app = TunnelHeaders(app.wsgi_app)
 
     @app.after_request
     def response_security(response):

@@ -24,7 +24,7 @@ def place_order():
     # Older forms may include an ID, but cannot select another customer's account.
     if 'customerId' in request.form and request.form['customerId'] != str(customer_id):
         abort(403, description='Orders must belong to your signed-in account.')
-    require_limit('order', identity=str(customer_id))
+    require_limit('order')
     connection = None
     cart_link = f'<p><a href="{url_for("showcart.show_cart")}">Return to Shopping Cart</a></p>'
 

@@ -1,12 +1,71 @@
-"""Small SQL-backed request limits shared by all application workers."""
+"""Cheap per-worker burst guard and SQL-backed action limits shared across workers."""
 import hashlib
 import hmac
 import math
-import unicodedata
+import secrets
+from collections import OrderedDict
+from threading import Lock
+from time import monotonic
 
 from flask import abort, current_app, jsonify, request, session
 from werkzeug.exceptions import TooManyRequests
 from db import get_connection
+
+
+def visitor_id():
+    # Signed browser identity, independent of a shared login and rotated CSRF tokens.
+    if 'rate_visitor' not in session:
+        session['rate_visitor'] = secrets.token_urlsafe(24)
+    return session['rate_visitor']
+
+
+def reject_limit(retry):
+    message = 'Too many attempts. Wait a moment and try again.'
+    if request.is_json:
+        response = jsonify(error=message)
+        response.status_code = 429
+        response.headers['Retry-After'] = str(retry)
+        abort(response)
+    raise TooManyRequests(description=message, retry_after=retry)
+
+
+class BurstGuard:
+    """Bounded, thread-safe per-worker guard; rejected bursts never reach SQL."""
+    def __init__(self):
+        self.buckets = OrderedDict()
+        self.lock = Lock()
+
+    def consume(self, visitor, network):
+        now = monotonic()
+        limits = ((('visitor', visitor), 30), (('network', network), 600))
+        with self.lock:
+            updates = []
+            for key, maximum in limits:
+                hits, expires = self.buckets.get(key, (0, now + 10))
+                if expires <= now:
+                    hits, expires = 0, now + 10
+                if hits >= maximum:
+                    return max(1, math.ceil(expires - now))
+                updates.append((key, (hits + 1, expires)))
+            for key, value in updates:
+                self.buckets[key] = value
+                self.buckets.move_to_end(key)
+            while len(self.buckets) > 4096:
+                self.buckets.popitem(last=False)
+        return 0
+
+
+def configure_request_limits(app):
+    app.extensions['burst_guard'] = BurstGuard()
+
+    @app.before_request
+    def guard_dynamic_requests():
+        # Exclude static assets and unmatched URLs; cover reads, HEAD and mutations
+        # before authentication queries, product queries or password hashing.
+        if app.config['RATE_LIMIT_ENABLED'] and request.endpoint and request.endpoint != 'static':
+            retry = app.extensions['burst_guard'].consume(visitor_id(), request.remote_addr or 'unknown')
+            if retry:
+                reject_limit(retry)
 
 
 def limit_key(scope, identity):
@@ -53,29 +112,19 @@ def consume(scope, identity, maximum, seconds=60):
         connection.close()
 
 
-def require_limit(action, *, identity=None):
+def require_limit(action):
     if not current_app.config['RATE_LIMIT_ENABLED']:
         return
-    # Per-network ceilings allow a class behind one public IP. Smaller identity
-    # limits stop one visitor monopolizing the demo; rejected requests still count.
+    # Check the browser first: repeatedly rejected attempts must not drain the
+    # classroom's network allowance. No username/account-wide lockout.
     individual, network = {'login': (10, 120), 'order': (10, 300),
                            'entry': (60, 600), 'cart': (120, 1200)}[action]
-    if action == 'login':
-        identity = unicodedata.normalize('NFKC', identity or '').casefold()[:128]
-    elif identity is None:
-        identity = str(session.get('customer_id') or session.get('auction_csrf') or session.get('csrf_token', ''))
     try:
-        retry = consume(action + '-network', request.remote_addr or 'unknown', network)
+        retry = consume(action + '-visitor', visitor_id(), individual)
         if not retry:
-            retry = consume(action + '-visitor', identity, individual)
+            retry = consume(action + '-network', request.remote_addr or 'unknown', network)
     except Exception:
         current_app.logger.exception('Request limits unavailable')
         abort(503, description='This action is temporarily unavailable. Please try again.')
     if retry:
-        message = 'Too many attempts. Wait a minute and try again.'
-        if request.is_json:
-            response = jsonify(error=message)
-            response.status_code = 429
-            response.headers['Retry-After'] = str(retry)
-            abort(response)
-        raise TooManyRequests(description=message, retry_after=retry)
+        reject_limit(retry)

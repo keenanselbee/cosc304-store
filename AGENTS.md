@@ -14,6 +14,18 @@
 - Do not put changelog entries, migration-by-migration narratives, commit hashes, retired commands, legacy recovery instructions or implementation chronology in the README. Keep relevant history and technical rationale in the design documents or Git history.
 - Preserve the information a TA needs to run and test the project without changing code. State current limitations briefly and link to design documents for future plans.
 
+## Classroom Demo Security
+
+- Target a laptop-based class demonstration using fictional products, money and customer data. Protect against quick attempts to disrupt the demo or use administrator tools. Prefer small, understandable controls using the existing Flask/SQL Server stack; do not add account hierarchies, external identity services or new infrastructure without a concrete need.
+- The primary classroom flow is guest auction entry: visitors choose a name through Gruk without signing in or creating a customer account. Each browser has its own auction identity. Signing into a shared shopping account must not merge or replace those guest identities.
+- Keep two customer account types: private Gruk administrator and regular customer. Public `grog / ale` is optional, and the whole class must be able to sign in if desired. Browsers have separate carts, logout and action allowances, but share Grog's profile and orders.
+- Preserve server-side authorization and order ownership, parameterized SQL, escaped output, CSRF-protected mutations, Argon2id password storage and bounded inputs. Hiding buttons or validating only in JavaScript does not enforce permissions.
+- Keep actual administrator credentials, session keys and database secrets in ignored private configuration, excluded from Git and deployment images. Do not copy them into examples, documentation, test fixtures or logs. Keep accepted security tradeoffs explicit; Git exclusion does not make a guessable password strong or erase existing history.
+- Keep action limits browser-based with larger network ceilings that accommodate a classroom sharing one IP. Avoid global username lockouts and shared-Grog allowances that let one visitor block everyone. Preserve the cheap burst guard before database work; keep its memory bounded and document its per-worker limits. Cookie clearing must not bypass network ceilings.
+- Public hosting uses HTTPS, private app/database networks, restricted application SQL credentials and separate privileged setup. Browser database reset stays disabled publicly. Trust proxy headers only through the explicitly private tunnel path. Configuration consolidation must preserve these protections while sharing application/setup logic.
+- For security-related changes, run relevant authorization, CSRF, ownership and limiter tests. Entrance/limiter changes should verify at least 35 guest browsers on one IP without login, plus optional shared-account login preserving their separate auction identities and allowances. Retain checks for valid admin login after another browser's failed guesses. Use disposable records/databases for destructive and load checks. Verify the actual domain/tunnel before declaring public deployment tested; do not claim DDoS immunity.
+- Future live auctions must validate participant identity, eligibility, balances, timing and bids on the server, with SQL transactions and protection against duplicate/concurrent submissions. The current entrance tests do not validate a future bidding system. Follow the Lab 10 design approval boundary before implementing the room.
+
 ## Image Asset Provenance
 
 - The `static/images/` entry in `docs/PROVENANCE.md` covers AI-generated artwork in that folder and its subfolders.

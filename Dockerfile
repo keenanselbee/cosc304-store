@@ -1,4 +1,4 @@
-# Local teaching environment: Flask, Python, ODBC Driver 18, SQL Server.
+# Shared app image; production Compose overrides the local teaching command.
 FROM python:3.12-slim-bookworm
 
 WORKDIR /app

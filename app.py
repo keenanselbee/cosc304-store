@@ -2,6 +2,7 @@
 
 from flask import Flask
 from security import configure_security, csrf_token
+from request_limits import configure_request_limits
 
 from routes import addcart, checkout, listorder, listprod, loaddata, order, showcart
 from routes import admin, customer, display_image, login, logout, product, ship, validate_login
@@ -9,6 +10,7 @@ from routes import auction, lab_tools
 
 app = Flask(__name__, template_folder="views")
 configure_security(app)
+configure_request_limits(app)
 app.jinja_env.globals['csrf_token'] = csrf_token
 
 
