@@ -2,6 +2,8 @@
 
 import re
 import unittest
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 from collections import defaultdict
 from decimal import Decimal
 from unittest.mock import patch
@@ -179,12 +181,65 @@ class Lab8Tests(DatabaseTest):
         self.watch(ship, "shipment")
         self.assert_shipment_rollback(400)
 
+    def test_repeated_shipment_does_not_deduct_stock_twice(self):
+        self.shipment_order()
+        self.watch(ship, "shipment")
+        self.assertEqual(self.post_shipment(self.ship_order_id).status_code, 200)
+        stock = self.stock()
+        response = self.post_shipment(self.ship_order_id)
+        self.assertEqual(response.status_code, 409)
+        self.assertIn('already shipped', Page(response).text)
+        self.assertEqual(self.stock(), stock)
+        self.assertEqual(len(self.shipment_ids), 1)
+        self.assertEqual(read_rows('SELECT orderId FROM shipment WHERE shipmentId=?',
+                                  [self.shipment_ids[0]]), [(self.ship_order_id,)])
+
+    def test_concurrent_shipments_create_only_one_shipment(self):
+        self.shipment_order()
+        barrier = Barrier(2)
+
+        def submit(_):
+            client = app.test_client()
+            with client.session_transaction() as state:
+                state.update(customer_id=self.customer_id, auth_version=1,
+                             tools_csrf='concurrent-shipment')
+            barrier.wait(timeout=10)
+            return client.post('/ship', data={'orderId': self.ship_order_id,
+                'csrf_token': 'concurrent-shipment'}).status_code
+
+        try:
+            with ThreadPoolExecutor(max_workers=2) as workers:
+                statuses = list(workers.map(submit, range(2)))
+        finally:
+            self.shipment_ids.extend(row[0] for row in read_rows(
+                'SELECT shipmentId FROM shipment WHERE orderId=?', [self.ship_order_id]))
+        self.assertEqual(sorted(statuses), [200, 409])
+        self.assertEqual(len(self.shipment_ids), 1)
+        self.assertEqual(self.stock(), [(self.first[0], 2), (self.second[0], 2)])
+
     def test_second_update_error_rolls_back(self):
         self.shipment_order()
         self.watch(ship, "shipment", fail_sql="UPDATE productinventory", fail_at=2)
         with self.assertLogs(app.logger, level="ERROR"):
             self.assert_shipment_rollback(500)
         self.assertEqual(self.connections[-1].matches, 2)
+
+    def test_failed_shipment_can_be_retried_after_stock_is_replenished(self):
+        self.shipment_order(second_stock=0)
+        self.watch(ship, "shipment")
+        self.assert_shipment_rollback(400)
+        from db import get_connection
+        connection = get_connection()
+        try:
+            connection.execute('UPDATE productinventory SET quantity=3 WHERE productId=? AND warehouseId=1',
+                               self.second[0])
+            connection.commit()
+        finally:
+            connection.close()
+        self.assertEqual(self.post_shipment(self.ship_order_id).status_code, 200)
+        self.assertEqual(len(read_rows('SELECT shipmentId FROM shipment WHERE orderId=?',
+                                      [self.ship_order_id])), 1)
+        self.assertEqual(self.stock(), [(self.first[0], 2), (self.second[0], 2)])
 
     def test_shipment_commit_error_rolls_back(self):
         self.shipment_order()

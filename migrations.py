@@ -27,4 +27,24 @@ def request_counters(cursor):
         CREATE INDEX IX_request_limit_expiry ON request_limit(expiresAt);''')
 
 
-MIGRATIONS = {2: secure_accounts, 3: request_counters}
+def shipment_orders(cursor):
+    """Link shipments to orders without removing historical shipment records."""
+    cursor.execute('''ALTER TABLE shipment ADD orderId int NULL;
+        ALTER TABLE shipment ADD CONSTRAINT FK_shipment_order
+            FOREIGN KEY (orderId) REFERENCES ordersummary(orderId);''')
+    # Earlier routes recorded only "Order <id>" in the description. Link the first
+    # matching shipment; preserve any historical duplicates as unlinked records.
+    cursor.execute('''WITH existing AS (
+        SELECT s.shipmentId, o.orderId,
+            ROW_NUMBER() OVER (PARTITION BY o.orderId ORDER BY s.shipmentId) AS position
+        FROM shipment s JOIN ordersummary o
+          ON s.shipmentDesc = CONCAT('Order ', o.orderId)
+        WHERE s.warehouseId = 1)
+        UPDATE s SET orderId=e.orderId
+        FROM shipment s JOIN existing e ON e.shipmentId=s.shipmentId
+        WHERE e.position=1;''')
+    cursor.execute('''CREATE UNIQUE INDEX UX_shipment_order
+        ON shipment(orderId) WHERE orderId IS NOT NULL;''')
+
+
+MIGRATIONS = {2: secure_accounts, 3: request_counters, 4: shipment_orders}

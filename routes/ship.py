@@ -37,6 +37,18 @@ def ship_order():
     try:
         connection = get_connection()
         cursor = connection.cursor()
+        # Serialize shipments for this order until commit/rollback. The unique
+        # shipment.orderId index also protects against duplicate inserts in SQL.
+        exists = cursor.execute('''SELECT orderId FROM ordersummary WITH (UPDLOCK, HOLDLOCK)
+                                   WHERE orderId=?''', order_id).fetchone()
+        if exists is None:
+            raise ValueError("Order not found or has no items")
+        previous = cursor.execute('SELECT shipmentId FROM shipment WHERE orderId=?', order_id).fetchone()
+        if previous is not None:
+            connection.rollback()
+            return html_page("Shipment Processing", f'''<h1>Order {order_id} already shipped</h1>
+                <p>Shipment {previous[0]} is already recorded. No inventory changed.</p>'''
+                + navigation), 409
         query = """SELECT productId, quantity
                     FROM orderproduct
                     WHERE orderId = ?
@@ -47,9 +59,9 @@ def ship_order():
             raise ValueError("Order not found or has no items")
 
         # keep the shipment and stock changes in one transaction
-        query = """INSERT INTO shipment (shipmentDate, shipmentDesc, warehouseId)
-                   OUTPUT INSERTED.shipmentId VALUES (GETDATE(), ?, 1)"""
-        cursor.execute(query, [f"Order {order_id}"])
+        query = """INSERT INTO shipment (shipmentDate, shipmentDesc, warehouseId, orderId)
+                   OUTPUT INSERTED.shipmentId VALUES (GETDATE(), ?, 1, ?)"""
+        cursor.execute(query, [f"Order {order_id}", order_id])
         shipment_id = cursor.fetchone()[0]
 
         rows = []

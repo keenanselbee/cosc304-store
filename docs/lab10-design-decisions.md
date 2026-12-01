@@ -18,6 +18,7 @@ Continue from the working entrance. Use short branches from `main`, verify each 
 | `chore/project-cleanup` | Removed unrelated teaching routes, exercise schemas and obsolete starter instructions; kept one current setup guide | Completed: no example routes registered (404); all 43 tests pass; Docker setup references only the store schema |
 | `refactor/database-setup` | Creates the fantasy store directly, with no separate theme conversion command | 51 tests pass; disposable fresh container serves the fantasy store and both images; all 11 existing store tables preserved after startup |
 | `security/demo-hardening` | Protect administration and customer data and prepare the app for a public classroom demo | Negative authorization/CSRF tests, secure production configuration, abuse-limit checks and recovery walkthrough |
+| `fix/duplicate-shipping` | Prevent repeat and simultaneous shipment submissions from deducting inventory twice | Unique order-to-shipment link, transactional locking, migration and regression checks |
 | Auction room concepts (next design review) | Several mockups based on the actual shop and agreed rectangular room | Keenan selects/approves a direction before room implementation |
 | `feature/live-auction` (deferred until design review) | Rectangular room, SQL participants, bids, balances and settlement | Concurrent bidding, idempotency, moderation, reconnect and classroom-load checks, plus browser walkthrough |
 
@@ -36,9 +37,12 @@ The grocery seed script and its six unused images were removed with the database
 - Setup serializes database creation and migration/seeding with SQL Server application locks. Reset drops/recreates the known store tables and seeds them within one transaction, rolling back all changes on failure. Unknown tables, partial schemas and unsupported versions stop normal startup; unsupported versions also block reset. CLI reset requires the exact database name as confirmation.
 - Test fresh setup, explicit reset and migration in disposable databases. Preserve the current development database. Startup must fail clearly on migration failure rather than serve a partly initialized store.
 
-Verified on 2026-12-01: all 51 tests passed, including nine disposable-database checks for setup/reset, seed images and totals, migration preservation, failure rollback, concurrency and invalid targets. An isolated container using the default command created and served a fresh store with functional URL/binary images and Gruk login. Rebuilding the normal services preserved the recorded contents of all 11 existing store tables. Security hardening remains the next milestone.
+Verified on 2026-12-01: all 51 tests passed, including nine disposable-database checks for setup/reset, seed images and totals, migration preservation, failure rollback, concurrency and invalid targets. An isolated container using the default command created and served a fresh store with functional URL/binary images and Gruk login. Rebuilding the normal services preserved the recorded contents of all 11 existing store tables. Security was completed and reviewed in the subsequent milestone below.
 
 ## Public-demo security
+
+The security branch and DigitalOcean documentation were fast-forward merged into
+local `main` after Keenan's approval on 2026-12-01. Public deployment remains pending.
 
 **Scope clarification:** keep this proportionate to a classroom demo. There are exactly two account types: the **Gruk administrator** and **regular users**, represented by the existing `isAdmin` flag. Do not introduce a role hierarchy, permission-management interface, external identity service, MFA or a password-recovery system for this milestone. Multiple regular-user accounts may exist; the two types do not require classmates to share one account or order history.
 
@@ -164,6 +168,28 @@ Shutter closure uses Keenan's combined Pixabay sound effect, credited separately
 - Start with automatic browser updates approximately every second; adopt server-pushed updates if justified by testing. Presentation timing must not determine the winner.
 - Provide administrator controls for sessions, lots, participants and results. Enforce administrator authorization on the server.
 - Real payments and multiple simultaneous auctions are outside the initial scope.
+
+## Shipment correctness before live auctions
+
+Each order can have one linked shipment. Migration 4 adds nullable `shipment.orderId`,
+an order foreign key and a unique filtered index. Existing warehouse-1 shipments
+with the exact legacy description `Order <id>` are linked to their order. When old
+duplicates exist, the first shipment is linked; all historical rows and inventory
+values are preserved. Unrelated legacy shipments stay unlinked. This prevents new
+duplicate shipments; it does not try to reverse historical inventory deductions.
+
+Shipping locks the order row until the existing inventory/shipment transaction
+commits or rolls back. A repeat request returns HTTP 409 without changes, including
+when two requests arrive together. Failed shipments can be retried after correcting
+stock. Production's existing shipment INSERT permission covers the new column.
+
+Validation on 2026-12-01: all 98 regression tests passed against a disposable database,
+including simultaneous and repeated shipping, rollback/retry, legacy-shipment
+migration and database constraints. A separate restricted-user route check returned
+200 for the first shipment and 409 for its repeat without extra SQL permissions.
+The local database was backed up with checksum verification, upgraded to schema 4
+and compared before/after: existing account and business records were preserved.
+No local reset, public deployment or auction-room implementation was performed.
 
 ## Voice and hosting
 

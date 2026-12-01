@@ -73,7 +73,8 @@ The **Tools** button appears at the bottom right while logged in.
 - **Reset Gruk dialogue:** restarts your entrance walkthrough while preserving your
   login, cart, mute preference and database records.
 - **Shipment confirmation:** available to Gruk. Confirming processes the shipment
-  as a transaction; failures roll back its changes.
+  as a transaction; failures roll back its changes. Each order can be shipped once;
+  repeat submissions leave inventory unchanged.
 - **Database setup/reset:** available to Gruk in local development. Reset deletes
   current store data and restores the sample catalogue, accounts, orders and stock.
 

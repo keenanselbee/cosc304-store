@@ -97,3 +97,15 @@ Cloudflare Tunnel. The guide uses the official
 and [firewall documentation](https://docs.digitalocean.com/products/networking/firewalls/how-to/configure-rules/).
 Codex preserved the private marker-credentials workflow and excluded that file from
 Git and Docker images. The actual cloud server and domain have not been deployed or tested.
+
+## Shipment duplicate protection
+
+On 2026-12-01, [OpenAI Codex](https://openai.com/codex/) added a foreign-key shipment
+link, a unique filtered order index and transactional order-row locking to prevent
+repeat or simultaneous shipment submissions from deducting inventory twice.
+The migration preserves historical shipments and stock, linking the first matching
+legacy shipment when duplicates exist. Codex added migration, uniqueness, repeat,
+concurrency and retry checks. All 98 regression tests passed in a disposable database;
+a restricted-user route check verified the existing production permissions suffice.
+The normal local database was backed up and upgraded without changing existing
+account/business values. Hosting command examples also passed Bash syntax checks.

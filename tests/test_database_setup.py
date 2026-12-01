@@ -13,6 +13,8 @@ from database_setup import ensure_database, setup_database, STORE_TABLES, SCHEMA
 from seed_data import seed_store
 from passwords import verify_password
 from deployment import prepare_demo_accounts
+from migrations import MIGRATIONS
+from pyodbc import IntegrityError
 
 
 class DatabaseSetupTests(unittest.TestCase):
@@ -44,8 +46,10 @@ class DatabaseSetupTests(unittest.TestCase):
         def compact(row):
             return tuple(hashlib.sha256(value).hexdigest() if isinstance(value, bytes) else value for value in row)
         customer_columns = 'customerId,firstName,lastName,email,phonenum,address,city,state,postalCode,country,userid'
+        shipment_columns = 'shipmentId,shipmentDate,shipmentDesc,warehouseId'
         return {table: sorted((compact(row) for row in self.sql('SELECT ' +
-                (customer_columns if table == 'customer' else '*') + ' FROM ' + table)), key=repr)
+                (customer_columns if table == 'customer' else shipment_columns if table == 'shipment' else '*')
+                + ' FROM ' + table)), key=repr)
                 for table in STORE_TABLES}
 
     def test_fresh_seed_reset_and_images_match(self):
@@ -77,6 +81,25 @@ class DatabaseSetupTests(unittest.TestCase):
         self.sql("UPDATE product SET productPrice=999 WHERE productId=1")
         setup_database(self.database, reset=True)
         self.assertEqual(self.snapshot(), before)
+
+    def test_shipment_migration_preserves_history_and_enforces_order_link(self):
+        previous = {v: migrate for v, migrate in MIGRATIONS.items() if v < 4}
+        with patch.dict('database_setup.MIGRATIONS', previous, clear=True), \
+                patch('database_setup.VERSION', 3):
+            setup_database(self.database)
+        self.sql("""INSERT INTO shipment(shipmentDate,shipmentDesc,warehouseId)
+            VALUES ('2026-01-01','Order 1',1), ('2026-01-02','Order 1',1),
+                   ('2026-01-03','Unrelated shipment',1)""")
+        before = self.snapshot()
+        setup_database(self.database)
+        self.assertEqual(self.snapshot(), before)
+        links = self.sql('SELECT orderId FROM shipment ORDER BY shipmentId')
+        self.assertEqual(links, [(1,), (None,), (None,)])
+        for order_id in (1, 2147483647):
+            with self.subTest(order_id=order_id), self.assertRaises(IntegrityError):
+                self.sql('INSERT INTO shipment(warehouseId,orderId) VALUES (1,?)', [order_id])
+        setup_database(self.database)
+        self.assertEqual(self.sql('SELECT orderId FROM shipment ORDER BY shipmentId'), links)
 
     def test_production_keeps_public_grog_regular_and_private_gruk(self):
         with patch.dict(os.environ, APP_ENV='production'):
