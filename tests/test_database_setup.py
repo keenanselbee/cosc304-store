@@ -19,6 +19,9 @@ from pyodbc import IntegrityError
 
 class DatabaseSetupTests(unittest.TestCase):
     def setUp(self):
+        private_config = patch.dict(os.environ, GRUK_PASSWORD='private-gruk-test-password')
+        private_config.start()
+        self.addCleanup(private_config.stop)
         self.database = 'test_setup_' + uuid4().hex
         ensure_database(self.database)
         self.addCleanup(self.drop_database)
@@ -100,6 +103,39 @@ class DatabaseSetupTests(unittest.TestCase):
                 self.sql('INSERT INTO shipment(warehouseId,orderId) VALUES (1,?)', [order_id])
         setup_database(self.database)
         self.assertEqual(self.sql('SELECT orderId FROM shipment ORDER BY shipmentId'), links)
+
+    def test_private_admin_seed_reset_and_explicit_update_preserve_store(self):
+        setup_database(self.database)
+        query = "SELECT password,authVersion FROM customer WHERE userid='gruk'"
+        before = self.snapshot()
+        initial = self.sql(query)[0]
+        self.assertTrue(verify_password(initial[0], 'private-gruk-test-password'))
+        self.assertFalse(verify_password(initial[0], 'axe'))
+        replacement = 'longer-private-test-password-' * 2
+        with patch.dict(os.environ, GRUK_PASSWORD=replacement):
+            setup_database(self.database)
+            self.assertEqual(self.sql(query)[0], initial)
+            setup_database(self.database, configure_admin=True)
+            changed = self.sql(query)[0]
+            self.assertTrue(verify_password(changed[0], replacement))
+            self.assertEqual(changed[1], initial[1] + 1)
+            self.assertEqual(self.snapshot(), before)
+            setup_database(self.database, configure_admin=True)
+            self.assertEqual(self.sql(query)[0], changed)
+            setup_database(self.database, reset=True)
+            self.assertTrue(verify_password(self.sql(query)[0][0], replacement))
+
+    def test_invalid_private_password_cannot_reset_or_reconfigure_store(self):
+        setup_database(self.database)
+        before = self.snapshot()
+        accounts = self.sql('SELECT * FROM customer ORDER BY customerId')
+        for password in ('', 'axe', 'replace-with-private-password', 'x' * 129):
+            with patch.dict(os.environ, GRUK_PASSWORD=password):
+                for action in ({'reset': True}, {'configure_admin': True}):
+                    with self.assertRaisesRegex(ValueError, 'GRUK_PASSWORD'):
+                        setup_database(self.database, **action)
+                    self.assertEqual(self.snapshot(), before)
+                    self.assertEqual(self.sql('SELECT * FROM customer ORDER BY customerId'), accounts)
 
     def test_production_keeps_public_grog_regular_and_private_gruk(self):
         with patch.dict(os.environ, APP_ENV='production'):

@@ -5,7 +5,8 @@ import urllib.request
 
 from database_setup import database_name, setup_database, VERSION
 from db import get_connection
-from passwords import hash_password, verify_password
+from passwords import verify_password
+from account_setup import gruk_password, prepare_account
 
 
 def secret(name, minimum=24):
@@ -19,16 +20,7 @@ def prepare_demo_accounts(cursor, admin_password):
     """Provision private Gruk and shared regular Grog in the setup transaction."""
     account_ids = []
     for username, password, administrator in (('gruk', admin_password, True), ('grog', 'ale', False)):
-        rows = list(cursor.execute(
-            'SELECT customerId,password,isAdmin,isActive FROM customer WHERE userid=?', username))
-        if len(rows) != 1:
-            raise ValueError(f'Expected one {username} account; no account changes saved')
-        customer_id, stored, admin, active = rows[0]
-        account_ids.append(customer_id)
-        if admin != administrator or not active or not verify_password(stored, password):
-            cursor.execute('''UPDATE customer SET password=?,isAdmin=?,isActive=1,
-                authVersion=authVersion+1 WHERE customerId=?''',
-                [hash_password(password), administrator, customer_id])
+        account_ids.append(prepare_account(cursor, username, password, administrator))
     # Preserve both demo identities but disable unused samples and extra admins.
     cursor.execute('''UPDATE customer SET isActive=0,authVersion=authVersion+1
         WHERE customerId NOT IN (?,?) AND isActive=1 AND (customerId<=5 OR isAdmin=1)''', account_ids)
@@ -39,7 +31,7 @@ def prepare_production():
         raise ValueError('Production setup requires APP_ENV=production')
     secret('DB_PASSWORD')
     app_password = secret('DB_APP_PASSWORD')
-    admin_password = secret('GRUK_PASSWORD', 10)
+    admin_password = gruk_password()
     name = database_name()
     setup_database(name)
     connection = get_connection('master', autocommit=True)

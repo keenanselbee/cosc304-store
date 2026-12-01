@@ -8,6 +8,7 @@ import re
 from db import get_connection
 from seed_data import seed_store
 from migrations import MIGRATIONS
+from account_setup import gruk_password, prepare_account
 
 SCHEMA = Path(__file__).resolve().parent / 'ddl/store-schema.sql'
 # Reverse dependency order, also used to restrict destructive resets to known tables.
@@ -61,8 +62,9 @@ def validate_schema(cursor, schema):
             raise ValueError(f'Incompatible store table: {table}; no changes saved')
 
 
-def setup_database(database=None, *, reset=False):
+def setup_database(database=None, *, reset=False, configure_admin=False):
     name = database_name(database)
+    admin_password = gruk_password() if configure_admin else None
     schema = SCHEMA.read_text(encoding='utf-8-sig')
     ensure_database(name)
     connection = get_connection(name, autocommit=True)
@@ -110,6 +112,8 @@ def setup_database(database=None, *, reset=False):
                 cursor.execute('INSERT INTO schema_version(version) VALUES (?)', version)
         if cursor.execute("SELECT OBJECT_ID('dbo.request_limit', 'U')").fetchone()[0] is None:
             raise ValueError('Incomplete request-limit schema; no changes saved')
+        if configure_admin:
+            prepare_account(cursor, 'gruk', admin_password, True)
         cursor.execute('COMMIT TRANSACTION')
         return f'{result}; schema version {VERSION}'
     except Exception:
@@ -124,10 +128,12 @@ def main():
     parser.add_argument('--database', default=os.getenv('DB_NAME', 'orders'))
     parser.add_argument('--reset', action='store_true', help='Delete store records and restore fantasy fixtures')
     parser.add_argument('--confirm-reset', help='Repeat the database name to authorize a destructive reset')
+    parser.add_argument('--configure-admin', action='store_true',
+                        help='Apply private GRUK_PASSWORD without resetting store data')
     args = parser.parse_args()
     if args.reset and args.confirm_reset != args.database:
         parser.error('--reset requires --confirm-reset with the exact database name')
-    print(setup_database(args.database, reset=args.reset))
+    print(setup_database(args.database, reset=args.reset, configure_admin=args.configure_admin))
 
 
 if __name__ == '__main__':

@@ -6,8 +6,10 @@ without publishing app or database ports. The home computer can be switched off.
 The normal `docker compose up` setup remains local with a separate database volume.
 Workers, D1 and a separately managed database are not used.
 
-The private deployment is running and verified on the DigitalOcean server. The real
-domain and tunnel still need to be configured and checked before inviting classmates.
+The deployment is running on DigitalOcean through the healthy `gruk-demo` tunnel.
+The published route sends `gruk.bid` to `http://app:5000`; Always Use HTTPS redirects
+unencrypted requests. Public HTTPS smoke checks pass; review the audiovisual flow
+in a browser before the classroom demonstration.
 Do not combine the production
 file with `docker-compose.yml` or expose the local teaching stack to the Internet.
 
@@ -79,8 +81,9 @@ Docker image. For example, generate each value with a local Python installation:
 python3 -c "import secrets; print('Gruk!' + secrets.token_urlsafe(32))"
 ```
 
-`GRUK_PASSWORD` is the private website administrator password (minimum 10 characters).
-Keep its actual value only in the ignored environment file and provide it privately
+`GRUK_PASSWORD` is the private website administrator password (10 to 128 characters).
+Use the same value in local `.env` and the server's `.env.production`.
+Keep its actual value only in ignored private configuration and provide it privately
 to markers. Do not put it in the README, sample configuration or source code.
 `DB_ADMIN_PASSWORD`
 is used only by SQL Server and the explicit setup job; the running app receives
@@ -101,7 +104,8 @@ demo logs --tail 30 app
 Wait for the app to be healthy. This starts no public connection. Setup creates
 the fantasy store, enables `gruk` with your private password and `grog / ale` as a
 public regular customer, and disables unused sample accounts and extra administrators.
-Supply Gruk's live credentials privately to markers; `gruk / axe` does not work publicly.
+Supply the shared local/live Gruk credentials privately to markers. The old public
+administrator password is not used in either environment.
 People sharing Grog have separate browser carts and action limits but share its
 profile and orders. Guests can browse and enter the auction
 placeholder without a customer account. Live bidding is not implemented yet.
@@ -151,8 +155,14 @@ block a separate Gruk browser, and catalogue bursts received HTTP 429. A sample
 during the run showed approximately 2.6 GB available host memory. This does not test
 public network latency, asset loading or future live bidding. A checksum-verified
 backup was restored to a separate disposable database with matching account and
-business records; an off-server copy is retained privately. Real-domain testing is
-still pending.
+business records; an off-server copy is retained privately.
+
+Public HTTPS smoke checks passed on 2026-12-01: shop and sampled assets, HTTP-to-HTTPS
+redirect, guest entrance, retained guest name after Grog login, regular-user denial
+of Admin, private Gruk access, disabled public database reset and CSRF rejection.
+HTML responses use `no-store`. Checks used the domain's resolved Cloudflare address
+while local negative DNS caches expired, retaining hostname and TLS certificate
+verification. These checks did not place orders or test future live bidding.
 
 Production also limits dynamic requests before database work: per Gunicorn worker,
 30 requests per browser and 600 per IP in a 10-second window. Static artwork, CSS,

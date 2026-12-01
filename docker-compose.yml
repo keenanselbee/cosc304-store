@@ -34,6 +34,7 @@ services:
             - ./:/app
         environment:
             FLASK_SECRET_KEY: 'cosc304-local-lab-session-secret'
+            GRUK_PASSWORD: ${GRUK_PASSWORD:?Set GRUK_PASSWORD in the private .env file}
             DB_HOST: cosc304_sqlserver
             DB_USER: sa
             DB_PASSWORD: '304#sa#pw'

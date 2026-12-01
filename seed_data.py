@@ -2,6 +2,7 @@
 
 from datetime import datetime
 from pathlib import Path
+from account_setup import gruk_password
 
 ROOT = Path(__file__).resolve().parent
 # id, name, elf ears, category, description, image stem
@@ -98,7 +99,7 @@ CATALOGUE = [
 # first, last, email, phone, address, city, state, postal code, country, user, password
 CUSTOMERS = [
     ('Gruk', 'Bargaintusk', 'gruk@example.com', '555-0108', '8 Anvil Lane',
-     'Stonefang', 'Ironlands', 'GG8 001', 'Orc Territories', 'gruk', 'axe'),
+     'Stonefang', 'Ironlands', 'GG8 001', 'Orc Territories', 'gruk', None),
     ('Grog', 'Stonefist', 'grog@example.com', '555-0102', '2 Hammer Road',
      'Stonefang', 'Ironlands', 'GG8 002', 'Orc Territories', 'grog', 'ale'),
     ('Cinder', 'Ashscale', 'cinder@example.com', '555-0103', '3 Ember Way',
@@ -140,6 +141,7 @@ def load_pictures():
 
 def seed_store(cursor):
     """Populate newly created tables. Caller owns the all-or-nothing transaction."""
+    admin_password = gruk_password()
     pictures = load_pictures()
     categories = {}
     for category in ('Weapons', 'Armour', 'Potions', 'Past Stock'):
@@ -154,6 +156,8 @@ def seed_store(cursor):
         if cursor.fetchone()[0] != expected_id:
             raise ValueError('Seed requires fresh product identities')
     for profile in CUSTOMERS:
+        if profile[-2] == 'gruk':
+            profile = (*profile[:-1], admin_password)
         cursor.execute('''INSERT INTO customer(firstName, lastName, email, phonenum,
                           address, city, state, postalCode, country, userid, password)
                           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''', profile)
