@@ -1,4 +1,4 @@
-"""Shared SQL Server connection helper used by the store and examples."""
+"""Shared SQL Server connection helper used by the store."""
 
 import os
 import pyodbc

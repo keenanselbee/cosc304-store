@@ -2,6 +2,7 @@
 
 ## Design References
 
+- Read [Lab 10 Design Decisions](docs/lab10-design-decisions.md) for the current milestones and scope. Its explicit changes supersede historical Lab 7/8 restrictions.
 - Read [Lab 8 Design Decisions](docs/lab8-design-decisions.md) before implementing project changes. Follow its scope, architecture and selected visual direction.
 - Use [Lab 7 Design Decisions](docs/lab7-design-decisions.md) for the existing database access, cart and order-handling conventions carried forward into Lab 8. Where Lab 8 explicitly updates a decision, use the Lab 8 version.
 - Use [Lab 8 Shop Content](docs/lab8-shop-content.md) for character details, quotes, catalogue ideas and asset notes. Respect items marked as drafts.

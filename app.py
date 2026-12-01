@@ -1,4 +1,4 @@
-"""COSC 304 Lab 7 and Lab 8 store and examples, served by Flask."""
+"""Gruk's Glorious Gear store and auction entrance, served by Flask."""
 
 import os
 
@@ -7,7 +7,6 @@ from flask import Flask
 from routes import addcart, checkout, listorder, listprod, loaddata, order, showcart
 from routes import admin, customer, display_image, login, logout, product, ship, validate_login
 from routes import auction, lab_tools
-from examples import register_examples
 
 app = Flask(__name__, template_folder="views")
 # Local student-development setting; use a random secret stored outside code in production.
@@ -22,7 +21,6 @@ def index():
 for module in (loaddata, listorder, listprod, addcart, showcart, checkout, order,
                login, validate_login, logout, product, display_image, admin, customer, ship, auction, lab_tools):
     app.register_blueprint(module.bp)
-register_examples(app)
 
 if __name__ == "__main__":
     # Reloader picks up student edits; debugger deliberately disabled.

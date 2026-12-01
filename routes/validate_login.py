@@ -1,4 +1,4 @@
-"""Lab 8 TODO: check customer credentials against SQL Server."""
+"""Check customer credentials against SQL Server."""
 
 from flask import Blueprint, current_app, redirect, request, session, url_for
 from db import get_connection

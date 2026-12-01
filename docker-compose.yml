@@ -43,18 +43,13 @@ services:
               exit 1
             fi
 
-            # Initialize bundled exercise databases only once per persistent volume.
+            # Initialize the store only once per persistent volume.
             if [ ! -f /var/opt/mssql/.cosc304-init-complete ]; then
-              found=0
-              for file in /scripts/SQLServer*.ddl; do
-                [ -f "$$file" ] || continue
-                found=1
-                /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -No -l 30 -b -i "$$file"
-              done
-              if [ "$$found" -ne 1 ]; then
-                echo "No SQL Server DDL scripts found under /scripts" >&2
+              if [ ! -f /scripts/SQLServer_orderdb.ddl ]; then
+                echo "Store schema missing from /scripts" >&2
                 exit 1
               fi
+              /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -No -l 30 -b -i /scripts/SQLServer_orderdb.ddl
               touch /var/opt/mssql/.cosc304-init-complete
             fi
             wait "$$pid"

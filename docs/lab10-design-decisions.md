@@ -2,7 +2,43 @@
 
 Extend Gruk's Glorious Gear with a hidden, laptop-only multiplayer auction house while retaining Flask, SQL Server, Docker and the existing shop artwork. Classmates will join the public website and bid against each other with fictional elf ears. Preserve the working catalogue, search, cart, checkout, customer information/history, sales reporting and transactional shipping.
 
-This document records the agreed design as of 2026-12-01 and separates implemented behavior from planned work. Development has started on `feature/auction-house`. These Lab 10 decisions supersede the earlier Lab 8 limits on interactive shop dialogue.
+This document records the agreed design as of 2026-12-01 and separates implemented behavior from planned work. The entrance milestone is checkpoint `f7ccb40`, renamed to `feature/auction-entrance` and merged into local `main`. These Lab 10 decisions supersede earlier Lab 8 limits on dialogue, starter-file preservation, setup and authentication where explicitly described below.
+
+## Repository milestones and cleanup
+
+Continue from the working entrance. Use short branches from `main`, verify each milestone, then merge locally. No public push or deployment is authorized by this plan.
+
+| Branch | Outcome | Completion evidence |
+| --- | --- | --- |
+| `feature/auction-entrance` | Gruk dialogue, moderated name, unlock and audiovisual transition to a placeholder | Completed as `f7ccb40`; 43 tests pass, with prior browser checks of entry, rejection, accessibility and effects |
+| `chore/project-cleanup` | Removed unrelated teaching routes, exercise schemas and obsolete starter instructions; kept one current setup guide | Completed: no example routes registered (404); all 43 tests pass; Docker setup references only the store schema |
+| `refactor/database-setup` | Create the fantasy store directly, with no separate theme conversion command | Fresh setup and reset produce identical themed fixtures and both image types; repeat startup preserves existing data; migration preserves orders, prices and stock |
+| `security/demo-hardening` | Protect administration and customer data and prepare the app for a public classroom demo | Negative authorization/CSRF tests, secure production configuration, abuse-limit checks and recovery walkthrough |
+| `feature/live-auction` | Rectangular room, SQL participants, bids, balances and settlement | Concurrent bidding, idempotency, moderation, reconnect and classroom-load checks, plus browser walkthrough |
+
+Keep the Lab 7/8 design documents, asset prompts, selected mockups, tests and provenance as useful history. The root README is authoritative for running the current version. Removed starter files remain recoverable at the entrance checkpoint; do not maintain a second runnable legacy application. Remove obsolete TODO labels only where the behavior is already implemented. Keep course test names where they help marking.
+
+The grocery images remain temporarily because the old seed script still references them. Remove those references and images together in the database milestone. Superseded generated artwork can be removed from deployment after checking runtime references, while retaining its prompt/source record and Git checkpoint.
+
+## Default store database setup (planned)
+
+- Separate schema creation/versioned migrations from authoritative fantasy seed records and image loading. Fresh setup and the explicit local reset must call the same seed path.
+- Create fantasy categories, products, fictional customers, orders, saved addresses and inventory directly. Include both URL images and database image bytes. Preserve useful past-stock relationships and the shipment success/rollback demonstration cases.
+- Make `docker compose up -d --build` sufficient for a fresh local store once services are ready. Remove the manual `python theme.py` instruction and runtime conversion/backfill behavior after the replacement is verified.
+- On an existing database, apply explicit versioned migrations without overwriting catalogue changes, credentials, saved prices, orders or inventory. Never reseed merely because a container restarts. If a legacy database needs conversion, provide a separate deliberate migration with precondition checks and rollback.
+- Test fresh setup, explicit reset and migration in disposable databases. Preserve the current development database. Startup must fail clearly on migration failure rather than serve a partly initialized store.
+
+## Public-demo security (planned)
+
+The current application is still a local lab build: Tools and Admin require login but not an administrator role; demo passwords are plaintext; the session secret has a known development fallback; checkout accepts a customer ID; Orders lists all orders. The profanity filter is moderation convenience, not an identity or abuse-control boundary.
+
+1. **Configuration and access:** separate development and production settings; require strong environment-provided secrets in production and reject known demo values. Add server-enforced administrator authorization for reports, shipping and auction management. Keep personal Gruk reset separate from destructive database reset. Disable browser database reset in production; provide an explicit operator command instead.
+2. **Accounts and customer data:** hash passwords, identify customers by authenticated identity, restrict order history and checkout to their owner (with explicit administrator access), and rotate authentication-related session state at login/logout. Retain convenient documented local test accounts without giving a publicly shared account administrator privileges.
+3. **Requests:** protect all state-changing forms/API requests against CSRF; use POST for cart mutations and logout. Bound request size, cart quantities and pagination. Continue parameter binding and output escaping; add security headers compatible with the shop's scripts, images and audio.
+4. **Abuse controls:** limit login, joining, name attempts and bids using server-side state shared across workers. Combine participant/session limits with network limits that tolerate a classroom sharing an IP. Use bounded polling with backoff. Provide administrator pause/resume, close joining, rename/remove participants and invalidate access; record relevant actions without logging secrets.
+5. **Deployment and recovery:** use a production WSGI server with HTTPS, secure cookies and correctly scoped proxy trust. Keep SQL Server private, use a restricted application DB account, and separate privileged migration/reset credentials. Verify backups/restores and a controlled demo reset before hosting. Do not expose the current development server or use cloud deployment as proof of security.
+
+Auction participant identity, eligibility and balances must ultimately be validated from SQL on each mutation. A signed cookie alone cannot support administrator revocation. The room's open/closed state, time limits and accepted bids must remain authoritative on the server even when a visitor modifies JavaScript, replays requests or clears cookies.
 
 ## Implemented conversation
 
@@ -110,7 +146,7 @@ Shutter closure uses Keenan's combined Pixabay sound effect, credited separately
 ## Implementation and submission order
 
 1. Completed: trust questions, centered name popup, server-side moderation and entry state, rejection shutter, falling lock board, and entry transition to a plain placeholder.
-2. Next: design the rectangular room with stable named positions and add SQL participant persistence, duplicate-name checks and moderation controls.
+2. Complete the cleanup, default database setup and security milestones above; then design the rectangular room with stable named positions and add SQL participant persistence, duplicate-name checks and moderation controls.
 3. Implement transactional bidding, balances, reservations, settlement and admin controls.
 4. Verify invalid names, unauthorized entry, simultaneous and late bids, duplicate requests, rollback, reload/reconnect behavior and classroom-sized traffic.
 5. Add voice and final visual polish, then deploy and verify public access.

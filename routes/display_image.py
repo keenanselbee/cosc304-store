@@ -1,4 +1,4 @@
-"""Lab 8 TODO: serve productImage (VARBINARY) as an HTTP JPEG response."""
+"""Serve a product's database image as a PNG or JPEG response."""
 
 from flask import Blueprint, Response, current_app, request
 from db import get_connection

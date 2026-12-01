@@ -1,5 +1,13 @@
 # Provenance
 
+## Lab 10 repository preparation
+
+[OpenAI Codex](https://openai.com/codex/) helped review and commit the entrance checkpoint, rename its branch, merge it into local main, and plan the next milestones with Keenan. The entrance checkpoint passed all 43 tests and JavaScript syntax checks on 2026-12-01. Cleanup removes the unused teaching-example routes, their two exercise schemas and obsolete starter installation instructions; source history remains in checkpoint `f7ccb40`. Useful design records and course tests are retained.
+
+The public-demo security plan was informed by the official [Flask security guidance](https://flask.palletsprojects.com/en/stable/web-security/), [Flask deployment guidance](https://flask.palletsprojects.com/en/stable/deploying/), and [OWASP authorization guidance](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html), reviewed on 2026-12-01. These informed request limits, cookie/CSRF configuration, use of a production application server and authorization on every request. The plan is not a claim that security hardening has been implemented.
+
+Cleanup validation: all 43 existing tests passed after removal; the shop returned 200, retired example URLs returned 404 and no example routes remained registered. Compose configuration validated successfully. No existing database was reset or dropped during cleanup.
+
 | Student(s) | File | Path | Provenance label | AI tool, purpose, and influence | Validation |
 | --- | --- | --- | --- | --- | --- |
 | Keenan | README.md | `README.md` | AI-GENERATED / AI-REVISED | Codex drafted the README | Keenan reviewed the draft. Checked the project structure, Docker configuration, and local virtual environment path. |

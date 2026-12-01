@@ -1,4 +1,4 @@
-"""Lab 8 TODO: daily administrator sales report."""
+"""Daily sales totals for the administrator report."""
 
 from flask import Blueprint, current_app
 from db import get_connection

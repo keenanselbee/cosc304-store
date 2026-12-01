@@ -1,4 +1,4 @@
-"""Lab 8 TODO: process one order as an all-or-nothing shipment."""
+"""Process one order as an all-or-nothing shipment."""
 
 from flask import Blueprint, current_app, request
 from db import get_connection

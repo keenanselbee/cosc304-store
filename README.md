@@ -1,4 +1,4 @@
-# COSC 304 - Online Store
+# Gruk's Glorious Gear - COSC 304
 
 Database-enabled store using Python, Flask, and SQL Server.\
 Team Members: Mathijs Deelen, Keenan Selbee\
@@ -143,8 +143,7 @@ root/
 |-- images/mockups/       Selected design references
 |-- tests/                Lab 7, Lab 8 and theme integration tests
 |-- ddl/                  Database setup and sample data
-|-- examples/             Instructor reference examples
-|-- docs/                 Design decisions, shop content, asset prompts and provenance
+|-- docs/                 Current Lab 10 plan, historical design decisions and provenance
 |-- app.py                Flask application
 |-- db.py                 Database connection helper
 |-- html_utils.py         HTML and currency formatting
@@ -205,3 +204,8 @@ creators, license links and editing credits are documented in
 
 Based on the [COSC 304 Python starter](https://github.com/rlawrenc/cosc_304/tree/main/labs/lab7/python).
 See [Provenance](docs/PROVENANCE.md) for AI assistance and validation.
+
+The root README is the current setup guide. [Lab 10 Design Decisions](docs/lab10-design-decisions.md)
+tracks current milestones; the Lab 7/8 decisions and asset prompts remain as design
+history. Removed starter instructions, teaching examples and unrelated exercise
+schemas remain recoverable in Git at entrance checkpoint `f7ccb40`.
