@@ -4,7 +4,7 @@ import os
 import pyodbc
 
 
-def get_connection(database="orders", *, autocommit=False):
+def get_connection(database=None, *, autocommit=False):
     """Return a new pyodbc connection. The caller must close it.
 
     Inside Docker, the SQL Server host is cosc304_sqlserver (not localhost).
@@ -17,7 +17,7 @@ def get_connection(database="orders", *, autocommit=False):
     return pyodbc.connect(
         driver="ODBC Driver 18 for SQL Server",
         server=host,
-        database=database,
+        database=database or os.getenv("DB_NAME", "orders"),
         uid=user,
         pwd=password,
         Encrypt="yes",

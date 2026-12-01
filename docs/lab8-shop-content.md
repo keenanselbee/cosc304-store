@@ -2,7 +2,7 @@
 
 Gruk's Glorious Gear is a cartoon fantasy shop selling war axes, potions and equipment for elf ears. This document records the implemented shop content alongside unused copy and early image ideas.
 
-The shop identity, catalogue, product subtext and speech-bubble pool below are implemented. Draft copy and early image directions are labelled separately; `theme.py` is the source of truth for product data.
+The shop identity, catalogue, product subtext and speech-bubble pool below are implemented. Draft copy and early image directions are labelled separately; `seed_data.py` is now the source of truth for initial product data. References to `theme.py` below describe the historical Lab 8 conversion, replaced by [Lab 10 setup](lab10-design-decisions.md#default-store-database-setup).
 
 ## Shop Identity
 

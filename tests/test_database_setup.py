@@ -1,0 +1,149 @@
+"""Setup/reset verification uses only disposable test_setup_* databases."""
+from concurrent.futures import ThreadPoolExecutor
+from decimal import Decimal
+import hashlib
+import os
+import unittest
+from unittest.mock import patch
+from uuid import uuid4
+
+from app import app
+from db import get_connection
+from database_setup import ensure_database, setup_database, STORE_TABLES
+
+
+class DatabaseSetupTests(unittest.TestCase):
+    def setUp(self):
+        self.database = 'test_setup_' + uuid4().hex
+        ensure_database(self.database)
+        self.addCleanup(self.drop_database)
+
+    def drop_database(self):
+        # Only drop the unique database created by this test, never the project store.
+        if not self.database.startswith('test_setup_') or not self.database[11:].isalnum():
+            raise ValueError('Unexpected test database name')
+        connection = get_connection('master', autocommit=True)
+        try:
+            connection.cursor().execute(f'ALTER DATABASE [{self.database}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE')
+            connection.cursor().execute(f'DROP DATABASE [{self.database}]')
+        finally:
+            connection.close()
+
+    def sql(self, query, parameters=()):
+        connection = get_connection(self.database, autocommit=True)
+        try:
+            cursor = connection.cursor().execute(query, parameters)
+            return [tuple(row) for row in cursor] if cursor.description else []
+        finally:
+            connection.close()
+
+    def snapshot(self):
+        def compact(row):
+            return tuple(hashlib.sha256(value).hexdigest() if isinstance(value, bytes) else value for value in row)
+        return {table: sorted((compact(row) for row in self.sql('SELECT * FROM ' + table)), key=repr)
+                for table in STORE_TABLES}
+
+    def test_fresh_seed_reset_and_images_match(self):
+        setup_database(self.database)
+        before = self.snapshot()
+        self.assertEqual({r[1] for r in before['category']}, {'Weapons', 'Armour', 'Potions', 'Past Stock'})
+        self.assertEqual(len(before['product']), 29)
+        self.assertEqual(len(before['customer']), 5)
+        self.assertEqual(len(before['ordersummary']), 5)
+        images = self.sql('SELECT productImageURL, productImage FROM product WHERE productId <= 8')
+        self.assertEqual(len(images), 8)
+        self.assertTrue(all(url.startswith('images/products/') and data.startswith(b'\x89PNG') for url, data in images))
+        totals = self.sql('''SELECT o.orderId FROM ordersummary o JOIN orderproduct p ON o.orderId=p.orderId
+                            GROUP BY o.orderId,o.totalAmount HAVING o.totalAmount<>SUM(p.price*p.quantity)''')
+        self.assertEqual(totals, [])
+        self.assertEqual(self.sql('SELECT totalAmount, shiptoAddress FROM ordersummary WHERE orderId=1'),
+                         [(Decimal('95'), '8 Anvil Lane')])
+        for order_id, can_ship in ((1, True), (3, False)):
+            shortages = self.sql('''SELECT p.productId FROM orderproduct p LEFT JOIN productinventory i
+                ON i.productId=p.productId AND i.warehouseId=1
+                WHERE p.orderId=? AND (i.quantity IS NULL OR i.quantity<p.quantity)''', [order_id])
+            self.assertEqual(not shortages, can_ship)
+        self.sql("UPDATE product SET productPrice=999 WHERE productId=1")
+        setup_database(self.database, reset=True)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_migration_and_repeated_startup_preserve_customized_store(self):
+        setup_database(self.database)
+        self.sql("UPDATE product SET productName='Customized axe', productPrice=87 WHERE productId=1")
+        self.sql("UPDATE customer SET password='changed', address='Saved new address' WHERE customerId=1")
+        self.sql('UPDATE productinventory SET quantity=2 WHERE productId=1')
+        self.sql('UPDATE orderproduct SET price=11 WHERE orderId=1 AND productId=1')
+        self.sql('UPDATE ordersummary SET totalAmount=66 WHERE orderId=1')
+        self.sql('DROP TABLE schema_version')  # The pre-refactor database has no version table.
+        before = self.snapshot()
+        for _ in range(2):
+            setup_database(self.database)
+            self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.sql('SELECT version FROM schema_version'), [(1,)])
+
+    def test_failed_reset_restores_existing_tables_and_data(self):
+        setup_database(self.database)
+        before = self.snapshot()
+
+        def fail_mid_seed(cursor):
+            cursor.execute("INSERT INTO category(categoryName) VALUES ('Partial')")
+            raise RuntimeError('Simulated seed failure')
+
+        with patch('database_setup.seed_store', side_effect=fail_mid_seed):
+            with self.assertRaisesRegex(RuntimeError, 'Simulated'):
+                setup_database(self.database, reset=True)
+        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.sql('SELECT version FROM schema_version'), [(1,)])
+
+    def test_failed_first_seed_leaves_empty_database_and_can_retry(self):
+        with patch('database_setup.seed_store', side_effect=RuntimeError('Missing artwork')):
+            with self.assertRaises(RuntimeError):
+                setup_database(self.database)
+        self.assertEqual(self.sql('SELECT name FROM sys.tables'), [])
+        setup_database(self.database)
+        self.assertEqual(self.sql('SELECT COUNT(*) FROM product'), [(29,)])
+
+    def test_incompatible_schema_is_not_adopted_or_reseeded(self):
+        self.sql('CREATE TABLE product(productId int); INSERT INTO product VALUES (42)')
+        with self.assertRaisesRegex(ValueError, 'Incomplete'):
+            setup_database(self.database)
+        self.assertEqual(self.sql('SELECT * FROM product'), [(42,)])
+        self.assertEqual(self.sql("SELECT name FROM sys.tables WHERE name='schema_version'"), [])
+
+    def test_future_version_blocks_startup_and_reset(self):
+        setup_database(self.database)
+        self.sql('UPDATE schema_version SET version=99')
+        before = self.snapshot()
+        for reset in (False, True):
+            with self.assertRaisesRegex(ValueError, 'Unsupported'):
+                setup_database(self.database, reset=reset)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_concurrent_initialization_seeds_only_once(self):
+        self.drop_database()  # Exercise concurrent CREATE DATABASE as well as seeding.
+        with ThreadPoolExecutor(max_workers=2) as workers:
+            results = list(workers.map(lambda _: setup_database(self.database), range(2)))
+        self.assertEqual(sum('initialized' in result for result in results), 1)
+        self.assertEqual(self.sql('SELECT COUNT(*) FROM product'), [(29,)])
+        self.assertEqual(self.sql('SELECT COUNT(*) FROM ordersummary'), [(5,)])
+
+    def test_reset_route_uses_shared_seed_and_rolls_back_failure(self):
+        setup_database(self.database)
+        client = app.test_client()
+        with client.session_transaction() as session:
+            session.update(authenticatedUser='gruk', tools_csrf='test-reset-token')
+        with patch.dict(os.environ, DB_NAME=self.database):
+            before = self.snapshot()
+            with patch('database_setup.seed_store', side_effect=RuntimeError('Failure')), self.assertLogs(app.logger, level='ERROR'):
+                self.assertEqual(client.post('/loaddata', data={'csrf_token': 'test-reset-token'}).status_code, 500)
+            self.assertEqual(self.snapshot(), before)
+            self.sql('UPDATE productinventory SET quantity=0 WHERE productId=1')
+            self.assertEqual(client.post('/loaddata', data={'csrf_token': 'test-reset-token'}).status_code, 200)
+            self.assertEqual(self.snapshot(), before)
+
+    def test_system_or_unsafe_database_names_rejected_before_connecting(self):
+        with patch('database_setup.get_connection') as connect:
+            for name in ('', 'master', 'tempdb', 'orders]; DROP DATABASE orders;--', '../orders'):
+                with self.assertRaises(ValueError):
+                    setup_database(name, reset=True)
+            connect.assert_not_called()

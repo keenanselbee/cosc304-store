@@ -12,21 +12,27 @@ Continue from the working entrance. Use short branches from `main`, verify each 
 | --- | --- | --- |
 | `feature/auction-entrance` | Gruk dialogue, moderated name, unlock and audiovisual transition to a placeholder | Completed as `f7ccb40`; 43 tests pass, with prior browser checks of entry, rejection, accessibility and effects |
 | `chore/project-cleanup` | Removed unrelated teaching routes, exercise schemas and obsolete starter instructions; kept one current setup guide | Completed: no example routes registered (404); all 43 tests pass; Docker setup references only the store schema |
-| `refactor/database-setup` | Create the fantasy store directly, with no separate theme conversion command | Fresh setup and reset produce identical themed fixtures and both image types; repeat startup preserves existing data; migration preserves orders, prices and stock |
+| `refactor/database-setup` | Creates the fantasy store directly, with no separate theme conversion command | 51 tests pass; disposable fresh container serves the fantasy store and both images; all 11 existing store tables preserved after startup |
 | `security/demo-hardening` | Protect administration and customer data and prepare the app for a public classroom demo | Negative authorization/CSRF tests, secure production configuration, abuse-limit checks and recovery walkthrough |
-| `feature/live-auction` | Rectangular room, SQL participants, bids, balances and settlement | Concurrent bidding, idempotency, moderation, reconnect and classroom-load checks, plus browser walkthrough |
+| Auction room concepts (next design review) | Several mockups based on the actual shop and agreed rectangular room | Keenan selects/approves a direction before room implementation |
+| `feature/live-auction` (deferred until design review) | Rectangular room, SQL participants, bids, balances and settlement | Concurrent bidding, idempotency, moderation, reconnect and classroom-load checks, plus browser walkthrough |
 
 Keep the Lab 7/8 design documents, asset prompts, selected mockups, tests and provenance as useful history. The root README is authoritative for running the current version. Removed starter files remain recoverable at the entrance checkpoint; do not maintain a second runnable legacy application. Remove obsolete TODO labels only where the behavior is already implemented. Keep course test names where they help marking.
 
-The grocery images remain temporarily because the old seed script still references them. Remove those references and images together in the database milestone. Superseded generated artwork can be removed from deployment after checking runtime references, while retaining its prompt/source record and Git checkpoint.
+**Current stopping point (Keenan, 2026-12-01):** complete repository/database/security preparation, then produce several auction-room mockups for review. Keep the existing auction placeholder. Do not implement the auction house page before Keenan agrees on a design. The live-auction requirements below remain future scope, not authorization to bypass this review.
 
-## Default store database setup (planned)
+The grocery seed script and its six unused images were removed with the database milestone. Superseded generated artwork can be removed from deployment after checking runtime references, while retaining its prompt/source record and Git checkpoint.
 
-- Separate schema creation/versioned migrations from authoritative fantasy seed records and image loading. Fresh setup and the explicit local reset must call the same seed path.
+## Default store database setup
+
+- `ddl/store-schema.sql` defines store tables, `seed_data.py` holds authoritative fantasy fixtures and image loading, and `database_setup.py` owns transactions and schema versioning. Fresh setup and explicit local reset call the same seed path.
 - Create fantasy categories, products, fictional customers, orders, saved addresses and inventory directly. Include both URL images and database image bytes. Preserve useful past-stock relationships and the shipment success/rollback demonstration cases.
-- Make `docker compose up -d --build` sufficient for a fresh local store once services are ready. Remove the manual `python theme.py` instruction and runtime conversion/backfill behavior after the replacement is verified.
-- On an existing database, apply explicit versioned migrations without overwriting catalogue changes, credentials, saved prices, orders or inventory. Never reseed merely because a container restarts. If a legacy database needs conversion, provide a separate deliberate migration with precondition checks and rollback.
+- `docker compose up -d --build` waits for SQL Server's health check; the default app command runs setup before Flask. The separate `theme.py` converter is retired. SQL Server no longer runs grocery DDL or relies on a volume marker file.
+- Migration 1 validates the existing store schema and records adoption without updating any store data. It preserves catalogue changes, credentials, saved prices, orders and inventory. Startup never reseeds a nonempty store. Older grocery conversion is a separate manual operation using the historical converter at `f7ccb40`, with its original precondition checks and transaction; it is not part of startup.
+- Setup serializes database creation and migration/seeding with SQL Server application locks. Reset drops/recreates the known store tables and seeds them within one transaction, rolling back all changes on failure. Unknown tables, partial schemas and unsupported versions stop normal startup; unsupported versions also block reset. CLI reset requires the exact database name as confirmation.
 - Test fresh setup, explicit reset and migration in disposable databases. Preserve the current development database. Startup must fail clearly on migration failure rather than serve a partly initialized store.
+
+Verified on 2026-12-01: all 51 tests passed, including nine disposable-database checks for setup/reset, seed images and totals, migration preservation, failure rollback, concurrency and invalid targets. An isolated container using the default command created and served a fresh store with functional URL/binary images and Gruk login. Rebuilding the normal services preserved the recorded contents of all 11 existing store tables. Security hardening remains the next milestone.
 
 ## Public-demo security (planned)
 

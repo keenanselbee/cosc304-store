@@ -1,5 +1,9 @@
 # Lab 8 Design Decisions
 
+Historical Lab 8 plan. [Lab 10](lab10-design-decisions.md) replaces the separate
+theme conversion with default fantasy data in `seed_data.py` and transactional
+setup in `database_setup.py`. References to `theme.py` below describe the earlier implementation.
+
 Build on the existing Python store with the required Lab 8 features and a simple cartoon fantasy theme. Keep the implementation small, readable and easy to maintain.
 
 ## Theme and Content

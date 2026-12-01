@@ -1,12 +1,9 @@
 """Check database status and optionally restore the initial store data."""
 
-import re
-from pathlib import Path
-
-from flask import Blueprint, current_app, request
+from flask import Blueprint, current_app
 from db import get_connection
 from html_utils import html_page
-from theme import apply_theme
+from database_setup import setup_database
 from routes.lab_tools import require_tools_access, tools_csrf
 
 bp = Blueprint("loaddata", __name__)
@@ -57,34 +54,11 @@ def check_database():
 
 @bp.post("/loaddata")
 def reset_database():
-    connection = None
     try:
-        script = (Path(__file__).resolve().parent.parent / "ddl" /
-                  "SQLServer_orderdb.ddl").read_text(encoding="utf-8-sig")
-        # SQL Server's GO is a client-side batch separator, not T-SQL itself.
-        batches = [s.strip() for s in re.split(r"^\s*GO\s*$", script,
-                                              flags=re.IGNORECASE | re.MULTILINE)
-                   if s.strip()]
-        connection = get_connection("master", autocommit=True)
-        cursor = connection.cursor()
-        for batch in batches:
-            cursor.execute(batch)
-            # Consume informational row counts and later result sets, if any.
-            while cursor.nextset():
-                pass
-        connection.close()
-        connection = None
-        try:
-            apply_theme()
-        except Exception:
-            current_app.logger.exception("Sample data reset but theme setup failed")
-            return render_status("<p>Sample data was reset, but theme setup failed. Check server logs.</p>"), 500
+        setup_database(reset=True)
         return render_status("<p><strong>Database reset completed successfully.</strong></p>",
                              get_counts())
     except Exception:
         current_app.logger.exception("Store database reset failed")
         return render_status("<p><strong>Database reset failed.</strong> "
-                             "Check server logs.</p>"), 500
-    finally:
-        if connection is not None:
-            connection.close()
+                             "Check server logs. No partial reset was saved.</p>"), 500

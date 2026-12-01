@@ -8,6 +8,8 @@ The public-demo security plan was informed by the official [Flask security guida
 
 Cleanup validation: all 43 existing tests passed after removal; the shop returned 200, retired example URLs returned 404 and no example routes remained registered. Compose configuration validated successfully. No existing database was reset or dropped during cleanup.
 
+Codex implemented the agreed default fantasy-data setup in `database_setup.py`, `seed_data.py`, `ddl/store-schema.sql`, Docker configuration and the reset route, replacing the grocery seed/conversion workflow. It added disposable-database tests and updated documentation and existing catalogue tests. All 51 tests passed on 2026-12-01. A fresh isolated container served the default fantasy store with both image methods and demo login, and before/after hashes confirmed all 11 existing store tables were preserved after rebuilding the normal services. Failure-injection tests verified rollback of fresh setup and reset; concurrent setup produced one seed. Microsoft [SQL Server application-lock documentation](https://learn.microsoft.com/en-us/sql/relational-databases/system-stored-procedures/sp-getapplock-transact-sql?view=sql-server-ver17) informed transaction/session lock ownership, failure handling and explicit release.
+
 | Student(s) | File | Path | Provenance label | AI tool, purpose, and influence | Validation |
 | --- | --- | --- | --- | --- | --- |
 | Keenan | README.md | `README.md` | AI-GENERATED / AI-REVISED | Codex drafted the README | Keenan reviewed the draft. Checked the project structure, Docker configuration, and local virtual environment path. |

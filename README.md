@@ -23,20 +23,23 @@ With Docker Desktop running:
 docker compose up -d --build
 ```
 
-**Load the Gruk theme:** After SQL Server is ready, run once:
+Wait for SQL Server's health check and application startup, then open **http://localhost**.
+Startup creates the fantasy store automatically: eight illustrated shop products,
+21 past-stock products, five fictional customer profiles, sample orders with saved
+addresses, and inventory. Both URL and database images are loaded. No separate
+theme command is needed.
 
-```powershell
-docker exec -w /app cosc304-python python theme.py
-```
-
-This sets up eight shop products and themes the remaining sample products as past stock.\
-On the first run, the five supplied orders receive elf-ear prices and matching totals.\
-Product IDs, order quantities and inventory quantities stay the same.
+Existing stores are adopted as schema version 1 without changing their records.
+Restarting does not restore demo passwords, replace edited products or reprice orders.
+Setup refuses incomplete/unrecognized schemas or unsupported versions; inspect
+`docker compose logs app` if startup stops. It does not automatically convert an
+old grocery catalogue. The former converter remains available in Git at `f7ccb40`
+for an explicitly reviewed legacy conversion, not as part of normal startup.
 
 **Demo login:** Username: `gruk` Password: `axe` Customer ID: `1`
 
-Theme setup gives sample customer 1 Gruk's name and fictional shop contact details,
-preserves its existing orders, and restores the account after a database reset.
+This login is created on a fresh setup or explicit reset. Existing account credentials
+remain unchanged. These are local demo credentials, not production administrator credentials.
 
 **Application routes:**
 
@@ -66,8 +69,9 @@ Base URL: `http://localhost`. GET routes can be opened in the browser; POST rout
 
 **Database tables:**
 
-The `orders` database contains 11 tables. Key columns are listed below; see the
-[full schema](ddl/SQLServer_orderdb.ddl) for all columns, types and constraints.
+The `orders` database contains 11 store tables plus `schema_version` for migration
+tracking. See the [store schema](ddl/store-schema.sql) for store columns and constraints,
+[setup code](database_setup.py) for versioning, and [seed data](seed_data.py) for fixtures.
 
 | Table | Purpose | Key columns |
 | --- | --- | --- |
@@ -82,6 +86,7 @@ The `orders` database contains 11 tables. Key columns are listed below; see the
 | `paymentmethod` | Customer payment methods | `paymentMethodId`, `customerId`, `paymentType`, `paymentNumber`, `paymentExpiryDate` |
 | `review` | Customer product reviews | `reviewId`, `customerId`, `productId`, `reviewRating`, `reviewComment` |
 | `incart` | Cart entries in the supplied schema | `orderId`, `productId`, `quantity`, `price` |
+| `schema_version` | Applied database versions | `version`, `applied_at` |
 
 The current shopping cart uses the Flask session rather than `incart`.
 
@@ -94,10 +99,12 @@ docker exec -w /app cosc304-python python -m unittest discover -s tests -v
 `tests/test_lab7.py` checks search, cart and orders.\
 `tests/test_lab8.py` checks images, login, customer information, sales and shipments.\
 Shared helpers are in `tests/support.py`.
-`tests/test_theme.py` checks category search, past-stock restrictions and repeatable theme setup.\
+`tests/test_theme.py` checks category search, past-stock restrictions and preservation on startup.\
+`tests/test_database_setup.py` checks fresh seed data, images, migration, concurrent setup and reset rollback in disposable databases.\
 `tests/test_auction_entry.py` checks the ordered entry dialogue, CSRF protection, name moderation and signed-session access without database writes.\
 `tests/test_tools.py` checks Tools authorization, CSRF protection, safe shipment confirmation and selective Gruk reset.\
-Run the tests after applying the theme. The tests use the local SQL Server database and clean up their records.
+Run tests against the local development services. Tests clean up their records;
+setup tests create and drop only uniquely named `test_setup_*` databases.
 
 **Useful commands:**
 
@@ -110,6 +117,18 @@ docker compose down              # Remove containers and preserve database
 ```
 
 Do not use `docker compose down -v` unless you intend to delete the stored database.
+
+**Explicit local reset:** Tools → Database setup/reset calls the same transactional
+seed routine as fresh startup. A failed reset rolls back the entire operation.
+The equivalent command below deletes current store records, so use it only when
+you intend to restore the original fantasy fixtures:
+
+```powershell
+docker exec -w /app cosc304-python python database_setup.py --reset --confirm-reset orders
+```
+
+`DB_NAME` selects the store database (default `orders`); `--database NAME` can select
+an isolated setup target. The reset confirmation must match the target name.
 
 **Project structure:**
 
@@ -139,15 +158,16 @@ root/
 |   |-- css/               Shared shop styling
 |   |-- js/                Gruk dialogue animation
 |   |-- images/            Theme artwork and product image pairs
-|   `-- img/               Original starter product images
+|   `-- audio/             Browser sound effects
 |-- images/mockups/       Selected design references
 |-- tests/                Lab 7, Lab 8 and theme integration tests
-|-- ddl/                  Database setup and sample data
+|-- ddl/                  Store schema (no grocery seed data)
 |-- docs/                 Current Lab 10 plan, historical design decisions and provenance
 |-- app.py                Flask application
 |-- db.py                 Database connection helper
 |-- html_utils.py         HTML and currency formatting
-|-- theme.py              Repeatable catalogue and demo-account setup
+|-- database_setup.py     Transactional setup, versioning and explicit reset
+|-- seed_data.py          Authoritative fantasy catalogue and demo fixtures
 |-- requirements.txt      Python dependencies
 |-- Dockerfile            Application environment
 |-- docker-compose.yml    Application and database services

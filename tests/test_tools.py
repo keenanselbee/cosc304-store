@@ -8,6 +8,9 @@ from html_utils import html_page
 class ToolsTests(unittest.TestCase):
     def setUp(self):
         self.client = app.test_client()
+        reset = patch('routes.loaddata.setup_database')
+        self.reset_database = reset.start()
+        self.addCleanup(reset.stop)
 
     def login(self):
         with self.client.session_transaction() as state:
@@ -25,6 +28,7 @@ class ToolsTests(unittest.TestCase):
                     self.assertIn('/login', response.location)
                     reset_db.assert_not_called()
                     ship_db.assert_not_called()
+                    self.reset_database.assert_not_called()
 
     def test_post_requires_csrf_even_when_logged_in(self):
         self.login()
@@ -34,6 +38,7 @@ class ToolsTests(unittest.TestCase):
                     self.assertEqual(self.client.post(path, data={'csrf_token': token}).status_code, 403)
                     reset_db.assert_not_called()
                     ship_db.assert_not_called()
+                    self.reset_database.assert_not_called()
 
     def test_reset_gruk_preserves_login_cart_and_other_data(self):
         self.login()
