@@ -50,8 +50,10 @@ class DatabaseSetupTests(unittest.TestCase):
             return tuple(hashlib.sha256(value).hexdigest() if isinstance(value, bytes) else value for value in row)
         customer_columns = 'customerId,firstName,lastName,email,phonenum,address,city,state,postalCode,country,userid'
         shipment_columns = 'shipmentId,shipmentDate,shipmentDesc,warehouseId'
+        order_columns = 'orderId,orderDate,totalAmount,shiptoAddress,shiptoCity,shiptoState,shiptoPostalCode,shiptoCountry,customerId'
         return {table: sorted((compact(row) for row in self.sql('SELECT ' +
-                (customer_columns if table == 'customer' else shipment_columns if table == 'shipment' else '*')
+                (customer_columns if table == 'customer' else shipment_columns if table == 'shipment'
+                 else order_columns if table == 'ordersummary' else '*')
                 + ' FROM ' + table)), key=repr)
                 for table in STORE_TABLES}
 
@@ -103,6 +105,23 @@ class DatabaseSetupTests(unittest.TestCase):
                 self.sql('INSERT INTO shipment(warehouseId,orderId) VALUES (1,?)', [order_id])
         setup_database(self.database)
         self.assertEqual(self.sql('SELECT orderId FROM shipment ORDER BY shipmentId'), links)
+
+    def test_checkout_migration_preserves_orders_and_enforces_unique_requests(self):
+        previous = {v: migrate for v, migrate in MIGRATIONS.items() if v < 5}
+        with patch.dict('gruk.database.setup.MIGRATIONS', previous, clear=True), \
+                patch('gruk.database.setup.VERSION', 4):
+            setup_database(self.database)
+        before = self.snapshot()
+        setup_database(self.database)
+        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.sql('SELECT COUNT(*) FROM ordersummary WHERE checkoutKey IS NOT NULL'), [(0,)])
+        key = 'a' * 32
+        self.sql('UPDATE ordersummary SET checkoutKey=? WHERE orderId=1', [key])
+        customer = self.sql('SELECT customerId FROM ordersummary WHERE orderId=1')[0][0]
+        with self.assertRaises(IntegrityError):
+            self.sql('INSERT INTO ordersummary(customerId,checkoutKey) VALUES (?,?)', [customer, key])
+        setup_database(self.database)
+        self.assertEqual(self.sql('SELECT checkoutKey FROM ordersummary WHERE orderId=1'), [(key,)])
 
     def test_private_admin_seed_reset_and_explicit_update_preserve_store(self):
         setup_database(self.database)

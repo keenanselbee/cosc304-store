@@ -2,6 +2,8 @@
 
 import unittest
 from decimal import Decimal
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 from urllib.parse import urlparse
 
 from app import app
@@ -95,6 +97,52 @@ class CheckoutTests(DatabaseTest):
         self.assertEqual(self.submit().status_code, 400)
         self.assertEqual(len(self.order_ids), 1)
 
+    def test_concurrent_checkout_and_old_cookie_replay_save_one_order(self):
+        self.add_product(self.products[0])
+        with self.client.session_transaction() as state:
+            original = dict(state)
+        barrier = Barrier(2)
+
+        def submit(concurrent=False):
+            browser = app.test_client()
+            with browser.session_transaction() as state:
+                state.update(original)
+            if concurrent:
+                barrier.wait(timeout=10)
+            return browser.post('/order', data={'csrf_token': original['csrf_token']})
+
+        try:
+            with ThreadPoolExecutor(max_workers=2) as workers:
+                responses = list(workers.map(submit, [True, True]))
+            self.assertEqual([r.status_code for r in responses], [200, 200])
+            replay = submit()
+            self.assertEqual(replay.status_code, 200)
+            self.assertIn('already placed', Page(replay).text)
+        finally:
+            self.order_ids.extend(row[0] for row in read_rows(
+                'SELECT orderId FROM ordersummary WHERE customerId=? AND checkoutKey=?',
+                [self.customer_id, original['checkout_id']]))
+        self.assertEqual(len(self.order_ids), 1)
+        self.assertEqual(read_rows('SELECT quantity,price FROM orderproduct WHERE orderId=?',
+                                  self.order_ids), [(1, self.products[0][2])])
+
+    def test_new_purchase_of_same_product_gets_a_new_request(self):
+        self.watch(order, 'ordersummary')
+        for _ in range(2):
+            self.add_product(self.products[0])
+            self.assertEqual(self.submit().status_code, 200)
+        keys = read_rows('SELECT checkoutKey FROM ordersummary WHERE customerId=?', [self.customer_id])
+        self.assertEqual(len(set(keys)), 2)
+
+    def test_older_cart_gets_request_id_when_checkout_is_opened(self):
+        self.add_product(self.products[0])
+        with self.client.session_transaction() as state:
+            state.pop('checkout_id')
+        self.assertEqual(self.submit().status_code, 400)
+        self.assertEqual(self.client.get('/checkout').status_code, 200)
+        self.watch(order, 'ordersummary')
+        self.assertEqual(self.submit().status_code, 200)
+
     def test_order_history_uses_saved_prices(self):
         product_id, name, current_price = self.products[0]
         saved_price = Decimal("4.56")
@@ -178,12 +226,16 @@ class CheckoutTests(DatabaseTest):
         for product in self.products:
             self.add_product(product)
         original = self.cart()
+        with self.client.session_transaction() as state:
+            checkout_id = state['checkout_id']
         with self.assertLogs(app.logger, level="ERROR"):
             self.assertEqual(self.submit().status_code, 500)
         self.assertEqual(len(self.order_ids), 1)
         self.assertTrue(self.connections[-1].rolled_back)
         self.assertFalse(self.connections[-1].committed)
         self.assertEqual(self.cart(), original)
+        with self.client.session_transaction() as state:
+            self.assertEqual(state['checkout_id'], checkout_id)
         self.assert_no_saved_orders()
 
 

@@ -1,6 +1,7 @@
 """Confirm checkout for the authenticated customer."""
 
-from flask import Blueprint
+from flask import Blueprint, session
+from uuid import uuid4
 from gruk.presentation import escape_html, html_page
 from gruk.security.auth import current_user, require_login
 from gruk.security.config import csrf_field
@@ -13,6 +14,9 @@ def checkout():
     response = require_login()
     if response is not None:
         return response
+    # Also initializes carts saved before checkout request IDs were introduced.
+    if 'checkout_id' not in session:
+        session['checkout_id'] = uuid4().hex
     return html_page("Checkout", f"""
         <h1>Checkout</h1>
         <p class="gruk-aside">Count gear. Count ears. Then we do business.</p>

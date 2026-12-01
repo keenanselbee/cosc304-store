@@ -1,6 +1,7 @@
 """Provided route: add a product from the search results to the session cart."""
 
 import re
+from uuid import uuid4
 from flask import Blueprint, redirect, request, session, url_for, current_app, abort
 from gruk.database.connection import get_connection
 from gruk.presentation import html_page
@@ -59,4 +60,5 @@ def add_to_cart():
         product = {"id": product_id, "name": name, "price": str(price), "quantity": 1}
     cart[product_id] = product
     session["productList"] = cart
+    session['checkout_id'] = uuid4().hex
     return redirect(url_for("showcart.show_cart"))

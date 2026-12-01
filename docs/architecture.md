@@ -43,6 +43,11 @@ products and prices, reject an invalid cart without discarding it, and request
 confirmation when prices change. Use decimal arithmetic. Save the order, lines,
 unit prices and total in one transaction; clear the cart only after commit.
 History and sales use saved order prices, never today's catalogue prices.
+Each cart revision carries a checkout request ID preserved through login/logout.
+A transaction lock serializes matching requests and a unique SQL index prevents
+duplicate orders for that customer/request. Retrying an accepted request returns
+the existing order; a failed transaction keeps the cart and request ID for retry.
+Opening Checkout initializes older carts that do not yet have a request ID.
 
 Shipping locks the order and checks stock before deducting inventory. A shipment
 and all deductions commit together or roll back together. Each order can have

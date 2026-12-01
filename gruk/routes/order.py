@@ -37,9 +37,28 @@ def place_order():
             raise ValueError("Something is wrong with your cart")
         if len(cart) > MAX_CART_ITEMS:
             raise ValueError(f"Limit {MAX_CART_ITEMS} different items per cart")
+        checkout_id = session.get('checkout_id', '')
+        if not isinstance(checkout_id, str) or not re.fullmatch(r'[a-f0-9]{32}', checkout_id):
+            raise ValueError('Open Checkout again before placing this order')
 
         connection = get_connection()
         cursor = connection.cursor()
+        # Serialize only duplicate requests, not the whole shared Grog account.
+        # The lock and unique index protect across workers and copied old cookies.
+        cursor.execute('''DECLARE @result int;
+            EXEC @result=sys.sp_getapplock @Resource=?, @LockMode='Exclusive',
+                @LockOwner='Transaction', @LockTimeout=10000;
+            IF @result < 0 THROW 51000, 'Checkout is busy; retry this request', 1;''',
+                       f'checkout:{customer_id}:{checkout_id}')
+        previous = cursor.execute('SELECT orderId FROM ordersummary WHERE customerId=? AND checkoutKey=?',
+                                  customer_id, checkout_id).fetchone()
+        if previous is not None:
+            connection.rollback()
+            session.pop('productList', None)
+            session.pop('checkout_id', None)
+            return html_page('Order Complete', f'<h1>Order {previous[0]} already placed</h1>'
+                             '<p>No additional order was created.</p>'
+                             f'<p><a href="{url_for("listorder.list_orders")}">View Orders</a></p>')
         cursor.execute("SELECT address, city, state, postalCode, country "
                        "FROM customer WHERE customerId = ?", customer_id)
         shipping_address = cursor.fetchone()
@@ -113,9 +132,9 @@ def place_order():
         # save the order and its items in one transaction
         # Keep the destination as it was when the order was placed.
         cursor.execute("INSERT INTO ordersummary (customerId, orderDate, totalAmount, "
-                       "shiptoAddress, shiptoCity, shiptoState, shiptoPostalCode, shiptoCountry) "
-                       "OUTPUT INSERTED.orderId VALUES (?, GETDATE(), 0, ?, ?, ?, ?, ?)",
-                       customer_id, *shipping_address)
+                       "shiptoAddress, shiptoCity, shiptoState, shiptoPostalCode, shiptoCountry, checkoutKey) "
+                       "OUTPUT INSERTED.orderId VALUES (?, GETDATE(), 0, ?, ?, ?, ?, ?, ?)",
+                       customer_id, *shipping_address, checkout_id)
         order_id = cursor.fetchone()[0]
         for item in products:
             cursor.execute("INSERT INTO orderproduct (orderId, productId, quantity, price) "
@@ -131,6 +150,7 @@ def place_order():
             + f'<p><a href="{url_for("listprod.list_products")}">Continue Shopping</a></p>')
         connection.commit()
         session.pop("productList", None)
+        session.pop('checkout_id', None)
         return confirmation
     except ValueError as error:
         if connection is not None:

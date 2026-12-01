@@ -47,4 +47,11 @@ def shipment_orders(cursor):
         ON shipment(orderId) WHERE orderId IS NOT NULL;''')
 
 
-MIGRATIONS = {2: secure_accounts, 3: request_counters, 4: shipment_orders}
+def checkout_requests(cursor):
+    """Old orders have no request key; new checkouts can commit only once."""
+    cursor.execute('ALTER TABLE ordersummary ADD checkoutKey char(32) NULL;')
+    cursor.execute('''CREATE UNIQUE INDEX UX_order_checkout
+        ON ordersummary(customerId, checkoutKey) WHERE checkoutKey IS NOT NULL;''')
+
+
+MIGRATIONS = {2: secure_accounts, 3: request_counters, 4: shipment_orders, 5: checkout_requests}

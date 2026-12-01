@@ -211,3 +211,9 @@ explicit for deployment/schema changes. Maintenance instructions select the acti
 release, public checks wait for tunnel reconnection, and tests are grouped by
 behavior rather than historical lab numbers. Existing transaction and security
 coverage is retained. Validation for this revision is reported with the change.
+
+Codex also added checkout request IDs, a transactional duplicate-request lock and
+a unique filtered order index. Existing orders retain their values and have no
+request key. Tests cover concurrent submissions, replayed cookies, new purchases,
+older carts and the non-destructive schema migration. This does not implement
+future auction bidding or settlement.
