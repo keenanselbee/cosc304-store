@@ -101,12 +101,19 @@ Adding `-v` to `docker compose down` also deletes the database volume.
 With the local services running:
 
 ```powershell
-docker exec -w /app cosc304-python python -m unittest discover -s tests -v
+docker compose exec -T app python scripts/test.py
+# For focused work:
+docker compose exec -T app python scripts/test.py --pattern test_checkout.py
 ```
 
 Tests cover shopping, order and shipment transactions, database setup, account
 permissions, request protection and the auction entrance. They clean up their test
-records; database setup tests use separate temporary databases.
+records in a new disposable database and remove that database afterward. The
+working store is not used by these tests.
+
+For a release build, run `python scripts/release.py verify --revision HEAD` with
+Python 3.12+, Git and Docker. Follow the [release guide](docs/hosting.md#release-an-update)
+for release checks, optional recovery rehearsals and an explicitly approved live deployment.
 
 **Where to work**
 

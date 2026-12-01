@@ -1,4 +1,4 @@
-"""Question 1 (10 marks): list all orders and their ordered products."""
+"""List saved orders and their items for the authorized customer."""
 
 from flask import Blueprint, current_app, request, abort, url_for
 from gruk.database.connection import get_connection

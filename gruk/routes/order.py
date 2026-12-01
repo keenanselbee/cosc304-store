@@ -1,4 +1,4 @@
-"""Question 2 (20 marks): validate and save a completed order."""
+"""Validate checkout and save the order transactionally."""
 
 import re
 from decimal import Decimal, InvalidOperation

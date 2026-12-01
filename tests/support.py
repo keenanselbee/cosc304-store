@@ -1,6 +1,7 @@
 """Shared database cleanup and response parsing for the lab tests."""
 
 import unittest
+import os
 from html.parser import HTMLParser
 from unittest.mock import patch
 from uuid import uuid4
@@ -109,6 +110,8 @@ class TrackedCursor:
 
 class DatabaseTest(unittest.TestCase):
     def setUp(self):
+        if not os.getenv('DB_NAME', '').startswith('test_run_'):
+            raise RuntimeError('Use python scripts/test.py so tests cannot write to the working store')
         self.client = app.test_client()
         self.token = uuid4().hex[:12]
         self.order_ids, self.product_ids, self.shipment_ids = [], [], []

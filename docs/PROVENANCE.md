@@ -184,3 +184,30 @@ testing. All 12 relocated design PNGs remained byte-identical. Image checks also
 covered the new schema path, module commands, Gunicorn import and both Compose
 configurations. The local shop and animated room loaded without missing assets
 or browser errors. Nothing was pushed or deployed publicly.
+
+## Release workflow
+
+On 2026-12-01, [OpenAI Codex](https://openai.com/codex/) added committed-source
+image verification, a disposable deployment rehearsal, explicit SSH release/status/
+rollback commands and a GitHub verification workflow. Python dependencies and
+container bases are pinned; deployment transfers the tested image. The release
+tool backs up SQL before activation and refuses automatic code rollback across a
+schema change. It never restores production data automatically. The current
+commands and recovery limits are in [hosting](hosting.md#release-an-update).
+
+Validation: all 110 tests passed against the packaged image using disposable SQL.
+The initial local production-configuration rehearsal passed deployment, recovery from a
+real missing-asset failure, explicit rollback and restoration of a SQL backup into
+a separate test database. A compatibility test covers the older guest entrance
+without requiring the new room assets. Disposable containers and volumes were
+removed afterward. The GitHub workflow is prepared but has not run on GitHub;
+SSH deployment and public HTTPS checks were not exercised in this work. Nothing
+was pushed or deployed publicly.
+
+Codex subsequently simplified routine verification: disposable-database tests are
+the default local command, CI skips documentation/design-only changes, and manual
+release preparation adds production startup checks. Full recovery rehearsals are
+explicit for deployment/schema changes. Maintenance instructions select the active
+release, public checks wait for tunnel reconnection, and tests are grouped by
+behavior rather than historical lab numbers. Existing transaction and security
+coverage is retained. Validation for this revision is reported with the change.

@@ -97,7 +97,8 @@ def check_production():
 
 def health():
     host = os.environ['TRUSTED_HOSTS'].split(',')[0].strip()
-    req = urllib.request.Request('http://127.0.0.1:5000/login', headers={
+    # The catalogue exercises SQL as well as HTTP; a login form alone can hide a DB outage.
+    req = urllib.request.Request('http://127.0.0.1:5000/', headers={
         'Host': host, 'CF-Connecting-IP': '127.0.0.1', 'X-Forwarded-Proto': 'https'})
     with urllib.request.urlopen(req, timeout=5) as response:
         if response.status != 200:

@@ -8,7 +8,7 @@ x-app-environment: &app-environment
 
 services:
   sqlserver:
-    image: mcr.microsoft.com/mssql/server:2025-latest
+    image: mcr.microsoft.com/mssql/server:2025-latest@sha256:245f6b1c8903edae52cb20fa31419cefcde1a49938bb8c3447099011fc871ca3
     platform: linux/amd64
     environment:
       ACCEPT_EULA: 'Y'
@@ -72,7 +72,7 @@ services:
       start_period: 20s
 
   tunnel:
-    image: cloudflare/cloudflared:latest
+    image: cloudflare/cloudflared:latest@sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6
     profiles: [public]
     command: [tunnel, --no-autoupdate, run]
     environment:

@@ -1,4 +1,4 @@
-﻿"""Lab 7 checks using unittest and the local SQL Server database."""
+﻿"""Cart, checkout and saved-order integration checks."""
 
 import unittest
 from decimal import Decimal
@@ -9,7 +9,7 @@ from gruk.routes import order
 from support import DatabaseTest, Page, read_rows
 
 
-class Lab7Tests(DatabaseTest):
+class CheckoutTests(DatabaseTest):
     def setUp(self):
         super().setUp()
         self.products = [self.create_product("A", Decimal("12.34")),

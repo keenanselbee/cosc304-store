@@ -1,4 +1,4 @@
-"""Question 2 (10 marks): display/search products and provide cart links."""
+"""Search the current catalogue and render product/cart links."""
 
 from flask import Blueprint, request, current_app, render_template
 from gruk.database.connection import get_connection

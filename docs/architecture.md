@@ -154,9 +154,14 @@ Cloudflare Tunnel, and trusts proxy headers only through that configured path.
 Secrets, backups and development/design files are excluded from deployment images.
 See [hosting](hosting.md) for current deployment status and operational commands.
 
-Run the existing regression suite after structural changes. For transaction,
+Use `docker compose exec -T app python scripts/test.py` for disposable-database
+checks; add `--pattern test_checkout.py` for focused work. Do not run integration
+tests directly against the working store. Run the full suite after structural changes. For transaction,
 security or limiter changes, retain rollback/concurrency/ownership checks and
 the 35-browser shared-IP scenarios. Use disposable records/databases. Check the
 actual browser for presentation changes and the built image for packaging changes.
+Routine CI checks the image once without exporting it. Manual release preparation
+adds production startup/HTTP checks; reserve the full recovery rehearsal for
+deployment/schema changes and pre-demonstration readiness.
 Record completed checks in the commit/PR and provenance when relevant; do not
 treat old test results as evidence for new code.

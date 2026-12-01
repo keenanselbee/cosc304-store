@@ -17,7 +17,107 @@ monitoring of the live service.
 Do not combine the production
 file with `docker-compose.yml` or expose the local teaching stack to the Internet.
 
-## Prepare the server
+## Release an update
+
+Use the release tool for updates to an already configured server. It needs Python
+3.12+, Git, Docker and OpenSSH locally, and Python 3.11+ with Docker Compose on the
+server. Keep the existing SSH host-key verification and firewall restrictions.
+Verification and rehearsal run locally. `deploy` and `rollback` change the live app;
+`status` only inspects it.
+
+```powershell
+python scripts/release.py verify --revision HEAD
+```
+
+Replace `COMMIT` with the full commit printed by verification. Commit intended
+changes first: verification uses a Git archive and ignores uncommitted work. It
+builds for Linux/amd64, tests the actual image with disposable SQL, checks packaged
+files, then checks production startup and real HTTP with restricted SQL credentials
+in a separate local stack. It exports a bundle only eligible for deployment after
+those checks pass. No public domain, tunnel token or production secrets are needed.
+
+For deployment-script or schema changes, and before the classroom demonstration,
+also run the full recovery rehearsal:
+
+```powershell
+python scripts/rehearse-release.py tmp/releases/COMMIT
+```
+
+That explicitly exercises a broken release, recovery, rollback and a backup restore
+in disposable containers. Routine application or artwork releases do not need to
+repeat this drill. The tool requires successful image/startup checks for every
+bundle; the person preparing the release selects the recovery drill when relevant.
+
+When that exact release is approved to go live:
+
+```powershell
+python scripts/release.py deploy tmp/releases/COMMIT --host root@SERVER_IP
+python scripts/release.py status --host root@SERVER_IP
+```
+
+The server directory defaults to `/opt/gruk`; use `--root` if the existing
+installation is elsewhere. Its `.env.production` stays private on the server with
+mode 600. The release process loads the tested image, records the existing release
+on first use, stops the tunnel/app, takes a SQL checksum backup and runs
+`RESTORE VERIFYONLY`, then starts the candidate and waits for health. It checks
+real SQL-backed HTTP pages, guarded guest entry and room assets before reopening
+the tunnel and checking the normal public HTTPS hostname from the server. Still
+review the audiovisual flow in a browser from the classroom network. SQL Server and the
+tunnel image are not upgraded by app releases. Expect a short maintenance outage.
+
+Application-only releases do not rerun account provisioning. If the new image
+requires a newer database schema, deployment stops unless `--migrate` is supplied.
+Review the migration and backup before using that flag. Setup never resets store
+data. The normal health check reads the catalogue so a database outage is visible.
+
+Backups and checksums stay in `/opt/gruk/backups`; after deployment or failure the
+local tool copies them into `tmp/release-backups/backups` and checks their hashes.
+Preserve them under `Z:\backup\grukdemo` before clearing temporary files. A failed
+copy is reported separately from whether the server switched releases; use
+`status` to inspect the recorded and running image. Never delete the database volume.
+
+For an explicit rollback, use a recorded release ID shown by `status`:
+
+```powershell
+python scripts/release.py rollback --host root@SERVER_IP --to RELEASE_ID
+```
+
+The tool permits code rollback only with a matching schema. A failed activation
+automatically returns to the previous image when the schema is still compatible.
+The first captured live release is checked using its existing guest entrance;
+it is not required to contain the new atmospheric-room assets.
+It never restores SQL automatically. A failure after a schema upgrade leaves
+access stopped and a pending record in `/opt/gruk/release-state.json`; inspect it
+and choose a forward fix or deliberate backup recovery. An interrupted process
+may also leave `release.lock`: confirm no release is running before removing the
+lock, and inspect any pending state before retrying. Keep recorded release
+directories and images until their rollback window ends.
+
+## Automated checks
+
+`.github/workflows/verify-release.yaml` builds the image and runs its regression
+and packaging checks for pull requests and pushes to `main`. Documentation and
+design-source-only changes skip that job. These routine runs do not export image
+archives or rehearse deployment.
+
+Use a manual workflow run to prepare a release bundle, including the production
+startup/HTTP check. Select **rehearse** for the full recovery drill when relevant.
+Successful manual runs retain the bundle for 14 days. Download and extract it,
+then pass its directory to `deploy`. CI uses no production secrets and never
+deploys. The workflow becomes active after an authorized push to GitHub.
+
+During development, use the focused test command in the README. A successful CI
+release bundle can be deployed directly; do not rebuild/retest the same source
+locally merely to produce another equivalent bundle. Check presentation changes
+in a browser, including keyboard access and reduced motion.
+
+`requirements.txt` declares direct dependencies; `requirements.lock` fixes the
+tested transitive versions. The Docker base, production SQL and tunnel images are
+pinned by digest. Update these deliberately and rerun verification/rehearsal.
+APT packages may still change during a rebuild, which is why deployment transfers
+the exact tested image instead of rebuilding it on the server.
+
+## Prepare the server for the first installation
 
 Create a Basic Droplet with Ubuntu 24.04 LTS, Intel/AMD x86-64, 4 GB RAM and 2 CPUs.
 Confirm the current price before purchasing; this is a starting size to verify under
@@ -59,11 +159,8 @@ cd /opt/gruk
 docker compose version
 ```
 
-For later releases, stop the tunnel and take a backup first. Extract the new archive
-into a new release directory, copy the private environment file with mode 600, and
-run setup and startup there. The fixed Compose project name `gruk-demo` keeps the
-same production database volume. Do not switch back to old application code after
-a schema upgrade without checking compatibility or restoring the matching backup.
+For later releases, use the release tool above. The fixed Compose project name
+`gruk-demo` retains the existing production database volume.
 
 ## Prepare privately
 
@@ -100,13 +197,38 @@ initial setup unless deliberately rotating the corresponding SQL login.
 Run these commands from the project directory in the server Bash session:
 
 ```bash
-demo() { docker compose --env-file .env.production -f compose.production.yaml "$@"; }
+demo() {
+    local release_dir
+    release_dir=$(python3 - <<'PY'
+import json
+from pathlib import Path
+state = Path('release-state.json')
+if state.exists():
+    release = json.loads(state.read_text())
+    if release.get('pending'):
+        raise SystemExit('Inspect the pending release before maintenance.')
+    print('releases/' + release['current']['id'])
+PY
+    ) || return
+    if [ -n "$release_dir" ]; then
+        docker compose -p gruk-demo --env-file .env.production \
+            -f "$release_dir/compose.production.yaml" -f "$release_dir/image.json" "$@"
+    else
+        docker compose -p gruk-demo --env-file .env.production -f compose.production.yaml "$@"
+    fi
+}
+# First installation only:
 demo build
 demo --profile setup run --rm setup
 demo up -d app
 demo ps
 demo logs --tail 30 app
 ```
+
+The `demo` function selects the recorded active image after managed releases;
+before the first managed release it uses the original Compose file. Define it in
+each SSH session, from `/opt/gruk`. Do not bypass it with the original Compose
+file after a managed deployment, and do not rebuild an active managed release.
 
 Wait for the app to be healthy. This starts no public connection. Setup creates
 the fantasy store, enables `gruk` with your private password and `grog / ale` as a
@@ -153,43 +275,28 @@ connector is the only external entry point. Other forwarded-IP/host headers are
 ignored. Cloudflare reduces direct flooding risk; these measures cannot guarantee
 an uninterrupted demo against every denial-of-service attempt.
 
-Before inviting the class, check `docker stats --no-stream` during a 35-browser
-guest-entry run and optional shared Grog logins. Check that another browser can still
-use the administrator account during rejected login attempts. Verify backup and
-restore on a disposable database before relying on the recovery procedure. These
-private-server checks passed on 2026-12-01: 35 guest browsers, with eight active at
-a time, completed entry and optional shared Grog login in 65 seconds. Guest names
-survived login, regular users were denied administration, failed guesses did not
-block a separate Gruk browser, and catalogue bursts received HTTP 429. A sample
-during the run showed approximately 2.6 GB available host memory. This does not test
-public network latency, asset loading or future live bidding. A checksum-verified
-backup was restored to a separate disposable database with matching account and
-business records; an off-server copy is retained privately.
+Before the demonstration, check normal HTTPS access and the audiovisual flow from
+another network. Run the 35-browser shared-IP scenarios after authentication or
+request-limit changes, and the recovery rehearsal after schema/deployment changes.
+Neither check establishes capacity for future live bidding.
 
-Public HTTPS smoke checks passed on 2026-12-01: shop and sampled assets, HTTP-to-HTTPS
-redirect, guest entrance, retained guest name after Grog login, regular-user denial
-of Admin, private Gruk access, disabled public database reset and CSRF rejection.
-HTML responses use `no-store`. Checks used the domain's resolved Cloudflare address
-while local negative DNS caches expired, retaining hostname and TLS certificate
-verification. This does not establish that ordinary browser DNS resolution had
-recovered. Recheck normal access from the classroom network before the demo.
-These checks did not place orders or test future live bidding.
+Recorded private-server and public-endpoint checks passed on 2026-12-01, including
+guest entry, shared Grog login, administrator isolation, CSRF and backup recovery.
+Those public checks used a resolved Cloudflare address while local DNS caches
+expired; normal classroom DNS/browser access still needs verification. Detailed
+past measurements are not a substitute for checking the current release.
 
-Production also limits dynamic requests before database work: per Gunicorn worker,
-30 requests per browser and 600 per IP in a 10-second window. Static artwork, CSS,
-scripts and audio are excluded. The two workers have independent burst counters;
-SQL action limits remain shared across workers. Login, checkout, cart and dialogue
-allowances belong to a browser, not the shared Grog account. Clearing cookies can
-reset the browser allowance but cannot bypass the shared IP limits. A whole class
-sharing one IP still shares those larger network ceilings. These are demo abuse
-controls, not a substitute for Cloudflare's protection or a large-scale load test.
+See [architecture](architecture.md#accounts-and-request-protection) for the
+current browser/network limits and their scope.
 
 ## Stop, restart and recover
 
 ```bash
 demo stop tunnel             # Immediately disconnect public access
 demo restart app             # Restart without changing data
-demo --profile public up -d  # Resume after checks
+demo start app              # Resume the existing selected app
+# Wait for healthy status in `demo ps`, then:
+demo --profile public start tunnel
 demo stop                    # Stop the private services too
 ```
 
@@ -199,7 +306,7 @@ backup and copy it off the container. For example, while public access is stoppe
 
 ```bash
 demo --profile setup run --rm -T setup python - <<'PY'
-from db import get_connection
+from gruk.database.connection import get_connection
 with get_connection('master', autocommit=True) as connection:
     cursor = connection.execute("BACKUP DATABASE [orders] TO DISK='/var/opt/mssql/gruk-demo.bak' WITH INIT,CHECKSUM")
     while cursor.nextset():
@@ -209,7 +316,7 @@ PY
 demo cp sqlserver:/var/opt/mssql/gruk-demo.bak ./gruk-demo.bak
 ```
 
-The `demo` shell function must be defined again in each new SSH session.
+Use the active-release-aware `demo` function above for setup and backup jobs too.
 Copy the backup to your own computer over SSH as well; a file left on the Droplet
 alone does not protect against losing that server. Keep it outside the submission ZIP.
 Treat the backup as private. To recover, stop `tunnel` and `app`, copy the backup
@@ -223,4 +330,4 @@ To rotate the website administrator password, stop public access, update
 Gruk sessions are invalidated. Ordinary logout affects only the current browser.
 
 For the concrete protection scope and remaining auction work, see
-[Lab 10 security decisions](auction-plan.md#public-demo-security).
+[architecture](architecture.md#accounts-and-request-protection) and [auction plan](auction-plan.md).
