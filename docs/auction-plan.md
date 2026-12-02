@@ -149,6 +149,13 @@ can receive a different design. The seven NPCs remain fixed.
   sprite anchors register heads and hips. Scale uniformly, clip lower fabric
   behind stationary bench rails and constrain silhouettes to their own bank.
   Right-bank guest sprites mirror inward around the opaque silhouette.
+  Display clipping follows the current background's measured rail edges separately
+  from allocation coordinates, so alignment edits do not change assigned seats.
+  Hips overlap the hidden side of the rail by one source pixel. Sprite-specific
+  `seatedScale` adjusts size around that anchor and moves the name with the head;
+  the bronze-lamellar orc uses 1.15. Everyone in the two stage-side rows also gets
+  a 1.15 multiplier, stacking with individual adjustments (1.3225 for that orc).
+  Row clips allow room for the adjusted height; race proportions stay intact.
 - Names sit over heads and use race colours. Colliding idle labels are hidden,
   while an active bidder takes priority. A screen-reader roster includes every
   displayed name and race. The current visitor's name comes from the accepted

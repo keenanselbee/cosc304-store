@@ -21,7 +21,7 @@ window.auctionSeatShapes = [
 
 // Approved sprites: bounds, head and bench anchors are measured source pixels.
 window.auctionCharacterArt = {
-  "orc-bronze-lamellar": {"id":"orc-bronze-lamellar","file":"stylized/orc-bronze-lamellar.png","width":1254,"height":1254,"bounds":[92,30,1069,1205],"headX":617,"hipY":1100},
+  "orc-bronze-lamellar": {"id":"orc-bronze-lamellar","file":"stylized/orc-bronze-lamellar.png","width":1254,"height":1254,"bounds":[92,30,1069,1205],"headX":617,"hipY":1100,"seatedScale":1.15},
   "troll-bone-iron": {"id":"troll-bone-iron","file":"stylized/troll-bone-iron.png","width":1254,"height":1254,"bounds":[99,17,1056,1222],"headX":596,"hipY":1100},
   "dragonborn-jade-guard": {"id":"dragonborn-jade-guard","file":"stylized/dragonborn-jade-guard.png","width":1254,"height":1254,"bounds":[131,17,991,1222],"headX":579,"hipY":1100},
   "tiefling-silver-duelist": {"id":"tiefling-silver-duelist","file":"stylized/tiefling-silver-duelist.png","width":1254,"height":1254,"bounds":[211,25,833,1213],"headX":630,"hipY":1128},

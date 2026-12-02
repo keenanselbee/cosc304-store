@@ -4,7 +4,8 @@
   if (!room) return;
   const scene = room.querySelector('.room-scene');
   const width = 1672, height = 941;
-  // Backrest upper edges measured on auction-room.png, stage to camera.
+  // rail preserves the approved seat allocation; clipY follows the visible
+  // backrest edge in the current auction-room.png, measured on both banks.
   // Fewer, broader places near the camera. Each place reserves its race's
   // footprint, even when empty, so new arrivals never move existing attendees.
   const races = {
@@ -17,15 +18,18 @@
     elf: {name: 'Elf', color: '#caa5ed', space: 1.15, height: 1.04, bulk: .7},
   };
   const rows = [
-    {rail: 387, adultHeight: 46, count: 10, left: [224, 775], right: [900, 1448]},
-    {rail: 414, adultHeight: 53, count: 10, left: [161, 772], right: [904, 1511]},
-    {rail: 440, adultHeight: 63, count: 9, left: [95, 767], right: [910, 1577]},
-    {rail: 466, adultHeight: 73, count: 8, left: [32, 760], right: [915, 1640]},
-    {rail: 505, adultHeight: 97, count: 7, left: [15, 753], right: [922, 1657]},
-    {rail: 564, adultHeight: 122, count: 6, left: [13, 738], right: [935, 1659]},
-    {rail: 646, adultHeight: 160, count: 5, left: [11, 725], right: [950, 1661]},
-    {rail: 799, adultHeight: 212, count: 4, left: [12, 718], right: [954, 1660]},
+    {rail: 387, clipY: 386, adultHeight: 46, count: 10, left: [224, 775], right: [900, 1448]},
+    {rail: 414, clipY: 415, adultHeight: 53, count: 10, left: [161, 772], right: [904, 1511]},
+    {rail: 440, clipY: 439, adultHeight: 63, count: 9, left: [95, 767], right: [910, 1577]},
+    {rail: 466, clipY: 465, adultHeight: 73, count: 8, left: [32, 760], right: [915, 1640]},
+    {rail: 505, clipY: 504, adultHeight: 97, count: 7, left: [15, 753], right: [922, 1657]},
+    {rail: 564, clipY: 563, adultHeight: 122, count: 6, left: [13, 738], right: [935, 1659]},
+    {rail: 646, clipY: 646, adultHeight: 160, count: 5, left: [11, 725], right: [950, 1661]},
+    {rail: 799, clipY: 801, adultHeight: 212, count: 4, left: [12, 718], right: [954, 1660]},
   ];
+  // Source-image pixels, scaled with the room. Hips extend just behind the rail;
+  // the stationary row clip hides the overlap even while the character bounces.
+  const benchOverlap = 1;
   // Deliberately stagger the original cast across depth and bench width.
   // Positions use the whole room, not whichever rows happen to fit a viewport.
   const cast = [
@@ -286,8 +290,12 @@
       const key = person.npc ? person.name.toLowerCase()
         : appearanceKey(person);
       const asset = characterArt[key];
-      if (!asset) return person;
-      const seat = person.seat;
+      // Stage-side rows get a shared lift; individual design adjustments stack.
+      const rowScale = person.seat.row < 2 ? 1.15 : 1;
+      const body = person.seat.body * rowScale * (asset?.seatedScale ?? 1);
+      const y = rows[person.seat.row].clipY + benchOverlap;
+      const seat = {...person.seat, body, y, head: y - body};
+      if (!asset) return {...person, seat};
       const fit = seat.body / (asset.hipY - asset.bounds[1]);
       const size = asset.bounds[2] * fit;
       const [start, end] = rows[seat.row][seat.side];
@@ -298,11 +306,13 @@
     });
     if (!attendees.some(person => person.id === selected)) selected = '';
     audience.replaceChildren();
-    const rowHeights = rows.map((_, r) => 8 + Math.max(...seats.filter(seat => seat.row === r).map(seat => seat.body)));
+    const rowHeights = rows.map((_, r) => 8 + Math.max(
+      ...seats.filter(seat => seat.row === r).map(seat => seat.body),
+      ...attendees.filter(person => person.seat.row === r).map(person => person.seat.body)));
     const rowElements = rows.map((row, r) => {
       const element = document.createElement('div');
       element.className = 'audience-row';
-      element.style.cssText = `top:${(row.rail - rowHeights[r]) / height * 100}%;height:${rowHeights[r] / height * 100}%`;
+      element.style.cssText = `top:${(row.clipY - rowHeights[r]) / height * 100}%;height:${rowHeights[r] / height * 100}%`;
       audience.append(element);
       return element;
     });
@@ -313,7 +323,7 @@
       element.dataset.seat = person.seat.id;
       element.dataset.race = person.race;
       element.dataset.npc = person.npc;
-      element.style.cssText = `left:${person.seat.x / width * 100}%;width:${person.seat.size / width * 100}%;height:${person.seat.body / rowHeights[person.seat.row] * 100}%;--race-color:${races[person.race].color}`;
+      element.style.cssText = `left:${person.seat.x / width * 100}%;width:${person.seat.size / width * 100}%;height:${person.seat.body / rowHeights[person.seat.row] * 100}%;bottom:${-benchOverlap / rowHeights[person.seat.row] * 100}%;--race-color:${races[person.race].color}`;
       const trait = document.createElement('i');
       trait.className = 'audience-trait';
       element.append(trait);
