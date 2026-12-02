@@ -28,30 +28,38 @@ store automatically; restarting preserves existing data. If startup fails, check
 | Account | Username | Password |
 | --- | --- | --- |
 | Gruk administrator | `gruk` | Supplied separately in `login_credentials.md` |
-| Grog regular customer | `grog` | `ale` |
+| Regular customer | Create your username through **Login > Create an account** | Choose a password (4-128 characters) |
 
-Regular customers see their own orders. Gruk can review all orders, view sales
+Usernames are public auction names (2-24 characters). No email or address is required
+to register. Shared Grog login is disabled; its existing orders remain available to Gruk.
+Regular customers see their own Loot. Gruk can review all orders, view sales
 reports and use shipping tools.
 
 ## Demonstrate the project
 
 1. **Browse:** search or filter the catalogue. Open a product to see its details
    and both file-based and database-stored images.
-2. **Buy:** add gear, log in as Grog and check out. Orders use the account's saved
-   address; changed prices require confirmation. Review **Orders** and **Account**.
+2. **Buy:** add gear, register or log in, and check out. Supply fictional shipping
+   details when requested; changed prices require confirmation. Review **Loot**
+   and download each purchased item's available artwork.
 3. **Administer:** log in as Gruk to view sales. Open `/ship?orderId=1` for shipment
    confirmation. With fresh sample data, order **1** ships successfully and order **3** demonstrates
    insufficient stock with rollback. An order can be shipped only once.
 4. **Enter the auction:** click the speech bubble beside search, then choose
-   **Show me the good stuff. → No → Dozens, Hundreds or Lost count**. Enter a display name
-   to descend into the cellar with Gruk, seven NPCs and your seated character.
-   This guest identity does not require a customer login; live bidding is not available yet.
+   **Show me the good stuff. → No → Dozens, Hundreds or Lost count**. Register or sign in
+   in the popup; signed-in visitors skip it. Descend into the cellar with Gruk,
+   seven NPCs and your seated character. Returning participants enter directly.
+   SQL preserves access and starting funds across logins. Live bidding and winnings
+   are not available yet; Loot shows an empty auction-winnings section.
 
 JavaScript is required for the dialogue. **Mute**, transition skip and reduced
 motion are supported. Rejection closes the shop until reload; all visitors
-can use **Tools → Reset Gruk dialogue** to repeat entry without changing store data.
+can use **Tools → Reset Gruk dialogue** to restart the conversation without removing auction access or replenishing funds.
 For deliberate database resets or password changes, see
 [local maintenance](docs/architecture.md#local-database-maintenance).
+
+Registration is required for auction entry. Multiple accounts can obtain separate
+allowances; there is no self-service password recovery in this class demo.
 
 ## Common commands
 

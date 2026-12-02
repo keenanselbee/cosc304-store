@@ -231,18 +231,17 @@ each SSH session, from `/opt/gruk`. Do not bypass it with the original Compose
 file after a managed deployment, and do not rebuild an active managed release.
 
 Wait for the app to be healthy. This starts no public connection. Setup creates
-the fantasy store, enables `gruk` with your private password and `grog / ale` as a
-public regular customer, and disables unused sample accounts and extra administrators.
+the fantasy store, enables `gruk` with your private password, and disables sample
+logins including Grog. Customers register individual accounts.
 Supply the shared local/live Gruk credentials privately to markers. The old public
 administrator password is not used in either environment.
-People sharing Grog have separate browser carts and action limits but share its
-profile and orders. Guests can browse and complete auction entry without a customer account. The
+Visitors can browse without signing in. Auction entry requires registration or
+login; SQL participation and balances belong to each customer and event. The
 local source displays the atmospheric room; the recorded public release predates
 that room. Live bidding is not implemented yet.
 
 Setup preserves store records when repeated. It applies migrations and updates
-the private Gruk password if changed, and ensures Grog uses `ale` with regular-user
-permissions. Normal app restarts neither run setup nor
+the private Gruk password if changed, and keeps the shared Grog login disabled. Normal app restarts neither run setup nor
 reset passwords/data. Database reset is unavailable through the public website.
 
 ## Configure or recover the domain connection
@@ -264,9 +263,9 @@ recovery; use them for a new installation or an explicitly approved change:
    demo logs --tail 30 tunnel
    ```
 
-5. From another network, check HTTPS, guest entrance, private Gruk login, admin
-   access and logout. Confirm `gruk / axe` fails and `grog / ale` can shop but
-   cannot open Admin, confirm shipments or reset the database. Check that app
+5. From another network, check HTTPS, customer registration/entry, private Gruk login, admin
+   access and logout. Confirm the old shared logins fail, customers can shop and
+   download their own Loot, and customers cannot open Admin or reset the database. Check that app
    and SQL ports have no public forwarding. Provide the private admin login only to authorized markers through the separate submission file.
 
 The app accepts Cloudflare's client-IP and HTTPS headers only with explicit tunnel

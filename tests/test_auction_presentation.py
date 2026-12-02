@@ -19,6 +19,9 @@ class AuctionPresentationTests(unittest.TestCase):
         guest = {'id': 'presentation-test', 'name': 'Seat Reviewer', 'starting_ears': 50}
         with self.client.session_transaction() as state:
             state['auction_guest'] = guest.copy()
+        mock = patch('gruk.routes.auction.participant', return_value=guest)
+        mock.start()
+        self.addCleanup(mock.stop)
         for production in (False, True):
             with patch.dict(app.config, PRODUCTION=production):
                 for path in ('/auction', '/auction?seating=100&crowdstyle=original'):
@@ -37,7 +40,8 @@ class AuctionPresentationTests(unittest.TestCase):
     def test_display_name_is_escaped_in_character_data(self):
         with self.client.session_transaction() as state:
             state['auction_guest'] = {'id': 'escaping-test', 'name': '\"><img src=x onerror=alert(1)>'}
-        response = self.client.get('/auction')
+        with patch('gruk.routes.auction.participant', return_value={'id':'escaping-test', 'name':'\"><img src=x onerror=alert(1)>'}):
+            response = self.client.get('/auction')
         self.assertEqual(response.status_code, 200)
         self.assertNotIn('<img src=x', response.text)
         self.assertIn('&lt;img', response.text)

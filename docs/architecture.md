@@ -87,9 +87,25 @@ one transaction, so a failure rolls the reset back.
 ## Accounts and request protection
 
 There are two customer account types: private Gruk administrator and regular
-customer. Public `grog / ale` is optional for shopping. Shared Grog browsers have
-separate carts, logout and action allowances, but share the profile and orders.
-Guest auction identities are independent of customer login.
+customer. Customers register individual accounts through /register or Gruk's popup, using the
+same registration service. A case-insensitive unique SQL username is also the public
+display name (2-24 normalized characters); relationships use customerId. Passwords
+are 4-128 characters and always Argon2id-hashed. Registration fixes isAdmin=0,
+isActive=1 and authVersion=1 regardless of client fields. No email/address is required.
+Grog's login is disabled and historical records are preserved.
+
+auction_event permits one open event. auction_participant has a composite primary
+key (eventId,customerId), elf-count answer, initial allocation, current balance and
+join time. A transaction-owned per-participant application lock and the primary key
+prevent duplicate allowances. SQL, not the old guest cookie, authorizes room access.
+Changing accounts replaces auction ownership; logging out removes access. Dialogue
+reset clears only presentation state. Bidding and settlement remain future work.
+
+Loot retains bounded purchase history and an empty winnings section until settlement.
+Purchased artwork downloads check customer ownership; paths are restricted to local
+static/images raster files, with PNG/JPEG database-image fallback. Remote URLs are
+never fetched. Catalogue images remain public: downloads are a convenience, not DRM.
+Checkout collects missing fictional shipping details through a CSRF-protected form.
 
 Read administrator credentials from ignored private configuration. Fresh setup
 and reset require `GRUK_PASSWORD`; normal startup preserves credentials. Explicit
@@ -103,11 +119,12 @@ customers see only their own orders. Both order history and the account's recent
 orders are bounded to 25 entries. Tools is available to every visitor on store
 pages and is currently omitted from the auction room; personal
 Gruk reset requires a CSRF-protected POST and affects only that browser's dialogue
-and auction identity. Database tools remain administrator-only and disabled in
+but never SQL participation or funds. Database tools remain administrator-only and disabled in
 production. Add future auction administration to the admin Tools menu as those
 features are implemented, with server-side administrator checks on every action.
 Login/logout and mutations require CSRF tokens.
-Login/logout rotate tokens while preserving the cart and auction visit. Ordinary
+Login/logout rotate tokens while preserving the cart and browser allowance. Only
+successful authentication within the entry popup preserves the pending dialogue. Ordinary
 logout does not revoke another browser; a copied cookie remains usable until
 expiry or explicit account revocation.
 
@@ -124,6 +141,7 @@ rows are pruned; unavailable counters reject protected actions with 503.
 | Action | Browser / network requests per 60 seconds |
 | --- | --- |
 | Login | 10 / 120 |
+| Registration | 5 / 120 |
 | Checkout | 10 / 300 |
 | Entrance choices | 60 / 600 |
 | Cart additions | 120 / 1,200 |

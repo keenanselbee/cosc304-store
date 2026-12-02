@@ -38,7 +38,7 @@
           {% for label, target, active in [
             ('Shop', 'listprod.list_products', shop or endpoint == 'product.product_details'),
             ('Cart', 'showcart.show_cart', endpoint in ['showcart.show_cart', 'checkout.checkout', 'order.place_order']),
-            ('Orders', 'listorder.list_orders', endpoint == 'listorder.list_orders'),
+            ('Loot', 'listorder.list_orders', endpoint == 'listorder.list_orders'),
             ('My Account', 'customer.customer_information', endpoint == 'customer.customer_information'),
             ('Admin', 'admin.admin_report', endpoint == 'admin.admin_report')] %}
           {% if label != 'Admin' or is_admin %}<a href="{{ url_for(target) }}" {% if active %}aria-current="page"{% endif %}>{{ label }}</a>{% endif %}
@@ -73,7 +73,7 @@
         <form method="post" action="{{ url_for('lab_tools.reset_gruk') }}">
           <input type="hidden" name="csrf_token" value="{{ tools_csrf_token }}">
           <button type="submit" class="tools-action">Reset Gruk dialogue</button>
-          <small>Restart the conversation, reopen the shop and lock Auction again.</small>
+          <small>Restart the conversation and reopen the shop. Your auction access and balance are kept.</small>
         </form>
         {% if is_admin %}
         {% if allow_database_reset %}<a class="tools-action" href="{{ url_for('loaddata.check_database') }}">Database setup / reset</a>{% endif %}

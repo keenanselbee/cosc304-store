@@ -54,4 +54,26 @@ def checkout_requests(cursor):
         ON ordersummary(customerId, checkoutKey) WHERE checkoutKey IS NOT NULL;''')
 
 
-MIGRATIONS = {2: secure_accounts, 3: request_counters, 4: shipment_orders, 5: checkout_requests}
+def customer_auction_accounts(cursor):
+    # Fail atomically on ambiguous legacy usernames instead of silently renaming owners.
+    cursor.execute('ALTER TABLE customer ALTER COLUMN userid nvarchar(24) COLLATE Latin1_General_100_CI_AS NULL;')
+    cursor.execute('CREATE UNIQUE INDEX UX_customer_username ON customer(userid) WHERE userid IS NOT NULL;')
+    cursor.execute("UPDATE customer SET isActive=0,isAdmin=0,authVersion=authVersion+1 WHERE userid='grog';")
+    cursor.execute('''CREATE TABLE auction_event (
+        eventId int IDENTITY PRIMARY KEY,
+        eventName nvarchar(80) NOT NULL,
+        isOpen bit NOT NULL DEFAULT 0);
+        CREATE UNIQUE INDEX UX_auction_open_event ON auction_event(isOpen) WHERE isOpen=1;
+        INSERT INTO auction_event(eventName,isOpen) VALUES ('Gruk''s back room',1);
+        CREATE TABLE auction_participant (
+        eventId int NOT NULL REFERENCES auction_event(eventId),
+        customerId int NOT NULL REFERENCES customer(customerId),
+        elfCount varchar(12) NOT NULL CHECK (elfCount IN ('dozens','hundreds','lost-count')),
+        startingEars int NOT NULL CHECK (startingEars BETWEEN 40 AND 1000),
+        balance int NOT NULL CHECK (balance>=0),
+        joinedAt datetime2 NOT NULL DEFAULT SYSUTCDATETIME(),
+        PRIMARY KEY (eventId,customerId));''')
+
+
+MIGRATIONS = {2: secure_accounts, 3: request_counters, 4: shipment_orders, 5: checkout_requests,
+              6: customer_auction_accounts}

@@ -125,9 +125,11 @@ class RequestLimitTests(DatabaseTest):
             self.assertEqual(order.status_code, 200)
             self.order_ids.append(int(re.search(r'Order (\d+) placed successfully', order.get_data(as_text=True))[1]))
             for choice in ({'action': 'start'}, {'action': 'elf', 'answer': 'no'},
-                           {'action': 'count', 'answer': 'dozens'}, {'action': 'name', 'name': f'Guest {number}'}):
+                           {'action': 'count', 'answer': 'dozens'}):
                 response = browser.post('/auction/entry', json=choice, headers={'X-CSRF-Token': entry_csrf})
                 self.assertEqual(response.status_code, 200)
+                if response.json['stage'] == 'accepted':
+                    break
             self.assertEqual(response.json['stage'], 'accepted')
             self.assertEqual(browser.get('/admin').status_code, 403)
             return visitor
@@ -149,39 +151,45 @@ class RequestLimitTests(DatabaseTest):
         with self.client.session_transaction() as state:
             self.assertEqual(state['rate_visitor'], visitor)
 
-    def test_35_guests_enter_without_login_then_share_optional_customer_login(self):
-        self.execute('UPDATE customer SET isAdmin=0 WHERE customerId=?', [self.customer_id])
-        username = read_rows('SELECT userid FROM customer WHERE customerId=?', [self.customer_id])[0][0]
-        before = read_rows('SELECT COUNT(*) FROM customer')
+    def test_35_classmates_register_enter_and_reconnect_on_one_ip(self):
         def visit(number):
             browser = app.test_client()
             browser.environ_base['REMOTE_ADDR'] = self.network
-            self.assertEqual(browser.get('/').status_code, 200)
+            browser.get('/register')
             with browser.session_transaction() as state:
-                self.assertNotIn('customer_id', state)
-                csrf, visitor = state['auction_csrf'], state['rate_visitor']
-            name = f'Visitor {number}'
-            for choice in ({'action': 'start'}, {'action': 'elf', 'answer': 'no'},
-                           {'action': 'count', 'answer': 'dozens'}, {'action': 'name', 'name': name}):
-                response = browser.post('/auction/entry', json=choice, headers={'X-CSRF-Token': csrf})
-                self.assertEqual(response.status_code, 200)
+                csrf = state['csrf_token']
+            username = f'Crowd {self.token} {number}'
+            response = browser.post('/register',data={'username':username,'password':'club','csrf_token':csrf})
+            self.assertEqual(response.status_code,303,response.text)
             with browser.session_transaction() as state:
-                self.assertNotIn('customer_id', state)
-                guest = dict(state['auction_guest'])
-            response = browser.get('/auction')
-            self.assertEqual(response.status_code, 200)
-            self.assertIn(name, response.get_data(as_text=True))
-            self.assertEqual(self.post_login(username, self.password, browser).location, '/')
+                customer_id=state['customer_id']
+                self.customer_ids.append(customer_id)
+            browser.get('/')
             with browser.session_transaction() as state:
-                self.assertEqual(state['customer_id'], self.customer_id)
-                self.assertEqual(state['auction_guest'], guest)
-                self.assertEqual(state['rate_visitor'], visitor)
-            self.assertEqual(browser.get('/auction').status_code, 200)
-            return guest['id']
-        with ThreadPoolExecutor(max_workers=8) as workers:
-            guests = set(workers.map(visit, range(35)))
-        self.assertEqual(len(guests), 35)
-        self.assertEqual(read_rows('SELECT COUNT(*) FROM customer'), before)
+                csrf=state['auction_csrf']
+            for choice in ({'action':'start'},{'action':'elf','answer':'no'},{'action':'count','answer':'hundreds'}):
+                response=browser.post('/auction/entry',json=choice,headers={'X-CSRF-Token':csrf})
+                self.assertEqual(response.status_code,200,response.text)
+            self.assertEqual(response.json['name'],username)
+            amount=response.json['starting_ears']
+            self.assertEqual(browser.get('/auction').status_code,200)
+            self.assertEqual(browser.get('/admin').status_code,403)
+            reconnect=app.test_client()
+            reconnect.environ_base['REMOTE_ADDR']=self.network
+            self.assertEqual(self.post_login(username,'club',reconnect).status_code,302)
+            self.assertEqual(reconnect.get('/auction').status_code,200)
+            self.assertEqual(read_rows('SELECT startingEars FROM auction_participant WHERE customerId=?',[customer_id]),[(amount,)])
+            return customer_id
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            identities=set(pool.map(visit,range(35)))
+        self.assertEqual(len(identities),35)
+        # One noisy browser cannot lock the presenter out.
+        for _ in range(10):
+            self.post_login('gruk','wrong')
+        other=app.test_client()
+        other.environ_base['REMOTE_ADDR']=self.network
+        self.login_client(client=other)
+        self.assertEqual(other.get('/admin').status_code,200)
 
     def test_entry_network_limit_cannot_be_bypassed_with_forwarded_headers(self):
         network_key = self.key('entry-network', self.network)

@@ -24,8 +24,8 @@ class DeploymentConfigurationTests(unittest.TestCase):
                 prepare_production()
             setup.assert_called_once()
 
-    def test_startup_requires_one_active_regular_grog_with_demo_password(self):
-        good = (hash_password('ale'), False, True)
+    def test_startup_rejects_active_shared_grog(self):
+        good = (hash_password('ale'), False, False)
         connection = MagicMock()
         cursor = connection.cursor.return_value
         gruk_hash = hash_password('private-gruk-test-password')
@@ -46,10 +46,10 @@ class DeploymentConfigurationTests(unittest.TestCase):
                         return grog
                     return MagicMock(fetchone=lambda: None)
                 cursor.execute.side_effect = query
-                if grog == [good]:
+                if not any(row[1] or row[2] for row in grog):
                     check_production()
                 else:
-                    with self.assertRaisesRegex(ValueError, 'grog / ale'):
+                    with self.assertRaisesRegex(ValueError, 'shared Grog'):
                         check_production()
 
     def test_tunnel_requires_valid_client_ip_https_and_expected_host(self):

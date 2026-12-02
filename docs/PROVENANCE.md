@@ -3,6 +3,23 @@
 Earlier entries retain the filenames used when the work was contributed. The
 [current architecture](architecture.md) lists the active module locations.
 
+## Customer accounts and Loot
+
+On 2026-12-02, [OpenAI Codex](https://openai.com/codex/) helped implement Keenan's
+approved individual-account flow: shared registration validation for the page and
+Gruk popup, Argon2 passwords, case-insensitive SQL usernames, account/event auction
+participation and one-time allowances. Codex added the Loot purchase/download UI,
+ownership-checked artwork delivery, checkout shipping collection, Grog retirement,
+deployment permissions and regression tests. Existing name moderation was reused.
+No external application code or new dependency was introduced.
+
+The built-image suite passed 133 tests, including concurrent registration/entry,
+rollback, restricted SQL permissions and 35 browsers registering/reconnecting on
+one IP. Browser checks covered both entry paths, checkout, image download, popup
+keyboard focus/Escape, speech-bubble visibility and reduced/normal motion. The local
+upgrade preserved business/profile data and password hashes. Live bidding, settlement,
+auction-win downloads and public deployment remain separate work.
+
 ## Atmospheric auction room
 
 On 2026-12-01, OpenAI Codex implemented the approved atmospheric room in

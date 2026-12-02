@@ -79,50 +79,6 @@ class AuctionEntryTests(unittest.TestCase):
                 self.assertEqual(response.json['stage'], 'name')
                 self.assertEqual(response.json['speech'], speech)
 
-    def test_starting_ears_use_inclusive_ranges_and_survive_reloads(self):
-        for answer, minimum, maximum in [('dozens', 40, 60), ('hundreds', 200, 400),
-                                          ('lost-count', 400, 1000)]:
-            for offset, expected in [(0, minimum), (maximum - minimum, maximum)]:
-                with self.subTest(answer=answer, expected=expected):
-                    self.setUp()
-                    self.choose('start')
-                    self.choose('elf', answer='no')
-                    self.choose('count', answer=answer)
-                    with patch('gruk.routes.auction.secrets.randbelow', return_value=offset) as random:
-                        self.assertEqual(self.choose('name', name='A').status_code, 422)
-                        random.assert_not_called()
-                        result = self.choose('name', name='Visitor')
-                        self.assertEqual(result.json['starting_ears'], expected)
-                        random.assert_called_once_with(maximum - minimum + 1)
-                        self.assertEqual(self.choose('name', name='Replacement').status_code, 409)
-                        self.assertEqual(self.choose('start').json['starting_ears'], expected)
-                        self.client.get('/listprod')
-                        self.client.get('/auction')
-                        random.assert_called_once()
-                    with self.client.session_transaction() as state:
-                        self.assertEqual(state['auction_guest']['starting_ears'], expected)
-                        self.assertEqual(state['auction_guest']['elf_count'], answer)
-                        self.assertNotIn('auction_count', state)
-
-    def test_client_cannot_choose_starting_ears_or_skip_count(self):
-        self.reach_name()
-        result = self.choose('name', name='Visitor', starting_ears=999999, elf_count='lost-count')
-        self.assertGreaterEqual(result.json['starting_ears'], 40)
-        self.assertLessEqual(result.json['starting_ears'], 60)
-        self.setUp()
-        with self.client.session_transaction() as state:
-            state['auction_stage'] = 'name'
-        self.assertEqual(self.choose('name', name='Visitor').status_code, 409)
-
-    def test_ordinary_name_errors_allow_correction(self):
-        self.reach_name()
-        for name in ('', 'A', '12345', '<script>alert(1)</script>', 'A' * 25, None, ['Name']):
-            with self.subTest(name=name):
-                response = self.choose('name', name=name)
-                self.assertEqual(response.status_code, 422)
-                self.assertEqual(response.json['stage'], 'name')
-        self.assertEqual(self.choose('name', name='Keenan').json['stage'], 'accepted')
-
     def test_prohibited_name_rejects_without_publishing(self):
         self.reach_name()
         response = self.choose('name', name='Sh1t')
@@ -166,28 +122,6 @@ class AuctionEntryTests(unittest.TestCase):
         with self.client.session_transaction() as state:
             self.assertNotIn('auction_guest', state)
         self.assertEqual(self.client.get('/auction').status_code, 302)
-
-    def test_accepted_name_identifies_guest_and_unlocks_placeholder(self):
-        self.reach_name()
-        response = self.choose('name', name='  Keenan   the Brave  ')
-        self.assertEqual(response.json['name'], 'Keenan the Brave')
-        self.assertEqual(response.json['stage'], 'accepted')
-        result = self.client.get('/auction')
-        self.assertEqual(result.status_code, 200)
-        self.assertIn('Keenan the Brave', result.get_data(as_text=True))
-        self.assertEqual(result.headers['Cache-Control'], 'no-store')
-        with self.client.session_transaction() as state:
-            identity = dict(state['auction_guest'])
-        # Repeating submission cannot replace an already accepted identity.
-        self.assertEqual(self.choose('name', name='Replacement').status_code, 409)
-        self.assertEqual(self.choose('start').json['stage'], 'accepted')
-        with self.client.session_transaction() as state:
-            self.assertEqual(state['auction_guest'], identity)
-        with app.test_request_context('/'):
-            session['auction_guest'] = identity
-            prepare_shop_visit()
-            self.assertEqual(session['auction_stage'], 'accepted')
-            self.assertEqual(session['auction_guest'], identity)
 
 
 if __name__ == '__main__':

@@ -3,6 +3,7 @@
 from flask import Blueprint, current_app, request, abort, url_for
 from gruk.database.connection import get_connection
 from gruk.presentation import escape_html, format_currency, html_page
+from gruk.routes.loot import artwork_available
 from gruk.security.auth import current_user, require_login
 
 bp = Blueprint("listorder", __name__)
@@ -26,7 +27,7 @@ def list_orders():
 
         sql = """
             SELECT o.orderId, o.orderDate, o.customerId,
-                   c.firstName, c.lastName, o.totalAmount
+                   COALESCE(c.firstName,c.userid COLLATE DATABASE_DEFAULT), c.lastName, o.totalAmount
             FROM ordersummary o
             LEFT JOIN customer c ON o.customerId = c.customerId"""
         parameters = []
@@ -40,20 +41,24 @@ def list_orders():
         has_next = len(orders) > 25
         orders = orders[:25]
 
-        output = ["<h1>Order List</h1>"]
+        output = ['<h1>Loot</h1><p><a href="#purchases">Purchases</a> · <a href="#winnings">Auction winnings</a></p>',
+                  '<h2 id="purchases">Purchases</h2>']
+        if user['is_admin']:
+            output.append('<p><a href="/listorder?mine=1">My purchases</a> · <a href="/listorder">All customer orders</a></p>')
 
         if not orders:
             output.append("<p>No orders yet</p>")
 
         for order_id, order_date, customer_id, first, last, total in orders:
             customer_name = f"{first or ''} {last or ''}".strip()
+            display_date = order_date.strftime('%Y-%m-%d %H:%M') if hasattr(order_date, 'strftime') else order_date
 
             output.append(
                 '<table border="1">'
                 "<tr><th>Order ID</th><th>Date</th><th>Customer ID</th>"
                 "<th>Customer</th><th>Total</th></tr>"
                 f"<tr><td>{order_id}</td>"
-                f"<td>{escape_html(order_date)}</td>"
+                f"<td>{escape_html(display_date)}</td>"
                 f"<td>{escape_html(customer_id)}</td>"
                 f"<td>{escape_html(customer_name)}</td>"
                 f"<td>{format_currency(total)}</td></tr>"
@@ -61,7 +66,8 @@ def list_orders():
 
             # use the price from the order not the current product price
             sql = """
-                SELECT p.productId, p.productName, op.quantity, op.price
+                SELECT p.productId, p.productName, op.quantity, op.price, p.productImageURL,
+                    CASE WHEN p.productImage IS NULL THEN 0 ELSE 1 END
                 FROM orderproduct op
                 JOIN product p ON op.productId = p.productId
                 WHERE op.orderId = ?
@@ -76,15 +82,20 @@ def list_orders():
                 output.append(
                     '<table border="1">'
                     "<tr><th>Product ID</th><th>Name</th><th>Quantity</th>"
-                    "<th>Price</th><th>Item total</th></tr>")
+                    "<th>Price</th><th>Item total</th><th>Artwork</th></tr>")
 
-                for product_id, product_name, quantity, price in items:
+                for product_id, product_name, quantity, price, image_url, has_image in items:
+                    artwork = 'No artwork available'
+                    if artwork_available(image_url, has_image):
+                        artwork = f'<img class="loot-thumbnail" src="{url_for("loot.preview", product_id=product_id)}" alt="{escape_html(product_name)}">' if customer_id == user['id'] else ''
+                        if customer_id == user['id']:
+                            artwork += f'<a class="button" href="{url_for("loot.download", product_id=product_id)}">Download image</a>'
                     output.append(
                         f"<tr><td>{product_id}</td>"
                         f"<td>{escape_html(product_name)}</td>"
                         f"<td>{quantity}</td>"
                         f"<td>{format_currency(price)}</td>"
-                        f"<td>{format_currency(quantity * price)}</td></tr>")
+                        f"<td>{format_currency(quantity * price)}</td><td>{artwork}</td></tr>")
 
                 output.append("</table>")
 
@@ -94,7 +105,8 @@ def list_orders():
             output.append(f'<p><a href="{escape_html(url_for("listorder.list_orders", page=page-1, mine=int(own_orders)))}">Previous orders</a></p>')
         if has_next:
             output.append(f'<p><a href="{escape_html(url_for("listorder.list_orders", page=page+1, mine=int(own_orders)))}">More orders</a></p>')
-        return html_page("Orders", "".join(output))
+        output.append('<h2 id="winnings">Auction winnings</h2><p>No winnings yet. Live bidding is not available yet.</p>')
+        return html_page("Loot", "".join(output))
     except Exception:
         # Log the actual error in the terminal; do not display credentials to users.
         current_app.logger.exception("Unable to list orders")

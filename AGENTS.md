@@ -4,7 +4,7 @@
 
 Build a laptop-based COSC 304 demo with Flask, SQL Server and plain JavaScript/CSS.
 Keep changes understandable to both students. Preserve the shop while developing
-the approved guest-auction flow, using fictional money and data. Add dependencies
+the approved account-backed auction flow, using fictional money and data. Add dependencies
 or infrastructure only for a concrete need.
 
 ## Relevant references
@@ -27,18 +27,18 @@ or infrastructure only for a concrete need.
 - Preserve the working database. Use disposable databases for destructive setup, reset, migration and load checks.
 - Preserve parameterized SQL, escaped output, decimal arithmetic, saved order prices, transactional rollback, migration order and duplicate/concurrent shipment protection.
 - Enforce authorization, ownership, CSRF and input bounds on the server; retain Argon2id hashing.
-- Keep private Gruk administrator and regular customer as the two account types. Shared Grog browsers have separate carts, logout and allowances but share profile/orders. Login must preserve independent auction identities.
+- Keep private Gruk administrator and regular customer as the two account types. Customers register individual accounts; shared Grog is disabled with its records preserved. Usernames are public display names, never identity keys. SQL customer/event participation owns unlock state and one-time allowances; logout/account switching must not carry another account's auction access.
 - Keep secrets out of source, fixtures, logs and deployment images. Use private `GRUK_PASSWORD` consistently locally/live and in marker credentials; apply changes explicitly without resetting data. Never seed a public administrator password.
 - Preserve browser limits, larger classroom-network ceilings, the bounded guard before SQL and network limits despite cookie clearing. Avoid account-wide lockouts.
 - Preserve HTTPS, private networks, restricted application SQL credentials and privileged setup. Disable public reset; trust proxy headers only through the configured private tunnel.
-- Future bids/settlement require server-validated identity, eligibility, funds and timing, plus transactional duplicate/concurrency protection.
+- Dialogue reset must not delete SQL participation or replenish funds. Future bids/settlement require server-validated identity, eligibility, funds and timing, plus transactional duplicate/concurrency protection.
 
 ## Verification
 
 - Documentation-only changes: check accuracy, links and whitespace; application tests are unnecessary.
 - Visuals: inspect the browser, assets, keyboard access and relevant motion/audio fallbacks. Cosmetic entrance edits do not require classroom-load testing.
 - Code: run relevant existing tests; structural refactors require the full suite. Packaging/startup changes also require built-image checks. Commands are in README.
-- Transactions/security: check relevant rollback, concurrency, authorization, CSRF and ownership behavior. Changes to server-side entrance identity, authentication isolation or request limits require the 35-browser shared-IP scenarios, preserving guest identities through shared login and admin access after another browser's failed guesses.
+- Transactions/security: check relevant rollback, concurrency, authorization, CSRF and ownership behavior. Changes to server-side entrance identity, authentication isolation or request limits require the 35-browser shared-IP scenarios, preserving individual ownership through logout/reconnect and admin access after another browser's failed guesses.
 - Report completed checks and limitations. Entrance tests do not validate future bidding. Verify the actual domain/tunnel before claiming deployment tested; distinguish endpoint checks from normal DNS/browser access. Do not claim DDoS immunity.
 
 ## Documentation and assets

@@ -229,6 +229,7 @@ class DatabaseTest(unittest.TestCase):
                 cursor.execute("DELETE FROM productinventory WHERE productId = ?", [product_id])
                 cursor.execute("DELETE FROM product WHERE productId = ?", [product_id])
             for customer_id in self.customer_ids:
+                cursor.execute('DELETE FROM auction_participant WHERE customerId=?', customer_id)
                 cursor.execute('DELETE FROM customer WHERE customerId=?', customer_id)
             connection.commit()
         finally:

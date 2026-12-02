@@ -34,8 +34,8 @@
       </div>
       <div class="hud-balance">
         <small>Your balance</small>
-        {% if auction_guest.starting_ears is defined %}
-        <strong class="hud-amount" aria-label="{{ auction_guest.starting_ears }} elf ears">{{ auction_guest.starting_ears }}<img src="{{ url_for('static', filename='images/elf-ear-bloody.png') }}" alt=""></strong>
+        {% if auction_guest.balance is defined %}
+        <strong class="hud-amount" aria-label="{{ auction_guest.balance }} elf ears">{{ auction_guest.balance }}<img src="{{ url_for('static', filename='images/elf-ear-bloody.png') }}" alt=""></strong>
         {% else %}<strong aria-label="Balance not assigned">—</strong>{% endif %}
       </div>
     </div>

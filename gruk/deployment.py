@@ -17,13 +17,21 @@ def secret(name, minimum=24):
 
 
 def prepare_demo_accounts(cursor, admin_password):
-    """Provision private Gruk and shared regular Grog in the setup transaction."""
-    account_ids = []
-    for username, password, administrator in (('gruk', admin_password, True), ('grog', 'ale', False)):
-        account_ids.append(prepare_account(cursor, username, password, administrator))
-    # Preserve both demo identities but disable unused samples and extra admins.
-    cursor.execute('''UPDATE customer SET isActive=0,authVersion=authVersion+1
-        WHERE customerId NOT IN (?,?) AND isActive=1 AND (customerId<=5 OR isAdmin=1)''', account_ids)
+    """Provision private Gruk; preserve but disable historical sample logins."""
+    admin_id = prepare_account(cursor, 'gruk', admin_password, True)
+    cursor.execute('''UPDATE customer SET isActive=0,isAdmin=0,authVersion=authVersion+1
+        WHERE customerId<>? AND (isActive=1 OR isAdmin=1)
+        AND (customerId<=5 OR isAdmin=1 OR userid='grog')''', admin_id)
+
+
+def grant_runtime_permissions(cursor):
+    cursor.execute('GRANT SELECT ON SCHEMA::dbo TO [gruk_app]')
+    for table in ('ordersummary', 'orderproduct', 'shipment', 'customer', 'auction_participant'):
+        cursor.execute(f'GRANT INSERT ON dbo.{table} TO [gruk_app]')
+    for table, column in (('customer', 'password'), ('ordersummary', 'totalAmount'), ('productinventory', 'quantity')):
+        cursor.execute(f'GRANT UPDATE ON dbo.{table} ({column}) TO [gruk_app]')
+    cursor.execute('GRANT INSERT,UPDATE,DELETE ON dbo.request_limit TO [gruk_app]')
+    cursor.execute('GRANT UPDATE ON dbo.customer (address,city,state,postalCode,country) TO [gruk_app]')
 
 
 def prepare_production():
@@ -50,19 +58,14 @@ def prepare_production():
         cursor = connection.cursor()
         prepare_demo_accounts(cursor, admin_password)
         cursor.execute("IF USER_ID('gruk_app') IS NULL CREATE USER [gruk_app] FOR LOGIN [gruk_app]")
-        cursor.execute('GRANT SELECT ON SCHEMA::dbo TO [gruk_app]')
-        for table in ('ordersummary', 'orderproduct', 'shipment'):
-            cursor.execute(f'GRANT INSERT ON dbo.{table} TO [gruk_app]')
-        for table, column in (('customer', 'password'), ('ordersummary', 'totalAmount'), ('productinventory', 'quantity')):
-            cursor.execute(f'GRANT UPDATE ON dbo.{table} ({column}) TO [gruk_app]')
-        cursor.execute('GRANT INSERT,UPDATE,DELETE ON dbo.request_limit TO [gruk_app]')
+        grant_runtime_permissions(cursor)
         connection.commit()
     except Exception:
         connection.rollback()
         raise
     finally:
         connection.close()
-    print('Production database prepared; private Gruk and public Grog enabled, unused sample users disabled.')
+    print('Production database prepared; private Gruk enabled, sample logins disabled, registration available.')
 
 
 def check_production():
@@ -85,8 +88,8 @@ def check_production():
         if len(admins) != 1 or admins[0][0] != 'gruk' or verify_password(admins[0][1], 'axe'):
             raise ValueError('Run production setup to configure a private Gruk administrator')
         grog = list(cursor.execute("SELECT password,isAdmin,isActive FROM customer WHERE userid='grog'"))
-        if len(grog) != 1 or grog[0][1] or not grog[0][2] or not verify_password(grog[0][0], 'ale'):
-            raise ValueError('Run production setup to enable grog / ale as a regular customer')
+        if any(row[1] or row[2] for row in grog):
+            raise ValueError('Run production setup to disable the shared Grog login')
         if cursor.execute("""SELECT customerId FROM customer WHERE customerId<=5 AND isActive=1
             AND userid NOT IN ('gruk','grog')""").fetchone():
             raise ValueError('Run production setup to disable unused sample logins')

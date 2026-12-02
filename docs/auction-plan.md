@@ -2,18 +2,18 @@
 
 The approved local room and entrance extend Gruk's Glorious Gear using Flask, SQL
 Server and the existing browser stack. Preserve the working shop. The primary
-classroom flow is guest entry without a customer account; signing into shared
-Grog must preserve each browser's separate auction identity. Target 50–100
+classroom flow uses individual customer accounts for purchases and auction
+participation. Shared Grog login is disabled while its historical records remain. Target 50–100
 classmates on laptops, with one lot at a time and 15-second bidding windows.
 Each guest's accepted dialogue answer determines their random starting balance:
 Dozens gives 40-60 ears, Hundreds 200-400, and Lost count 400-1000, inclusive.
 This replaces the fixed 100-ear allowance.
 
-**Implemented locally:** Gruk conversation, moderated name entry, signed-session
-access, shutter/footstep transition, the approved room, four swinging
+**Implemented locally:** Gruk conversation, moderated registration/sign-in, SQL account/event
+participation, shutter/footstep transition, the approved room, four swinging
 lanterns, two brazier flames, the centered bidding-bar waiting state and the stylized audience: seven named NPCs plus the current visitor, with
 Gruk behind the desk. Artwork and seats support 100 guests once multiplayer is built. **Future work:** displayed
-items, live bidding, SQL participants and multiplayer. The public release predates
+items, live bidding, settlement and multiplayer. The public release predates
 the atmospheric room; see [hosting](hosting.md) for its verification scope.
 
 Use [architecture](architecture.md) for code, database and security conventions.
@@ -41,7 +41,7 @@ and test chronology are preserved in Git.
 
 ## Implemented trust dialogue
 
-All preset choices use the existing conversation area in place of the products. This includes the Yes/No question and the elf-count answers. Gruk continues to speak through his existing bubble. **Only name entry opens a popup dialog.** Center it horizontally and as close to the viewport center as possible while keeping the entire speech bubble visible above it. The backdrop is lightly shaded. The popup contains neutral form labels and validation feedback; all visible Gruk dialogue stays in his original bubble. Focus is contained in the popup, with an invisible live announcement of Gruk's line for screen readers.
+All preset choices use the existing conversation area in place of the products. This includes the Yes/No question and the elf-count answers. Gruk continues to speak through his existing bubble. **Only registration/sign-in opens a popup dialog; signed-in customers skip it.** Center it horizontally and as close to the viewport center as possible while keeping the entire speech bubble visible above it. The backdrop is lightly shaded. The popup contains neutral form labels and validation feedback; all visible Gruk dialogue stays in his original bubble. Focus is contained in the popup, with an invisible live announcement of Gruk's line for screen readers.
 
 | Step | Gruk and the visitor | Result |
 | --- | --- | --- |
@@ -49,11 +49,11 @@ All preset choices use the existing conversation area in place of the products. 
 | Elf answer | Visitor selects **Yes**. | Gruk shutters the shop until reload. Do not grant entry. |
 | Elf answer | Visitor selects **No**. | Gruk asks how many elves the visitor has killed. Replace the choices with several preset count answers. |
 | Elf count | Visitor selects **None** or **A few**. | Gruk shutters the shop until reload. **A few** receives **Not worth Gruk time.** |
-| Elf count | Visitor selects **Dozens**, **Hundreds** or **Lost count**. | Gruk asks for the visitor's name and opens the name-entry popup. |
+| Elf count | Visitor selects **Dozens**, **Hundreds** or **Lost count**. | If signed out, Gruk asks for the visitor's name and opens registration/sign-in. Signed-in customers continue immediately using their username. |
 | Name submission | Server detects prohibited language. | Reject the name and shutter the shop until reload. Never publish the rejected name. |
 | Name submission | Server accepts the name. | Save the participant identity and a random starting-ear allocation for their count answer, then Gruk says the visitor looks trustworthy. Remove the navigation lock board and reveal **Auction**. Two seconds after the board falls away, automatically start the shutter and entrance sequence. |
 
-Implemented count choices run from highest to lowest: **Lost count**, **Hundreds**, **Dozens**, **A few**, then **None**. This is fantasy character dialogue, not a real-world profile statistic. Only the top three choices open the name popup:
+Implemented count choices run from highest to lowest: **Lost count**, **Hundreds**, **Dozens**, **A few**, then **None**. This is fantasy character dialogue, not a real-world profile statistic. The top three choices proceed to account-backed entry:
 
 | Answer | Gruk's reply | Starting ears |
 | --- | --- | --- |
@@ -64,30 +64,34 @@ Implemented count choices run from highest to lowest: **Lost count**, **Hundreds
 
 **None** retains its existing rejection and shutter closure.
 
-The server records the accepted count choice and draws an inclusive integer balance
-only when a valid name is accepted. Invalid names, repeated submissions, ordinary
-reloads and restarting the dialogue for an accepted guest do not reroll that balance.
-The signed guest session currently holds `elf_count` and `starting_ears`; spending
-and authoritative SQL balances remain future work. The bottom bar shows this
-starting balance. Older accepted visits without these fields retain access but
-need an explicit Reset Gruk dialogue/new visit to receive the new allocation.
-Before live bidding, move allocation to SQL participant creation so duplicate requests,
-cookie replay and reconnects cannot create multiple balances or spend stale funds.
+The server allocates starting funds once per customer per auction event, inside a
+SQL transaction. Invalid registration, repeat submissions, refreshes and dialogue
+resets cannot replenish them. SQL participation stores the accepted count, starting
+allocation, current balance and join time; the signed session identifies the customer.
+A unique key and transaction lock serialize duplicate entry requests.
 
-Closing or cancelling the name popup does not grant entry; return to the dialogue. Empty, overlong or unsupported names receive correction feedback. Prohibited names close the shop. Request failures keep access locked and allow retry. Duplicate-name checks require the future SQL participant registry and are not implemented yet.
+The popup offers Create account and Sign in using the same services as the standalone
+pages. Usernames are unique ignoring case and are also the displayed auction names.
+Passwords require 4-128 characters and use Argon2id. Signed-in users skip the popup:
+Gruk says "Hmm. [Username]. You look a trustable sort. Come around back." The lock
+reveals and the existing automatic transition continues. Returning participants can
+enter directly after logging in, including on another browser.
 
-The Flask entry endpoint checks a CSRF token and ordered dialogue steps before issuing an accepted UUID/display name in the existing signed session cookie. Reload permits another attempt after rejection; an accepted identity survives reload. Direct `/auction` requests require acceptance. This phase performs no participant/bid database writes and provides no bidding API; production requests do update the separate abuse counters.
+Cancelling the popup grants nothing. Invalid fields permit correction; prohibited
+registration names shutter the shop. A taken name requires signing in or choosing
+another. Login/logout rotate form tokens; the popup receives a fresh entry token
+when authentication succeeds. Old browser-only guest cookies confer no access.
 
 ## Display name and participant identity
 
-The floating **Tools** button is available to everyone, including guests, on the shop and other store pages; it is omitted from Auction for now. Every visitor can **Reset Gruk dialogue** from the shop; Gruk's administrator menu additionally offers database setup/reset in local development. The menu has no hardcoded shipment shortcuts. Gruk reset is a CSRF-protected POST that clears only this visitor's auction identity and dialogue state, then reloads the shop and restores the first-visit pulse. Preserve login, cart and mute. Tools stays accessible over the rejection shutter. Database and shipment routes retain server-side administrator and CSRF checks. Browser database reset is disabled in production.
+The floating **Tools** button is available to everyone, including guests, on the shop and other store pages; it is omitted from Auction for now. Every visitor can **Reset Gruk dialogue** from the shop; Gruk's administrator menu additionally offers database setup/reset in local development. The menu has no hardcoded shipment shortcuts. Gruk reset is a CSRF-protected POST that clears only this visitor's dialogue state, without deleting SQL participation or funds, then reloads the shop and restores the first-visit pulse. Preserve login, cart and mute. Tools stays accessible over the rejection shutter. Database and shipment routes retain server-side administrator and CSRF checks. Browser database reset is disabled in production.
 
-- Label the field as an auction/display name and explain that other bidders will see it.
+- Label the field as Username and explain that other bidders will see it.
 - Validate and moderate names on the server with a **best-effort** local blocker for slurs and inappropriate language. Normalize Unicode and whitespace; allow 2–24 characters consisting of letters, numbers, spaces, apostrophes or hyphens, with at least one letter. Moderation checks common separators, repeated letters, lookalikes and number substitutions. It is intentionally incomplete.
 - Do not claim that the blocker catches every inappropriate name. Planned administration must allow renaming or removing an inappropriate participant.
 - The expanded blocker checks explicit common spellings such as `fack`/`fuk`/`phuck`, selected inflections, and recognizable compound insults such as `fackface` and `shithead`. It handles separators, added repeated letters, common lookalikes and numeric handle decorations. Short roots are not blocked indiscriminately inside ordinary names, and no fuzzy or phonetic similarity matching is used. Checks apply when a name is submitted; previously accepted sessions are not retroactively renamed or revoked. Tools → Reset Gruk dialogue allows testing a fresh submission.
-- The future SQL participant registry must prevent confusing duplicate names within the same auction session. Use a stable internal participant ID for relationships; the display name is not an authentication credential.
-- The entry prototype associates the accepted name and entry state with a server-verified, signed Flask session. Direct auction-page requests enforce access independently of the visual lock. Future bidding requests must check the SQL participant record and session independently too.
+- A case-insensitive unique username identifies the public name. SQL relationships use customerId and eventId; the username alone never authenticates a visitor.
+- Room requests verify the active signed-in customer and current SQL participation independently of the visual lock. Future bidding must additionally validate SQL funds, timing and eligibility.
 - Use the accepted name consistently above the participant's crowd position, beside their bids, and in results. Show their latest accepted bid at their position only after they have placed one. Distinguish that personal latest bid from the current leading bid.
 - Preserve participant identity and assigned position on reconnect. Render names as escaped text, never executable markup.
 
@@ -96,15 +100,26 @@ The floating **Tools** button is available to everyone, including guests, on the
 - Cover the **Auction** navigation item with a small wooden board bearing a **closed-padlock icon**. This replaces the question-mark design.
 - Clicking the board before acceptance makes Gruk say **Not sure Gruk trust you yet.** Preserve the return-to-shop behavior for links from other pages.
 - Only after the server accepts the display name does the board **fall away**, revealing **Auction**. Use a noticeable short pulse, slight scale/pop and gold glow to draw attention to the revealed link. Reduced-motion mode reveals it directly with a strong static highlight.
-- Successful name submission automatically starts entry two seconds after the 850 ms board reveal (2.85 seconds total). Reduced motion reveals the link immediately and waits two seconds. Clicking **Auction** can start entry sooner; cancel the pending timer to avoid duplicate transitions. Reloading an already-unlocked shop does not automatically enter. Pause dialogue choices during the pending entry; Tools and mute remain available.
+- Successful account-backed entry automatically starts the transition two seconds after the 850 ms board reveal (2.85 seconds total). Reduced motion reveals the link immediately and waits two seconds. Clicking **Auction** can start entry sooner; cancel the pending timer to avoid duplicate transitions. Reloading an already-unlocked shop does not automatically enter. Pause dialogue choices during the pending entry; Tools and mute remain available.
 - **Rejection shutter:** close the wooden shop shutter and prevent further shop interaction for that visit, including activating controls beneath the shutter. Keep a clear reload instruction. Reload restores the shop and permits a fresh attempt; rejection is not a permanent account ban and never grants auction access.
 - **Entry shutter:** after the automatic entry delay or an accepted visitor's **Auction** click, close the shutter, fade the screen to black, play heavy footsteps descending stairs, and load/reveal the auction page.
 - The shutter is a rigid sliding timber panel: plain, square-ended iron bands reinforce it, and the top retracts behind the header. Build the bands and bolts in CSS using the same top origin and 64 px pitch as the board seams, with one bolt centered on each board. Use dark metal, subdued highlights and tight contact shadows. The bands extend beneath the thick timber bottom rail; the forged pull handle sits above it. Both pivot hinges and pointed strap artwork are superseded. Visible side guide rails were removed to keep the open storefront clear; the wooden posts frame the opening. The header slot stays fixed while the panel moves.
 - Include keyboard-accessible dialogs and controls, a transition skip/reduced-motion path, captions and mute controls. Audio and animation must not decide access or delay committed auction state. Handle navigation/loading failures with a usable retry or return path.
 
-Both shutter paths and the lock-board reveal are implemented. The entrance ends at the atmospheric `/auction` room, with shared navigation back to the shop. The accepted name remains in the signed session and accessible page description. Footsteps are synthesized with Web Audio, with mute preference saved locally; Gruk voice lines remain future work.
+Both shutter paths and the lock-board reveal are implemented. The entrance ends at the atmospheric `/auction` room, with shared navigation back to the shop. The account username appears in the accessible page description and crowd. Footsteps are synthesized with Web Audio, with mute preference saved locally; Gruk voice lines remain future work.
 
 Shutter closure uses Keenan's combined Pixabay sound effect, credited separately in [Provenance](PROVENANCE.md). Preload the sound and unlock Web Audio within a user gesture. Use one closure routine for rejection and entry: descend for 1.915 seconds to meet the measured impact onset, then let the recording decay. Preserve the 1.7-second reading pause before a rejection closure. Auction entry holds the closed shutter briefly before fading to black; footsteps start after the shutter recording ends. A persistent sound control is available before closure and during rejection, with the same mute preference as the transition control. Reduced motion closes instantly and plays only the impact and tail. Missing or blocked audio never prevents closure or navigation; skipping stops the remaining sound.
+
+## Loot and account scope
+
+Login links to Register. Registration requires no email or address; checkout asks
+for missing fictional shipping details. Loot replaces Orders, with Purchases and
+Auction winnings sections. Each acquired product with available artwork has a
+thumbnail and direct image download. The server checks ownership; original local
+artwork is preferred, with database-image fallback. Winnings remain honestly empty
+until settlement exists. The future winner popup uses the same download behavior.
+Multiple accounts can obtain separate allowances; password recovery is administrator
+assisted rather than a self-service feature. These are class-demo limitations.
 
 ## Planned participants and items
 
@@ -206,7 +221,7 @@ settlement or balance mutations are introduced by this presentation layer.
 
 ## Bottom bar and planned winner popup
 
-- The selected centered-bid timber bar has a full rusty iron border with copper rivets and reserves space below the room: item and highest offer on the left; timer, prominent Bid button and balance centered; Winnings and Bidders on the right. No motion button or Tools menu appears on Auction. The implemented waiting state shows the guest's real starting allocation (or a dash for older visits), no active lot/countdown and disabled buttons. Connect those controls to server state as bidding, winnings and participants are implemented; do not show sample bids as live data.
+- The selected centered-bid timber bar has a full rusty iron border with copper rivets and reserves space below the room: item and highest offer on the left; timer, prominent Bid button and balance centered; Winnings and Bidders on the right. No motion button or Tools menu appears on Auction. The implemented waiting state shows the customer's SQL balance, no active lot/countdown and disabled buttons. Connect those controls to server state as bidding, winnings and participants are implemented; do not show sample bids as live data.
 - Keep recent bids, participants and the visitor's winnings in compact expandable views rather than covering the room with permanent panels. Show pending, accepted, outbid, insufficient-funds and connection feedback beside the bidding controls.
 - Fill the room frame proportionally above the bar, without vertical stretching or empty margins. Anchor the scene at the top and center it horizontally, cropping excess foreground on shorter windows. Background, characters and effects share the same coordinates. When designing seats, account for foreground positions being outside the visible area on shorter laptop windows.
 - Later, a guest who wins receives a popup showing the awarded item and an explicit Download image button. Open it after the sale celebration, only after server-confirmed settlement. Do not automatically download a file or interrupt other guests with this popup.
@@ -314,7 +329,7 @@ overlays must respect the same stage coordinates and foreground occlusion.
 2. The centered bottom bar, seven NPCs, current visitor and Gruk are displayed in the ordinary room. Only approved stylized artwork is served. Resolve foreground cropping on short laptops before finalizing interactive seats.
 3. Audience and Gruk presentation hooks are ready; generate the item overlays next.
 4. Build one complete local presentation sequence with one item: introduction, 15-second countdown, low NPC offers, guest bid, confirmed result, celebration and reset. Use temporary development controls to preview the states. Reserve a later step for the downloadable-item winner popup.
-5. Add SQL participant persistence, duplicate-name checks and moderation controls, then server-controlled rounds/NPCs, transactional bidding, balances, reservations, settlement and admin controls. Expand to the 12-item rotation without showing its size or position in the UI.
+5. Build on SQL account/event participation: add moderation controls, server-controlled rounds/NPCs, transactional bidding, reservations, settlement and admin controls. Expand to the 12-item rotation without showing its size or position in the UI.
 6. Verify simultaneous and late bids, duplicate requests, rollback, stable seats, refresh/reconnect behavior and classroom-sized traffic. Complete the winner popup and persistent winnings/download access, then add auction sound and voice.
 7. Before a further public release, verify normal DNS/browser access and deploy the reviewed changes. Preserve the recorded shop endpoint and backup/recovery checks.
 8. Complete the feature marking checklist, one-page executive summary, screenshot walkthrough, setup instructions, sample data, demo credentials, source/AI documentation and submission ZIP. Include both students' email addresses for badge eligibility.

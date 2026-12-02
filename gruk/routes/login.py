@@ -17,12 +17,13 @@ def login_page():
         <form method="post" action="{url_for('validate_login.validate_login')}">
           {csrf_field()}
           <p><label>User ID:
-             <input name="username" type="text" maxlength="20" required>
+             <input name="username" type="text" maxlength="24" autocomplete="username" required>
           </label></p>
           <p><label>Password:
              <input name="password" type="password" maxlength="128" autocomplete="current-password" required>
           </label></p>
           <p><button type="submit">Log In</button></p>
         </form>
+        <p>New here? <a href="{url_for('register.register')}">Create an account</a></p>
         <p><a href="/">Back to Shop</a></p>
     """)

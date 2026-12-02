@@ -53,12 +53,16 @@ def require_admin():
     return None
 
 
-def renew_session(user=None):
+def renew_session(user=None, *, preserve_entrance=False):
     # Keep the shopping visit, but rotate authentication and all form tokens.
-    preserved = {key: session[key] for key in ('productList', 'checkout_id', 'auction_guest', 'auction_stage', 'rate_visitor') if key in session}
+    keys = ('productList', 'checkout_id', 'rate_visitor')
+    if preserve_entrance:
+        keys += ('auction_stage', 'auction_count')
+    preserved = {key: session[key] for key in keys if key in session}
     session.clear()
     session.update(preserved)
     if user is not None:
         session.update(customer_id=user[0], authenticatedUser=user[1], auth_version=user[4])
         session.permanent = True
     g.pop('store_user', None)
+    g.pop('auction_participant', None)

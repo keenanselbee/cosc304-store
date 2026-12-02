@@ -4,6 +4,18 @@
   if (!dialog) return;
   const form = document.querySelector('#auction-name-form');
   const input = document.querySelector('#auction-name');
+  const password = document.querySelector('#auction-password');
+  const accountMode = document.querySelector('#auction-account-mode');
+  let mode = 'register';
+  accountMode.addEventListener('click', () => {
+    mode = mode === 'register' ? 'login' : 'register';
+    document.querySelector('#auction-name-title').textContent = mode === 'register' ? 'Create your account' : 'Sign in';
+    accountMode.textContent = mode === 'register' ? 'Already registered? Sign in' : 'New here? Create an account';
+    password.autocomplete = mode === 'register' ? 'new-password' : 'current-password';
+    document.querySelector('#auction-password-help').hidden = mode === 'login';
+    nameError.hidden = true;
+    positionNameDialog();
+  });
   const nameError = document.querySelector('#auction-name-error');
   const flowError = document.querySelector('#entry-error');
   const dialogue = document.querySelector('#gruk-dialogue');
@@ -107,9 +119,10 @@
       const response = await fetch(dialog.dataset.entryUrl, {
         method: 'POST', credentials: 'same-origin', signal: controller.signal,
         headers: {'Content-Type': 'application/json', 'X-CSRF-Token': dialog.dataset.csrf},
-        body: JSON.stringify(action === 'name' ? {action, name: input.value} : {action, answer})
+        body: JSON.stringify(action === 'name' ? {action, name: input.value, password: password.value, mode} : {action, answer})
       });
       const data = await response.json();
+      if (data.csrf) dialog.dataset.csrf = data.csrf;
       if (response.status === 422 && data.field_error) {
         say(data.speech);
         nameError.textContent = data.field_error;
@@ -124,10 +137,11 @@
         openNameDialog();
         say(data.speech);
       } else if (data.stage === 'accepted') {
+        password.value = '';
         if (dialog.open) dialog.close();
         say(data.speech);
         revealAuction();
-        if (action === 'name') {
+        if (data.enter) {
           entryScheduled = true;
           // Let the board fall (850 ms), then hold the revealed link for two seconds.
           autoEntryTimer = setTimeout(enterAuction, reducedMotion.matches ? 2000 : 2850);
@@ -307,6 +321,17 @@
   form.addEventListener('submit', event => { event.preventDefault(); choose('name'); });
   document.querySelector('#cancel-auction-name').addEventListener('click', cancelName);
   dialog.addEventListener('cancel', event => { event.preventDefault(); cancelName(); });
+  dialog.addEventListener('keydown', event => {
+    if (event.key !== 'Tab') return;
+    const controls = [...dialog.querySelectorAll('input:not(:disabled), button:not(:disabled)')]
+      .filter(control => control.getClientRects().length);
+    const first = controls[0], last = controls[controls.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault(); last?.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault(); first?.focus();
+    }
+  });
   window.addEventListener('resize', positionNameDialog);
   window.addEventListener('scroll', positionNameDialog, {passive: true});
   nav.addEventListener('click', event => {

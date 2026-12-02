@@ -10,16 +10,13 @@ bp = Blueprint('validate_login', __name__)
 _DUMMY_HASH = hash_password('not-a-real-account')
 
 
-@bp.post('/validateLogin')
-def validate_login():
-    require_csrf()
-    username = request.form.get('username', '').strip()
-    require_limit('login')
-    password = request.form.get('password', '')
+def authenticate(username, password):
+    username = username.strip() if isinstance(username, str) else ''
+    password = password if isinstance(password, str) else ''
     row = None
     connection = None
     try:
-        if 1 <= len(username) <= 20 and 1 <= len(password) <= 128:
+        if 1 <= len(username) <= 24 and 1 <= len(password) <= 128:
             connection = get_connection()
             rows = connection.cursor().execute(
                 'SELECT customerId, userid, password, isActive, authVersion FROM customer WHERE userid=?', username).fetchall()
@@ -34,14 +31,23 @@ def validate_login():
                 [hash_password(password), row[0], row[2], row[4]])
             valid = cursor.rowcount == 1
             connection.commit()
+    finally:
+        if connection is not None:
+            connection.close()
+    return row if valid and row and row[3] else None
+
+
+@bp.post('/validateLogin')
+def validate_login():
+    require_csrf()
+    require_limit('login')
+    try:
+        row = authenticate(request.form.get('username'), request.form.get('password'))
     except Exception:
         current_app.logger.exception('Unable to check login')
         renew_session()
         return 'Login is temporarily unavailable. Please try again.', 503
-    finally:
-        if connection is not None:
-            connection.close()
-    if valid and row and row[3]:
+    if row:
         renew_session(row)
         return redirect(url_for('index'))
     renew_session()

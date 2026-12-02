@@ -68,7 +68,7 @@ class DatabaseSetupTests(unittest.TestCase):
         self.assertEqual(username, 'grog')
         self.assertTrue(verify_password(password, 'ale'))
         self.assertFalse(admin)
-        self.assertTrue(active)
+        self.assertFalse(active)
         self.assertEqual(len(before['ordersummary']), 5)
         images = self.sql('SELECT productImageURL, productImage FROM product WHERE productId <= 8')
         self.assertEqual(len(images), 8)
@@ -156,7 +156,7 @@ class DatabaseSetupTests(unittest.TestCase):
                     self.assertEqual(self.snapshot(), before)
                     self.assertEqual(self.sql('SELECT * FROM customer ORDER BY customerId'), accounts)
 
-    def test_production_keeps_public_grog_regular_and_private_gruk(self):
+    def test_production_disables_grog_and_preserves_private_gruk(self):
         with patch.dict(os.environ, APP_ENV='production'):
             setup_database(self.database)
         before = self.snapshot()
@@ -173,9 +173,7 @@ class DatabaseSetupTests(unittest.TestCase):
                 self.assertFalse(verify_password(accounts[0][1], 'axe'))
                 self.assertEqual(accounts[0][2:4], (True, True))
                 self.assertEqual(accounts[1][0], 'grog')
-                self.assertTrue(verify_password(accounts[1][1], 'ale'))
-                self.assertTrue(accounts[1][1].startswith('$argon2id$'))
-                self.assertEqual(accounts[1][2:4], (False, True))
+                self.assertEqual(accounts[1][2:4], (False, False))
                 self.assertTrue(all(not row[3] for row in accounts[2:]))
                 prepare_demo_accounts(connection.cursor(), 'private-gruk-test-password')
                 connection.commit()

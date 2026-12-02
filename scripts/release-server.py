@@ -49,7 +49,7 @@ def release_lock(root):
 
 
 def smoke(url, internal_host=None, room=True):
-    """Use real HTTP, cookies and ordered guest entry without buying or shipping anything."""
+    """Check HTTP/CSRF and entry guards without creating accounts or purchases."""
     class NoRedirect(urllib.request.HTTPRedirectHandler):
         def redirect_request(self, *args):
             return None
@@ -84,15 +84,20 @@ def smoke(url, internal_host=None, room=True):
         raise RuntimeError('Shop did not expose the guest-entry form')
     request('/auction/entry', 403, {'action': 'start'})
     for choice in ({'action': 'start'}, {'action': 'elf', 'answer': 'no'},
-                   {'action': 'count', 'answer': 'dozens'}, {'action': 'name', 'name': 'Release Check'}):
+                   {'action': 'count', 'answer': 'dozens'}):
         request('/auction/entry', payload=choice, token=token[1])
-    room_html = request('/auction').decode()
+    account_entry = 'id="auction-password"' in shop
+    request('/auction/entry', 422 if account_entry else 200,
+            {'action': 'name', 'name': 'Release Check'}, token[1])
+    room_html = request('/auction', 302 if account_entry else 200).decode()
+    if account_entry:
+        request('/register')
     request('/login')
     assets = ('images/auction/backgrounds/auction-room.png',
                   'css/auction-room.css', 'js/auction-room.js')
     for asset in assets if room else ():
         request('/static/' + asset)
-    if room:
+    if room and not account_entry:
         # Follow the selected artwork, including when checking an older release.
         for kind in ('lanterns', 'fire'):
             paths = set(re.findall(rf'src="(/static/images/auction/{kind}/[^\"]+)"', room_html))

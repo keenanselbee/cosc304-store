@@ -117,7 +117,7 @@ def require_limit(action):
         return
     # Check the browser first: repeatedly rejected attempts must not drain the
     # classroom's network allowance. No username/account-wide lockout.
-    individual, network = {'login': (10, 120), 'order': (10, 300),
+    individual, network = {'login': (10, 120), 'register': (5, 120), 'order': (10, 300),
                            'entry': (60, 600), 'cart': (120, 1200)}[action]
     try:
         retry = consume(action + '-visitor', visitor_id(), individual)

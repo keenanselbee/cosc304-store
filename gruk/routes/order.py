@@ -64,6 +64,8 @@ def place_order():
         shipping_address = cursor.fetchone()
         if shipping_address is None:
             raise ValueError("Customer ID not found")
+        if not all(shipping_address):
+            raise ValueError("Complete your shipping details at checkout before placing an order")
 
         # use current database prices before saving the order
         products = []

@@ -88,10 +88,14 @@
 </section>
 <dialog id="auction-name-dialog" class="auction-name-dialog" aria-labelledby="auction-name-title" aria-describedby="auction-name-help" data-entry-url="{{ url_for('auction.entry') }}" data-csrf="{{ auction_csrf }}">
   <form id="auction-name-form" novalidate>
-    <h2 id="auction-name-title">Your auction name</h2>
-    <label for="auction-name">Display name</label>
-    <input id="auction-name" name="name" type="text" maxlength="128" autocomplete="nickname" aria-describedby="auction-name-help auction-name-error" required>
-    <p id="auction-name-help">Shown with your place in the crowd and your bids. Use 2–24 characters.</p>
+    <h2 id="auction-name-title">Create your account</h2>
+    <label for="auction-name">Username</label>
+    <input id="auction-name" name="name" type="text" maxlength="24" autocomplete="username" aria-describedby="auction-name-help auction-name-error" required>
+    <p id="auction-name-help">Your public name in the crowd and on your bids. Use 2–24 characters.</p>
+    <label for="auction-password">Password</label>
+    <input id="auction-password" name="password" type="password" maxlength="128" minlength="4" autocomplete="new-password" required>
+    <p id="auction-password-help">At least 4 characters. Use a password you do not use elsewhere.</p>
+    <button type="button" class="dialogue-return" id="auction-account-mode">Already registered? Sign in</button>
     <p id="auction-name-error" class="entry-error" role="alert" hidden></p>
     <div id="auction-name-announcement" class="sr-only" role="status" aria-live="polite"></div>
     <div class="name-actions"><button type="submit">Continue</button><button type="button" class="dialogue-return" id="cancel-auction-name">Cancel</button></div>

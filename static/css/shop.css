@@ -6,6 +6,7 @@
   --line: #c79c60;
   --paper: #f6e2bd;
 }
+.loot-thumbnail { display: block; width: 100px; height: 100px; object-fit: contain; margin-bottom: 8px; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { scrollbar-gutter: stable; }
@@ -133,6 +134,13 @@ input:not([type=submit]) { padding: 9px 13px; color: var(--ink); background: #ff
 .auction-name-dialog input { width: 100%; margin: 6px 0 8px; }
 .auction-name-dialog input[aria-invalid=true] { border-color: #842b20; }
 .auction-name-dialog p { font-size: 15px; margin-bottom: 12px; }
+.auction-name-dialog #auction-account-mode { margin-top: 0; margin-bottom: 8px; padding: 0; }
+@media (max-height: 800px) {
+  .auction-name-dialog { padding: 16px 24px; }
+  .auction-name-dialog h2 { margin-bottom: 8px; }
+  .auction-name-dialog p { margin-bottom: 8px; line-height: 1.3; }
+  .auction-name-dialog input { padding: 7px 10px; margin: 4px 0; }
+}
 .name-actions { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
 .name-actions .dialogue-return { margin: 0; }
 .shop-closed { position: fixed; inset: 0; z-index: 15; display: flex; align-items: center; justify-content: center; padding: 32px; background: #12070335; }

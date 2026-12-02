@@ -1,0 +1,63 @@
+"""Account-owned entry and one-time event allowances. No bidding/settlement yet."""
+import secrets
+from flask import abort, current_app, g
+from gruk.database.connection import get_connection
+from gruk.security.auth import current_user
+
+ALLOCATIONS = {'dozens': (40, 60), 'hundreds': (200, 400), 'lost-count': (400, 1000)}
+
+
+def participant():
+    if hasattr(g, 'auction_participant'):
+        return g.auction_participant
+    g.auction_participant = None
+    user = current_user()
+    if not user:
+        return None
+    connection = get_connection()
+    try:
+        row = connection.cursor().execute('''SELECT p.eventId,p.elfCount,p.startingEars,p.balance
+            FROM auction_participant p JOIN auction_event e ON e.eventId=p.eventId
+            WHERE p.customerId=? AND e.isOpen=1''', user['id']).fetchone()
+        if row:
+            g.auction_participant = {'id': f'{row[0]}-{user["id"]}', 'name': user['username'],
+                'elf_count': row[1], 'starting_ears': row[2], 'balance': row[3]}
+        return g.auction_participant
+    except Exception:
+        current_app.logger.exception('Unable to load auction participation')
+        abort(503, description='Auction access is temporarily unavailable.')
+    finally:
+        connection.close()
+
+
+def join_event(count):
+    user = current_user()
+    if not user or count not in ALLOCATIONS:
+        abort(403)
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        cursor.execute('SET XACT_ABORT ON')
+        event = cursor.execute('SELECT eventId FROM auction_event WITH (HOLDLOCK) WHERE isOpen=1').fetchone()
+        if not event:
+            abort(409, description='No auction event is open.')
+        # One lock per customer/event serializes concurrent submissions without
+        # blocking everyone else. The primary key is a second uniqueness boundary.
+        cursor.execute('''DECLARE @result int;
+            EXEC @result=sys.sp_getapplock @Resource=?, @LockMode='Exclusive',
+                @LockOwner='Transaction', @LockTimeout=5000;
+            IF @result<0 THROW 51000, 'Auction entry busy', 1;''', f'auction-entry:{event[0]}:{user["id"]}')
+        if not cursor.execute('SELECT customerId FROM auction_participant WHERE eventId=? AND customerId=?',
+                              event[0], user['id']).fetchone():
+            low, high = ALLOCATIONS[count]
+            amount = low + secrets.randbelow(high - low + 1)
+            cursor.execute('''INSERT INTO auction_participant(eventId,customerId,elfCount,startingEars,balance)
+                VALUES (?,?,?,?,?)''', event[0], user['id'], count, amount, amount)
+        connection.commit()
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
+    g.pop('auction_participant', None)
+    return participant()
