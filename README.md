@@ -44,7 +44,8 @@ reports and use shipping tools.
    insufficient stock with rollback. An order can be shipped only once.
 4. **Enter the auction:** click the speech bubble beside search, then choose
    **Show me the good stuff. → No → Dozens, Hundreds or Lost count**. Enter a display name
-   to descend into the cellar. This guest identity does not require a customer login.
+   to descend into the cellar with Gruk, seven NPCs and your seated character.
+   This guest identity does not require a customer login; live bidding is not available yet.
 
 JavaScript is required for the dialogue. **Mute**, transition skip and reduced
 motion are supported. Rejection closes the shop until reload; all visitors

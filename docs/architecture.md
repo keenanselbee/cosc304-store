@@ -151,6 +151,13 @@ painted above their top rail. The bidding bar's decorative iron border uses a
 transparent nine-slice image so the riveted corners retain their proportions;
 text and controls remain HTML.
 
+The auction audience and Gruk scripts are independent presentation layers. The room
+shows seven NPCs plus the accepted visitor using approved stylized sprites; other
+browsers are not synchronized yet. Fixed seat footprints preserve layout during
+artwork edits. Gruk and audience hooks animate accepted events once bidding is
+implemented; they never change balances. Scene loading waits for the visible
+cutouts and Gruk poses, with the existing three-second fallback.
+
 Serve only runtime files from `static/`. Keep design sources and audio masters
 outside it. Record image prompts and source relationships in the lab asset logs;
 keep the general artwork credit in [provenance](PROVENANCE.md). Do not generate

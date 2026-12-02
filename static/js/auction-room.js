@@ -31,5 +31,5 @@
   });
   // A slow optional overlay must never strand the visitor behind a black screen.
   const deadline = setTimeout(reveal, 3000);
-  Promise.allSettled(loaded).then(() => { clearTimeout(deadline); reveal(); });
+  Promise.allSettled([...loaded, window.auctionGruk?.ready]).then(() => { clearTimeout(deadline); reveal(); });
 })();

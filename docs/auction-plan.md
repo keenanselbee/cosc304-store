@@ -10,9 +10,10 @@ Dozens gives 40-60 ears, Hundreds 200-400, and Lost count 400-1000, inclusive.
 This replaces the fixed 100-ear allowance.
 
 **Implemented locally:** Gruk conversation, moderated name entry, signed-session
-access, shutter/footstep transition, the approved empty room, four swinging
-lanterns, two brazier flames and the centered bidding-bar waiting state. **Future work:**
-attendees, Gruk, displayed items, live bidding, SQL participants and multiplayer. The public release predates
+access, shutter/footstep transition, the approved room, four swinging
+lanterns, two brazier flames, the centered bidding-bar waiting state and the stylized audience: seven named NPCs plus the current visitor, with
+Gruk behind the desk. Artwork and seats support 100 guests once multiplayer is built. **Future work:** displayed
+items, live bidding, SQL participants and multiplayer. The public release predates
 the atmospheric room; see [hosting](hosting.md) for its verification scope.
 
 Use [architecture](architecture.md) for code, database and security conventions.
@@ -109,7 +110,9 @@ Shutter closure uses Keenan's combined Pixabay sound effect, credited separately
 
 - Use a **rectangular** room with clearly defined attendee positions, a central aisle and Gruk's auction stage. Circular amphitheatre concepts are superseded.
 - The room should feel like a large, secret high-fantasy black market. Gruk is the announcer. Attendees are shady cloaked trolls, ogres, orcs, horned tieflings and humanoid dragonborn. The distinctive elf wears a black hood with only a small purple ear tip visible. Match mockup 19's continuous benches, shadowy audience and perspective; keep horns and clothing anatomically consistent.
-- Keep an always-present cast of approximately seven NPCs with predetermined names, appearances and stable seats. Spread them across both sides of the room. They submit easily beaten low offers, rather than competing aggressively with students.
+- Keep an always-present cast of approximately seven NPCs with predetermined names, races, appearances and stable seats. Spread them across both banks, bench widths and the full room depth, including the foreground. They submit easily beaten low offers, rather than competing aggressively with students.
+- Every attendee has a stable race, with matching name colour. Use mockup 19's varied crowd: broad ogres, tall trolls, orcs, horned tieflings, dragonborn and occasional hooded elves. Larger characters reserve more bench width; do not enlarge artwork into a neighbour's seat. Race also appears as text in the attendee list.
+- In the two rows nearest the stage, reserve the centre-facing seats for small goblins or similarly small creatures so they do not obscure Gruk, the desk or the item. Mix other races, including larger figures, into the outer ends. The prototype protects the central x=620..1080 sightline with separate seating zones. All names, including goblins, appear above heads rather than on bench rails. Morg is a goblin.
 - Each joining guest adds an audience character at a stable bench position, with their accepted name above their head. Keep seat assignment and appearance consistent across browsers and reconnects. Plan capacity for 100 guests in addition to the NPCs.
 - Reuse guest artwork as attendance grows; each guest still has a distinct identity and position. Scale figures by row depth and layer them behind the appropriate bench foreground. Generate one properly seated character and a bench mask before producing the full cast.
 - Keep labels as HTML text, separate from the artwork. Idle names are subdued. On an accepted bid, show the amount beside the bidder's name and make that label more opaque and place it above non-bidding labels. Highlight the leading bidder distinctly; a participant's older bid must not look like the current highest offer.
@@ -117,6 +120,75 @@ Shutter closure uses Keenan's combined Pixabay sound effect, credited separately
 - Rotate a catalogue of 12 high-fantasy rarities, including powerful grimoires and nightmare gem hearts. Keep the auction catalogue distinct from ordinary shop products. Show only the current item name, not a lot number, cycle counter or "3 of 12" indicator. Proposed scheduling: vary the order and avoid immediate repeats so the cycle does not feel mechanical.
 - Each appearance is a new lot with its own bids and result; repeating an item must not remove or overwrite a prior win. Define how repeatable copies are represented before implementing inventory settlement.
 - Target laptops. A mobile layout is outside the agreed scope.
+
+## Audience presentation
+
+The ordinary auction room shows seven NPCs and the accepted visitor, without a
+preview panel or fabricated classmates. This is presentation only: other browsers
+are not yet visible, and no automatic bids or participant database writes occur.
+
+- Eight measured rows reserve 118 places across both banks, enough for 100 guests
+  and the seven NPCs. Seats retain their race footprint when empty. Arrivals favour
+  the largest gaps, with a modest 1.4 score multiplier for six unique armored
+  designs. Existing attendees never move when attendance changes.
+- Vesh is an elf, Durn a troll, Zug an orc, Morg a goblin, Thrak an ogre, Karr a red
+  dragonborn and Nix a tiefling. Their approved positions and stature stay fixed.
+  Small creatures occupy the inner half of the two stage-side rows.
+- Only the 30 approved stylized sprites are served: seven NPCs and 23 reusable
+  guest designs. Hooded elves conceal their purple features; trolls have tusks.
+  Unique armor designs are distributed across both banks and several depths.
+- One adult height per row supplies perspective, increasing from 46 source pixels
+  near the stage to 212 nearest the camera. Race proportions remain independent:
+  goblins use 70% of adult height, trolls are taller and ogres broader. Vesh keeps
+  his approved 172.64-pixel height; Morg uses 38 pixels near the stage.
+- Fixed footprint measurements preserve the approved allocation while the live
+  sprite anchors register heads and hips. Scale uniformly, clip lower fabric
+  behind stationary bench rails and constrain silhouettes to their own bank.
+  Right-bank guest sprites mirror inward around the opaque silhouette.
+- Names sit over heads and use race colours. Colliding idle labels are hidden,
+  while an active bidder takes priority. A screen-reader roster includes every
+  displayed name and race. The current visitor's name comes from the accepted
+  session and is inserted as text, never HTML.
+- Exposure follows the four lantern pools, two braziers and row depth. Rear seats
+  stay dimmer, with brighter painted highlights beneath lamps. Lighting is static;
+  there is no per-frame filter calculation or crowd timer.
+- Character and name bounce together for 650ms when the presentation hook is
+  called. Hidden tabs pause paired motion; reduced motion retains a static
+  highlight. Resize cancels motion before rebuilding labels. Missing artwork
+  retains a seated silhouette.
+- Short laptop windows still crop foreground rows because the scene fills its
+  frame. Do not squeeze or reassign seats on resize. Resolve this before final
+  multiplayer interaction and its bidder list.
+
+Edit `static/js/auction-character-art.js` for sprite files and measured anchors.
+`auction-audience.js` contains fixed seats, race proportions, lighting and name
+placement; its matching CSS handles row clipping and fallback silhouettes.
+`window.auctionAudience.bounce(id)` and `members()` are presentation hooks.
+The former also cues Gruk toward the bidder's bank; neither submits a bid.
+A future server participant list must replace the single local visitor before
+claiming multiplayer support. Old seating/style query parameters have no effect.
+
+### Gruk presentation
+
+Twelve approved poses in `static/images/auction/gruk/` share the shop's identity
+and stage lighting. `auction-gruk.js` registers each torso and hand contact with
+uniform scale; its CSS clips him behind the taller desk and both ledger pages.
+The shared figure scale is .5412 and desk-contact anchor is source pixel (783, 300).
+The book mask follows source y=286..304, keeping pages in front of his hands.
+
+Waiting, broad presenting A and broad pointing sprites use their matched source
+lighting without filters. The other poses retain small fixed brightness/contrast
+corrections. Arm extension does not determine body size; each pose has its own
+torso/hand anchors and uniform scale.
+
+The ordinary room uses subtle idle breathing. `window.auctionGruk.play(action, side)`
+retains waiting, presenting, final-call, bid and sold reactions for future accepted
+auction events. Paired variants alternate after a random initial choice.
+Sold sequences run through fist, desk thump, duck, peek and return in about three
+seconds. The full crowd/lantern/flame celebration remains future work.
+New actions cancel old timers. Hidden tabs cancel sequences; reduced motion uses
+static poses. Missing poses fall back to a decoded image. No controls, bids,
+settlement or balance mutations are introduced by this presentation layer.
 
 ## Bottom bar and planned winner popup
 
@@ -198,6 +270,12 @@ to keep the flame seated on the bowl. There
 is no whole-flame scaling, layered fading, per-frame JavaScript or particle simulation.
 The previous single-frame flame remains the artwork reference.
 The baked room lighting stays fixed; no animated light is spread across the rows.
+Character lighting follows these actual light positions: figures under lanterns
+or near the stage braziers receive stronger warm highlights; figures in the rear
+rows near the camera stay dim. Paint the direction and falloff into artwork for its
+assigned seat rather than applying uniform golden outlines. Thrak's rear-seat art
+has a subdued back with faint crown/shoulder reflections from lights ahead/above.
+Characters reused at a different lighting depth may need a separate lighting variant.
 
 `views/auction.html` is a scene fragment inside the shared `page.html` navigation,
 hanging sign and timber frame, with room-specific CSS/JS. The frame fills the
@@ -212,15 +290,14 @@ Assets decode before the gradual 2.2-second reveal from black, with a three-seco
 overlays are hidden and a failed background offers a recovery message. The scene
 also remains visible without JavaScript.
 
-Future `characters/` and `items/` overlays still need bench/desk foreground masks or
-equivalent clipping. Reserve `foreground/` for those masks; character seating and
-auction interaction are outside this atmospheric-room pass.
+Audience row clipping and Gruk's desk/book mask are implemented. Future item
+overlays must respect the same stage coordinates and foreground occlusion.
 
 ## Next work and submission
 
 1. Completed: trust questions, centered name popup, server-side moderation and entry state, rejection shutter, falling lock board, and entry transition to the atmospheric room.
-2. The centered bottom-bar layout is in place. Next add a stable seat map using placeholder silhouettes and names. Preview 7 NPCs plus 7, 25, 50 and 100 guests. Check crowd density and label placement before generating the full cast. These are presentation fixtures, not live bids or real participants.
-3. Prove one seated audience member behind a bench and Gruk behind his desk, including bidding bounce and ducking. Then generate the remaining cast and item overlays with consistent lighting and registration.
+2. The centered bottom bar, seven NPCs, current visitor and Gruk are displayed in the ordinary room. Only approved stylized artwork is served. Resolve foreground cropping on short laptops before finalizing interactive seats.
+3. Audience and Gruk presentation hooks are ready; generate the item overlays next.
 4. Build one complete local presentation sequence with one item: introduction, 15-second countdown, low NPC offers, guest bid, confirmed result, celebration and reset. Use temporary development controls to preview the states. Reserve a later step for the downloadable-item winner popup.
 5. Add SQL participant persistence, duplicate-name checks and moderation controls, then server-controlled rounds/NPCs, transactional bidding, balances, reservations, settlement and admin controls. Expand to the 12-item rotation without showing its size or position in the UI.
 6. Verify simultaneous and late bids, duplicate requests, rollback, stable seats, refresh/reconnect behavior and classroom-sized traffic. Complete the winner popup and persistent winnings/download access, then add auction sound and voice.

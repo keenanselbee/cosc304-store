@@ -1,0 +1,389 @@
+(() => {
+  'use strict';
+  const room = document.querySelector('#auction-room');
+  if (!room) return;
+  const scene = room.querySelector('.room-scene');
+  const width = 1672, height = 941;
+  // Backrest upper edges measured on auction-room.png, stage to camera.
+  // Fewer, broader places near the camera. Each place reserves its race's
+  // footprint, even when empty, so new arrivals never move existing attendees.
+  const races = {
+    goblin: {name: 'Goblin', color: '#b4df9c', space: .65, height: .70, bulk: .55},
+    orc: {name: 'Orc', color: '#b7d47f', space: 1.05, height: 1, bulk: .82},
+    troll: {name: 'Troll', color: '#91d2c9', space: 1.4, height: 1.25, bulk: 1.05},
+    ogre: {name: 'Ogre', color: '#dfb99b', space: 1.75, height: 1.16, bulk: 1.28},
+    tiefling: {name: 'Tiefling', color: '#ee9a9e', space: 1.05, height: 1.03, bulk: .75},
+    dragonborn: {name: 'Dragonborn', color: '#efc36c', space: 1.25, height: 1.1, bulk: .95},
+    elf: {name: 'Elf', color: '#caa5ed', space: 1.15, height: 1.04, bulk: .7},
+  };
+  const rows = [
+    {rail: 387, adultHeight: 46, count: 10, left: [224, 775], right: [900, 1448]},
+    {rail: 414, adultHeight: 53, count: 10, left: [161, 772], right: [904, 1511]},
+    {rail: 440, adultHeight: 63, count: 9, left: [95, 767], right: [910, 1577]},
+    {rail: 466, adultHeight: 73, count: 8, left: [32, 760], right: [915, 1640]},
+    {rail: 505, adultHeight: 97, count: 7, left: [15, 753], right: [922, 1657]},
+    {rail: 564, adultHeight: 122, count: 6, left: [13, 738], right: [935, 1659]},
+    {rail: 646, adultHeight: 160, count: 5, left: [11, 725], right: [950, 1661]},
+    {rail: 799, adultHeight: 212, count: 4, left: [12, 718], right: [954, 1660]},
+  ];
+  // Deliberately stagger the original cast across depth and bench width.
+  // Positions use the whole room, not whichever rows happen to fit a viewport.
+  const cast = [
+    // Preserve Vesh's approved stature while strengthening foreground scale.
+    {name: 'Vesh', race: 'elf', seatId: '8-left-1', seatedHeight: 172.64},
+    {name: 'Durn', race: 'troll', seatId: '3-right-4'},
+    {name: 'Zug', race: 'orc', seatId: '6-left-4'},
+    {name: 'Thrak', race: 'ogre', seatId: '7-right-2'},
+    {name: 'Karr', race: 'dragonborn', seatId: '5-right-7'},
+    {name: 'Nix', race: 'tiefling', seatId: '4-left-7'},
+    {name: 'Morg', race: 'goblin', seatId: '1-left-3', seatedHeight: 38},
+  ];
+  // One seated adult height per row supplies perspective, independently of how
+  // many seats fit across it. Race height and bulk are separate proportions.
+  // Manually measured crown/hip anchors normalize the differently framed PNGs.
+  // Horns, hair tips and trailing robes do not determine anatomical height.
+  // hipY meets the bench clip; lower fabric stays hidden, including during bounce.
+  // headX registers names over heads instead of over an off-centre robe/lap.
+  const npcShapes = {
+    Durn: {width: 1254, height: 1254, bounds: [77, 15, 1111, 1227], crownY: 35, hipY: 1060, headX: 620},
+    Karr: {width: 1254, height: 1254, bounds: [82, 45, 1087, 1185], crownY: 110, hipY: 1060, headX: 640},
+    Zug: {width: 1254, height: 1254, bounds: [96, 37, 1059, 1188], crownY: 45, hipY: 1060, headX: 580},
+    Nix: {width: 1254, height: 1254, bounds: [127, 46, 999, 1192], crownY: 100, hipY: 1060, headX: 530},
+    Vesh: {width: 1254, height: 1254, bounds: [122, 29, 1016, 1206], crownY: 29, hipY: 1060, headX: 550},
+    Morg: {width: 1254, height: 1254, bounds: [202, 26, 769, 1202], crownY: 60, hipY: 1060, headX: 540},
+    Thrak: {width: 1254, height: 1254, bounds: [58, 75, 1134, 1141], crownY: 75, hipY: 1060, headX: 600},
+  };
+  const mix = ['orc', 'tiefling', 'orc', 'troll', 'dragonborn', 'orc', 'ogre', 'tiefling', 'orc', 'troll', 'tiefling', 'orc', 'dragonborn', 'orc', 'ogre', 'tiefling', 'orc', 'elf', 'orc'];
+  // Fixed footprint measurements keep seat positions stable between art edits.
+  const characterArt = window.auctionCharacterArt || {};
+  // Unique armor designs span both banks and several depths. Overrides keep
+  // each guest's race, identity and the deterministic allocation unchanged.
+  const guestStyleOverrides = {
+    '8-left-2': 'orc-armored',
+    '2-left-1': 'orc-bronze-lamellar',
+    '4-right-5': 'troll-bone-iron',
+    '6-left-3': 'dragonborn-jade-guard',
+    '8-right-3': 'tiefling-silver-duelist',
+  };
+  // Replace a guest after allocating the layout so existing names and seats
+  // stay fixed. The armored goblin uses the reserved space beside Thrak.
+  const guestReplacements = {'7-right-1': {race: 'goblin', art: 'goblin-armored'}};
+  // Preserve the narrow reservation beside Thrak; apply the armored
+  // goblin appearance after allocation so other identities and seats stay fixed.
+  const guestRaceOverrides = {'7-right-1': 'elf'};
+  const seats = rows.flatMap((row, r) => ['left', 'right'].flatMap((side, bank) => {
+    const places = Array.from({length: row.count}, (_, column) => {
+      const id = `${r + 1}-${side}-${column + 1}`;
+      // Only the inner half of the first two rows needs small creatures.
+      // Outer places keep the full race mix without blocking the stage centre.
+      const nearStageCenter = r < 2 && (side === 'left' ? column >= 5 : column < 5);
+      const race = nearStageCenter ? 'goblin' : cast.find(person => person.seatId === id)?.race || guestRaceOverrides[id] || mix[(r * 11 + bank * 5 + column * 7) % mix.length];
+      return {id, row: r, side, column, race};
+    });
+    // Fixed zone boundaries protect x=620..1080 around the desk and pedestal;
+    // weighted spacing for a broad outer character cannot push into that area.
+    const boundary = side === 'left' ? 620 : 1080;
+    const zones = r < 2
+      ? [[places.slice(0, 5), row[side][0], boundary], [places.slice(5), boundary, row[side][1]]]
+      : [[places, ...row[side]]];
+    return zones.flatMap(([group, start, end]) => {
+      const totalSpace = group.reduce((sum, seat) => sum + races[seat.race].space, 0);
+      const measured = group.map(seat => {
+        const race = races[seat.race];
+        const character = cast.find(person => person.seatId === seat.id);
+        const asset = npcShapes[character?.name];
+        const seatedHeight = character?.seatedHeight ?? row.adultHeight * race.height;
+        const fit = asset ? seatedHeight / (asset.hipY - asset.crownY) : null;
+        const body = asset ? (asset.hipY - asset.bounds[1]) * fit : seatedHeight;
+        const size = asset ? asset.bounds[2] * fit : row.adultHeight * race.bulk;
+        return {seat, race, asset, fit, body, size};
+      });
+      // Reserve the character silhouettes before distributing spare
+      // space. This never shrinks artwork to fit a seat or changes with arrivals.
+      const reserved = measured.reduce((sum, item) => sum + item.size + 3, 0);
+      const unit = (end - start - reserved) / totalSpace;
+      let cursor = start;
+      return measured.map(({seat, race, asset, fit, body, size}) => {
+        const footprint = size + 3 + unit * race.space;
+        const x = Math.max(start + size / 2, Math.min(end - size / 2, cursor + footprint / 2));
+        cursor += footprint;
+        const headX = asset ? x + (asset.headX - asset.bounds[0] - asset.bounds[2] / 2) * fit : x;
+        return {...seat, x, headX, y: row.rail, head: row.rail - body, body, space: footprint, size, fit};
+      });
+    });
+  }));
+  const npcs = cast.map((person, i) => ({...person, id: `npc-${i}`, npc: true,
+    seat: seats.find(seat => seat.id === person.seatId)}));
+  // Keep spacing the main factor; a small score bonus lets unique armor appear
+  // sooner without filling all its seats first or changing occupied seats.
+  function orderGuestSeats(available, armorBonus = 1) {
+    const remaining = [...available];
+    const occupied = npcs.map(person => person.seat);
+    const ordered = [];
+    while (remaining.length) {
+      let best = 0, bestScore = -1;
+      remaining.forEach((seat, i) => {
+        const distance = Math.min(...occupied.map(other =>
+          ((seat.x - other.x) / width) ** 2 + ((seat.y - other.y) / 412) ** 2));
+        const featured = guestStyleOverrides[seat.id] || guestReplacements[seat.id];
+        const score = distance * (featured ? armorBonus : 1);
+        if (score > bestScore) { best = i; bestScore = score; }
+      });
+      const [seat] = remaining.splice(best, 1);
+      ordered.push(seat); occupied.push(seat);
+    }
+    return ordered;
+  }
+  // The original order defines stable appearance assignments and artwork. Keep it stable;
+  // choose the arrival order separately after those assignments are complete.
+  const guestSeats = orderGuestSeats(seats.filter(seat =>
+    !cast.some(person => person.seatId === seat.id)));
+  const guestArt = window.auctionSeatShapes || [];
+  const assignedArt = [];
+  // Choose once for the complete seat map, not for the currently visible count.
+  // Prefer underused appearances and avoid repeating immediate neighbours.
+  function guestAppearance(seat) {
+    // Foreground shoulders can overlap slightly, as a seated crowd would.
+    // Stage rows retain separate silhouettes and their protected sightlines.
+    const maxWidth = seat.space * (seat.row >= 4 ? 1.20 : 1) - 2;
+    const options = guestArt.filter(asset => asset.race === seat.race)
+      .map(asset => ({asset, fit: seat.body / (asset.hipY - asset.bounds[1])}))
+      .filter(({asset, fit}) => asset.bounds[2] * fit <= maxWidth);
+    const score = ({asset}) => assignedArt.reduce((sum, other) => {
+      if (other.asset.id !== asset.id) return sum;
+      return sum + 1 + (other.seat.side === seat.side && Math.abs(other.seat.row - seat.row) <= 1 && Math.abs(other.seat.x - seat.x) < 190 ? 5 : 0);
+    }, 0);
+    options.sort((a, b) => score(a) - score(b));
+    const choice = options[0];
+    if (choice) assignedArt.push({asset: choice.asset, seat});
+    return choice;
+  }
+  // Static illustrated light falloff: four lantern pools and two stage braziers.
+  // The PNGs already contain deep shadows. Preserve their painted highlights
+  // instead of multiplying the entire foreground down to near black.
+  function guestLighting(seat) {
+    const pools = [[200, 440, 210, 130, .22], [1460, 440, 210, 130, .22],
+      [480, 355, 160, 110, .14], [1190, 355, 160, 110, .14],
+      [650, 355, 160, 90, .15], [1030, 355, 160, 90, .15]];
+    const ambient = [1.12, 1.10, 1.06, 1.02, .98, .94, .90, .88][seat.row];
+    return Math.min(1.35, ambient + pools.reduce((sum, [x, y, rx, ry, strength]) =>
+      sum + strength * Math.exp(-(((seat.x - x) / rx) ** 2 + ((seat.y - y) / ry) ** 2)), 0));
+  }
+  const guests = guestSeats.map((seat, i) => {
+    const choice = guestAppearance(seat);
+    const mirror = seat.side === 'right';
+    let registered = seat;
+    if (choice) {
+      const {asset, fit} = choice;
+      const size = asset.bounds[2] * fit;
+      const [start, end] = rows[seat.row][seat.side];
+      // Keep wider outer silhouettes on their bench and out of the aisle.
+      const x = Math.max(start + size / 2, Math.min(end - size / 2, seat.x));
+      const headOffset = (asset.headX - asset.bounds[0] - asset.bounds[2] / 2) * fit;
+      registered = {...seat, x, size, fit,
+        headX: x + headOffset * (mirror ? -1 : 1)};
+    }
+    const replacement = guestReplacements[seat.id];
+    if (replacement) {
+      const body = rows[seat.row].adultHeight * races[replacement.race].height;
+      registered = {...registered, body, head: seat.y - body};
+    }
+    return {id: `guest-${i + 1}`, npc: false, seat: registered,
+      race: replacement?.race || seat.race, replacementArt: replacement?.art,
+      asset: choice?.asset, mirror, light: guestLighting(seat),
+      name: ''};
+  });
+  const guestsBySeat = new Map(guests.map(person => [person.seat.id, person]));
+  const arrivingGuests = orderGuestSeats(guestSeats, 1.4)
+    .map(seat => guestsBySeat.get(seat.id));
+  const audience = document.createElement('div');
+  audience.className = 'room-audience';
+  scene.append(audience);
+  const labels = document.createElement('div');
+  labels.className = 'audience-labels';
+  labels.setAttribute('aria-hidden', 'true');
+  room.append(labels);
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const activeBounces = new Map();
+  function stopBounces() {
+    for (const animations of activeBounces.values()) animations.forEach(animation => animation.cancel());
+    activeBounces.clear();
+  }
+  function syncBounceMotion() {
+    if (reducedMotion.matches) { stopBounces(); return; }
+    for (const animations of activeBounces.values()) {
+      animations.forEach(animation => document.hidden ? animation.pause() : animation.play());
+    }
+  }
+  document.addEventListener('visibilitychange', syncBounceMotion);
+  reducedMotion.addEventListener('change', syncBounceMotion);
+  function bounce(id) {
+    if (!attendees.some(person => person.id === id)) return;
+    selected = id;
+    layout(); // Ensure the selected name is visible before pairing its motion.
+    const person = attendees.find(person => person.id === selected);
+    const figure = audience.querySelector(`[data-person="${selected}"]`);
+    const label = labels.querySelector(`[data-person="${selected}"]`);
+    if (!person || !figure) return;
+    window.auctionGruk?.play('bid', person.seat.side);
+    if (reducedMotion.matches) return;
+    const art = figure.querySelector('.audience-character-art') || figure;
+    const scale = scene.getBoundingClientRect().width / width;
+    const rise = Math.max(2, Math.min(6, person.seat.body * .035)) * scale;
+    const frames = [
+      {translate: '0 0', offset: 0}, {translate: `0 ${-rise}px`, offset: .3},
+      {translate: `0 ${-rise / 6}px`, offset: .6},
+      {translate: `0 ${-rise / 2}px`, offset: .78}, {translate: '0 0', offset: 1},
+    ];
+    // Identical pixel displacement and timeline: a name must never bob by a
+    // percentage of its own (much smaller) height or drift from its character.
+    const start = document.timeline.currentTime;
+    const animations = [art, label].filter(Boolean).map(element => {
+      const animation = element.animate(frames, {duration: 650, easing: 'ease-in-out'});
+      animation.startTime = start;
+      return animation;
+    });
+    activeBounces.set(selected, animations);
+    Promise.allSettled(animations.map(animation => animation.finished)).then(() => {
+      if (activeBounces.get(id) === animations) activeBounces.delete(id);
+    });
+    syncBounceMotion();
+  }
+  let attendees = [], selected = '', layoutFrame = null;
+
+  function render() {
+    stopBounces();
+    // Until the shared participant registry exists, only this browser's accepted
+    // visitor occupies a guest seat. No invented classmates or client-side funds.
+    const visitor = {...arrivingGuests[0], id: room.dataset.guestId,
+      name: room.dataset.guestName};
+    attendees = [...npcs, visitor].map(person => {
+      const key = person.npc ? person.name.toLowerCase()
+        : person.replacementArt || guestStyleOverrides[person.seat.id] || person.asset?.id;
+      const asset = characterArt[key];
+      if (!asset) return person;
+      const seat = person.seat;
+      const fit = seat.body / (asset.hipY - asset.bounds[1]);
+      const size = asset.bounds[2] * fit;
+      const [start, end] = rows[seat.row][seat.side];
+      const x = Math.max(start + size / 2, Math.min(end - size / 2, seat.x));
+      const headOffset = (asset.headX - asset.bounds[0] - asset.bounds[2] / 2) * fit;
+      return {...person, characterAsset: asset, seat: {...seat, fit, size, x,
+        headX: x + headOffset * (person.mirror ? -1 : 1)}};
+    });
+    if (!attendees.some(person => person.id === selected)) selected = '';
+    audience.replaceChildren();
+    const rowHeights = rows.map((_, r) => 8 + Math.max(...seats.filter(seat => seat.row === r).map(seat => seat.body)));
+    const rowElements = rows.map((row, r) => {
+      const element = document.createElement('div');
+      element.className = 'audience-row';
+      element.style.cssText = `top:${(row.rail - rowHeights[r]) / height * 100}%;height:${rowHeights[r] / height * 100}%`;
+      audience.append(element);
+      return element;
+    });
+    attendees.forEach(person => {
+      const element = document.createElement('div');
+      element.className = `audience-person audience-person--${person.race}`;
+      element.dataset.person = person.id;
+      element.dataset.seat = person.seat.id;
+      element.dataset.race = person.race;
+      element.dataset.npc = person.npc;
+      element.style.cssText = `left:${person.seat.x / width * 100}%;width:${person.seat.size / width * 100}%;height:${person.seat.body / rowHeights[person.seat.row] * 100}%;--race-color:${races[person.race].color}`;
+      const trait = document.createElement('i');
+      trait.className = 'audience-trait';
+      element.append(trait);
+      const asset = person.characterAsset;
+      if (asset) {
+        const art = document.createElement('img');
+        art.className = 'audience-character-art';
+        art.alt = '';
+        art.draggable = false;
+        art.width = asset.width; art.height = asset.height;
+        const [x, y] = asset.bounds;
+        const fit = person.seat.fit;
+        art.style.width = `${asset.width * fit / person.seat.size * 100}%`;
+        art.style.left = `${-x * fit / person.seat.size * 100}%`;
+        art.style.top = `${-y * fit / person.seat.body * 100}%`;
+        // Painted highlights plus a static seat exposure; no per-frame lighting.
+        const exposure = person.npc ? asset.exposure : person.light * .75;
+        const saturation = person.race === 'elf' ? .96 : 1.05;
+        art.style.filter = `brightness(${exposure.toFixed(3)}) saturate(${saturation}) contrast(1.08)`;
+        if (!person.npc) {
+          element.dataset.art = asset.id;
+          // Mirror around the opaque silhouette, not the padded PNG canvas.
+          art.style.transformOrigin = `${(x + asset.bounds[2] / 2) / asset.width * 100}% 50%`;
+          art.style.scale = person.mirror ? '-1 1' : '1 1';
+        }
+        art.addEventListener('load', () => {
+          element.classList.add('has-character-art');
+        }, {once: true});
+        // Keep the seated placeholder if the optional artwork fails to load.
+        art.addEventListener('error', () => art.remove(), {once: true});
+        art.src = `/static/images/auction/characters/${asset.file}`;
+        element.append(art);
+      }
+      rowElements[person.seat.row].append(element);
+    });
+    scheduleLayout();
+  }
+
+  const intersects = (a, b) => a.left < b.right + 3 && a.right > b.left - 3 && a.top < b.bottom + 3 && a.bottom > b.top - 3;
+  function layout() {
+    if (layoutFrame !== null) cancelAnimationFrame(layoutFrame);
+    layoutFrame = null;
+    stopBounces(); // Rebuilt/resized labels must not leave an unpaired animation.
+    const bounds = room.getBoundingClientRect(), image = scene.getBoundingClientRect();
+    const scale = image.width / width;
+    const offsetX = image.left - bounds.left, offsetY = image.top - bounds.top;
+    const occupied = [];
+    const visible = [];
+    for (const person of attendees) {
+      const x = offsetX + person.seat.headX * scale;
+      const top = offsetY + person.seat.head * scale;
+      const bottom = offsetY + person.seat.y * scale;
+      if (top < bounds.height && bottom > 0 && x >= 0 && x <= bounds.width) visible.push({person, x, top});
+    }
+    labels.replaceChildren();
+    // Reserve the selected name first, then NPCs; hide colliding idle labels.
+    // The current visitor and NPC names are also listed for assistive technology.
+    visible.sort((a, b) => Number(b.person.id === selected) - Number(a.person.id === selected) || Number(b.person.npc) - Number(a.person.npc));
+    for (const {person, x, top} of visible) {
+      const label = document.createElement('span');
+      label.className = `audience-name${person.npc ? ' audience-name--npc' : ''}${person.id === selected ? ' is-selected' : ''}`;
+      label.textContent = person.name;
+      label.style.setProperty('--race-color', races[person.race].color);
+      label.dataset.race = person.race;
+      label.dataset.seat = person.seat.id;
+      label.dataset.person = person.id;
+      labels.append(label);
+      const w = label.offsetWidth, h = label.offsetHeight;
+      const left = Math.max(4, Math.min(bounds.width - w - 4, x - w / 2));
+      let placed = false;
+      // Every name, including goblins near the stage, stays above its head.
+      for (const y of [top - h - 4, top - h - 14]) {
+        const candidate = {left, top: y, right: left + w, bottom: y + h};
+        if (y < 0 || candidate.bottom > bounds.height || occupied.some(other => intersects(candidate, other))) continue;
+        label.style.left = `${left}px`; label.style.top = `${y}px`;
+        occupied.push(person.id === selected ? {...candidate, top: candidate.top - 8 * scale} : candidate);
+        placed = true; break;
+      }
+      if (!placed) label.remove();
+    }
+    audience.querySelectorAll('.audience-person').forEach(el => el.classList.toggle('is-selected', el.dataset.person === selected));
+  }
+  function scheduleLayout() {
+    if (layoutFrame === null) layoutFrame = requestAnimationFrame(layout);
+  }
+  // Presentation hooks for future accepted server events; no bidding logic here.
+  window.auctionAudience = {
+    bounce,
+    members: () => attendees.map(({id, name, race, seat}) => ({id, name, race, seat: seat.id})),
+  };
+  new ResizeObserver(scheduleLayout).observe(room);
+  render();
+  const roster = document.createElement('p');
+  roster.className = 'sr-only';
+  roster.textContent = 'In the room: ' + attendees.map(person =>
+    `${person.name} (${races[person.race].name})`).join(', ') + '.';
+  room.append(roster);
+})();

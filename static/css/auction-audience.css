@@ -1,0 +1,34 @@
+/* Shared room coordinates; lower bodies stay behind fixed bench rails. */
+.room-audience, .audience-labels { position: absolute; inset: 0; pointer-events: none; }
+.is-loading .audience-labels { opacity: 0; }
+.is-ready .audience-labels { animation: room-reveal 2200ms ease-in-out both; }
+@media (prefers-reduced-motion: reduce) { .is-ready .audience-labels { animation: none; } }
+.audience-row { position: absolute; left: 0; width: 100%; overflow: hidden; }
+.audience-person { position: absolute; bottom: 0; transform: translateX(-50%); }
+.audience-person::before { content: ''; position: absolute; top: 0; left: 25%; width: 50%; height: 50%; border-radius: 48% 48% 36% 36%; background: linear-gradient(110deg, #554233, #201b19 45%, #100f10); box-shadow: inset 1px 1px 1px #98704c77; }
+.audience-person::after { content: ''; position: absolute; top: 32%; left: 0; width: 100%; height: 90%; border-radius: 45% 45% 0 0; background: linear-gradient(110deg, #41332b, #191617 60%, #100e10); box-shadow: inset 1px 1px 1px #76533988; }
+.audience-person--ogre::before { left: 29%; width: 42%; border-radius: 40% 40% 30% 30%; background: linear-gradient(110deg, #625344, #302923 65%); }
+.audience-person--ogre::after { border-radius: 28% 28% 0 0; background: linear-gradient(110deg, #4f4035, #231d1b 70%); }
+.audience-person--troll::before { left: 29%; width: 42%; height: 55%; border-radius: 44% 40% 26% 26%; background: linear-gradient(110deg, #40504a, #202826 65%); }
+.audience-person--troll::after { top: 40%; border-radius: 36% 36% 0 0; }
+.audience-person--orc::before { background: linear-gradient(110deg, #4d5136, #24271c 65%); }
+.audience-person--goblin::before { left: 24%; width: 52%; height: 51%; background: linear-gradient(110deg, #526443, #273122 65%); }
+.audience-person--goblin .audience-trait { top: 19%; left: 2%; width: 96%; height: 24%; background: #526443; clip-path: polygon(0 0, 32% 25%, 28% 100%, 10% 58%, 0 0, 100% 0, 90% 58%, 72% 100%, 68% 25%, 100% 0); }
+.audience-person--tiefling::before { top: 11%; height: 42%; background: linear-gradient(110deg, #503536, #261a20 65%); }
+.audience-person--dragonborn::before { top: 7%; left: 27%; width: 52%; height: 44%; border-radius: 30% 30% 12% 30%; background: linear-gradient(110deg, #644632, #2b211b 65%); }
+.audience-person--elf::before { border-radius: 65% 65% 30% 30%; }
+.audience-trait { position: absolute; z-index: 1; display: block; }
+/* Simple silhouettes remain visible if an image fails to load. */
+.audience-person--tiefling .audience-trait { top: 0; left: 19%; width: 62%; height: 30%; background: #765c4d; clip-path: polygon(0 0, 18% 8%, 25% 46%, 40% 90%, 24% 82%, 9% 45%, 0 0, 100% 0, 91% 45%, 76% 82%, 60% 90%, 75% 46%, 82% 8%, 100% 0); }
+.audience-person--dragonborn .audience-trait { top: 7%; left: 29%; width: 65%; height: 42%; background: #674b37; clip-path: polygon(0 0, 22% 10%, 35% 0, 44% 20%, 56% 5%, 63% 36%, 100% 55%, 95% 78%, 62% 85%, 40% 65%); }
+.audience-person--elf .audience-trait { top: 25%; left: 66%; width: 18%; height: 21%; background: #76556f; clip-path: polygon(0 30%, 100% 0, 27% 100%); }
+.audience-person--orc .audience-trait { top: 26%; left: 13%; width: 75%; height: 20%; background: #52533a; clip-path: polygon(0 0, 29% 30%, 26% 100%, 14% 64%, 0 0, 100% 0, 86% 64%, 74% 100%, 71% 30%, 100% 0); }
+.audience-person.is-selected { filter: drop-shadow(0 0 3px var(--race-color)); }
+/* Every sprite uses the same anatomical registration; JS supplies its uniform
+   scale and padding offsets, with lower fabric behind the stationary bench. */
+.audience-character-art { position: absolute; height: auto; max-width: none; visibility: hidden; }
+.has-character-art::before, .has-character-art::after, .has-character-art .audience-trait { display: none; }
+.has-character-art .audience-character-art { visibility: visible; }
+.audience-name { position: absolute; display: block; max-width: 132px; padding: 2px 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 3px; color: var(--race-color); background: #110e0bd9; font: 12px/1.2 Georgia, serif; text-shadow: 0 1px #000; }
+.audience-name.is-selected { z-index: 2; max-width: 220px; background: #241b16f5; outline: 1px solid var(--race-color); }
+.audience-name[data-race="goblin"] { font-size: 11px; }

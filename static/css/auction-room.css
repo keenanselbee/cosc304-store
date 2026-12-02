@@ -5,7 +5,9 @@
 .auction-panel::before, .auction-panel::after { content: ''; position: absolute; top: 0; bottom: 0; width: 32px; pointer-events: none; background: url('/static/images/timber-post.png') center/184% 100% no-repeat; }
 .auction-panel::before { left: 0; }
 .auction-panel::after { right: 0; }
-.auction-room { position: relative; flex: 1; min-height: 0; width: 100%; container-type: size; display: grid; place-items: start center; overflow: hidden; }
+.auction-room { position: relative; flex: 1; min-height: 0; width: 100%; container-type: size; display: grid; grid-template-columns: minmax(0, 1fr); place-items: start center; overflow: hidden; }
+/* Constrain the grid track to the window so an oversized scene stays centred,
+   cropping both sides equally rather than expanding the track to its width. */
 /* Fill the frame proportionally. Keep the stage at the top and crop excess
    foreground; the background and every overlay share this coordinate system. */
 .room-scene { position: relative; width: max(100cqw, calc(100cqh * 1672 / 941)); aspect-ratio: 1672 / 941; overflow: hidden; isolation: isolate; }
@@ -65,7 +67,7 @@
 .hud-action-group { display: grid; grid-template-columns: 1fr 1.8fr 1fr; align-items: center; gap: 16px; text-align: center; }
 .hud-timer strong { font-variant-numeric: tabular-nums; color: #f0c968; }
 .auction-hud .hud-amount { display: flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; }
-.hud-amount img { width: 21px; height: 30px; object-fit: contain; }
+.hud-amount img { width: 34px; height: 44px; object-fit: contain; flex-shrink: 0; }
 .auction-hud button { color: #f6dfae; background: #29180de6; border: 1px solid #98713e; border-radius: 4px; padding: 9px 12px; font: bold 16px/1.2 Georgia, serif; white-space: nowrap; box-shadow: inset 0 1px #e3bc6b33, 0 2px 3px #0005; }
 .auction-hud .hud-bid { width: 100%; min-height: 58px; padding: 10px 24px; background: linear-gradient(#62751d, #394c09); border: 2px solid #c3a454; color: #fff2cd; font-size: 26px; box-shadow: inset 0 1px #e1d27e99, 0 3px 5px #0006; }
 .auction-hud button:disabled { cursor: default; opacity: .65; }
