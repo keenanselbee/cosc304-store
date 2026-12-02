@@ -86,7 +86,16 @@
     motion.style.transform = '';
     motion.getAnimations().forEach(animation => animation.cancel());
     show(variant('waiting'));
-    if (!reduced.matches && !document.hidden) motion.classList.add('is-idle');
+    if (!reduced.matches && !document.hidden) {
+      motion.classList.add('is-idle');
+      if (images.has('waiting-a') && images.has('waiting-b')) later(5000, nextIdlePose);
+    }
+  }
+  function nextIdlePose() {
+    if (reduced.matches || document.hidden) return;
+    show(variant('waiting'));
+    // Use the same cancellable timers as reactions so idle never interrupts one.
+    later(5000, nextIdlePose);
   }
   function later(delay, fn) {
     const token = run;

@@ -79,7 +79,9 @@
   .auction-hud .hud-bid { min-height: 48px; }
 }
 .is-paused .room-lantern, .is-paused .flame { animation-play-state: paused; }
-/* Without JS the room keeps its original proportions; CSS animation still works. */
+/* Initial HTML hides the scene before scripts or character images arrive.
+   The page's noscript override keeps the background visible without JS. */
+.auction-room { background: #000; }
 .is-loading .room-scene { opacity: 0; }
 .is-ready .room-scene { animation: room-reveal 2200ms ease-in-out both; }
 @keyframes room-reveal { from { opacity: 0; } to { opacity: 1; } }

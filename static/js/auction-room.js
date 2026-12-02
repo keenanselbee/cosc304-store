@@ -11,7 +11,7 @@
   reducedMotion.addEventListener('change', updateMotion);
   updateMotion();
 
-  room.classList.add('is-loading');
+  // The server renders is-loading so the scene is hidden before any scripts run.
   const images = Array.from(room.querySelectorAll('img'));
   let ready = false;
   function reveal() {

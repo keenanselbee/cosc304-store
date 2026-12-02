@@ -126,6 +126,10 @@ Shutter closure uses Keenan's combined Pixabay sound effect, credited separately
 The ordinary auction room shows seven NPCs and the accepted visitor, without a
 preview panel or fabricated classmates. This is presentation only: other browsers
 are not yet visible, and no automatic bids or participant database writes occur.
+The visitor's random visit ID selects from the distinct guest designs, with a
+modest 1.4 weight for unique armor. Each design uses its best-spaced reserved seat.
+Reloads and window resizing preserve that visit's character and seat; a new visit
+can receive a different design. The seven NPCs remain fixed.
 
 - Eight measured rows reserve 118 places across both banks, enough for 100 guests
   and the seven NPCs. Seats retain their race footprint when empty. Arrivals favour
@@ -181,7 +185,10 @@ lighting without filters. The other poses retain small fixed brightness/contrast
 corrections. Arm extension does not determine body size; each pose has its own
 torso/hand anchors and uniform scale.
 
-The ordinary room uses subtle idle breathing. `window.auctionGruk.play(action, side)`
+The ordinary room uses subtle idle breathing and alternates waiting A/B every five
+seconds. Reactions cancel the idle timer; returning to waiting starts a fresh interval.
+Hidden tabs and reduced motion stop automatic pose changes.
+`window.auctionGruk.play(action, side)`
 retains waiting, presenting, final-call, bid and sold reactions for future accepted
 auction events. Paired variants alternate after a random initial choice.
 Sold sequences run through fist, desk thump, duck, peek and return in about three
@@ -286,7 +293,8 @@ It retains the existing signed-session entry guard,
 requires no new database writes and exposes no bidding API. Shared navigation
 provides the return to Shop. There is no manual motion control; reduced motion
 disables animation/fading, and the visibility handler pauses hidden-tab effects.
-Assets decode before the gradual 2.2-second reveal from black, with a three-second loading fallback; missing optional
+The initial HTML hides the room against black before scripts or characters load.
+Assets decode before the gradual 2.2-second reveal, with a three-second loading fallback; missing optional
 overlays are hidden and a failed background offers a recovery message. The scene
 also remains visible without JavaScript.
 

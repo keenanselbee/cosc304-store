@@ -196,6 +196,31 @@
   const guestsBySeat = new Map(guests.map(person => [person.seat.id, person]));
   const arrivingGuests = orderGuestSeats(guestSeats, 1.4)
     .map(seat => guestsBySeat.get(seat.id));
+  function appearanceKey(person) {
+    return person.replacementArt || guestStyleOverrides[person.seat.id] || person.asset?.id;
+  }
+  // Each design gets one chance, rather than common designs winning simply
+  // because they occupy more seats. Keep its best-spaced seat and a small armor bias.
+  const visitorChoices = new Map();
+  for (const person of arrivingGuests) {
+    const key = appearanceKey(person);
+    if (characterArt[key] && !visitorChoices.has(key)) {
+      visitorChoices.set(key, {person, weight: guestStyleOverrides[person.seat.id] || person.replacementArt ? 1.4 : 1});
+    }
+  }
+  function chooseVisitor() {
+    // The server already assigns a random visit UUID. Hash it for a stable draw:
+    // refresh and resize keep the same character without storing another identity.
+    let hash = 2166136261;
+    for (const letter of room.dataset.guestId) hash = Math.imul(hash ^ letter.charCodeAt(0), 16777619);
+    const choices = [...visitorChoices.values()];
+    let draw = (hash >>> 0) / 4294967296 * choices.reduce((sum, choice) => sum + choice.weight, 0);
+    for (const choice of choices) {
+      draw -= choice.weight;
+      if (draw < 0) return choice.person;
+    }
+    return arrivingGuests[0]; // Retain a seated silhouette if the art catalog fails.
+  }
   const audience = document.createElement('div');
   audience.className = 'room-audience';
   scene.append(audience);
@@ -255,11 +280,11 @@
     stopBounces();
     // Until the shared participant registry exists, only this browser's accepted
     // visitor occupies a guest seat. No invented classmates or client-side funds.
-    const visitor = {...arrivingGuests[0], id: room.dataset.guestId,
+    const visitor = {...chooseVisitor(), id: room.dataset.guestId,
       name: room.dataset.guestName};
     attendees = [...npcs, visitor].map(person => {
       const key = person.npc ? person.name.toLowerCase()
-        : person.replacementArt || guestStyleOverrides[person.seat.id] || person.asset?.id;
+        : appearanceKey(person);
       const asset = characterArt[key];
       if (!asset) return person;
       const seat = person.seat;
