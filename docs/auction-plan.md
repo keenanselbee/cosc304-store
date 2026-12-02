@@ -138,9 +138,15 @@ assisted rather than a self-service feature. These are class-demo limitations.
 
 ## Audience presentation
 
-The ordinary auction room shows seven NPCs and the accepted visitor, without a
+The ordinary auction room shows seven NPCs and the accepted customer, without a
 preview panel or fabricated classmates. This is presentation only: other browsers
 are not yet visible, and no automatic bids or participant database writes occur.
+The administrator appears as Gruk at the podium with a **Gruk** name label and
+does not occupy an audience seat. SQL account role selects this presentation;
+participation, unlock state and balance remain unchanged. Gruk's administrator
+welcome is **Gruk knows Gruk. No questions. Come around back.** on acceptance and
+return visits through the dialogue. Customers retain the personal welcome.
+
 The visitor's random visit ID selects from the distinct guest designs, with a
 modest 1.4 weight for unique armor. Each design uses its best-spaced reserved seat.
 Reloads and window resizing preserve that visit's character and seat; a new visit

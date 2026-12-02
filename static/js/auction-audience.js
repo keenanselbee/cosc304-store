@@ -283,10 +283,11 @@
   function render() {
     stopBounces();
     // Until the shared participant registry exists, only this browser's accepted
-    // visitor occupies a guest seat. No invented classmates or client-side funds.
-    const visitor = {...chooseVisitor(), id: room.dataset.guestId,
-      name: room.dataset.guestName};
-    attendees = [...npcs, visitor].map(person => {
+    // customer occupies a guest seat. The administrator is Gruk at the podium.
+    // This affects presentation only; SQL identity and funds remain unchanged.
+    const visitors = room.dataset.auctionHost === 'true' ? [] : [
+      {...chooseVisitor(), id: room.dataset.guestId, name: room.dataset.guestName}];
+    attendees = [...npcs, ...visitors].map(person => {
       const key = person.npc ? person.name.toLowerCase()
         : appearanceKey(person);
       const asset = characterArt[key];
@@ -418,7 +419,8 @@
   render();
   const roster = document.createElement('p');
   roster.className = 'sr-only';
-  roster.textContent = 'In the room: ' + attendees.map(person =>
+  roster.textContent = (room.dataset.auctionHost === 'true'
+    ? 'You are hosting as Gruk at the podium. In the audience: ' : 'In the room: ') + attendees.map(person =>
     `${person.name} (${races[person.race].name})`).join(', ') + '.';
   room.append(roster);
 })();

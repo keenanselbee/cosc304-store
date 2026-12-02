@@ -1,8 +1,11 @@
-  <section class="auction-room is-loading" id="auction-room" data-guest-id="{{ auction_guest.id }}" data-guest-name="{{ auction_guest.name }}" aria-labelledby="room-title">
+  <section class="auction-room is-loading" id="auction-room" data-guest-id="{{ auction_guest.id }}" data-guest-name="{{ auction_guest.name }}" data-auction-host="{{ 'true' if auction_host else 'false' }}" aria-labelledby="room-title">
     <h1 class="sr-only" id="room-title">Gruk’s Auction House</h1>
     <p class="sr-only">Your auction name: {{ auction_guest.name }}. The room is open to explore. Live bidding is not available yet.</p>
     <div class="room-scene" aria-hidden="true">
       <img class="room-background" src="{{ url_for('static', filename='images/auction/backgrounds/auction-room.png') }}" width="1672" height="941" alt="" fetchpriority="high">
+      {% if auction_host %}
+      <span class="audience-name auction-host-name">Gruk</span>
+      {% endif %}
       {% for depth in ['near', 'far'] %}
       <div class="lantern-layer lantern-layer--{{ depth }}">
         {% for side in ['left', 'right'] %}

@@ -88,6 +88,38 @@ class AccountsAndLootTests(DatabaseTest):
         self.assertEqual(result.json['stage'],'accepted')
         self.assertEqual(result.json['name'],name)
 
+    def test_admin_hosts_as_gruk_without_changing_participation(self):
+        self.login_client()
+        welcome = 'Gruk knows Gruk. No questions. Come around back.'
+        self.assertEqual(self.entrance().json['speech'], welcome)
+        before = read_rows('SELECT * FROM auction_participant WHERE customerId=?', [self.customer_id])
+        page = self.client.get('/auction').text
+        self.assertIn('data-auction-host="true"', page)
+        self.assertIn('class="audience-name auction-host-name">Gruk</span>', page)
+        self.assertEqual(self.choose('start').json['speech'], welcome)
+        # A changed SQL role applies immediately, even to the same signed session.
+        connection = get_connection()
+        try:
+            connection.execute('UPDATE customer SET isAdmin=0 WHERE customerId=?', self.customer_id)
+            connection.commit()
+        finally:
+            connection.close()
+        page = self.client.get('/auction').text
+        self.assertIn('data-auction-host="false"', page)
+        self.assertNotIn('auction-host-name', page)
+        self.assertEqual(self.choose('start').json['speech'], 'Gruk remembers you. Come around back.')
+        self.assertEqual(read_rows('SELECT * FROM auction_participant WHERE customerId=?', [self.customer_id]), before)
+
+    def test_customer_keeps_personal_welcome_and_audience_identity(self):
+        customer = self.create_customer()
+        name, _ = self.login_client(customer)
+        reply = self.entrance().json
+        self.assertEqual(reply['speech'], f'Hmm. {name}. You look a trustable sort. Come around back.')
+        page = self.client.get('/auction').text
+        self.assertIn('data-auction-host="false"', page)
+        self.assertIn(f'data-guest-name="{name}"', page)
+        self.assertNotIn('auction-host-name', page)
+
     def test_allowance_is_once_per_event_even_with_concurrent_entry(self):
         user = {'id':self.customer_id,'username':'Concurrent','is_admin':False}
         def enter(_):

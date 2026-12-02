@@ -234,3 +234,14 @@ a unique filtered order index. Existing orders retain their values and have no
 request key. Tests cover concurrent submissions, replayed cookies, new purchases,
 older carts and the non-destructive schema migration. This does not implement
 future auction bidding or settlement.
+
+## Administrator as auction host
+
+On 2026-12-02, [OpenAI Codex](https://openai.com/codex/) implemented Keenan's
+administrator presentation: the current SQL role selects a Gruk podium label
+instead of an audience avatar, with a separate administrator welcome. Existing
+participation and balances are preserved. Sixteen account/ownership tests and ten
+request-limit tests passed in disposable databases, including both 35-browser
+shared-IP scenarios. Browser checks covered the podium label at 1536px and 800px,
+seven NPCs without a duplicate admin seat, and normal customer seating after
+logout and registration. No live bidding or deployment was tested.

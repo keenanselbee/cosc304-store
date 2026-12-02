@@ -20,6 +20,9 @@ _COUNT_OPTIONS = {
     "lost-count": ("Gruk impressed! What's your name?", 400, 1000),
 }
 
+_HOST_WELCOME = "Gruk knows Gruk. No questions. Come around back."
+
+
 def prepare_shop_visit():
     """A new shop document permits another attempt; accepted identity survives reload."""
     session["auction_stage"] = "accepted" if participant() else "idle"
@@ -31,7 +34,9 @@ def prepare_shop_visit():
 @bp.app_context_processor
 def auction_context():
     guest = participant()
+    user = current_user()
     return {"auction_unlocked": bool(guest), "auction_guest": guest,
+            "auction_host": bool(user and user['is_admin']),
             "auction_csrf": session.get("auction_csrf", "")}
 
 
@@ -45,7 +50,9 @@ def state_reply(stage, speech, **extra):
 def accept_entry(count):
     guest = join_event(count)
     session.pop('auction_count', None)
-    return state_reply('accepted', f"Hmm. {guest['name']}. You look a trustable sort. Come around back.",
+    speech = (_HOST_WELCOME if current_user()['is_admin'] else
+              f"Hmm. {guest['name']}. You look a trustable sort. Come around back.")
+    return state_reply('accepted', speech,
                        name=guest['name'], starting_ears=guest['starting_ears'],
                        csrf=session.get('auction_csrf'), enter=True)
 
@@ -80,7 +87,8 @@ def entry():
     if action == "start":
         guest = participant()
         if guest:
-            return state_reply("accepted", "Gruk remembers you. Come around back.",
+            speech = _HOST_WELCOME if current_user()['is_admin'] else "Gruk remembers you. Come around back."
+            return state_reply("accepted", speech,
                                name=guest["name"], starting_ears=guest.get("starting_ears"))
         session.pop("auction_count", None)
         return state_reply("elf", "You not an elf, are you?")

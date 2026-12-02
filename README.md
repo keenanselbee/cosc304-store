@@ -48,7 +48,8 @@ reports and use shipping tools.
 4. **Enter the auction:** click the speech bubble beside search, then choose
    **Show me the good stuff. → No → Dozens, Hundreds or Lost count**. Register or sign in
    in the popup; signed-in visitors skip it. Descend into the cellar with Gruk,
-   seven NPCs and your seated character. Returning participants enter directly.
+   seven NPCs and your seated character. The administrator appears as Gruk at the
+   podium instead of taking an audience seat. Returning participants enter directly.
    SQL preserves access and starting funds across logins. Live bidding and winnings
    are not available yet; Loot shows an empty auction-winnings section.
 

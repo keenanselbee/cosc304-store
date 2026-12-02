@@ -3,6 +3,8 @@
 .gruk-layer { clip-path: inset(0 0 calc(100% - var(--gruk-desk-y))); }
 .gruk-pose { position: absolute; max-width: none; height: auto; }
 .gruk-pose[hidden] { display: none; }
+/* Source-room anchor just above Gruk's head; no duplicate audience avatar. */
+.auction-host-name { left: 46.83%; top: 22.3%; transform: translate(-50%, -100%); --race-color: #efd27c; pointer-events: none; }
 .gruk-motion { transform-origin: var(--gruk-desk-x) var(--gruk-desk-y); }
 .gruk-motion.is-idle { animation: gruk-breathe 4.5s ease-in-out infinite alternate; }
 /* Trace both raised pages (source x=767..838, y=286..302) so the entire
