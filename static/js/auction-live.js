@@ -723,6 +723,12 @@
     message('#auction-result-next', $('#auction-result').lootAward
       ? ''
       : seconds === null ? 'Waiting for the host' : `Next item in ${seconds}s`);
+    const resultPopup = $('#auction-result');
+    if (resultPopup.open && !resultPopup.lootAward && state.phase === 'results' &&
+        state.deadline && now() >= state.deadline) {
+      resultPopup.preserveNoticeOnClose = true;
+      resultPopup.close();
+    }
     if (state.phase === 'bidding' && now() >= state.round?.bid_deadline) stopItemSpeech();
     if (failures || Date.now() - lastReceived > 4000) { stopItemSpeech(); window.auctionAudio?.pause(); }
     planItemSpeech();
@@ -922,6 +928,8 @@
   }
   function showResult(result) {
     if (window.auctionPatron?.replacesResult(state, now())) return;
+    const ownAward = result.winner_id === state.me.id && result.outcome === 'sold';
+    if (!ownAward && state.deadline && now() >= state.deadline) return;
     const key = `${state.generation}:${result.round_id}`;
     if (resultShown === key) return;
     if ([...document.querySelectorAll('dialog[open]')].length) return;
@@ -929,7 +937,17 @@
     const own = result.winner_id === state.me.id;
     const item = result.item || state.round.item;
     message('#auction-result-title', result.outcome === 'unsold' ? 'No bids - item unsold' : result.outcome === 'vanished' ? 'It got away.' : own ? `You won ${item.name}!` : `${result.winner_name} won ${item.name}`);
-    message('#auction-result-copy', result.outcome === 'vanished' ? 'Unobtainium vanished before delivery. No ears were spent.' : result.outcome === 'sold' ? `${own ? 'You paid' : 'Final price:'} ${result.charge} ears.` : 'No charge or collectible.');
+    const copy = $('#auction-result-copy');
+    copy.replaceChildren();
+    if (result.outcome === 'sold') {
+      const amount = document.createElement('span'); amount.className = 'auction-result-amount';
+      amount.textContent = String(result.charge);
+      const ear = document.createElement('img'); ear.className = 'ear-icon';
+      ear.src = '/static/images/elf-ear-bloody.png'; ear.alt = 'elf ears';
+      amount.append(' ', ear);
+      copy.append(own ? 'You paid ' : 'Final price: ', amount);
+    } else copy.textContent = result.outcome === 'vanished'
+      ? 'Unobtainium vanished before delivery. No ears were spent.' : 'No charge or collectible.';
     const art = $('#auction-result-art'); art.hidden = !item.image || own && result.outcome === 'sold';
     if (item.image) art.src = `/static/${item.image}`;
     art.onerror = () => { art.hidden = true; };
@@ -939,7 +957,9 @@
       winnings($('#auction-winnings-list'));
     }
     $('#auction-result').lootAward = own && result.outcome === 'sold' ? result : null;
+    $('#auction-result-return').hidden = !ownAward;
     $('#auction-result').showModal();
+    $('#auction-result-title').focus({preventScroll: true});
     if (own && result.outcome === 'sold') emitCue(`${key}:received`, 'item_received', {popup: '#auction-result'});
     else if (result.outcome === 'sold') emitCue(`${key}:other-winner`, 'item_other_winner', {popup: '#auction-result'});
     else if (['unsold', 'vanished'].includes(result.outcome)) emitCue(`${key}:unsold`, 'item_unsold', {popup: '#auction-result'});

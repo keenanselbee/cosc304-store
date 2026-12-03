@@ -410,7 +410,15 @@ the lightweight WebP deed preview and **Download PNG deed** in the shared betwee
 after Gruk's sale animation and item effects finish. The winner's popup stays open
 until they close it, while the shared auction continues. Keep the saved deed and
 download intact across rounds, without a background-continuation message.
-Other viewers' result popups still close with the intermission.
+Other viewers' result popups still close with the intermission. Unsold, vanished
+and another bidder's win have no return button; Escape remains available for
+keyboard dismissal. Result and host-gift popups initially focus their heading
+without a selection outline; Tab still highlights actionable controls. Timed results
+close at the known deadline even if polling stalls, and a scheduled stranger still
+replaces them at the midpoint without cutting off the result sound. Owned deed popups
+retain their return button and remain open until dismissed.
+Popup prices pair the numeric amount with the existing elf-ear icon and its
+accessible unit label, matching the balance display.
 The winning browser starts loading its small WebP one second before the results
 deadline and reuses the decoded image at opening. Popup timing is unchanged;
 late/failed images retain the normal loading message and deed links.

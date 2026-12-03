@@ -12,19 +12,19 @@
 </dialog>
 <dialog id="auction-result" aria-labelledby="auction-result-title">
   <p>Development rehearsal - simulated bids and balances</p>
-  <h2 id="auction-result-title">Round result</h2>
+  <h2 id="auction-result-title" class="auction-popup-title" tabindex="-1" autofocus>Round result</h2>
   <img id="auction-result-art" alt="" hidden>
   <p id="auction-result-copy"></p>
   <div id="auction-result-download"></div>
   <p id="auction-result-next"></p>
-  <form method="dialog"><button>Return to auction</button></form>
+  <form id="auction-result-return" method="dialog" hidden><button>Return to auction</button></form>
 </dialog>
 {% if auction_admin %}
 <dialog id="auction-grant-result" aria-labelledby="auction-grant-title">
-  <h2 id="auction-grant-title">Your rehearsal gift</h2>
+  <h2 id="auction-grant-title" class="auction-popup-title" tabindex="-1" autofocus>Your rehearsal gift</h2>
   <p>Host gift - no ears charged. The live auction continues.</p>
   <div id="auction-grant-download"></div>
-  <form method="dialog"><button autofocus>Return to auction</button></form>
+  <form method="dialog"><button>Return to auction</button></form>
 </dialog>
 <details class="auction-live-admin" id="auction-controls">
   <summary>Auction controls</summary>
