@@ -1,0 +1,435 @@
+"""Single-process simulated auction. No auction SQL reads/writes or durability claim.
+
+The lock makes two rehearsal browsers share one state. It is NOT a replacement for
+Keenan's SQL transactions. A clock can be injected to exercise boundaries quickly.
+"""
+from copy import deepcopy
+from threading import RLock
+from time import time
+
+from gruk.auction.contracts import (AuctionError, DEFAULT_SETTINGS, MAX_BALANCE,
+                                    PRESETS, integer, request_identity, validate_settings)
+
+NPC_NAMES = ('Morg', 'Thrak', 'Vesh', 'Durn', 'Nix', 'Karr', 'Zug')
+EFFECT_SECONDS = {'seven-wish-orbs': 36, 'wabbajack': 18, 'unobtainium': 10}
+SALE_SECONDS = 3
+
+
+class RehearsalRoom:
+    def __init__(self, items, clock=None):
+        if not items:
+            raise ValueError('Rehearsal requires an enabled catalogue')
+        self.clock = clock or (lambda: time() * 1000)
+        self.lock = RLock()
+        self.items = deepcopy(items)
+        self.settings = DEFAULT_SETTINGS.copy()
+        self.settings_revision = 1
+        self.generation, self.revision = 1, 1
+        self.phase, self.deadline, self.paused = 'waiting', None, False
+        self.empty_deadline, self.idle_settings = None, None
+        self.position, self.sequence, self.round = 0, 0, None
+        self.has_started = False
+        self.people, self.leases, self.requests = {}, {}, {}
+        self.pending, self.adjustments, self.results, self.bids = [], [], [], []
+        self.settlement_fault = False
+        self.juice = dict(level=0, available=False)
+        for index, name in enumerate(NPC_NAMES):
+            self.people[f'npc:{index + 1}'] = dict(
+                id=f'npc:{index + 1}', name=name, kind='npc', seat=index,
+                balance=100, starting_ears=100, eligible=True, is_admin=False)
+
+    def _changed(self):
+        self.revision += 1
+
+    def _present(self, now):
+        return {actor for (actor, _, _), expiry in self.leases.items() if expiry > now
+                and actor in self.people and self.people[actor]['eligible']}
+
+    def _person(self, actor):
+        person = self.people.get(actor['id'])
+        if not person:
+            if len(self.people) >= 207:
+                raise AuctionError('room_full', 'The rehearsal participant limit has been reached.')
+            person = dict(id=actor['id'], name=actor['name'],
+                          kind='admin' if actor['is_admin'] else 'customer',
+                          seat=-1 if actor['is_admin'] else len(self.people),
+                          balance=actor['balance'], starting_ears=actor['starting_ears'],
+                          eligible=True, is_admin=actor['is_admin'])
+            self.people[actor['id']] = person
+        # Authentication always comes from current SQL account state, not simulation.
+        person.update(name=actor['name'], is_admin=actor['is_admin'])
+        return person
+
+    def update_presence(self, actor, data, session_id):
+        tab = request_identity(data.get('tab_id'))
+        visible = data.get('visible')
+        if type(visible) is not bool:
+            raise AuctionError('invalid_input', 'Presence must specify visible true or false.', 422)
+        with self.lock:
+            if type(data.get('generation')) is not int or data['generation'] != self.generation:
+                raise AuctionError('stale_generation', 'The room restarted. Refresh its state.')
+            person = self._person(actor)
+            key = (actor['id'], session_id, tab)
+            now = self.clock()
+            self.leases = {k: expiry for k, expiry in self.leases.items() if expiry > now}
+            if visible and person['eligible']:
+                if key not in self.leases and len(self.leases) >= 512:
+                    raise AuctionError('too_many_tabs', 'Close unused auction tabs.', 429, 15)
+                self.leases[key] = now + 15000
+            else:
+                self.leases.pop(key, None)
+            self._arrival(now)
+            self._changed()
+            return self.get_room_state(actor)
+
+    def _arrival(self, now):
+        if not self._present(now):
+            return
+        self.empty_deadline = None
+        self.idle_settings = None
+        if self.paused:
+            return
+        if self.phase == 'sleeping':
+            self.phase, self.deadline = 'gathering', now + 3000
+            self._changed()
+        elif self.phase == 'waiting' and self.settings['auto_start']:
+            if self.has_started:
+                self._new_round(now)
+            else:
+                self.phase, self.deadline = 'gathering', now + self.settings['gathering_seconds'] * 1000
+            self._changed()
+
+    def _new_round(self, now):
+        self.has_started = True
+        self.sequence += 1
+        item = deepcopy(self.items[self.position])
+        settings = self.settings.copy()
+        ceiling, offers, _ = PRESETS[settings['difficulty']]
+        count = sum(self.people[p]['kind'] == 'customer' and
+                    self.people[p]['balance'] >= settings['opening'] for p in self._present(now))
+        policy = 'full difficulty'
+        if not count:
+            offers, policy = 0, 'no customer bidders'
+        elif settings['crowd_scaling']:
+            if count >= 6:
+                offers, ceiling, policy = min(offers, 1), min(ceiling, 10), 'opening offers only'
+            elif count >= 2:
+                offers, policy = max(0, offers - 1), 'reduced offers'
+        self.round = dict(id=self.sequence, item=item, settings=settings,
+                          opening=settings['opening'], increment=settings['increment'],
+                          leader=None, amount=0, result=None, bid_deadline=None,
+                          effect_deadline=None, npc_ceiling=ceiling, npc_budget=offers,
+                          npc_policy=policy, npc_attempts=0, last_bid_at=None,
+                          npc_next_at=None)
+        self.phase, self.deadline = 'introduction', now + settings['intro_seconds'] * 1000
+        if self.juice['available']:
+            self.juice['level'] += 1
+            if self.juice['level'] > 3:
+                self.juice = dict(level=0, available=False)
+
+    def _bid(self, person, amount, now, request_id):
+        round_ = self.round
+        if self.phase != 'bidding' or not round_ or now >= round_['bid_deadline']:
+            raise AuctionError('round_closed', 'Bidding has closed for this item.')
+        if not person['eligible']:
+            raise AuctionError('restricted', 'The host has disabled bidding for your account.', 403)
+        if round_['leader'] and round_['leader']['id'] == person['id']:
+            raise AuctionError('already_leading', 'You are already leading.')
+        minimum = round_['amount'] + round_['increment'] if round_['leader'] else round_['opening']
+        if amount < minimum:
+            raise AuctionError('too_low', f'The next bid is at least {minimum} ears.')
+        if amount > person['balance']:
+            raise AuctionError('insufficient_funds', 'You do not have enough ears for that bid.')
+        round_['leader'] = dict(id=person['id'], name=person['name'])
+        round_['amount'], round_['last_bid_at'] = amount, now
+        self.bids.append(dict(id=len(self.bids) + 1, round_id=round_['id'], actor_id=person['id'],
+                              amount=amount, time=now, request_id=request_id))
+        self._changed()
+
+    def _npc(self, now):
+        round_ = self.round
+        if (not self._present(now) or round_['npc_attempts'] >= round_['npc_budget']
+                or now >= round_['bid_deadline'] - 5000 or now < round_['npc_next_at']):
+            return
+        if round_['leader'] and self.people[round_['leader']['id']]['kind'] == 'npc':
+            return
+        if round_['npc_policy'] == 'opening offers only' and round_['leader']:
+            return
+        delay = {'off': 5000, 'easy': 4000, 'normal': 3000, 'hard': 2000}[round_['settings']['difficulty']]
+        if round_['last_bid_at'] is not None and now - round_['last_bid_at'] < delay:
+            return
+        # One opportunity per scheduler step; never catch up missed offers in a burst.
+        index = (round_['id'] + round_['npc_attempts'] - 1) % 7 + 1
+        person = self.people[f'npc:{index}']
+        round_['npc_attempts'] += 1
+        round_['npc_next_at'] = now + delay
+        amount = round_['amount'] + round_['increment'] if round_['leader'] else round_['opening']
+        if amount <= min(round_['npc_ceiling'], person['balance']):
+            self._bid(person, amount, now, f'npc-{round_["id"]}-{round_["npc_attempts"]}')
+
+    def _settle(self, now):
+        if self.settlement_fault:
+            return
+        round_ = self.round
+        if round_['result'] is not None:
+            return
+        leader = round_['leader']
+        outcome = 'unsold' if not leader else 'vanished' if round_['item']['slug'] == 'unobtainium' else 'sold'
+        charge = round_['amount'] if outcome == 'sold' else 0
+        if leader and self.people[leader['id']]['balance'] < charge:
+            return  # Hold recovery, never silently select a different winner.
+        result = dict(round_id=round_['id'], item=deepcopy(round_['item']), outcome=outcome,
+                      winner_id=leader['id'] if leader else None,
+                      winner_name=leader['name'] if leader else None,
+                      offer=round_['amount'], charge=charge, settled_at=now,
+                      post_sale_at=now + SALE_SECONDS * 1000 if leader else None,
+                      cue_id=f'{self.generation}:{round_["id"]}:settled')
+        if leader:
+            self.people[leader['id']]['balance'] -= charge
+        round_['result'] = result
+        self.results.append(deepcopy(result))
+        duration = (SALE_SECONDS + max(round_['settings']['celebration_seconds'],
+                                      EFFECT_SECONDS.get(round_['item']['slug'], 0))
+                    if leader else 0)
+        self.phase, self.deadline = 'celebration', now + duration * 1000
+        round_['effect_deadline'] = self.deadline
+        if outcome == 'sold' and round_['item']['slug'] == 'seven-wish-orbs':
+            self.juice = dict(level=0, available=True)
+        self._changed()
+
+    def _reset_room(self, now):
+        self.generation += 1
+        self.position, self.round = 0, None
+        self.has_started = False
+        self.juice = dict(level=0, available=False)
+        self.empty_deadline, self.idle_settings = None, None
+        self.phase, self.deadline = 'waiting', None
+        # Keep live leases, seats, funds, settings, results, and request receipts.
+        self._arrival(now)
+
+    def _apply_pending(self, now):
+        for entry in self.pending:
+            if entry['status'] != 'queued':
+                continue
+            if entry['action'] == 'reset_room':
+                self._reset_room(now)
+            elif entry['action'] == 'adjust_balances':
+                updates = []
+                for person_id in entry['recipients']:
+                    person = self.people[person_id]
+                    value = (person['balance'] + entry['amount'] if entry['mode'] == 'grant'
+                             else entry['allowance'] if entry['mode'] == 'npc_refill'
+                             else person['starting_ears'])
+                    if not 0 <= value <= MAX_BALANCE:
+                        entry.update(status='failed', error='The adjustment exceeds a balance limit.')
+                        break
+                    updates.append(dict(actor_id=person_id, before=person['balance'], after=value))
+                else:
+                    for row in updates:
+                        self.people[row['actor_id']]['balance'] = row['after']
+                    self.adjustments.append(dict(request_id=entry['request_id'], admin_id=entry['admin_id'],
+                                                 reason=entry['reason'], mode=entry['mode'], time=now,
+                                                 changes=updates))
+            if entry['status'] == 'queued':
+                entry['status'] = 'applied'
+            self._changed()
+
+    def tick(self):
+        """Scheduler mutation, never called from a state GET."""
+        with self.lock:
+            now = self.clock()
+            present = self._present(now)
+            self.leases = {key: expiry for key, expiry in self.leases.items() if expiry > now}
+            if present:
+                self._arrival(now)
+            elif self.phase not in ('waiting', 'sleeping') and self.empty_deadline is None:
+                self.idle_settings = self.settings.copy()
+                self.empty_deadline = now + self.idle_settings['grace_seconds'] * 1000
+                self._changed()
+            if self.phase == 'bidding':
+                if now >= self.deadline:
+                    self.phase, self.deadline = 'settlement_pending', None
+                    self._changed()
+                else:
+                    self._npc(now)
+            if self.phase == 'settlement_pending':
+                self._settle(now)
+            elif self.phase == 'celebration' and now >= self.deadline:
+                self.phase = 'results'
+                self.deadline = now + self.round['settings']['result_seconds'] * 1000
+                self._changed()
+            elif self.phase == 'results' and now >= self.deadline:
+                self.position = (self.position + 1) % len(self.items)
+                self.round = None
+                self.phase, self.deadline = 'waiting', None
+                self._apply_pending(now)
+                if present and not self.paused and self.phase == 'waiting':
+                    self._new_round(now)
+                self._changed()
+            elif self.phase == 'gathering' and now >= self.deadline and present and not self.paused:
+                self._new_round(now)
+                self._changed()
+            elif self.phase == 'introduction' and now >= self.deadline and present and not self.paused:
+                self.phase = 'bidding'
+                self.deadline = now + self.round['settings']['bid_seconds'] * 1000
+                self.round.update(bid_deadline=self.deadline, npc_next_at=now + 2000)
+                self._changed()
+            elif self.phase == 'sleeping' and now >= self.deadline:
+                self._reset_room(now)
+                self._changed()
+            # Never freeze or cancel an open round to meet the empty timer.
+            if (not present and self.empty_deadline is not None and now >= self.empty_deadline
+                    and self.phase in ('waiting', 'gathering', 'introduction')):
+                self.phase = 'sleeping'
+                self.deadline = now + self.idle_settings['sleep_seconds'] * 1000
+                self.round = None
+                self.empty_deadline = None
+                self._changed()
+
+    def perform_action(self, actor, data):
+        with self.lock:
+            person = self._person(actor)
+            request_id = request_identity(data.get('request_id'))
+            key = (actor['id'], request_id)
+            # Saved request includes exact payload; accepted retries survive resets.
+            if key in self.requests:
+                saved = self.requests[key]
+                if saved['payload'] != data:
+                    raise AuctionError('request_conflict', 'This request ID was already used for another action.')
+                return self._reply(actor, saved['receipt'])
+            if len(self.requests) >= 10000:
+                raise AuctionError('rehearsal_full', 'Restart the disposable rehearsal to clear its history.', 503)
+            if type(data.get('generation')) is not int or data['generation'] != self.generation:
+                raise AuctionError('stale_generation', 'The room restarted. Refresh its state.')
+            action, now = data.get('action'), self.clock()
+            receipt = dict(request_id=request_id, status='applied')
+            if action == 'bid':
+                if (not self.round or type(data.get('round_id')) is not int
+                        or data['round_id'] != self.round['id']):
+                    raise AuctionError('stale_round', 'That item is no longer accepting bids.')
+                if actor['id'] not in self._present(now):
+                    raise AuctionError('not_present', 'Reconnect to the auction before bidding.')
+                amount = integer(data.get('amount'), 5, MAX_BALANCE, 'Bid')
+                self._bid(person, amount, now, request_id)
+                receipt.update(status='accepted', bid_id=self.bids[-1]['id'])
+            else:
+                if not actor['is_admin']:
+                    raise AuctionError('forbidden', 'Administrator access is required.', 403)
+                self._admin(action, actor, data, receipt, now)
+            self.requests[key] = dict(payload=deepcopy(data), receipt=receipt)
+            self._changed()
+            return self._reply(actor, receipt)
+
+    def _reply(self, actor, receipt):
+        result = deepcopy(receipt)
+        operation = next((p for p in self.pending if p['request_id'] == receipt.get('operation_id')), None)
+        if operation:
+            result['status'] = operation['status']
+        return dict(ok=True, **result, state=self.get_room_state(actor))
+
+    def _admin(self, action, actor, data, receipt, now):
+        busy = self.phase in ('bidding', 'settlement_pending', 'celebration', 'results')
+        if action == 'pause':
+            self.paused = True
+            if not busy:
+                self.phase, self.deadline, self.round = 'waiting', None, None
+        elif action == 'resume':
+            self.paused = False
+            if not busy:
+                self.phase, self.deadline = 'gathering', now + self.settings['gathering_seconds'] * 1000
+        elif action == 'settings':
+            if type(data.get('settings_revision')) is not int or data['settings_revision'] != self.settings_revision:
+                raise AuctionError('stale_settings', 'Settings changed in another tab. Review them again.')
+            self.settings = validate_settings(self.settings, data.get('settings'))
+            self.settings_revision += 1
+        elif action in ('reset_room', 'adjust_balances'):
+            entry = dict(request_id=receipt['request_id'], action=action, status='queued', admin_id=actor['id'])
+            if action == 'adjust_balances':
+                mode, scope = data.get('mode'), data.get('scope')
+                if mode not in ('grant', 'reset', 'npc_refill') or scope not in ('customers', 'npcs', 'all'):
+                    raise AuctionError('invalid_input', 'Choose a balance action and recipient group.', 422)
+                if type(data.get('include_admin', False)) is not bool:
+                    raise AuctionError('invalid_input', 'Choose whether to include Gruk.', 422)
+                if mode == 'npc_refill' and (scope != 'npcs' or data.get('include_admin')):
+                    raise AuctionError('invalid_input', 'Difficulty refills apply only to NPCs.', 422)
+                reason = data.get('reason', '')
+                if not isinstance(reason, str) or not 1 <= len(reason.strip()) <= 160:
+                    raise AuctionError('invalid_input', 'Supply a short reason for this adjustment.', 422)
+                amount = integer(data.get('amount'), 1, 100000, 'Grant') if mode == 'grant' else 0
+                recipients = [p['id'] for p in self.people.values()
+                              if (p['kind'] == 'customer' and scope in ('customers', 'all'))
+                              or (p['kind'] == 'npc' and scope in ('npcs', 'all'))
+                              or (p['kind'] == 'admin' and data.get('include_admin', False))]
+                if not recipients:
+                    raise AuctionError('no_recipients', 'No participants match that selection.', 422)
+                allowance = PRESETS[self.settings['difficulty']][2]
+                if mode == 'npc_refill' and not allowance:
+                    raise AuctionError('invalid_input', 'Select an enabled difficulty before refilling NPCs.', 422)
+                entry.update(mode=mode, recipients=recipients, amount=amount,
+                             reason=reason.strip(), allowance=allowance)
+            self.pending.append(entry)
+            receipt.update(status='queued', operation_id=entry['request_id'])
+            if not busy:
+                self._apply_pending(now)
+                receipt['status'] = entry['status']
+        elif action == 'restrict':
+            target = self.people.get(data.get('actor_id')) if isinstance(data.get('actor_id'), str) else None
+            if not target or target['kind'] != 'customer' or type(data.get('restricted')) is not bool:
+                raise AuctionError('invalid_input', 'Choose a customer and restriction state.', 422)
+            target['eligible'] = not data['restricted']
+        elif action == 'select_item':
+            if busy or not self.paused:
+                raise AuctionError('not_paused', 'Pause between rounds before selecting an item.')
+            index = next((i for i, item in enumerate(self.items) if item['slug'] == data.get('slug')), None)
+            if index is None:
+                raise AuctionError('invalid_input', 'Choose an enabled catalogue item.', 422)
+            self.position, self.round = index, None
+        elif action == 'fault':
+            if type(data.get('enabled')) is not bool:
+                raise AuctionError('invalid_input', 'Choose whether to hold settlement.', 422)
+            self.settlement_fault = data['enabled']
+        else:
+            raise AuctionError('invalid_action', 'Choose a supported auction action.', 422)
+
+    def get_room_state(self, actor):
+        with self.lock:
+            now = self.clock()
+            present = self._present(now)
+            me = self.people.get(actor['id'], dict(actor, eligible=True))
+            round_ = deepcopy(self.round)
+            if round_:
+                round_.pop('npc_next_at', None)
+                round_.pop('npc_attempts', None)
+            state = dict(simulation=True, server_time=now, generation=self.generation,
+                         revision=self.revision, phase=self.phase, deadline=self.deadline,
+                         paused=self.paused, empty_deadline=self.empty_deadline, round=round_,
+                         result=deepcopy(self.round['result']) if self.round else None,
+                         settings=self.settings.copy(), settings_revision=self.settings_revision,
+                         me={k: me[k] for k in ('id', 'name', 'balance', 'eligible', 'is_admin')},
+                         roster=[], juice=self.juice.copy(), bids=deepcopy(self.bids[-10:]))
+            for person in self.people.values():
+                row = {k: person[k] for k in ('id', 'name', 'kind', 'seat')}
+                row.update(present=person['kind'] == 'npc' or person['id'] in present,
+                           leading=bool(self.round and self.round['leader'] and
+                                        self.round['leader']['id'] == person['id']))
+                if actor['is_admin']:
+                    row.update(balance=person['balance'], eligible=person['eligible'])
+                state['roster'].append(row)
+            if actor['is_admin']:
+                state['admin'] = dict(pending_actions=deepcopy(self.pending[-30:]),
+                                     adjustments=deepcopy(self.adjustments[-10:]),
+                                     settlement_fault=self.settlement_fault)
+            return state
+
+    def get_winnings(self, actor):
+        with self.lock:
+            return [deepcopy(result) for result in self.results
+                    if result['winner_id'] == actor['id']][-100:]
+
+    def owned_image(self, actor, round_id):
+        with self.lock:
+            result = next((r for r in self.results if r['round_id'] == round_id
+                           and r['winner_id'] == actor['id'] and r['outcome'] == 'sold'), None)
+            if not result:
+                raise AuctionError('not_owned', 'No owned image exists for that round.', 404)
+            return deepcopy(result['item'])

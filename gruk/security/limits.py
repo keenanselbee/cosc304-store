@@ -21,7 +21,7 @@ def visitor_id():
 
 def reject_limit(retry):
     message = 'Too many attempts. Wait a moment and try again.'
-    if request.is_json:
+    if request.is_json or request.blueprint == 'auction_live':
         response = jsonify(error=message)
         response.status_code = 429
         response.headers['Retry-After'] = str(retry)
