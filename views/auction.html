@@ -91,7 +91,7 @@
 {% endmacro %}
   <section class="auction-room is-loading" id="auction-room" data-live="{{ 'true' if auction_live else 'false' }}" data-guest-id="{{ auction_guest.id }}" data-guest-name="{{ auction_guest.name }}" data-auction-host="{{ 'true' if auction_host else 'false' }}" aria-labelledby="room-title">
     <h1 class="sr-only" id="room-title">Gruk’s Auction House</h1>
-    <p class="sr-only">Your auction name: {{ auction_guest.name }}. {% if auction_live %}Development rehearsal &mdash; simulated bids and balances.{% else %}The room is open to explore. Live bidding is not available yet.{% endif %}</p>
+    <p class="sr-only">Your auction name: {{ auction_guest.name }}. {% if auction_live %}Development rehearsal - simulated bids and balances.{% else %}The room is open to explore. Live bidding is not available yet.{% endif %}</p>
     {% if auction_item %}
     <p class="sr-only">On display: {{ auction_item.name }}. {{ auction_item.description }}</p>
     {% endif %}
@@ -142,7 +142,7 @@
     {% endif %}
     <div class="room-scene" aria-hidden="true">
       <img class="room-background" src="{{ url_for('static', filename='images/auction/backgrounds/auction-room.png') }}" width="1672" height="941" alt="" fetchpriority="high">
-      {% if auction_host %}
+      {% if auction_host or auction_live %}
       <span class="audience-name auction-host-name">Gruk</span>
       {% endif %}
       <div id="auction-stage" class="auction-stage">{{ lot_art(auction_item) }}</div>
@@ -162,7 +162,7 @@
       {% endfor %}
     </div>
     {% if auction_item %}
-    <div class="auction-speech" id="auction-speech" role="status" aria-live="polite"
+    <div class="auction-speech" id="auction-speech" {% if auction_live %}hidden{% endif %} role="status" aria-live="polite"
          data-introduction="{{ auction_item.introduction }}" data-pitch="{{ auction_item.sales_pitch }}"
          data-lines='{{ (auction_item.lines if auction_item.speaker == "Gruk" else [])|tojson }}'>
       <span class="sr-only">Gruk says: </span><span class="auction-speech-text">{{ auction_item.introduction }}</span>
@@ -181,10 +181,10 @@
     <div class="hud-item-group">
       <small>{{ auction_item.kind ~ ' on display' if auction_item else 'On the block' }}</small>
       <strong>{{ auction_item.name if auction_item else 'Awaiting auction' }}</strong>
-      <span class="hud-current">Highest bid: —</span>
+      <span class="hud-current">Highest bid: -</span>
     </div>
     <div class="hud-action-group">
-      <div class="hud-timer"><small>Time left</small><strong>—</strong></div>
+      <div class="hud-timer"><small>Time left</small><strong>-</strong></div>
       <div>
         <button class="hud-bid" type="button" disabled aria-describedby="bid-status">Bid</button>
         <span class="hud-hint" id="bid-status">Bidding is not open yet</span>
@@ -193,12 +193,16 @@
         <small>Your balance</small>
         {% if auction_guest.balance is defined %}
         <strong class="hud-amount" aria-label="{{ auction_guest.balance }} elf ears">{{ auction_guest.balance }}<img src="{{ url_for('static', filename='images/elf-ear-bloody.png') }}" alt=""></strong>
-        {% else %}<strong aria-label="Balance not assigned">—</strong>{% endif %}
+        {% else %}<strong aria-label="Balance not assigned">-</strong>{% endif %}
       </div>
     </div>
     <div class="hud-secondary">
       <button type="button" disabled>Winnings <span>0</span></button>
       <button type="button" disabled>Bidders</button>
+      {% if auction_live %}
+      <button type="button" id="auction-options-open" aria-haspopup="dialog" aria-controls="auction-options" disabled>Options</button>
+      <small class="auction-rehearsal-note">Rehearsal - simulated bids and balances</small>
+      {% endif %}
     </div>
   </section>
 

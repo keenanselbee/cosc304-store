@@ -2,11 +2,13 @@
 from copy import deepcopy
 
 
-DEFAULT_SETTINGS = dict(opening=5, increment=5, bid_seconds=15,
-                        gathering_seconds=10, intro_seconds=6, result_seconds=6,
+DEFAULT_SETTINGS = dict(opening=5, increment=5, bid_seconds=20,
+                        bid_extension_seconds=5, bid_max_seconds=40,
+                        gathering_seconds=10, intro_seconds=5, result_seconds=6,
                         celebration_seconds=3, grace_seconds=30, sleep_seconds=60,
                         difficulty='normal', crowd_scaling=True, auto_start=True)
 SETTING_BOUNDS = dict(opening=(5, 10000), increment=(5, 10000), bid_seconds=(10, 60),
+                      bid_extension_seconds=(0, 10), bid_max_seconds=(10, 120),
                       gathering_seconds=(3, 30), intro_seconds=(3, 15),
                       result_seconds=(3, 15), celebration_seconds=(3, 10),
                       grace_seconds=(10, 120), sleep_seconds=(15, 300))
@@ -40,6 +42,8 @@ def validate_settings(existing, changes):
         elif type(value) is not bool:
             raise AuctionError('invalid_settings', 'Switch values must be true or false.', 422)
         result[key] = value
+    if result['bid_max_seconds'] < result['bid_seconds']:
+        raise AuctionError('invalid_settings', 'Maximum bidding time must be at least the initial bidding time.', 422)
     return result
 
 

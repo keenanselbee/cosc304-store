@@ -1,16 +1,19 @@
 """Authenticated HTTP adapter. The rehearsal never writes auction SQL balances."""
 from collections import OrderedDict
 from hashlib import sha256
+from io import BytesIO
 from math import ceil
 from threading import Lock
 from time import monotonic
 
-from flask import Blueprint, abort, current_app, jsonify, request, send_from_directory, session, url_for
+from flask import Blueprint, abort, current_app, jsonify, render_template, request, send_file, send_from_directory, session, url_for
 from werkzeug.exceptions import HTTPException
 
 from gruk.auction.contracts import AuctionError
+from gruk.auction.deeds import deed_details, render_deed
 from gruk.database.auction import HOST_STARTING_EARS, participant
-from gruk.database.auction_catalogue import STATIC
+from gruk.database.auction_catalogue import STATIC, load_catalogue
+from gruk.presentation import html_page
 from gruk.security.auth import current_user
 from gruk.security.config import csrf_token, require_csrf
 from gruk.security.limits import visitor_id
@@ -26,7 +29,7 @@ class ActionGuard:
     def consume(self, action, visitor, network):
         now = monotonic()
         individual, shared = {'bid': (30, 4000), 'presence': (240, 24000),
-                              'admin': (60, 600)}[action]
+                              'admin': (60, 600), 'deed': (12, 240)}[action]
         with self.lock:
             updates = []
             for key, maximum in (((action, 'browser', visitor), individual),
@@ -55,7 +58,14 @@ def enabled():
 def live_context():
     live = enabled()
     user = current_user() if live else None
-    return dict(auction_live=live, auction_live_config=dict(
+    loot_notice = None
+    if user:
+        backend = current_app.extensions['auction_backend']
+        actor_id = f'customer:{user["id"]}'
+        wins = backend.get_winnings(dict(id=actor_id))
+        loot_notice = dict(actor_id=actor_id, scope=backend.deed_namespace,
+                           latest=max((win['round_id'] for win in wins if win['outcome'] == 'sold'), default=0))
+    return dict(auction_live=live, loot_notice=loot_notice, auction_live_config=dict(
         csrf=csrf_token() if live else '', state_url=url_for('auction_live.state'),
         action_url=url_for('auction_live.action'), presence_url=url_for('auction_live.presence'),
         winnings_url=url_for('auction_live.winnings'),
@@ -150,8 +160,11 @@ def winnings():
     backend, actor = access()
     rows = backend.get_winnings(actor)
     for row in rows:
-        row['download_url'] = (url_for('auction_live.download', round_id=row['round_id'])
+        row['deed_url'] = (url_for('auction_live.deed', round_id=row['round_id'])
+                           if row['outcome'] == 'sold' and row.get('deed_id') else None)
+        row['image_url'] = (url_for('auction_live.download', round_id=row['round_id'])
                                if row['outcome'] == 'sold' else None)
+        row['download_url'] = None  # Retained response key; only deeds offer downloads.
     return jsonify(simulation=True, winnings=rows)
 
 
@@ -159,5 +172,54 @@ def winnings():
 def download(round_id):
     backend, actor = access()
     item = backend.owned_image(actor, round_id)
-    return send_from_directory(STATIC, item['image'], as_attachment=True,
+    return send_from_directory(STATIC, item['image'], as_attachment=False,
                                download_name=f'rehearsal-{item["slug"]}.png')
+
+
+@bp.get('/winnings/<int:round_id>/deed')
+def deed(round_id):
+    backend, actor = access()
+    result = backend.owned_deed(actor, round_id)
+    return html_page('Your auction deed', render_template('auction-deed.html',
+        deed=deed_details(result), sample=False,
+        image_url=url_for('auction_live.deed_png', round_id=round_id),
+        download_url=url_for('auction_live.deed_png', round_id=round_id, download=1)))
+
+
+@bp.get('/winnings/<int:round_id>/deed.png')
+def deed_png(round_id):
+    limit('deed')
+    backend, actor = access()
+    result = backend.owned_deed(actor, round_id)
+    return send_file(BytesIO(render_deed(result)), mimetype='image/png',
+                     as_attachment=request.args.get('download') == '1',
+                     download_name=f'{result["deed_id"]}-{result["item"]["slug"]}-deed.png', max_age=0)
+
+
+@bp.get('/winnings/<int:round_id>/deed.webp')
+def deed_preview(round_id):
+    limit('deed')
+    backend, actor = access()
+    result = backend.owned_deed(actor, round_id)
+    return send_file(BytesIO(render_deed(result, preview=True)), mimetype='image/webp',
+                     as_attachment=False, max_age=0)
+
+
+@bp.get('/deeds/sample.png')
+@bp.get('/deeds/sample')
+def sample_deed():
+    backend, actor = access()
+    if not actor['is_admin']:
+        raise AuctionError('forbidden', 'Administrator access is required.', 403)
+    item = next(item for item in load_catalogue() if item['slug'] == 'thundergrumble')
+    result = dict(item=item, outcome='sold', winner_id=actor['id'], winner_name='Sample Collector',
+                  round_id=1, charge=25, settled_at=1796256000000, deed_id='SAMPLE-THUNDERGRUMBLE')
+    if request.path.endswith('.png'):
+        limit('deed')
+        return send_file(BytesIO(render_deed(result)), mimetype='image/png',
+                         as_attachment=request.args.get('download') == '1',
+                         download_name='sample-thundergrumble-deed.png', max_age=0)
+    image_url = url_for('auction_live.sample_deed').removesuffix('.png') + '.png'
+    return html_page('Thundergrumble deed preview', render_template('auction-deed.html',
+        deed=deed_details(result), sample=True, image_url=image_url,
+        download_url=image_url + '?download=1'))

@@ -11,6 +11,27 @@
   ],
   "assets": [
     {
+      "file": "static/images/auction/deeds/royal-parchment-v1.png",
+      "date": "2026-12-03",
+      "tool": "User-supplied replacement, copied unchanged",
+      "source": "Keenan supplied Desktop/royal-parchment-v1.png as the exact replacement stationery on December 3, 2026.",
+      "validation": "Source and repository SHA-256 hashes match. Inspected the blank and composed Thundergrumble sample: crossed-axes seal, Gruk did fancy bits. note, full Gruk Bargaintusk signature, no proprietor tagline. The supplied replacement supersedes the crude-signature iteration recorded below. Dynamic ownership has three rows, December 3, 2026 date style, and a small deed reference in the footer.",
+      "prior_iteration_prompts": [
+        "Use case: precise-object-edit. Edit target: supplied royal parchment deed mockup. Create a reusable blank stationery background for a dynamic fantasy auction deed. Preserve portrait 2:3 proportions, warm aged parchment, burgundy/gold ornate thin border, corner heraldic motifs, top crown, top GRUK'S GLORIOUS GEAR header and DEED OF OWNERSHIP banner, bottom red tusk wax seal, Gruk Bargaintusk signature, Proprietor. Very official. line, fingerprint, ink splatters and NO REFUNDS stamp. Preserve tiny left margin note Gruk did the fancy bits. Remove the entire sword and its glow, remove Thundergrumble title and subtitle, all four ownership values and labels, all three section heading banners and their body copy and separators, and bottom DESIGN MOCKUP - SAMPLE DETAILS wording. Refill removed regions with seamless clean parchment matching the texture. Keep only the EMPTY fine ownership frame at x about 36%-93%, y 33%-49%, with no internal horizontal rules. Leave the left art column x 7%-33%, y 25%-78% empty for item art. Leave title area x33%-94%, y19%-32% empty. Leave right text area x37%-93%, y50%-76% empty. Bottom signature/seal stay below y78%; blank footer below y95% for rehearsal notice. This is the final background plate, no new illustration or variable text. Keep the rich hand-painted original look, crooked orc-made stamp, fully readable exact retained lettering. Opaque parchment background.",
+        "Use case: precise-object-edit. Edit target: the recently generated blank royal parchment deed stationery (large portrait image). Supporting emblem reference: the user's small burgundy banner with two crossed golden axes. Change ONLY the emblem pressed into the red wax seal near bottom left: replace the tusks with Gruk's two crossed axes matching the reference silhouette (two axe heads pointing outward/up, crossed handles). Make the axes a clear gold relief pressed into the burgundy wax. Preserve the wax rim and drips, parchment, entire typography, header, empty fields, signature, fingerprint, NO REFUNDS stamp, dimensions and everything else exactly. Do not add a second seal or banner. No variable text or sword.",
+        "Use case: text-localization / precise-object-edit. Edit target: supplied royal parchment blank deed with crossed-axes red wax seal. Make exactly these lettering changes, preserve all other art/layout/dimensions: (1) upper-left handwritten margin note must read exactly 'Gruk did fancy bits.' with NO word 'the', use clumsy handwritten lettering and existing small underline. (2) Replace the ornate full 'Gruk Bargaintusk' signature with ONLY 'Gruk', scrawled VERY crudely in dark ink, rough uneven letter sizes and shaky heavy strokes, like an orc trying to sign. Position this four-letter signature beside the seal in the same bottom signature area; it must not look like elegant calligraphy. (3) Completely erase 'Proprietor. Very official.' and refill with matching parchment. Preserve the NO REFUNDS stamp, fingerprint, splatters, crossed gold axes wax seal, royal header, blank ownership frame, and every blank dynamic content area. Do not add any other lettering."
+      ],
+      "sha256": "9c6417b97001b5a6da3526dccc6bae392d6339d690c92986ecf42d722e6d3b26"
+    },
+    {
+      "file": "static/images/auction/deeds/thundergrumble-v1.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Current Thundergrumble auction artwork, preserved as a dedicated deed cutout.",
+      "prompt": "Use case: background-extraction. Edit target: supplied Thundergrumble sword artwork. Create a clean transparent cutout for printing over a parchment deed. Preserve this exact battered two-pronged sword silhouette, jagged riveted steel, bronze fasteners, blue lightning orb and wrapped handle, blade proportions and orientation. Remove ALL black/gray background, brown haze, ground shadow and diffuse glow outside the sword. Genuine transparent background everywhere outside the physical sword silhouette, including between the two blades. The blue orb inside the hilt remains luminous with its lightning. Isolated full sword, no cropping of tips or handle, no new embellishment, no text. Transparent pixels must replace backdrop, not a simulated checkerboard.",
+      "validation": "Transparent background verified by pixel alpha and composition over parchment. Complete blade and handle visible."
+    },
+    {
       "file": "static/images/auction/backgrounds/auction-room.png",
       "tool": "OpenAI built-in image_gen with manual editing by Keenan Selbee",
       "source": "Selected generated auction-room artwork developed through the room iterations recorded in this log.",

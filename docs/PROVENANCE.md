@@ -71,6 +71,15 @@ removal rights. This supports the noncommercial fan-art presentation; it is not
 a blanket licence for source-image redistribution or other publishers' properties.
 The FAQ does not specifically address AI-generated artwork.
 
+## Deed typography
+
+The dynamic ownership deed uses **EB Garamond**, downloaded from the
+[Google Fonts source repository](https://github.com/google/fonts/tree/main/ofl/ebgaramond).
+The unmodified regular and italic variable fonts are bundled under
+`static/fonts/eb-garamond/` with their [SIL Open Font License](../static/fonts/eb-garamond/OFL.txt).
+Pillow composes the saved award text and item illustration over the generated
+stationery; those dynamic text and ribbon elements are code-rendered.
+
 ## Sound effects
 
 **Delay Orc audio workshop:** Keenan's separate `delay-orc` project is where he

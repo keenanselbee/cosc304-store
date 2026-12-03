@@ -30,7 +30,7 @@
 .cube-hearts { position: absolute; left: 50%; top: 0; height: 100%; aspect-ratio: 1; transform: translateX(-50%); background: radial-gradient(ellipse 12% 12% at 37% 51%, #ffbbd9b3, transparent), radial-gradient(ellipse 5% 15% at 83% 50%, #ffbbd999, transparent); mix-blend-mode: screen; opacity: .4; animation: cube-heart-glow 4s ease-in-out infinite alternate; }
 @keyframes cube-heart-glow { from { opacity: .25; } to { opacity: .65; } }
 /* Summoning stays behind the host, tables, audience and live fire overlays. */
-.wish-summon-backdrop { position: absolute; inset: 0; pointer-events: none; background: transparent; transition: background 1s; }
+.wish-summon-backdrop { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: transparent; transition: background 1s; }
 .is-wish-charged .wish-summon-backdrop { background: #05080640; }
 .wish-dragon { position: absolute; inset: 0; opacity: 0; overflow: hidden; mask-image: linear-gradient(transparent 7%, #000 12%, #000 29%, transparent 33.4%); transition: opacity 1.5s; }
 .wish-dragon-art { position: absolute; left: 8%; top: -8%; width: 84%; max-width: none; height: auto; opacity: 0; filter: brightness(.6); transform: translateY(3%) scale(.92); transform-origin: 50% 32%; transition: transform 2s ease-out; }

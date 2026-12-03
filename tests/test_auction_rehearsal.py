@@ -70,7 +70,7 @@ class RehearsalTests(unittest.TestCase):
         self.advance()
         self.advance()
 
-    def test_shared_bids_keep_submitted_amount_and_never_extend_deadline(self):
+    def test_early_shared_bids_keep_submitted_amount_and_original_deadline(self):
         self.open_round()
         deadline = self.room.deadline
         self.bid(self.alice, 15)
@@ -81,6 +81,139 @@ class RehearsalTests(unittest.TestCase):
         self.assertEqual(state['deadline'], deadline)
         self.assertEqual(state['me']['balance'], 100)
         self.error('too_low', self.bid, self.alice, 39)
+
+    def test_human_extensions_are_capped_atomic_and_retry_safe(self):
+        self.open_round()
+        start = self.room.round['bid_started_at']
+        self.assertEqual(self.room.deadline, start + 20000)
+        self.assertEqual(self.room.round['hard_deadline'], start + 40000)
+        self.now = start + 18000
+        self.presence(self.alice)
+        self.presence(self.bob)
+        payload = dict(action='bid', request_id='extension-retry', generation=1, round_id=1, amount=5)
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            replies = list(pool.map(lambda _: self.room.perform_action(self.alice, payload), range(3)))
+        self.assertEqual(len({r['bid_id'] for r in replies}), 1)
+        self.assertEqual(self.room.deadline, start + 23000)
+        self.now = start + 22000
+        self.room.perform_action(self.alice, payload)
+        self.error('too_low', self.bid, self.bob, 5)
+        self.assertEqual(self.room.deadline, start + 23000)
+        for second, person, amount, close in [(22, self.bob, 10, 27), (26, self.alice, 15, 31),
+                (30, self.bob, 20, 35), (34, self.alice, 25, 39), (38, self.bob, 30, 40),
+                (39, self.alice, 35, 40)]:
+            self.now = start + second * 1000
+            self.presence(person)
+            self.bid(person, amount)
+            self.assertEqual(self.room.deadline, start + close * 1000)
+            self.assertEqual(self.room.round['bid_started_at'], start)
+        self.assertEqual(self.room.get_room_state(self.bob)['deadline'], start + 40000)
+        self.now = start + 40000
+        self.presence(self.bob)
+        self.error('round_closed', self.bid, self.bob, 40)
+
+    def test_npc_never_extends_and_admin_can_disable_extensions(self):
+        self.admin_action('settings', settings_revision=self.room.settings_revision,
+                          settings={'difficulty': 'hard', 'bid_extension_seconds': 10})
+        self.open_round()
+        deadline = self.room.deadline
+        self.now = deadline - 6000
+        self.room.tick()
+        self.assertEqual(len(self.room.bids), 1)
+        self.assertEqual(self.room.deadline, deadline)
+        self.now = deadline - 4000
+        self.presence(self.alice)
+        self.room.tick()
+        self.assertEqual(len(self.room.bids), 1)
+        self.setUp()
+        self.admin_action('settings', settings_revision=self.room.settings_revision,
+                          settings={'bid_extension_seconds': 0})
+        self.error('invalid_settings', self.admin_action, 'settings',
+                   settings_revision=self.room.settings_revision,
+                   settings={'bid_seconds': 50, 'bid_max_seconds': 40})
+        self.open_round()
+        deadline = self.room.deadline
+        self.now = deadline - 1000
+        self.presence(self.admin)
+        self.bid(self.admin, 5)
+        self.assertEqual(self.room.deadline, deadline)
+
+    def test_dialogue_rotation_is_shared_and_persists_without_repeats(self):
+        self.room.items = [dict(ITEMS[0], speaker='Book', lines=[
+            dict(cue='reply', text='Opening reply.'),
+            *[dict(cue='idle', text='Idle ' + letter) for letter in 'ABC'],
+            dict(cue='sold', text='Only after sale.')])]
+        self.open_round()
+        heard = []
+        for _ in range(6):
+            self.now = self.room.round['dialogue_next_at']
+            self.presence(self.alice)
+            self.room.tick()
+            self.assertEqual(self.room.round['dialogue']['kind'], 'reply')
+            self.now = self.room.round['dialogue_next_at']
+            self.presence(self.alice)
+            self.room.tick()
+            cue = deepcopy(self.room.round['dialogue'])
+            self.assertEqual(cue['kind'], 'idle')
+            heard.append(cue['text'])
+            pool_before = deepcopy(self.room.dialogue_pools)
+            self.assertEqual(self.room.get_room_state(self.alice)['round']['dialogue'],
+                             self.room.get_room_state(self.bob)['round']['dialogue'])
+            self.room.tick()
+            self.assertEqual(self.room.round['dialogue'], cue)
+            self.assertEqual(self.room.dialogue_pools, pool_before)
+            self.finish_round()
+            self.advance()
+        self.assertEqual(len(set(heard[:3])), 3)
+        self.assertEqual(len(set(heard[3:])), 3)
+        self.assertNotEqual(heard[2], heard[3])
+        pool_before = deepcopy(self.room.dialogue_pools)
+        self.admin_action('reset_room')
+        self.finish_round()
+        self.assertEqual(self.room.dialogue_pools, pool_before)
+
+    def test_skipped_dialogue_is_not_consumed_and_empty_room_stays_silent(self):
+        self.room.items = [dict(ITEMS[0], lines=[dict(cue='idle', text='Long optional line ' * 9)])]
+        self.open_round()
+        self.now = self.room.deadline - 5500
+        self.presence(self.alice)
+        self.room.tick()
+        self.assertIsNone(self.room.round['dialogue'])
+        self.assertEqual(self.room.dialogue_pools['test-sword']['remaining'], [0])
+        self.finish_round()
+        self.advance()
+        self.presence(self.alice, False)
+        self.presence(self.bob, False)
+        self.now = self.room.round['dialogue_next_at']
+        self.room.tick()
+        self.assertIsNone(self.room.round['dialogue'])
+        self.assertEqual(self.room.dialogue_pools['test-sword']['remaining'], [0])
+
+    def test_reply_then_idle_then_bid_reaction_keep_fixed_speaking_clock(self):
+        self.room.items = [dict(ITEMS[0], lines=[dict(cue=cue, text=cue + ' line.')
+                                               for cue in ('reply', 'idle', 'bid', 'sold')])]
+        self.admin_action('settings', settings_revision=self.room.settings_revision,
+                          settings={'bid_seconds': 30})
+        self.open_round()
+        self.bid(self.alice, 5)
+        for kind in ('reply', 'idle', 'bid'):
+            self.now = self.room.round['dialogue_next_at']
+            self.presence(self.alice)
+            self.room.tick()
+            self.assertEqual(self.room.round['dialogue']['kind'], kind)
+        cue = deepcopy(self.room.round['dialogue'])
+        next_at = self.room.round['dialogue_next_at']
+        self.now = next_at
+        self.presence(self.alice)
+        self.room.tick()
+        self.assertEqual(self.room.round['dialogue'], cue)  # The sole idle line cannot repeat this round.
+        self.assertEqual(self.room.dialogue_pools['test-sword']['remaining'], [1])
+        self.assertNotIn('idle_indices_spoken', self.room.get_room_state(self.alice)['round'])
+        self.now = self.room.deadline - 1000
+        self.presence(self.bob)
+        self.bid(self.bob, 10)
+        self.assertEqual(self.room.round['dialogue'], cue)
+        self.assertEqual(self.room.round['dialogue_next_at'], next_at)
 
     def test_bid_guards_stale_identity_self_bid_funds_and_exact_deadline(self):
         self.open_round()
@@ -176,8 +309,8 @@ class RehearsalTests(unittest.TestCase):
         self.error('not_owned', self.room.owned_image, self.bob, 1)
 
     def test_sale_finishes_before_each_items_full_effect_window(self):
-        for slug, effect_seconds in [('test-sword', 3), ('unobtainium', 10),
-                                     ('wabbajack', 18), ('seven-wish-orbs', 36)]:
+        for slug, effect_seconds in [('test-sword', 6), ('unobtainium', 6),
+                                     ('wabbajack', 8), ('seven-wish-orbs', 15)]:
             with self.subTest(item=slug):
                 self.setUp()
                 self.room.items = [dict(ITEMS[0], slug=slug)]
@@ -197,6 +330,19 @@ class RehearsalTests(unittest.TestCase):
                 self.advance()
                 self.assertEqual(self.room.phase, 'results')
                 self.assertEqual(len(self.room.results), 1)
+
+    def test_closing_line_gets_reading_time_and_admin_can_extend_it(self):
+        for configured, expected in [(3, 8), (10, 10)]:
+            with self.subTest(celebration_seconds=configured):
+                self.setUp()
+                self.room.items[0]['lines'] = [dict(cue='sold', text='A longer closing line ' * 5)]
+                self.admin_action('settings', settings_revision=self.room.settings_revision,
+                                  settings={'celebration_seconds': configured})
+                self.open_round()
+                self.bid(self.alice, 5)
+                self.advance()
+                result = self.room.results[0]
+                self.assertEqual(self.room.deadline, result['post_sale_at'] + expected * 1000)
 
     def test_unsold_and_vanished_have_no_charge_or_download(self):
         for slug, bid, outcome in [('test-sword', False, 'unsold'),
@@ -271,6 +417,9 @@ class RehearsalTests(unittest.TestCase):
     def test_return_after_empty_result_starts_next_introduction_before_grace_expires(self):
         self.open_round()
         self.bid(self.alice, 5)
+        # Leave partway through bidding so the sale/read/result intervals finish
+        # before the independent 30-second empty-room grace period.
+        self.now += 8000
         self.presence(self.alice, False)
         self.presence(self.bob, False)
         self.room.tick()
@@ -283,7 +432,7 @@ class RehearsalTests(unittest.TestCase):
         self.assertEqual(self.room.phase, 'introduction')
         self.assertEqual(self.room.round['item']['slug'], 'unobtainium')
         self.assertIsNone(self.room.empty_deadline)
-        self.assertEqual(self.room.deadline, self.now + 6000)
+        self.assertEqual(self.room.deadline, self.now + 5000)
 
     def test_settings_apply_to_next_round_without_repricing_or_refilling(self):
         self.open_round()
@@ -315,9 +464,8 @@ class RehearsalTests(unittest.TestCase):
         for _ in range(2):
             self.now = self.room.deadline
             self.room.tick()
-        self.assertEqual(self.room.phase, 'waiting')
-        self.now = self.room.empty_deadline
-        self.room.tick()
+        # The bidding and closing-line budgets now drain after the grace limit.
+        # Settlement and results finish before sleep, with no extra waiting phase.
         self.assertEqual(self.room.phase, 'sleeping')
         self.now = self.room.deadline
         self.room.tick()
@@ -487,7 +635,8 @@ class BackendBoundaryTests(unittest.TestCase):
                  (sql_backend.advance_round, (1, 1, 'operation-id')),
                  (sql_backend.adjust_auction_balances, (actor(), {})),
                  (sql_backend.tick, ()), (sql_backend.get_winnings, (actor(),)),
-                 (sql_backend.owned_image, (actor(), 1))]
+                 (sql_backend.owned_image, (actor(), 1)),
+                 (sql_backend.owned_deed, (actor(), 1))]
         for function, args in calls:
             with self.subTest(operation=function.__name__), self.assertRaises(AuctionError) as caught:
                 function(*args)

@@ -4,7 +4,8 @@ The approved local room and entrance extend Gruk's Glorious Gear using Flask, SQ
 Server and the existing browser stack. Preserve the working shop. The primary
 classroom flow uses individual customer accounts for purchases and auction
 participation. Shared Grog login is disabled while its historical records remain. Target 50–100
-classmates on laptops, with one lot at a time and 15-second bidding windows.
+classmates on laptops, with one lot at a time, 20-second initial bidding windows,
+five-second human-bid response extensions and a 40-second hard cap.
 Each customer's accepted dialogue answer determines their random starting balance:
 Dozens gives 40-60 ears, Hundreds 200-400, and Lost count 400-1000, inclusive.
 Gruk's administrator account receives 56,723 ears once per event.
@@ -252,7 +253,16 @@ Hidden tabs and reduced motion stop automatic pose changes.
 retains waiting, presenting, shocked, final-call, bid and sold reactions for future accepted
 auction events. Paired variants alternate after a random initial choice.
 Sold sequences run through fist, desk thump, duck, peek and return in about three
-seconds. The full crowd/lantern/flame celebration remains future work.
+seconds. Confirmed rehearsal sales give the winner a gold glow until the next
+round and make the seated crowd jump vigorously with alternating rocking tilts.
+Names follow each jump but stay level. Seat-based offsets stagger the motion;
+the hops run at a constant cadence from Gruk's hand impact until the server's
+`post_sale_at` cutoff. His hand reaches the desk about 550ms into the three-second
+sale, so the outburst lasts at most about 2.45 seconds (less with polling delay).
+It never extends into the dragon, staff transformation or closing dialogue.
+The winner glow remains until the next round. Reduced motion keeps
+the winner highlight without the jumping. Faster lanterns and larger flames
+remain future work.
 New actions cancel old timers. Hidden tabs cancel sequences; reduced motion uses
 static poses. Missing poses fall back to a decoded image. No controls, bids,
 settlement or balance mutations are introduced by this presentation layer.
@@ -264,7 +274,7 @@ settlement or balance mutations are introduced by this presentation layer.
 - Fill the room frame proportionally above the bar, without vertical stretching or empty margins. Anchor the scene at the top and center it horizontally, cropping excess foreground on shorter windows. Background, characters and effects share the same coordinates. When designing seats, account for foreground positions being outside the visible area on shorter laptop windows.
 - After server-confirmed settlement and the bounded celebration/item gag, fade the auction room to black and show a centered result popup over it. Keep the popup outside the fading scene so its artwork, text and controls remain readable. All visitors see the result: **[Username] won [item]** with artwork and final price; the winning customer sees **You won [item]!** and the amount paid instead.
 - For every winning item, finish Gruk's full three-second sale/duck/peek/return animation before starting any item-specific post-sale reaction, dialogue, or sound. This includes Unobtainium's disappearance/shock, the staff transformation, and the dragon wish. Reserve that sale interval in addition to the item-effect window on the shared server schedule; a browser's animation completion never delays settlement or advances the room. Hidden, disconnected, and reduced-motion views restore the current outcome without replaying the sequence.
-- The winner immediately gets a download icon with a visible **Download image** label. Reuse the ownership-checked download endpoint and awarded artwork from Loot; do not automatically download anything. Other visitors get no ownership-protected download control. Downloading or closing the popup must never charge again or change settlement.
+- The winner sees **Download PNG deed** when the awarded item has a deed. Other items keep a small image preview without a raw-image download control. Reuse ownership-checked award routes; do not automatically download anything. Other visitors get no ownership-protected download control. Downloading a deed or closing the popup must never charge again or change settlement.
 - Use this blackout to replace the item, reset its effects and update desk props before fading the next round in. Start with a proposed six-second shared result interval and a short smooth fade; the server owns the next round's start time. Show **Next item in…**. A slow download or a visitor leaving the popup open must not stall the room. Close the result overlay when the next round begins; keep every awarded image available in Loot afterward.
 - Keep the dialog keyboard accessible, labeled and dismissible, with focus moved into it and restored to a sensible control when it closes. Dismissing it does not advance the shared round. Reduced motion uses a brief fade or immediate change; captions and results do not rely on animation or audio. Reconnect renders the current server phase/result without replaying old celebrations, charges or downloads.
 - No bids means **No bids — item unsold**, with no winner/download. Unobtainium uses its saved **vanished, not charged** outcome, not a normal win or download. A settlement failure shows no success popup; retain a recoverable waiting/error state until the server confirms an outcome.
@@ -305,7 +315,10 @@ request limits on the server and explain their bounded wait using `Retry-After`.
 Submit the amount the visitor actually chose; a price change requires another
 deliberate action, never a silent higher offer. Keep routine feedback inline without
 popups, stacked notifications, or repeated sounds. A compact keyboard-accessible
-Rules disclosure explains bidding and NPC participation when wanted. Identify NPCs
+Options dialog holds the higher-offer field, sound toggle, Rules disclosure and
+recent offers beside Winnings and Bidders; there is no separate bottom utility
+strip. Keep the compact rehearsal label in the main bidding panel. Rules explain
+bidding and NPC participation when wanted. Identify NPCs
 in Bidders; detailed difficulty and crowd scaling stay in admin controls.
 
 Use restrained visual emphasis: leading is positive, temporary waits are neutral,
@@ -315,6 +328,92 @@ screen readers without moving focus or announcing every countdown tick/poll; fol
 Keep critical text literal and readable; Gruk's jokes and later speech supplement it.
 
 ## Item presentation and catalogue
+
+### Ownership deeds
+
+Offer a Gruk-written deed as each item is
+prepared. Thundergrumble is the first connected rehearsal deed: the winner sees
+the lightweight WebP deed preview and **Download PNG deed** in the shared between-round result interval,
+after Gruk's sale animation and item effects finish. The next lot closes that popup;
+Loot puts auction winnings above purchases as linked WebP deeds, without captions,
+in rows of up to four. Awards without deeds remain readable below the gallery.
+The Winnings popup retains **View deed**. The full deed page has a Loot back arrow
+and centered Download PNG action on one row, with screen-reader text and no extra
+visible heading or text disclosure. The full view opens in a
+new tab from the popup without navigating away in the auction tab. Loot's attention
+pulse waits until the won-deed popup closes manually or automatically. A host-only sample preview
+creates no sale. Remaining items retain small image previews with no raw-image
+download controls. The reusable royal parchment has the crossed-axes wax
+seal from Gruk's banner, "Gruk did fancy bits." in the margin, and the NO REFUNDS
+stamp. Use Keenan's supplied `royal-parchment-v1.png` unchanged, including its
+"Gruk Bargaintusk" signature and absence of a proprietor tagline.
+Use readable dynamic type for ownership facts, not generated handwriting.
+
+Every award displays the saved winner, item title/subtitle and art, unique deed
+number in the small footer, round/lot, actual charge, and settlement date formatted
+like "December 3, 2026" (UTC). Repeated wins get separate
+deeds. Later name/content edits or room resets must not rewrite earlier awards.
+Rehearsal exports remain visibly labelled simulated. Popups use 1024 x 1536 WebP
+previews; downloads retain the full 2048 x 3072 PNG. An optional
+matching PDF can follow. Keep rendering separate from settlement and preserve
+authorization on previews and downloads. The technical/SQL boundary is described
+in [architecture](architecture.md#dynamic-ownership-deeds-first-rehearsal-item).
+
+**Gallery loading is implemented:** at most two visible/nearby previews load per
+browser, with bounded Retry-After handling for temporary busy/rate-limit responses,
+manual retry, and usable deed links on failure. Four real cold renders now load
+successfully without exceeding two concurrent requests. Server protection remains
+unchanged; this browser queue does not coordinate the whole classroom.
+
+For the SQL-backed class demo, commit the award and a small preview-job record
+together, then render outside settlement. Recommend one supervised renderer for
+the deployment, with a private cache shared by the web workers. Generate each
+winner's WebP once, reuse it in the popup/gallery/full page, and create the PNG
+when requested. Rendering must not occupy all bid-serving threads, delay the room,
+or depend on the winner keeping a tab open. Ownership checks apply to cache hits.
+The current full page still uses PNG, and production currently permits only the
+showcase; neither queued rendering nor live auction SQL is connected yet.
+The [production queue/cache handoff](architecture.md#planned-production-deed-queue-and-cache)
+assigns SQL and application responsibilities, restart recovery, and bounded work.
+Choose the private cache quota, queue cap, and production request budgets from
+the actual host and classroom measurements before deployment.
+
+**Immediate host test:** Auction controls can grant a selected collectible to the
+authenticated administrator, defaulting to Thundergrumble. The free rehearsal gift
+is saved in Winnings and opens the same deed presentation in a separate popup.
+It does not settle, pause, or replace the active lot or run its stage effects.
+Retries of the same request produce one gift; another deliberate click creates
+another. Gift deeds say "Host gift | No ears charged". Unobtainium cannot be granted.
+This remains a rehearsal control; the SQL implementation must separately authorize
+and record any retained host-grant feature.
+
+Approved working copy below can be revised before the remaining items are enabled:
+
+| Item | Where Gruk got it | What you get | Care instructions |
+| --- | --- | --- | --- |
+| Thundergrumble | Bought from a knight who needed both hands to catch his breath. Thunder came free. | Two blades. One storm. Several honest dents. | Do not wave indoors. Gruk learned this. |
+| Affectionate Cube | Previous owner said never abandon it. Then sold it to Gruk. Gruk has questions. | One sturdy cube. Glowing hearts. Friendship with excellent load-bearing capacity. | Keep company. Do not put in furnace. This apparently important. |
+| Holy Grail | Bought from a very old knight. Said cup grants eternal life. Would not explain missing handle. | One golden cup. Holy glow. No saucer. | Hand wash. Do not test eternal life by doing something stupid. |
+| Ronni | Found sitting on a moonlit ruin. Said she awaiting a consort. Gruk heard consignment. | One doll. Four hands. Enormous hat. Cooperation not included. | Do not touch hat. This deed covers doll, not witch's obedience. |
+| Demon Fruit | Bought from a pirate before his final swimming lesson. Gruk recommends different instructor. | One mysterious fruit. Powers unspecified. Terrible taste included. | One bite. Stay out of fountain. Gruk means all fountains. |
+| Necronomicon | Collected from a wizard's estate. Wizard still somewhere in book. Estate easier to negotiate with. | One extensively cursed book. Forbidden knowledge. Unsolicited criticism. | Do not fold corners. Do not read aloud. Especially names. |
+| Big Friendly Greeting Device | Bought from a diplomat who said it clears rooms. Gruk thought he meant cleaning. | One green-powered greeting device. Enough hello for everyone. | Point away from shop. Start negotiations with waving. |
+| Wabbajack | Won from a travelling magician. Magician became a chicken before explaining rules. Gruk counted that as concession. | One staff. Three faces. Results may include livestock. | Point strange end away from self. If sheep, wait before complaining. |
+
+**Wish orbs: ownership remains valid; retrieval is pending.** Keep DEED OF
+OWNERSHIP and the actual paid amount. Add the crooked stamp "PROPERTY SECURED.
+LOCATION LESS SO." and "Retrieval pending" below the ownership panel. Planned copy:
+
+- Where Gruk got it: "Bought from a man who wished for unlimited wealth. Now works in accounting."
+- What you own: "Seven wish orbs, complete set. All seven yours. Currently in seven other places."
+- Care instructions: "Keep this deed safe until orbs recovered. Then count seven. Gruk insists on counting."
+- Delivery arrangement: "Orbs departed shortly after sale. Gruk will find them and arrange delivery. Ownership remains yours. Delivery date remains a mystery."
+- Handwritten note: "Gruk already looking. Very big sky. You first on list." Signed Gruk, beside an orange-juice ring.
+
+This is saved souvenir text, not a shipping/tracking subsystem. **Unobtainium
+remains a vanished, uncharged receipt with no ownership deed.** A future optional
+"Certificate of Almost Ownership" would be explicitly void, say "GOT AWAY",
+and show zero paid; it is not part of the first implementation.
 
 ### Approved rotation and administrator preview order
 
@@ -355,7 +454,7 @@ its cool blue light. Electricity uses a separate transparent 4-by-4 sprite atlas
 sixteen equal square frames in a 1254-by-1254 sheet at 10 fps, using the same
 discrete CSS frame playback as the brazier fire. Thick blue-white branches loop
 around the orb, leaving the blade tips visible. The effect is not part of the
-downloadable sword artwork. Hidden
+sword artwork. Hidden
 tabs pause motion and reduced motion uses a stationary sword and faint first frame.
 
 Gruk introduces it through an HTML speech bubble beside his head, clear of the
@@ -367,8 +466,26 @@ scene coordinates, including when narrow windows crop the room. Its short side
 pointer matches the storefront and stops with a clear gap before his face.
 It does not create bids, winnings or charges.
 
-Gruk's introduction bubble shares the room's 2.2-second fade from black. Reduced
-motion shows both immediately once the room is ready.
+Gruk's and the item's dialogue bubbles stay hidden throughout loading and the
+result blackout. They appear only after the room's 2.2-second fade from black
+finishes; reduced motion shows them immediately once the room is ready. Explicit
+blackout visibility rules override animation fill and item-effect inline styles.
+In the live room, bubble visibility follows the scene fade; changing a line does
+not start another fade. The introduction gets 4-6 visible seconds according to
+length, then the pitch follows during bidding. The five-second introduction and
+shared bid deadline stay independent of local reading time. Optional chatter
+waits for both. The server gives the opening reply its fixed place, then an idle
+line, then an eligible bid reaction before further idle lines. Speaking turns are
+at least five seconds apart, fit their reading budget plus a polling second, and
+cannot start in the final five seconds. Idle lines come from a shared shuffled
+pool per item: use every line before refilling, avoid an immediate boundary repeat,
+and carry unused lines across appearances and room resets. Never repeat an idle
+line within the same round. Consume only when the
+server publishes an actual turn with humans present; a hidden browser may miss it.
+All viewers receive the same cue; reconnects skip already-active or expired cues.
+Item order, opening replies, sold lines and authored gag sequences stay unchanged.
+Sale lines replace old chatter only after Gruk's complete sale animation; gag
+cleanup hides the bubble instead of restoring the introduction.
 
 Ronni, Talking Doll sits on the front edge of the purple table, with her legs
 hanging down, one face, four hands, braided hair and a wide hat. Her hips anchor
@@ -517,7 +634,7 @@ and Loot ownership. No transformation, new table, migration or special charge ru
 ### Wabbajack - Results May Vary
 
 A floating twisted staff with three sculpted faces, a slight tilt and restrained
-purple magic. Gruk introduces it: **Wabbajack. Turns problems into different
+purple magic. Gruk introduces it: **Wabbajack! Turns problems into different
 problems.** His pitch is **Changes anything into anything. Gruk knows which end
 to hold.**
 
@@ -659,13 +776,16 @@ planned until live bidding is built; the preview does not validate that backend.
 | Event | Presentation |
 | --- | --- |
 | Accepted bid | The bidder bounces slightly; their name and accepted amount become prominent. Gruk acknowledges the bid. Rejected or merely pending bids do not trigger this reaction. |
-| Accepted administrator bid | Reuse the same SQL bid/settlement rules as customers. Bounce Gruk and his podium label gently together and show the accepted amount there; do not create an audience avatar. Reduced motion uses a static highlight. This reaction awaits live bidding. |
+| Accepted administrator bid | Reuse the same SQL bid/settlement rules as customers. Bounce Gruk and his podium label gently together and show the accepted amount there; do not create an audience avatar. Reduced motion uses a static highlight. The reaction works in rehearsal; SQL bidding remains pending. |
 | Announcements | Gruk introduces the item, reacts to offers and announces the closing countdown and result through suitable poses and readable text. |
-| Sale confirmed | Highlight the winner. All audience members bounce vigorously, lanterns swing much faster, brazier flames double in size and Gruk hides behind his desk. |
+| Sale confirmed | Give the winner a gold glow immediately, clearing it next round. All seated audience members jump and rock vigorously while Gruk completes his sale animation. These reactions work in rehearsal; faster lantern swings and doubled brazier flames remain planned. |
 | Celebration ends | Return crowd, lanterns and flames to normal, fade the room to black and show the confirmed result popup. Replace the item and update juice while black, then fade in the next introduction on the shared schedule. |
 
 Reserve three seconds for Gruk's complete sale animation, followed by the bounded
-item-effect interval (three seconds for ordinary items; longer for prepared gags).
+item-effect interval. Ordinary sale lines reserve 4-6 seconds of reading time,
+rounded up with two seconds for polling/pose handoff. The special intervals after
+the sale are six seconds for Unobtainium, eight for Wabbajack and 15 for the orbs.
+The admin celebration setting can extend these minimums.
 Keep flame growth anchored to the brazier rims and chains clipped behind their beams.
 Bench and desk foreground masks must still hide the lower parts of moving characters.
 Use CSS transforms and a small number of Gruk poses before considering longer sprite
@@ -686,6 +806,16 @@ Keep audio masters in `assets/audio/masters/` and runtime clips in `static/`,
 with source credits recorded when imported. Speech integration needs no separate
 SQL task or artwork/audio migration.
 
+For the planned voice mix, Gruk must sound louder than any individual crowd member
+and remain clearly distinguishable over normal crowd chatter, even in a full room.
+Bound the combined crowd volume and simultaneous voices as attendance increases;
+gently lower normal crowd chatter during Gruk's lines if needed. A full crowd
+uproar, such as the sale celebration, is the deliberate exception: let it briefly
+overpower Gruk without lowering the uproar to protect his voice. Restore the normal
+balance smoothly afterward and keep his speech bubble readable throughout.
+Verify this balance at 7, 25, 50 and 100 attendees on laptop speakers, including
+the transition into and out of an uproar.
+
 ## Occasional Gruk bids — approved future behavior
 
 Gruk can occasionally bid for his own stock when the administrator is absent.
@@ -698,7 +828,7 @@ customer bids and transactional settlement work. Keep an administrator-only
 ### Challenge and timing
 
 - Starting tuning proposal: participate in 25% of eligible rounds, with at most
-  two scheduled opportunities around seconds 6 and 9 of the 15-second round.
+  two scheduled opportunities around seconds 6 and 9 of the initial 20-second window.
   Choose and persist the schedule once per round on the server. Do not reroll it
   on page refresh, polling or worker restart.
 - Only react to a real customer's leading bid. Raise by one normal increment,
@@ -709,8 +839,8 @@ customer bids and transactional settlement work. Keep an administrator-only
   balance. Start around 20-30 ears for introductory lots, so a customer with 40
   ears can beat him. Skip the offer if the next increment exceeds that ceiling
   or his actual remaining funds. Higher-value lots need deliberate tuning.
-- No automatic Gruk offers in the final five seconds. Keep the fixed server
-  deadline and leave students time to respond. Accepted manual administrator bids
+- No automatic Gruk offers in the final five seconds. Automatic offers never
+  extend the current server deadline. Accepted manual administrator bids
   follow the ordinary timing, increment and affordability rules.
 
 ### Administrator presence and control
@@ -778,9 +908,9 @@ settlement rollback, exactly one charge/win, private Loot ownership and no refil
 
 ## Planned multiplayer and database behavior
 
-- Run **one lot at a time**, with a **15-second bidding duration**. Real classmates are the primary bidders; the seven lowball NPCs are part of the initial planned experience. The server schedules NPC offers once for the shared room, never independently in each browser. Use low per-item ceilings and staggered timing so a modest student offer can beat them. Tune NPC ceilings and bid increments so even a guest starting with 40 ears can participate.
+- Run **one lot at a time**, with **20 seconds initially, a five-second response interval and a 40-second hard cap**. Real classmates are the primary bidders; the seven lowball NPCs are part of the initial planned experience. The server schedules NPC offers once for the shared room, never independently in each browser. Use low per-item ceilings and staggered timing so a modest student offer can beat them. Tune NPC ceilings and bid increments so even a guest starting with 40 ears can participate.
 - The random answer-dependent allocation is the actual spendable starting balance, not a separate decorative stash: **Dozens 40-60**, **Hundreds 200-400**, **Lost count 400-1000**, inclusive. There is no additional fixed 100-ear budget. Its lifetime is the SQL auction event: registration, login and reconnect never refill it. Future normal wins deduct from it; new lots do not reset it.
-- Proposed timing rule: use a fixed server deadline with no extension on each bid. Keep the introduction, sale celebration and result interval outside the 15-second bidding window. Confirm the rule choices below before implementing round scheduling.
+- Accepted human bids, including manual Gruk bids, move the deadline to the later of its current value or five seconds after acceptance, capped at 40 seconds from bidding start. Near that hard cutoff the response interval can be shorter. NPCs, rejected offers and request retries do not extend it. Keep introduction, sale and results outside bidding. Administrator timing edits apply to the next round; zero response seconds disables extensions. The rehearsal implements this policy; SQL must save the bid, receipt and extension in one transaction.
 - Extend the existing SQL event, participant and item tables with rounds, bids and saved results. Reuse customer identity and Loot presentation; keep collectible ownership separate from ordinary shop orders and shipment stock.
 - Validate the auction deadline using server time, the required bid increment, participant eligibility and available funds. Resolve simultaneous bids with transactions and appropriate locking; browsers display accepted server state.
 - Auction collectibles belong to a separate catalogue and are not shipped from shop inventory. Each appearance is a new round; settle it exactly once by applying its server-owned settlement behavior and saving bidder, final offer, actual charge and outcome together. Normal sales charge the winner and grant ownership; Unobtainium records a vanished outcome without charging or granting ownership. Repeated items can produce separate wins. Keep ordinary shop stock and shipment transactions unchanged.
@@ -800,7 +930,7 @@ settlement rollback, exactly one charge/win, private Loot ownership and no refil
 | Pause and next item | Pause finishes the current round and result, then waits. Resume creates a fresh full bidding window. Item selection affects only an unstarted round; no reopening or overwriting settled rounds. |
 | NPC policy | Seven persistent, non-login NPC identities with finite event balances and the agreed difficulty/crowd scaling below. NPC wins deduct funds and remain in result history, without a customer login or downloadable Loot interface. Finalize their SQL identity/foreign-key representation before schema implementation; never give an NPC administrator rights. |
 | Moderation | Restriction blocks future bids; an already accepted leading bid remains valid and settles normally. Never silently disqualify it or promote a runner-up. Display-name moderation remains a separate future account feature; preserve all auction history. |
-| Presentation interval | Reserve three seconds for Gruk's sale, then three seconds for ordinary celebration and six seconds for results. Longer prepared gags have bounded per-item intervals after the sale; the server publishes the next start. Speech later fits those intervals. |
+| Presentation interval | Reserve three seconds for Gruk's sale, then the closing-line reading budget or authored gag interval above, and six seconds for results. The admin celebration setting can extend the post-sale interval. The server publishes the next start; later speech fits inside it. |
 
 Use the sequence waiting -> introduction -> bidding -> settlement pending ->
 celebration/result -> next introduction, with pause returning to waiting after
@@ -878,9 +1008,9 @@ balance-action defaults still require validation against the future SQL implemen
 
 | Situation | Agreed shared behavior |
 | --- | --- |
-| Waiting for the first person | The first eligible human entering starts one shared 10-second gathering countdown, then the normal first-item introduction. Simultaneous arrivals cannot start multiple rounds. For the class presentation, the host can hold the room in manual waiting until everyone is ready. |
+| Waiting for the first person | Thundergrumble is already on the display table while Gruk, his nameplate and speech stay hidden. The first eligible human entering starts one shared 10-second gathering countdown. At the five-second introduction he pops up and introduces the item, then bidding opens. Every subsequent round repeats the hidden-to-presenting entrance after the room fades in. Simultaneous arrivals cannot start multiple rounds. Late joins/reconnects show the current state without replaying a missed entrance. Reduced motion shows him without the jump. For the class presentation, the host can hold the room in manual waiting until everyone is ready. |
 | Last person leaves | Start a persisted 30-second grace deadline when the server detects no active humans. Finish any open lot normally, then hold the next item; do not open bidding on another lot while empty. A return cancels the empty-room deadline and joins the current phase, or starts the next item's introduction if the previous result finished. NPCs never keep the room awake; suppress new automatic offers while no humans are present. Previously accepted offers remain valid. |
-| Grace expires | Finish any already-open round at its original deadline, commit settlement, and finish its result interval before sleeping. If still in gathering/introduction with no bidding opened, keep that lot unstarted. Settlement failure holds recovery; it cannot trigger a reset or discard a bid. |
+| Grace expires | Finish any already-open round at its current stored deadline, commit settlement, and finish its result interval before sleeping. If still in gathering/introduction with no bidding opened, keep that lot unstarted. Settlement failure holds recovery; it cannot trigger a reset or discard a bid. |
 | Sleeping | Keep the next unstarted lineup position for 60 seconds. No new bids or rounds. A returning human starts one shared three-second "Auction resuming" countdown, then a fresh introduction for that next lot, with the same balances and winnings. Later arrivals do not restart the countdown; do not reopen the settled lot. |
 | Sleep expires | Reset lineup position and transient scene progression, then wait for a human. Preserve event participation, appearance/seat assignments, settings, all financial history, and winnings. Clear obsolete presence and pending presentation cues. A later arrival gets the gathering countdown again. |
 | Administrator resets the room | Use the same protected action from store Tools and Auction controls. Finish an open round and its result first, then restart the lineup with preserved balances and winnings. With humans present, show the gathering countdown; otherwise wait. An existing manual pause remains in force until Resume. |
@@ -1005,6 +1135,19 @@ session of at least ten minutes and one complete enabled-lineup cycle, including
   later arrivals receive none, and room reset never changes balances or winnings.
 - Customer and NPC wins, unsold and vanished results; private Loot/downloads; repeated copies;
   full lineup wrap; sheep/dragon gags and deterministic juice progression.
+- Exercise 35 browsers behind one shared IP opening deed galleries while other
+  tabs keep bidding and heartbeating. Repeat with 50/100 customers under the release
+  scenarios above. Include four cold previews from one browser, cached galleries,
+  concurrent PNG requests, duplicate requests for the same award, queue saturation,
+  503/429 retry delays, and a noisy downloader. Verify bounded memory/queue/disk use,
+  no permanently broken previews, and no starvation of state or bid requests.
+  Record time to a winner's usable WebP separately from bid/settlement latency.
+- Restart the renderer and web workers with jobs pending; expire a claimed job's
+  lease and evict a cached artifact. Confirm recovery without duplicate awards,
+  charges, or publication of partial images. Check cached ownership after logout
+  and account switching, including forged deed IDs. No failed export may change
+  settlement or delay the shared next lot. The existing image-fixture layout checks
+  and single-process render tests do not satisfy these production checks.
 - At 100 customer sessions, proposed targets are p95 state/bid responses under one
   second, accepted state visible in other active tabs within two seconds, and no
   unexpected 429/5xx responses during normal traffic. Measure admission and deliberate
@@ -1089,6 +1232,8 @@ share the stage coordinates and stay above the purple table, behind the audience
    exact SQL contracts in architecture. Routes, presentation, simulated scheduling,
    host controls, and focused tests are prepared. Keenan writes the new schema,
    queries, and transaction bodies; these have not been implemented by Codex.
+   Preserve the verified cold-gallery request queue and retry behavior; layout
+   checks alone do not establish real rendering or classroom capacity.
 2. Implement the SQL handoff in order: schema/fixtures, state/presence reads and
    writes, round creation, bids/receipts, settlement/Loot, financial controls and
    lifecycle, then persisted NPC scheduling. Verify one ordinary item end to end
@@ -1102,7 +1247,10 @@ share the stage coordinates and stay above the purple table, behind the audience
    including reconnect cue deduplication. Simulation does not establish capacity,
    persistence, SQL locking, or course completion.
 5. Complete restricted-runtime SQL grants, migrations, setup/readiness updates and
-   scheduler packaging. Test the built production image and recovery rehearsal.
+   scheduler packaging. Connect the durable deed jobs, single supervised renderer,
+   private shared cache, and browser retries described in the handoff. Set queue,
+   disk, and cross-worker request budgets from measured classroom traffic.
+   Test the built production image and recovery rehearsal.
    Prepare the exact release for review; public deployment still needs authorization.
 6. Finish the course evidence and a fresh-install/submission-ZIP rehearsal from
    [Lab 10 TODO](lab10-todo.md). The TA must be able to start and demonstrate a real

@@ -11,7 +11,9 @@
 /* Fill the frame proportionally. Keep the stage at the top and crop excess
    foreground; the background and every overlay share this coordinate system. */
 .room-scene { position: relative; width: max(100cqw, calc(100cqh * 1672 / 941)); aspect-ratio: 1672 / 941; overflow: hidden; isolation: isolate; }
-.room-background { display: block; width: 100%; height: 100%; }
+/* The scene is isolated: keep its background below summoned scenery, with
+   Gruk, the desk and foreground effects above both, regardless of lot order. */
+.room-background { display: block; position: relative; z-index: -2; width: 100%; height: 100%; }
 .lantern-layer { position: absolute; inset: 0; pointer-events: none; }
 /* Clip fixed parents at each depth's beam edge so swinging chains emerge below
    the wood: near y=45/941, far y=106/941. */
@@ -82,10 +84,17 @@
 /* Initial HTML hides the scene before scripts or character images arrive.
    The page's noscript override keeps the background visible without JS. */
 .auction-room { background: #000; }
-.is-loading .room-scene, .is-loading #auction-speech { opacity: 0; }
-.is-ready .room-scene, .is-ready #auction-speech { animation: room-reveal 2200ms ease-in-out both; }
+.is-loading .room-scene { opacity: 0; }
+.is-ready .room-scene { animation: room-reveal 2200ms ease-in-out both; }
+/* Both bubbles live outside the scene. Hide them for the entire blackout and
+   reveal, including when a stored animation fill or inline style says visible. */
+.auction-room:is(.is-loading, .is-result) :is(#auction-speech, #auction-item-speech) {
+  visibility: hidden !important; opacity: 0; animation: none !important;
+}
+.is-ready #auction-speech, .is-ready #auction-item-speech { animation: dialogue-reveal 2200ms step-end both; }
 @keyframes room-reveal { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dialogue-reveal { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .room-lantern, .flame { animation: none; }
-  .is-ready .room-scene, .is-ready #auction-speech { animation: none; }
+  .is-ready .room-scene, .is-ready #auction-speech, .is-ready #auction-item-speech { animation: none; }
 }

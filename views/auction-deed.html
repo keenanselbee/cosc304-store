@@ -1,0 +1,26 @@
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auction-deed.css') }}">
+<section class="deed-preview" aria-labelledby="deed-title">
+  <h1 id="deed-title" class="sr-only">{{ deed.title }} deed</h1>
+  <div class="deed-actions">
+    <a class="deed-back" href="{{ url_for('listorder.list_orders', _anchor='winnings') }}"><svg class="back-arrow" viewBox="0 0 36 30" width="36" height="30" aria-hidden="true" focusable="false"><path d="M2 15 15 3v7h19v10H15v7Z"/></svg>Loot</a>
+    <a class="deed-download" href="{{ download_url }}">Download PNG</a>
+  </div>
+  <img class="deed-image" src="{{ image_url }}" width="2048" height="3072"
+       alt="{{ deed.title }} ownership deed for {{ deed.owner }}.">
+  <div class="deed-text sr-only">
+    {% if sample %}<p>Sample details only; this preview creates no sale or winnings.</p>{% endif %}
+    <h2>{{ deed.title }}</h2><p>{{ deed.subtitle }}</p>
+    <dl>
+      <dt>Granted to</dt><dd>{{ deed.owner }}</dd>
+      <dt>{{ 'Award' if deed.grant else 'Lot' }}</dt><dd>{{ deed.lot }}</dd>
+      <dt>Paid</dt><dd>{{ 'Host gift; no ears charged' if deed.grant else deed.paid ~ ' ears' }}</dd>
+      <dt>Awarded (UTC date)</dt><dd>{{ deed.awarded }}</dd>
+      <dt>Deed</dt><dd>{{ deed.deed_id }}</dd>
+      <dt>Where Gruk got it</dt><dd>{{ deed.origin }}</dd>
+      <dt>What you get</dt><dd>{{ deed.contents }}</dd>
+      <dt>Care instructions</dt><dd>{{ deed.care }}</dd>
+    </dl>
+    <p>Gruk did fancy bits. Signed: Gruk Bargaintusk. Crossed-axes wax seal. No refunds.</p>
+    <p>Rehearsal - simulated award.</p>
+  </div>
+</section>

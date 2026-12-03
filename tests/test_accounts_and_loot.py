@@ -1,4 +1,4 @@
-"""Account ownership, concurrent registration/entry and protected artwork downloads."""
+"""Account ownership, concurrent registration/entry and protected artwork previews."""
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 from unittest.mock import patch
@@ -186,28 +186,30 @@ class AccountsAndLootTests(DatabaseTest):
             state['auction_guest']={'id':'old','name':'Gruk','starting_ears':9999}
         self.assertEqual(self.client.get('/auction').status_code,302)
 
-    def test_download_ownership_safe_paths_and_loot(self):
+    def test_preview_ownership_safe_paths_and_retired_download(self):
         self.authenticate_session()
         self.create_order([(1,1,Decimal('40'))])
         page=self.client.get('/listorder')
         self.assertIn('Loot',page.text)
-        self.assertIn('Download image',page.text)
+        self.assertNotIn('Download image',page.text)
+        self.assertIn('class="loot-thumbnail"',page.text)
         self.assertIn('Auction winnings',page.text)
-        result=self.client.get('/loot/items/1/download')
+        self.assertEqual(self.client.get('/loot/items/1/download').status_code,410)
+        result=self.client.get('/loot/items/1/image')
         self.assertEqual(result.status_code,200)
         self.assertTrue(result.data.startswith(b'\x89PNG'))
-        self.assertIn('attachment;',result.headers['Content-Disposition'])
+        self.assertIn('inline;',result.headers['Content-Disposition'])
         self.assertEqual(result.headers['Cache-Control'],'private, no-store')
         other_id=self.create_customer()
         self.login_client(other_id)
-        self.assertEqual(self.client.get('/loot/items/1/download').status_code,404)
+        self.assertEqual(self.client.get('/loot/items/1/image').status_code,404)
         self.login_client()
         product_id,_,_=self.create_product('unsafe',Decimal('1'))
         self.create_order([(product_id,1,Decimal('1'))])
         connection=get_connection()
         connection.execute('UPDATE product SET productImageURL=? WHERE productId=?','images/../../.env',product_id)
         connection.commit(); connection.close()
-        self.assertEqual(self.client.get(f'/loot/items/{product_id}/download').status_code,404)
+        self.assertEqual(self.client.get(f'/loot/items/{product_id}/image').status_code,404)
 
     def test_new_customer_can_supply_shipping_at_checkout(self):
         self.register()

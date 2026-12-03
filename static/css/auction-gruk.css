@@ -5,6 +5,12 @@
 .gruk-pose[hidden] { display: none; }
 /* Source-room anchor just above Gruk's head; no duplicate audience avatar. */
 .auction-host-name { left: 46.83%; top: 22.3%; transform: translate(-50%, -100%); --race-color: #efd27c; pointer-events: none; }
+.auction-room[data-live=true]:not(.is-host-visible) .gruk-layer,
+.auction-room[data-live=true]:not(.is-host-visible) .auction-host-name,
+.auction-room[data-live=true]:not(.is-host-visible) #auction-speech,
+.auction-room[data-live=true]:not(.is-host-visible) #auction-item-speech { visibility: hidden; }
+.gruk-layer.is-selected { --gruk-bid-glow: 4px; }
+.gruk-layer.is-winner { --gruk-bid-glow: 9px; --gruk-glow-color: #ffd45c; }
 .gruk-motion { transform-origin: var(--gruk-desk-x) var(--gruk-desk-y); }
 .gruk-motion.is-idle { animation: gruk-breathe 4.5s ease-in-out infinite alternate; }
 /* Trace both raised pages (source x=767..838, y=286..302) so the entire

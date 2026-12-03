@@ -7,7 +7,7 @@ from gruk.auction.rehearsal import RehearsalRoom
 
 
 class RehearsalLootTests(unittest.TestCase):
-    def test_loot_lists_only_own_escaped_awards_and_no_vanished_download(self):
+    def test_loot_lists_only_own_escaped_awards_without_raw_image_downloads(self):
         room = RehearsalRoom([dict(slug='test', name='test')])
         room.results = [dict(round_id=1, winner_id='customer:12', outcome='sold',
                              charge=15, item={'name': '<b>Own sword</b>'}),
@@ -24,10 +24,16 @@ class RehearsalLootTests(unittest.TestCase):
                 patch('gruk.routes.listorder.current_user', return_value={'id': 12, 'is_admin': False}):
             response = app.test_client().get('/listorder')
         self.assertEqual(response.status_code, 200)
-        self.assertIn('simulated bids and balances', response.text)
+        self.assertNotIn('simulated bids and balances', response.text)
         self.assertIn('&lt;b&gt;Own sword&lt;/b&gt;', response.text)
+        self.assertNotIn('<b>Own sword</b>', response.text)
         self.assertNotIn('Someone else prize', response.text)
-        self.assertIn('/auction/live/winnings/1/image', response.text)
+        self.assertNotIn('/auction/live/winnings/1/image', response.text)
         self.assertNotIn('/auction/live/winnings/2/image', response.text)
-        self.assertIn('Vanished ore: vanished, not charged', response.text)
+        self.assertNotIn('Download image', response.text)
+        self.assertIn('<strong>Vanished ore</strong>', response.text)
+        self.assertIn('Vanished, not charged. No collectible.', response.text)
+        self.assertIn('Paid 15 ears', response.text)
+        self.assertLess(response.text.index('<h2 id="winnings">'),
+                        response.text.index('<h2 id="purchases">'))
         connection.close.assert_called_once()

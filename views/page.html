@@ -24,10 +24,17 @@
   <script defer src="{{ url_for('static', filename='js/auction-items.js') }}"></script>
   {% endif %}
   {% if auction_live %}
+  {% if loot_notice %}
+  <script type="application/json" id="loot-notice-config">{{ loot_notice|tojson }}</script>
+  <script defer src="{{ url_for('static', filename='js/loot-notice.js') }}"></script>
+  {% endif %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/auction-live.css') }}">
   <script defer src="{{ url_for('static', filename='js/auction-live.js') }}"></script>
   {% endif %}
   <script defer src="{{ url_for('static', filename='js/tools.js') }}"></script>
+  {% if endpoint == 'listorder.list_orders' %}
+  <script defer src="{{ url_for('static', filename='js/deed-previews.js') }}"></script>
+  {% endif %}
   {% if shop %}
   <script defer src="{{ url_for('static', filename='js/gruk.js') }}"></script>
   <script defer src="{{ url_for('static', filename='js/auction-entry.js') }}"></script>
@@ -48,9 +55,9 @@
             ('Loot', 'listorder.list_orders', endpoint == 'listorder.list_orders'),
             ('My Account', 'customer.customer_information', endpoint == 'customer.customer_information'),
             ('Admin', 'admin.admin_report', endpoint == 'admin.admin_report')] %}
-          {% if label != 'Admin' or is_admin %}<a href="{{ url_for(target) }}" {% if active %}aria-current="page"{% endif %}>{{ label }}</a>{% endif %}
+          {% if label != 'Admin' or is_admin %}<a href="{{ url_for(target) }}" {% if label == 'Loot' %}data-loot-link{% endif %} {% if active %}aria-current="page"{% endif %}>{{ label }}</a>{% endif %}
           {% if loop.first %}
-          <a class="auction-link {{ 'is-unlocked' if auction_unlocked else '' }}" data-gruk-auction data-unlocked="{{ 'true' if auction_unlocked else 'false' }}" data-auction-url="{{ url_for('auction.auction_page') }}" href="{{ url_for('auction.auction_page') if auction_unlocked else url_for('listprod.list_products', gruk='auction', _anchor='gruk-quote') }}" aria-label="{{ 'Auction' if auction_unlocked else 'Locked auction — speak to Gruk first' }}" {% if endpoint == 'auction.auction_page' %}aria-current="page"{% endif %}>
+          <a class="auction-link {{ 'is-unlocked' if auction_unlocked else '' }}" data-gruk-auction data-unlocked="{{ 'true' if auction_unlocked else 'false' }}" data-auction-url="{{ url_for('auction.auction_page') }}" href="{{ url_for('auction.auction_page') if auction_unlocked else url_for('listprod.list_products', gruk='auction', _anchor='gruk-quote') }}" aria-label="{{ 'Auction' if auction_unlocked else 'Locked auction - speak to Gruk first' }}" {% if endpoint == 'auction.auction_page' %}aria-current="page"{% endif %}>
             <span>Auction</span>
             <span class="auction-lock" aria-hidden="true"><svg viewBox="0 0 24 28" width="22" height="26" focusable="false"><path d="M6 12V8a6 6 0 0 1 12 0v4" fill="none" stroke="currentColor" stroke-width="3"/><rect x="2" y="11" width="20" height="15" rx="3" fill="currentColor"/><path d="M12 16v5" stroke="#46270e" stroke-width="3" stroke-linecap="round"/></svg></span>
           </a>
@@ -59,12 +66,13 @@
           {% if user_name %}<form class="nav-logout" method="post" action="{{ url_for('logout.log_out') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="nav-button" type="submit">Logout</button></form>
           {% else %}<a href="{{ url_for('login.login_page') }}" {% if endpoint == 'login.login_page' %}aria-current="page"{% endif %}>Login</a>{% endif %}
         </nav>
+        {% if loot_notice %}<span class="sr-only" data-loot-announcement role="status"></span>{% endif %}
         {% if user_name %}<span class="signed-in">Signed in as {{ user_name }}</span>{% endif %}
       </div>
     </header>
     {% if not shop %}<div class="inner-frame{{ ' inner-frame--auction' if auction else '' }}">{{ timber_rail('top-rail') }}{% endif %}
     <main id="content" class="{{ 'shop-page' if shop else 'auction-panel' if auction else 'content-panel' }}">
-      {% if not shop and not auction %}<p class="shop-label"><a href="{{ url_for('index') }}" aria-label="Back to Gruk's Glorious Gear shop"><svg class="back-arrow" viewBox="0 0 36 30" width="36" height="30" aria-hidden="true" focusable="false"><path d="M2 15 15 3v7h19v10H15v7Z"/></svg>Gruk's Glorious Gear</a></p>{% endif %}
+      {% if not shop and not auction and endpoint not in ['auction_live.deed', 'auction_live.sample_deed'] %}<p class="shop-label"><a href="{{ url_for('index') }}" aria-label="Back to Gruk's Glorious Gear shop"><svg class="back-arrow" viewBox="0 0 36 30" width="36" height="30" aria-hidden="true" focusable="false"><path d="M2 15 15 3v7h19v10H15v7Z"/></svg>Gruk's Glorious Gear</a></p>{% endif %}
       {{ body|safe }}
       {% if shop %}{{ timber_rail('bottom-rail') }}{% endif %}
     </main>
@@ -88,7 +96,7 @@
         {% if auction_live %}
         <div id="auction-store-control">
           <script type="application/json" id="auction-live-config">{{ auction_live_config|tojson }}</script>
-          <p>Development rehearsal &mdash; simulated bids and balances</p>
+          <p>Development rehearsal - simulated bids and balances</p>
           <button type="button" class="tools-action" data-auction-action="reset_room">Reset auction room</button>
           <small>Restart the lineup after the current result. Balances and winnings are kept.</small>
           <p id="auction-admin-status" role="status"></p>

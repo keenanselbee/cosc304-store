@@ -29,6 +29,6 @@
 .audience-character-art { position: absolute; height: auto; max-width: none; visibility: hidden; }
 .has-character-art::before, .has-character-art::after, .has-character-art .audience-trait { display: none; }
 .has-character-art .audience-character-art { visibility: visible; }
-.audience-name { position: absolute; display: block; max-width: 132px; padding: 2px 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 3px; color: var(--race-color); background: #110e0bd9; font: 12px/1.2 Georgia, serif; text-shadow: 0 1px #000; }
-.audience-name.is-selected { z-index: 2; max-width: 220px; background: #241b16f5; outline: 1px solid var(--race-color); }
-.audience-name[data-race="goblin"] { font-size: 11px; }
+.audience-name { position: absolute; display: block; max-width: 151.8px; padding: 2.3px 5.75px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 3.45px; color: var(--race-color); background: #110e0bd9; font: 13.8px/1.2 Georgia, serif; text-shadow: 0 1px #000; }
+.audience-name.is-selected { z-index: 2; max-width: 253px; background: #241b16f5; outline: 1px solid var(--race-color); }
+.audience-name[data-race="goblin"] { font-size: 12.65px; }

@@ -41,7 +41,7 @@ def list_orders():
         has_next = len(orders) > 25
         orders = orders[:25]
 
-        output = ['<h1>Loot</h1><p><a href="#purchases">Purchases</a> · <a href="#winnings">Auction winnings</a></p>',
+        output = ['<h1>Loot</h1><p><a href="#winnings">Auction winnings</a> · <a href="#purchases">Purchases</a></p>',
                   '<h2 id="purchases">Purchases</h2>']
         if user['is_admin']:
             output.append('<p><a href="/listorder?mine=1">My purchases</a> · <a href="/listorder">All customer orders</a></p>')
@@ -82,20 +82,18 @@ def list_orders():
                 output.append(
                     '<table border="1">'
                     "<tr><th>Product ID</th><th>Name</th><th>Quantity</th>"
-                    "<th>Price</th><th>Item total</th><th>Artwork</th></tr>")
+                    '<th>Price</th><th>Item total</th><th class="loot-artwork">Artwork</th></tr>')
 
                 for product_id, product_name, quantity, price, image_url, has_image in items:
                     artwork = 'No artwork available'
                     if artwork_available(image_url, has_image):
                         artwork = f'<img class="loot-thumbnail" src="{url_for("loot.preview", product_id=product_id)}" alt="{escape_html(product_name)}">' if customer_id == user['id'] else ''
-                        if customer_id == user['id']:
-                            artwork += f'<a class="button" href="{url_for("loot.download", product_id=product_id)}">Download image</a>'
                     output.append(
                         f"<tr><td>{product_id}</td>"
                         f"<td>{escape_html(product_name)}</td>"
                         f"<td>{quantity}</td>"
                         f"<td>{format_currency(price)}</td>"
-                        f"<td>{format_currency(quantity * price)}</td><td>{artwork}</td></tr>")
+                        f'<td>{format_currency(quantity * price)}</td><td class="loot-artwork">{artwork}</td></tr>')
 
                 output.append("</table>")
 
@@ -105,25 +103,38 @@ def list_orders():
             output.append(f'<p><a href="{escape_html(url_for("listorder.list_orders", page=page-1, mine=int(own_orders)))}">Previous orders</a></p>')
         if has_next:
             output.append(f'<p><a href="{escape_html(url_for("listorder.list_orders", page=page+1, mine=int(own_orders)))}">More orders</a></p>')
-        output.append('<h2 id="winnings">Auction winnings</h2>')
+        winnings = ['<h2 id="winnings">Auction winnings</h2>']
         if current_app.config.get('AUCTION_BACKEND') == 'rehearsal' and not current_app.config['PRODUCTION']:
-            output.append('<p>Development rehearsal &mdash; simulated bids and balances. '
-                          'These awards are separate from shop purchases and disappear when the rehearsal stops.</p>')
             actor = {'id': f'customer:{user["id"]}'}
             wins = current_app.extensions['auction_backend'].get_winnings(actor)
             if not wins:
-                output.append('<p>No rehearsal winnings yet.</p>')
+                winnings.append('<p>No rehearsal winnings yet.</p>')
+            gallery, other_awards = [], []
             for win in reversed(wins):
                 label = escape_html(win['item']['name'])
+                if win['outcome'] == 'sold' and win.get('deed_id'):
+                    link = url_for('auction_live.deed', round_id=win['round_id'])
+                    preview = url_for('auction_live.deed_preview', round_id=win['round_id'])
+                    gallery.append(f'<div class="auction-deed-card"><a href="{escape_html(link)}" '
+                                   f'aria-label="Open {label} deed, award {win["round_id"]}">'
+                                   f'<img data-deed-preview="{escape_html(preview)}" width="1024" height="1536" '
+                                   f'decoding="async" alt="{label} deed" hidden>'
+                                   '<span class="deed-preview-status" role="status">Open deed</span></a>'
+                                   '<button class="deed-preview-retry" type="button" hidden>Retry preview</button></div>')
+                    continue
+                other_awards.append(f'<div class="auction-win-row"><div class="auction-win-copy"><strong>{label}</strong>')
                 if win['outcome'] == 'vanished':
-                    output.append(f'<p>{label}: vanished, not charged. No collectible.</p>')
+                    other_awards.append('<span class="auction-win-price">Vanished, not charged. No collectible.</span></div>')
                 else:
-                    link = url_for('auction_live.download', round_id=win['round_id'])
-                    output.append(f'<p>{label}: {win["charge"]} ears. '
-                                  f'<a href="{escape_html(link)}">Download image</a></p>')
+                    price = 'Host gift, no charge' if win.get('source') == 'admin_grant' else f'Paid {win["charge"]} ears'
+                    other_awards.append(f'<span class="auction-win-price">{price}</span></div>')
+                other_awards.append('</div>')
+            if gallery:
+                winnings.append('<div class="auction-deed-gallery">' + ''.join(gallery) + '</div>')
+            winnings.extend(other_awards)
         else:
-            output.append('<p>No winnings yet. Live bidding is not available yet.</p>')
-        return html_page("Loot", "".join(output))
+            winnings.append('<p>No winnings yet. Live bidding is not available yet.</p>')
+        return html_page("Loot", "".join(output[:1] + winnings + output[1:]))
     except Exception:
         # Log the actual error in the terminal; do not display credentials to users.
         current_app.logger.exception("Unable to list orders")

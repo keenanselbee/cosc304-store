@@ -4,15 +4,23 @@ The lock makes two rehearsal browsers share one state. It is NOT a replacement f
 Keenan's SQL transactions. A clock can be injected to exercise boundaries quickly.
 """
 from copy import deepcopy
+from math import ceil
+from random import shuffle
 from threading import RLock
 from time import time
+from uuid import uuid4
 
 from gruk.auction.contracts import (AuctionError, DEFAULT_SETTINGS, MAX_BALANCE,
                                     PRESETS, integer, request_identity, validate_settings)
 
 NPC_NAMES = ('Morg', 'Thrak', 'Vesh', 'Durn', 'Nix', 'Karr', 'Zug')
-EFFECT_SECONDS = {'seven-wish-orbs': 36, 'wabbajack': 18, 'unobtainium': 10}
+# Authored effect plus closing-line reading time, after Gruk's complete sale.
+EFFECT_SECONDS = {'seven-wish-orbs': 15, 'wabbajack': 8, 'unobtainium': 6}
 SALE_SECONDS = 3
+
+
+def reading_ms(text):
+    return min(6000, max(4000, 1000 + len(text.split()) * 300)) if text else 0
 
 
 class RehearsalRoom:
@@ -22,6 +30,7 @@ class RehearsalRoom:
         self.clock = clock or (lambda: time() * 1000)
         self.lock = RLock()
         self.items = deepcopy(items)
+        self.deed_namespace = uuid4().hex[:12].upper()
         self.settings = DEFAULT_SETTINGS.copy()
         self.settings_revision = 1
         self.generation, self.revision = 1, 1
@@ -33,6 +42,7 @@ class RehearsalRoom:
         self.pending, self.adjustments, self.results, self.bids = [], [], [], []
         self.settlement_fault = False
         self.juice = dict(level=0, available=False)
+        self.dialogue_pools = {}  # Preserve unused idle lines across lineup cycles/resets.
         for index, name in enumerate(NPC_NAMES):
             self.people[f'npc:{index + 1}'] = dict(
                 id=f'npc:{index + 1}', name=name, kind='npc', seat=index,
@@ -118,6 +128,12 @@ class RehearsalRoom:
         self.round = dict(id=self.sequence, item=item, settings=settings,
                           opening=settings['opening'], increment=settings['increment'],
                           leader=None, amount=0, result=None, bid_deadline=None,
+                          intro_started_at=now, bid_started_at=None, hard_deadline=None,
+                          dialogue=None, dialogue_next_at=None, dialogue_count=0,
+                          reply_pending=next((i for i, line in enumerate(item.get('lines', []))
+                                              if line['cue'] == 'reply'), None),
+                          idle_spoken=0, idle_indices_spoken=[],
+                          bid_reaction_pending=False, bid_reaction_done=False,
                           effect_deadline=None, npc_ceiling=ceiling, npc_budget=offers,
                           npc_policy=policy, npc_attempts=0, last_bid_at=None,
                           npc_next_at=None)
@@ -142,8 +158,66 @@ class RehearsalRoom:
             raise AuctionError('insufficient_funds', 'You do not have enough ears for that bid.')
         round_['leader'] = dict(id=person['id'], name=person['name'])
         round_['amount'], round_['last_bid_at'] = amount, now
+        if person['kind'] != 'npc':
+            round_['bid_deadline'] = min(round_['hard_deadline'], max(round_['bid_deadline'],
+                now + round_['settings']['bid_extension_seconds'] * 1000))
+            self.deadline = round_['bid_deadline']
+        if not round_['bid_reaction_done']:
+            round_['bid_reaction_pending'] = True
         self.bids.append(dict(id=len(self.bids) + 1, round_id=round_['id'], actor_id=person['id'],
                               amount=amount, time=now, request_id=request_id))
+        self._changed()
+
+    def _dialogue(self, now):
+        """Publish one room-wide speaking turn; never consume skipped/unstarted lines."""
+        round_ = self.round
+        if (not self._present(now) or now < round_['dialogue_next_at']
+                or now >= round_['bid_deadline'] - 5000):
+            return
+        item, index, kind = round_['item'], round_['reply_pending'], 'reply'
+        lines = item.get('lines', [])
+        idle = [i for i, line in enumerate(lines) if line['cue'] == 'idle']
+        if index is None:
+            if round_['bid_reaction_pending'] and (round_['idle_spoken'] or not idle):
+                index = next((i for i, line in enumerate(lines) if line['cue'] == 'bid'), None)
+                kind = 'bid'
+            if index is None and idle:
+                signature = [(i, lines[i]['text']) for i in idle]
+                pool = self.dialogue_pools.get(item['slug'])
+                if not pool or pool['signature'] != signature:
+                    pool = dict(signature=signature, remaining=[], last=None)
+                    self.dialogue_pools[item['slug']] = pool
+                if not pool['remaining']:
+                    pool['remaining'] = idle.copy()
+                    shuffle(pool['remaining'])
+                    if len(idle) > 1 and pool['remaining'][0] == pool['last']:
+                        pool['remaining'][0], pool['remaining'][1] = pool['remaining'][1], pool['remaining'][0]
+                index, kind = pool['remaining'][0], 'idle'
+                if index in round_['idle_indices_spoken']:
+                    return  # Leave this line for the next appearance, never repeat this round.
+        if index is None:
+            return
+        line = lines[index]
+        duration = reading_ms(line['text'])
+        # Leave room for one poll before reading; never extend bidding for speech.
+        if now + duration + 1000 > round_['bid_deadline']:
+            return
+        if kind == 'reply':
+            round_['reply_pending'] = None
+        elif kind == 'idle':
+            pool['remaining'].pop(0)
+            pool['last'] = index
+            round_['idle_spoken'] += 1
+            round_['idle_indices_spoken'].append(index)
+        else:
+            round_['bid_reaction_pending'] = False
+            round_['bid_reaction_done'] = True
+        round_['dialogue_count'] += 1
+        round_['dialogue'] = dict(id=f"{self.generation}:{round_['id']}:line:{round_['dialogue_count']}",
+                                 kind=kind, line_index=index, text=line['text'],
+                                 speaker=item.get('speaker', 'Gruk'), starts_at=now,
+                                 ends_at=now + duration + 1000, duration_ms=duration)
+        round_['dialogue_next_at'] = now + max(5000, duration + 1000)
         self._changed()
 
     def _npc(self, now):
@@ -184,12 +258,18 @@ class RehearsalRoom:
                       offer=round_['amount'], charge=charge, settled_at=now,
                       post_sale_at=now + SALE_SECONDS * 1000 if leader else None,
                       cue_id=f'{self.generation}:{round_["id"]}:settled')
+        if outcome == 'sold' and round_['item'].get('deed'):
+            result['deed_id'] = f'REH-{self.deed_namespace}-{round_["id"]:04d}'
         if leader:
             self.people[leader['id']]['balance'] -= charge
         round_['result'] = result
         self.results.append(deepcopy(result))
+        closing_line = next((line['text'] for line in round_['item'].get('lines', [])
+                             if line['cue'] == 'sold'), 'Sold. Good purchase. No refunds.')
+        # Allow one state-poll interval and pose completion before reading starts.
+        reading_seconds = ceil(min(6, max(4, 1 + len(closing_line.split()) * .3))) + 2
         duration = (SALE_SECONDS + max(round_['settings']['celebration_seconds'],
-                                      EFFECT_SECONDS.get(round_['item']['slug'], 0))
+                                      EFFECT_SECONDS.get(round_['item']['slug'], reading_seconds))
                     if leader else 0)
         self.phase, self.deadline = 'celebration', now + duration * 1000
         round_['effect_deadline'] = self.deadline
@@ -252,6 +332,7 @@ class RehearsalRoom:
                     self._changed()
                 else:
                     self._npc(now)
+                    self._dialogue(now)
             if self.phase == 'settlement_pending':
                 self._settle(now)
             elif self.phase == 'celebration' and now >= self.deadline:
@@ -272,7 +353,13 @@ class RehearsalRoom:
             elif self.phase == 'introduction' and now >= self.deadline and present and not self.paused:
                 self.phase = 'bidding'
                 self.deadline = now + self.round['settings']['bid_seconds'] * 1000
-                self.round.update(bid_deadline=self.deadline, npc_next_at=now + 2000)
+                self.round.update(bid_started_at=now, bid_deadline=self.deadline,
+                                  hard_deadline=now + self.round['settings']['bid_max_seconds'] * 1000,
+                                  npc_next_at=now + 2000,
+                                  dialogue_next_at=max(now + 6000,
+                                      self.round['intro_started_at'] + 3500
+                                      + reading_ms(self.round['item'].get('introduction', ''))
+                                      + reading_ms(self.round['item'].get('sales_pitch', ''))))
                 self._changed()
             elif self.phase == 'sleeping' and now >= self.deadline:
                 self._reset_room(now)
@@ -384,6 +471,23 @@ class RehearsalRoom:
             if index is None:
                 raise AuctionError('invalid_input', 'Choose an enabled catalogue item.', 422)
             self.position, self.round = index, None
+        elif action == 'grant_item':
+            item = next((item for item in self.items if item['slug'] == data.get('slug')), None)
+            if item is None:
+                raise AuctionError('invalid_input', 'Choose an enabled catalogue item.', 422)
+            if item['slug'] == 'unobtainium':
+                raise AuctionError('not_collectible', 'Unobtainium vanishes and cannot be granted.', 422)
+            # Reserve a unique award identity without touching the active round or funds.
+            # The actor-bound request receipt makes concurrent/retried grants one award.
+            self.sequence += 1
+            award = dict(round_id=self.sequence, item=deepcopy(item), outcome='sold',
+                         source='admin_grant', admin_id=actor['id'], request_id=receipt['request_id'],
+                         winner_id=actor['id'], winner_name=actor['name'], offer=0, charge=0,
+                         settled_at=now, post_sale_at=None, cue_id=None)
+            if item.get('deed'):
+                award['deed_id'] = f'REH-{self.deed_namespace}-{self.sequence:04d}'
+            self.results.append(award)
+            receipt['award'] = deepcopy(award)
         elif action == 'fault':
             if type(data.get('enabled')) is not bool:
                 raise AuctionError('invalid_input', 'Choose whether to hold settlement.', 422)
@@ -398,8 +502,10 @@ class RehearsalRoom:
             me = self.people.get(actor['id'], dict(actor, eligible=True))
             round_ = deepcopy(self.round)
             if round_:
-                round_.pop('npc_next_at', None)
-                round_.pop('npc_attempts', None)
+                for key in ('npc_next_at', 'npc_attempts', 'dialogue_next_at', 'dialogue_count',
+                            'reply_pending', 'idle_spoken', 'idle_indices_spoken',
+                            'bid_reaction_pending', 'bid_reaction_done'):
+                    round_.pop(key, None)
             state = dict(simulation=True, server_time=now, generation=self.generation,
                          revision=self.revision, phase=self.phase, deadline=self.deadline,
                          paused=self.paused, empty_deadline=self.empty_deadline, round=round_,
@@ -433,3 +539,12 @@ class RehearsalRoom:
             if not result:
                 raise AuctionError('not_owned', 'No owned image exists for that round.', 404)
             return deepcopy(result['item'])
+
+    def owned_deed(self, actor, round_id):
+        with self.lock:
+            result = next((r for r in self.results if r['round_id'] == round_id
+                           and r['winner_id'] == actor['id'] and r['outcome'] == 'sold'
+                           and r.get('deed_id') and r['item'].get('deed')), None)
+            if not result:
+                raise AuctionError('not_owned', 'No owned deed exists for that round.', 404)
+            return deepcopy(result)

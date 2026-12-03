@@ -279,6 +279,18 @@ another network. Run the 35-browser shared-IP scenarios after authentication or
 request-limit changes, and the recovery rehearsal after schema/deployment changes.
 Neither check establishes capacity for future live bidding.
 
+Before enabling the future SQL auction, also complete the
+[production deed queue/cache handoff](architecture.md#planned-production-deed-queue-and-cache).
+The current two-worker/two-thread Gunicorn configuration does not turn Python
+semaphores, caches, or rehearsal counters into shared server limits. Package a
+separate supervised renderer and private shared artifact volume, preserving the
+web container's read-only filesystem and authorization on cached downloads. Set
+disk/queue quotas, restricted job permissions, and restart recovery explicitly.
+Exercise cold and cached deed galleries and PNG requests alongside bidding under
+the [classroom acceptance workload](auction-plan.md#classroom-traffic-and-acceptance),
+including normal classroom DNS/tunnel access. None of this rendering deployment
+work is installed or verified by the existing showcase release.
+
 Recorded private-server and public-endpoint checks passed on 2026-12-01 against
 the earlier guest-entry/shared-Grog release, including administrator isolation,
 CSRF and backup recovery. They do not verify the newer individual-account flow

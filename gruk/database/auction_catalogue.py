@@ -4,13 +4,14 @@ import json
 from pathlib import Path
 import re
 
+from gruk.auction.deeds import validate_content
 from gruk.database.connection import get_connection
 
 CATALOGUE = Path(__file__).with_name('auction-catalogue.json')
 STATIC = Path(__file__).resolve().parents[2] / 'static'
 FIELDS = ('slug', 'name', 'kind', 'description', 'image', 'effect',
           'display_height', 'introduction', 'sales_pitch')
-PRESENTATION_FIELDS = {'presentation', 'speaker', 'lines'}
+PRESENTATION_FIELDS = {'presentation', 'speaker', 'lines', 'deed'}
 
 
 def load_catalogue(path=CATALOGUE):
@@ -24,6 +25,8 @@ def load_catalogue(path=CATALOGUE):
         item.setdefault('presentation', 'floating')
         item.setdefault('speaker', '')
         item.setdefault('lines', [])
+        if 'deed' in item:
+            validate_content(item['deed'])
         if item['presentation'] not in ('floating', 'seated'):
             raise ValueError('Unsupported item presentation')
         if not isinstance(item['speaker'], str) or len(item['speaker']) > 80:
@@ -59,7 +62,7 @@ def load_catalogue(path=CATALOGUE):
 
 
 def import_catalogue(cursor, items, event_id):
-    """Caller owns commit/rollback. Existing IDs and unlisted items are preserved."""
+    """Caller owns commit/rollback. Deed SQL fields remain Keenan's handoff work."""
     # Developer-only import: conflicting concurrent imports fail the unique
     # constraints and roll back. No background job or custom lock is needed.
     if not cursor.execute('SELECT eventId FROM auction_event WHERE eventId=?', event_id).fetchone():

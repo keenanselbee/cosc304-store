@@ -27,17 +27,26 @@ def perform_action(actor, data):
 
 
 def place_bid(actor, data):
-    """Lock room/round/participant; recheck DB UTC/funds/rules; save accepted receipt."""
+    """Lock/recheck DB UTC, funds and rules; atomically save bid, receipt and extension.
+
+    Human bids: min(hard_deadline, max(bid_deadline, now + response_seconds)).
+    NPCs, rejected bids and accepted retries never extend; bidding start stays fixed.
+    """
     _pending()
 
 
 def settle_round(round_id, operation_id):
-    """One transaction: final outcome + balance charge; repeat returns same result."""
+    """Commit outcome, charge and eligible WebP job; retries return the same award.
+
+    Save only a lightweight unique job record here. A separate renderer performs
+    all image work after commit; failed exports never change the financial result.
+    See the planned production deed queue/cache in docs/architecture.md.
+    """
     _pending()
 
 
 def advance_round(generation, round_id, operation_id):
-    """Guard sleep/pause/pending actions; snapshot item/rules and start full window."""
+    """Guard transitions; snapshot rules and persist bidding start/base/hard deadlines."""
     _pending()
 
 
@@ -47,7 +56,11 @@ def adjust_auction_balances(actor, data):
 
 
 def tick():
-    """Recover due transitions/NPC actions using DB UTC and unique operation IDs."""
+    """Recover transitions/NPCs and publish shared dialogue using unique cue IDs.
+
+    Persist each item's shuffled idle pool/cursor across room resets. Consume only
+    when a turn fits the deadline with humans present; snapshot cue text and times.
+    """
     _pending()
 
 
@@ -58,4 +71,13 @@ def get_winnings(actor):
 
 def owned_image(actor, round_id):
     """Join authenticated ownership with saved sold item artwork, else not_owned."""
+    _pending()
+
+
+def owned_deed(actor, round_id):
+    """Authorize saved sold ownership, including cache hits; return snapshot or 404.
+
+    PNG job creation follows this lookup and must be idempotent. Neither this
+    read nor rendering may charge again or change the saved award.
+    """
     _pending()

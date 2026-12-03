@@ -15,7 +15,9 @@
   let magicContext, magicBuffers, magicSources = [], magicRun = 0;
   const seenCues = new Set();
   const announcedCues = new Set();
-  let speechTimers = [], speechPlan = '', lastImportantSpeech = 0;
+  let dialogue = null, introductionReady = false, pitchPending = false;
+  let pendingEntrance = null;
+  const spokenLines = new Set();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const adminControls = '[data-auction-action], .auction-live-admin form button, .auction-live-admin form input, .auction-live-admin form select, #auction-settlement-fault';
   if (config.is_admin) {
@@ -37,12 +39,13 @@
   function now() { return Date.now() + clockOffset; }
   function cancelCues() {
     cueRun++;
+    window.auctionAudience?.stopCelebration();
     cueTimers.forEach(clearTimeout); cueTimers = [];
     stopItemSpeech();
     stopSounds(); clearOrbFlights();
   }
   function stopItemSpeech() {
-    speechTimers.forEach(clearTimeout); speechTimers = []; speechPlan = '';
+    clearSpeech();
     const itemBubble = $('#auction-item-speech');
     if (itemBubble) itemBubble.hidden = true;
     $('.auction-item')?.classList.remove('is-speaking');
@@ -61,6 +64,9 @@
   }
   function resetEffects() {
     cancelCues();
+    pendingEntrance = null;
+    room?.classList.toggle('is-host-visible', Boolean(state?.round));
+    introductionReady = false; pitchPending = false;
     room?.classList.remove('is-staff-charged', 'is-staff-puff', 'is-gruk-sheep', 'is-sheep-speaking',
       'is-wish-charged', 'is-wish-pulse', 'is-wish-dragon', 'has-wish-juice', 'is-wish-juice-puff',
       'is-wish-released', 'is-wish-scattered', 'is-wish-dissolving', 'is-holding-juice', 'has-sipped-juice');
@@ -110,11 +116,11 @@
   function schedule(delay, fn) {
     cueTimers.push(setTimeout(() => { if (!document.hidden && !stopped) fn(); }, delay));
   }
-  function speak(line) {
+  function showGrukSpeech(line) {
     if (!line) return;
     $('#auction-item-speech')?.setAttribute('hidden', '');
     const bubble = $('#auction-speech');
-    if (bubble) bubble.hidden = false;
+    if (bubble) { bubble.hidden = false; bubble.style.visibility = ''; }
     message('.auction-speech-text', line);
     positionSpeech();
   }
@@ -127,10 +133,10 @@
       item_slug: state.round?.item?.slug, muted, reduced_motion: reduced.matches, ...extra,
     }}));
   }
-  function itemSays(line, index = 0) {
+  function showItemSpeech(line, index = 0) {
     const item = state.round?.item, itemBubble = $('#auction-item-speech');
     if (!item || !line) return;
-    if (!itemBubble || !item.speaker || item.speaker === 'Gruk') { speak(line); return; }
+    if (!itemBubble || !item.speaker || item.speaker === 'Gruk') { showGrukSpeech(line); return; }
     const art = $('.auction-item');
     itemBubble.dataset.itemSlug = item.slug;
     itemBubble.dataset.lines = JSON.stringify(item.lines || []);
@@ -146,27 +152,55 @@
     }
     positionSpeech();
   }
+  function clearSpeech() {
+    $('#auction-speech')?.setAttribute('hidden', '');
+    $('#auction-item-speech')?.setAttribute('hidden', '');
+    $('.auction-item')?.classList.remove('is-speaking');
+    dialogue = null;
+  }
+  function readingTime(line) {
+    return Math.min(6000, Math.max(4000, 1000 + line.trim().split(/\s+/).length * 300));
+  }
+  // One owner for the bubble. Authored gag beats may interrupt; optional lines
+  // must wait, expire before closing, and never accumulate in a stale queue.
+  function speak(line, {id = line, item = false, index = 0, priority = 3, force = true} = {}) {
+    if (!line || document.hidden || room.classList.contains('is-result')) return false;
+    if (spokenLines.has(id) || (!force && dialogue && now() < dialogue.until && priority <= dialogue.priority)) return false;
+    spokenLines.add(id);
+    const duration = readingTime(line);
+    dialogue = {id, priority, until: now() + duration};
+    if (item) showItemSpeech(line, index); else showGrukSpeech(line);
+    emitCue(`${state.generation}:${state.round.id}:speech:${id}`, 'dialogue', {
+      text: line, speaker: item ? state.round.item.speaker || 'Gruk' : 'Gruk', duration_ms: duration,
+    });
+    return true;
+  }
   function planItemSpeech() {
     const round = state.round;
-    if (!round || state.phase !== 'bidding' || now() >= round.bid_deadline) { stopItemSpeech(); return; }
-    const key = `${state.generation}:${round.id}:${round.bid_deadline}`;
-    if (speechPlan === key) return;
-    stopItemSpeech(); speechPlan = key;
-    const lines = (round.item.lines || []).filter(line => line.cue === 'reply' || line.cue === 'idle');
-    if (!lines.length) return;
-    const start = round.bid_deadline - round.settings.bid_seconds * 1000;
-    // Keep the prepared first reply delay and 11-second spacing, anchored to
-    // shared bidding time. Reconnect schedules future lines and skips past ones.
-    for (let index = 0, at = start + 6500; at < round.bid_deadline; index++, at += 11000) {
-      const delay = at - now();
-      if (delay <= 0) continue;
-      const lineIndex = index;
-      speechTimers.push(setTimeout(() => {
-        if (stopped || document.hidden || !connected || failures || Date.now() - lastReceived > 4000 ||
-            speechPlan !== key || state.phase !== 'bidding' || now() >= round.bid_deadline || now() - lastImportantSpeech < 2000) return;
-        itemSays(lines[lineIndex % lines.length].text, lineIndex);
-      }, delay));
+    if (!round || stopped || document.hidden || !connected || failures || Date.now() - lastReceived > 4000) return;
+    const visible = room.classList.contains('is-ready') && !room.classList.contains('is-result') &&
+      Number(getComputedStyle(room.querySelector('.room-scene')).opacity) === 1;
+    room.classList.toggle('is-dialogue-ready', visible);
+    if (dialogue && now() >= dialogue.until) clearSpeech();
+    if (!['introduction', 'bidding'].includes(state.phase)) return;
+    // The entrance and black fade must finish before reading time begins.
+    if (!visible) return;
+    if (introductionReady) {
+      speak(round.item.introduction || round.item.name, {id: 'introduction', force: false});
+      introductionReady = false;
     }
+    if (dialogue || state.phase !== 'bidding' || now() >= round.bid_deadline) return;
+    if (pitchPending) {
+      pitchPending = false;
+      speak(round.item.sales_pitch, {id: 'sales-pitch', priority: 2, force: false});
+      return;
+    }
+    // Shared turns keep selection and timing independent of bid extensions.
+    const cue = round.dialogue;
+    if (!cue || now() < cue.starts_at || now() >= cue.ends_at ||
+        now() + readingTime(cue.text) > round.bid_deadline) return;
+    speak(cue.text, {id: `shared:${cue.id}`, item: cue.speaker !== 'Gruk',
+      index: cue.line_index, priority: cue.kind === 'reply' ? 2 : 1, force: false});
   }
   function positionSpeech() {
     if (!room || !state) return;
@@ -210,6 +244,12 @@
     const restoreSettled = () => {
       if (result.outcome === 'vanished') $('.auction-item')?.classList.add('is-vanished');
       if (result.outcome === 'sold' && slug === 'seven-wish-orbs') room.classList.add('has-wish-juice', 'has-sipped-juice', 'is-wish-scattered');
+      if (reduced.matches && state.phase === 'celebration' && result.post_sale_at && now() >= result.post_sale_at) {
+        const item = result.item || state.round.item;
+        const closing = soldLines(item).at(-1);
+        speak(result.outcome === 'vanished' ? 'Ah. Name makes sense now. Vanished, not charged.'
+          : closing?.text || 'Sold. Good purchase. No refunds.', {id: 'sold', item: Boolean(closing), priority: 4});
+      }
     };
     if (seenCues.has(cue)) {
       if (!connected || reduced.matches || state.phase === 'results') restoreSettled();
@@ -218,7 +258,7 @@
     seenCues.add(cue);
     if (seenCues.size > 200) seenCues.delete(seenCues.values().next().value);
     if (state.phase === 'celebration') emitCue(cue, 'settled_result', {outcome: result.outcome});
-    lastImportantSpeech = now();
+    clearSpeech();
     // Reconnect and reduced motion restore the settled appearance, without
     // replaying old speech, sound, or a partially elapsed celebration.
     if (!connected || document.hidden || reduced.matches || state.phase !== 'celebration') {
@@ -232,6 +272,7 @@
           state.phase !== 'celebration' || state.round?.id !== result.round_id) return;
       // The financial result is already committed. Item reactions get their own
       // cue only after Gruk has ducked, peeked, and returned to his waiting pose.
+      window.auctionAudience?.stopCelebration();
       emitCue(`${cue}:post-sale`, 'post_sale', {outcome: result.outcome});
       if (result.outcome === 'vanished') {
         $('.auction-item')?.classList.add('is-vanished');
@@ -242,12 +283,23 @@
         playStaffCelebration(result.item || state.round.item);
       } else if (slug === 'seven-wish-orbs') {
         playDragonCelebration(result.item || state.round.item);
+      } else {
+        const item = result.item || state.round.item;
+        const closing = soldLines(item)[0];
+        speak(closing?.text || 'Sold. Good purchase. No refunds.', {id: 'sold', item: Boolean(closing), priority: 4});
       }
     };
     const completed = () => schedule(Math.max(0, (result.post_sale_at || 0) - now()), afterSale);
+    const impact = () => {
+      if (run !== cueRun || stopped || !connected || document.hidden || reduced.matches ||
+          state.phase !== 'celebration' || state.round?.id !== result.round_id || result.outcome !== 'sold') return;
+      window.auctionAudience?.celebrate(result.cue_id || result.round_id,
+        result.post_sale_at || result.settled_at + 3000, now());
+      emitCue(`${cue}:impact`, 'sale_impact');
+    };
     // The controller cancels completion when interrupted by reset/visibility.
     // Missing optional pose artwork still observes the shared sale interval.
-    if (window.auctionGruk?.play('sold', undefined, completed) !== true) schedule(3000, completed);
+    if (window.auctionGruk?.play('sold', undefined, completed, impact) !== true) schedule(3000, completed);
   }
   function artworkReady(selector) {
     const images = [...room.querySelectorAll(selector)];
@@ -280,7 +332,7 @@
     schedule(3600, () => sheepSays(1));
     schedule(5500, puff);
     schedule(5900, () => room.classList.remove('is-gruk-sheep'));
-    schedule(6750, () => { resetEffects(); speak(item.introduction); });
+    schedule(6750, resetEffects);
   }
   function playDragonCelebration(item) {
     const lines = soldLines(item), bubble = $('#auction-speech');
@@ -413,12 +465,13 @@
     return data;
   }
   function stopIdentity() {
+    window.auctionLoot?.stop();
     stopped = true; pendingBid = null; pendingAdmin = null; state = null;
     clearTimeout(pollTimer); clearTimeout(heartbeatTimer); cancelCues();
-    message('.hud-balance strong', '—');
+    message('.hud-balance strong', '-');
     $('.hud-balance strong')?.removeAttribute('aria-label');
     message('.hud-secondary button span', '');
-    for (const selector of ['#auction-winnings-list', '#auction-result-download', '#auction-result-copy', '#auction-result-next', '#auction-admin-queue', '#auction-settings-current', '#auction-adjustment-preview']) {
+    for (const selector of ['#auction-winnings-list', '#auction-result-download', '#auction-grant-download', '#auction-result-copy', '#auction-result-next', '#auction-admin-queue', '#auction-settings-current', '#auction-adjustment-preview']) {
       $(selector)?.replaceChildren();
     }
     document.querySelectorAll('dialog[id^="auction-"][open]').forEach(dialog => dialog.close());
@@ -433,23 +486,36 @@
     if (!next || stopped) return false;
     if (next.me?.id !== config.actor_id) { stopIdentity(); return false; }
     if (state && (next.generation < state.generation || next.generation === state.generation && next.revision < state.revision)) return false;
+    window.auctionLoot?.restore(next.result);
     const previous = state;
     state = next; lastReceived = Date.now(); clockOffset = next.server_time - Date.now(); failures = 0;
     if (previous && previous.generation !== next.generation) { resetEffects(); currentLot = ''; resultShown = ''; }
     if (room) render(previous);
+    // If the room advanced before a popup could open, still announce the saved
+    // win after leaving its result phase. Normal popup closures deduplicate it.
+    if (previous?.result && previous.result.round_id !== next.result?.round_id) {
+      window.auctionLoot?.notify(previous.result);
+    }
+    if (!connected && next.round?.dialogue) spokenLines.add(`shared:${next.round.dialogue.id}`);
     renderAdmin(); connected = true;
     if (config.is_admin && !pendingAdmin) {
       document.querySelectorAll(adminControls).forEach(button => { button.disabled = false; });
-      if (!previous) message('#auction-admin-status', 'Auction controls are ready.');
+      if (!previous) message('#auction-admin-status', '');
     }
     return true;
   }
   function render(previous) {
     const round = state.round;
+    if (state.phase !== previous?.phase && (state.phase === 'results' || previous?.phase === 'results')) {
+      room.classList.remove('is-dialogue-ready');
+    }
+    if (!round) room.classList.remove('is-host-visible');
     const key = round ? `${state.generation}:${round.id}` : 'waiting';
     if (key !== currentLot) {
       resetEffects(); currentLot = key;
-      const template = round && document.getElementById(`auction-lot-${round.item.slug}`);
+      spokenLines.clear(); introductionReady = false; pitchPending = false;
+      // Keep the opening attraction on its table while the room gathers people.
+      const template = document.getElementById(`auction-lot-${round?.item.slug || 'thundergrumble'}`);
       $('#auction-stage').replaceChildren(...(template ? [template.content.cloneNode(true)] : []));
       window.auctionRonni?.mount();
       $('#auction-stage').querySelectorAll('img').forEach(image => image.addEventListener('error', () => image.hidden = true, {once: true}));
@@ -462,12 +528,24 @@
         }
         message('.hud-item-group strong', round.item.name);
         message('.hud-item-group small', `${round.item.kind || 'Item'} on the block`);
-        speak(round.item.introduction || round.item.name);
-        if (connected) window.auctionGruk?.play('presenting');
+        const introduce = () => {
+          if (!stopped && !document.hidden && state.round?.id === round.id && ['introduction', 'bidding'].includes(state.phase)) {
+            introductionReady = true;
+            planItemSpeech();
+          }
+        };
+        const introStart = state.deadline - round.settings.intro_seconds * 1000;
+        const entering = connected && state.phase === 'introduction' && now() - introStart < 1500;
+        pitchPending = state.phase === 'introduction';
+        if (entering) {
+          room.classList.remove('is-host-visible');
+          pendingEntrance = {roundId: round.id, introduce};
+        } else {
+          introductionReady = state.phase === 'introduction';
+          if (connected) window.auctionGruk?.play('presenting');
+        }
         if (connected && state.phase === 'introduction') {
           emitCue(`${state.generation}:${round.id}:introduction`, 'introduction');
-          const roundId = round.id;
-          schedule(3000, () => { if (state.round?.id === roundId && state.phase === 'introduction') speak(round.item.sales_pitch); });
         }
         if (round.item.slug === 'necronomicon') {
           const mouth = $('.necronomicon-mouth');
@@ -475,30 +553,27 @@
           if (mouth?.complete && mouth.naturalWidth) $('.auction-item').classList.add('has-speaking-art');
         }
       } else {
-        message('.hud-item-group strong', 'Awaiting auction');
-        message('.hud-item-group small', 'On the block');
+        message('.hud-item-group strong', 'Thundergrumble');
+        message('.hud-item-group small', 'Waiting for bidders');
       }
       if ($('#auction-result').open) $('#auction-result').close();
     }
     const leader = round?.leader;
+    const result = round?.result || state.result;
     const roster = (state.roster || []).map(person => ({...person,
       latest_bid: [...(state.bids || [])].reverse().find(bid => bid.actor_id === person.id && bid.round_id === round?.id)?.amount}));
-    window.auctionAudience?.update(roster, leader?.id, state.me.id);
+    window.auctionAudience?.update(roster, leader?.id, state.me.id, result,
+      state.phase === 'celebration' ? state.deadline : null, now());
     if (connected && previous?.round?.id === round?.id && leader?.id && leader.id !== lastLeader && state.phase === 'bidding') {
       window.auctionAudience?.bounce(leader.id);
       const accepted = [...(state.bids || [])].reverse().find(bid => bid.round_id === round.id);
       if (accepted) emitCue(`${state.generation}:${round.id}:bid:${accepted.id}`, 'accepted_bid', {bid_id: accepted.id, actor_id: accepted.actor_id, amount: accepted.amount});
-      lastImportantSpeech = now();
-      const lines = (round.item.lines || []).filter(line => line.cue === 'bid');
-      const speech = lines[0]?.text;
-      if (speech) itemSays(speech);
     }
     lastLeader = leader?.id || '';
     message('.hud-current', leader ? `Highest bid: ${round.amount} ears · ${leader.name}` : `Opening bid: ${round?.opening || state.settings.opening} ears`);
     message('.hud-balance strong', `${state.me.balance} ears`);
     $('.hud-balance strong')?.removeAttribute('aria-label');
-    const result = round?.result || state.result;
-    if (state.phase === 'results' && previous?.phase !== 'results') cancelCues();
+    if (state.phase !== previous?.phase && ['settlement_pending', 'results'].includes(state.phase)) cancelCues();
     if (result) presentResultCue(result);
     room.classList.toggle('is-result', state.phase === 'results');
     if (state.phase === 'results' && result) showResult(result);
@@ -526,11 +601,25 @@
   }
   function renderClock() {
     if (!room || !state) return;
+    if (pendingEntrance && !document.hidden && connected && !failures && Date.now() - lastReceived < 4000 &&
+        room.classList.contains('is-ready') && !room.classList.contains('is-result') &&
+        Number(getComputedStyle(room.querySelector('.room-scene')).opacity) === 1) {
+      const entrance = pendingEntrance; pendingEntrance = null;
+      if (state.round?.id === entrance.roundId) {
+        room.classList.add('is-host-visible');
+        // Wait for the reveal so the jump is visible. Short admin timings may
+        // already have opened bidding; restore the pose without a late jump.
+        if (state.phase !== 'introduction' || window.auctionGruk?.play('entrance', undefined, entrance.introduce) !== true) {
+          window.auctionGruk?.play('waiting'); entrance.introduce();
+        }
+      }
+    }
     const seconds = state.deadline ? Math.max(0, Math.ceil((state.deadline - now()) / 1000)) : null;
-    message('.hud-timer strong', seconds === null ? '—' : `${seconds}s`);
+    message('.hud-timer strong', seconds === null ? '-' : `${seconds}s`);
     message('#auction-result-next', seconds === null ? 'Waiting for the host' : `Next item in ${seconds}s`);
     if (state.phase === 'bidding' && now() >= state.round?.bid_deadline) stopItemSpeech();
     if (failures || Date.now() - lastReceived > 4000) stopItemSpeech();
+    planItemSpeech();
     renderBid();
   }
   function renderBid() {
@@ -555,7 +644,11 @@
     message('#bid-status', hint);
     const phases = {waiting: 'Waiting for the host', gathering: 'Gathering bidders', introduction: 'Introducing the next item', bidding: 'Bidding is open', settlement_pending: 'Confirming settlement. Bidding is closed.', celebration: 'Round settled', results: 'Round result', sleeping: 'Auction sleeping'};
     const locallyClosed = state.phase === 'bidding' && now() >= (round?.bid_deadline || state.deadline);
-    message('#auction-live-status', failures || Date.now() - lastReceived > 4000 ? 'Connection interrupted. Reconnecting...' : locallyClosed ? 'Bidding closed. Confirming the result...' : phases[state.phase] || state.phase);
+    const biddingStatus = round?.bid_deadline === round?.hard_deadline
+      ? 'Final cutoff - no further extensions'
+      : round?.bid_deadline > round?.bid_started_at + round?.settings.bid_seconds * 1000
+        ? 'Bidding extended - time to respond' : phases.bidding;
+    message('#auction-live-status', failures || Date.now() - lastReceived > 4000 ? 'Connection interrupted. Reconnecting...' : locallyClosed ? 'Bidding closed. Confirming the result...' : state.phase === 'bidding' ? biddingStatus : phases[state.phase] || state.phase);
   }
   async function sendBid() {
     if (!pendingBid || stopped) return;
@@ -616,40 +709,77 @@
     if (!value) return null;
     try { const url = new URL(value, location.href); return url.origin === location.origin && /^https?:$/.test(url.protocol) ? url.href : null; } catch (_) { return null; }
   }
-  function appendDownload(parent, url) {
+  function appendDownload(parent, url, label) {
     const href = safeDownload(url); if (!href) return;
-    const link = document.createElement('a'); link.href = href; link.textContent = 'Download image'; parent.append(link);
+    const link = document.createElement('a'); link.href = href; link.textContent = label; parent.append(link);
+    return link;
   }
-  async function winnings(target, roundId) {
+  function showAward(target, result) {
+    target.replaceChildren();
+    const base = `${config.winnings_url}/${result.round_id}`;
+    if (!result.deed_id) {
+      const preview = document.createElement('img'); preview.className = 'auction-item-preview';
+      preview.alt = result.item.name; preview.src = `${base}/image`;
+      preview.onerror = () => { preview.hidden = true; };
+      target.append(preview); return;
+    }
+    const download = appendDownload(target, `${base}/deed.png?download=1`, 'Download PNG deed');
+    if (download) download.className = 'auction-deed-download';
+    const text = appendDownload(target, `${base}/deed`, 'Open full deed');
+    if (text) { text.className = 'auction-deed-text'; text.target = '_blank'; text.rel = 'noopener'; }
+    const status = document.createElement('p'); status.textContent = 'Gruk is signing your deed...'; status.setAttribute('role', 'status');
+    const preview = document.createElement('img'); preview.className = 'auction-award-preview';
+    preview.alt = `${result.item.name} deed for ${result.winner_name}.`;
+    preview.hidden = true;
+    preview.onload = () => { preview.hidden = false; status.remove(); };
+    preview.onerror = () => { preview.hidden = true; status.textContent = 'The preview could not load. Your award is saved; open the full deed or retry the download.'; };
+    preview.width = 1024; preview.height = 1536;
+    preview.src = `${base}/deed.webp`;
+    target.append(status, preview);
+  }
+  async function winnings(target) {
     target.textContent = 'Loading your winnings...';
     try {
       const data = await request(config.winnings_url);
       if (stopped) return;
       message('.hud-secondary button span', String((data.winnings || []).filter(win => win.outcome === 'sold').length));
       target.replaceChildren();
-      const entries = (data.winnings || []).filter(win => !roundId || win.round_id === roundId);
+      const entries = data.winnings || [];
       for (const win of entries) {
-        const row = document.createElement('p'); row.textContent = `${win.item.name} · ${win.outcome === 'vanished' ? 'Vanished, not charged' : `${win.charge} ears`} `;
-        if (win.outcome === 'sold') appendDownload(row, win.download_url);
+        const row = document.createElement('div'); row.className = 'auction-win-row';
+        const copy = document.createElement('div'); copy.className = 'auction-win-copy';
+        const name = document.createElement('strong'); name.textContent = win.item.name;
+        const price = document.createElement('span'); price.className = 'auction-win-price';
+        price.textContent = win.outcome === 'vanished' ? 'Vanished, not charged' : win.source === 'admin_grant' ? 'Host gift, no charge' : `Paid ${win.charge} ears`;
+        copy.append(name, price); row.append(copy);
+        if (win.outcome === 'sold') {
+          const deed = win.deed_url && appendDownload(row, win.deed_url, 'View deed');
+          if (deed) deed.className = 'auction-win-deed';
+        }
         target.append(row);
       }
-      if (!entries.length) target.textContent = roundId ? 'Your award will remain available in Winnings.' : 'No rehearsal winnings yet.';
+      if (!entries.length) target.textContent = 'No rehearsal winnings yet.';
     } catch (error) { target.textContent = error.message; }
   }
   function showResult(result) {
     const key = `${state.generation}:${result.round_id}`;
     if (resultShown === key) return;
+    if ([...document.querySelectorAll('dialog[open]')].length) return;
     resultShown = key;
     const own = result.winner_id === state.me.id;
     const item = result.item || state.round.item;
-    message('#auction-result-title', result.outcome === 'unsold' ? 'No bids — item unsold' : result.outcome === 'vanished' ? 'Vanished, not charged' : own ? `You won ${item.name}!` : `${result.winner_name} won ${item.name}`);
+    message('#auction-result-title', result.outcome === 'unsold' ? 'No bids - item unsold' : result.outcome === 'vanished' ? 'Vanished, not charged' : own ? `You won ${item.name}!` : `${result.winner_name} won ${item.name}`);
     message('#auction-result-copy', result.outcome === 'vanished' ? `${result.winner_name} offered ${result.offer} ears. No charge or collectible.` : result.outcome === 'sold' ? `${own ? 'You paid' : 'Final price:'} ${result.charge} ears.` : 'No charge or collectible.');
-    const art = $('#auction-result-art'); art.hidden = !item.image;
+    const art = $('#auction-result-art'); art.hidden = !item.image || own && result.outcome === 'sold';
     if (item.image) art.src = `/static/${item.image}`;
     art.onerror = () => { art.hidden = true; };
     $('#auction-result-download').replaceChildren();
-    if (own && result.outcome === 'sold') winnings($('#auction-result-download'), result.round_id);
-    if (![...document.querySelectorAll('dialog[open]')].length) $('#auction-result').showModal();
+    if (own && result.outcome === 'sold') {
+      showAward($('#auction-result-download'), result);
+      winnings($('#auction-winnings-list'));
+    }
+    $('#auction-result').lootAward = own && result.outcome === 'sold' ? result : null;
+    $('#auction-result').showModal();
   }
   function renderAdmin() {
     if (!config.is_admin || !state) return;
@@ -662,13 +792,14 @@
       form.dataset.revision = state.settings_revision; settingsLoaded = true;
     }
     function describeSettings(settings) {
-      return `opening ${settings.opening} ears, raise ${settings.increment} ears, bidding ${settings.bid_seconds}s, NPCs ${settings.difficulty}`;
+      return `${settings.opening} opening / +${settings.increment} ears · ${settings.bid_seconds}s, ${settings.bid_max_seconds}s max / ${settings.bid_extension_seconds}s reply · NPCs ${settings.difficulty}`;
     }
-    message('#auction-settings-current', `Current round: ${describeSettings(state.round?.settings || state.settings)}. Next round: ${describeSettings(state.settings)}. Changes apply to an unstarted round; empty-room timing applies to the next empty period.`);
+    const current = describeSettings(state.round?.settings || state.settings);
+    const next = describeSettings(state.settings);
+    message('#auction-settings-current', `Current: ${current}${current !== next ? `\nNext: ${next}` : ''}`);
     const queue = $('#auction-admin-queue');
     if (queue) {
       queue.replaceChildren();
-      const heading = document.createElement('h3'); heading.textContent = 'Recent host actions'; queue.append(heading);
       const entries = state.admin?.pending_actions || [];
       if (!entries.length) { const empty = document.createElement('p'); empty.textContent = 'No queued actions.'; queue.append(empty); }
       for (const entry of entries) {
@@ -694,7 +825,7 @@
     const form = $('#auction-balances-form'); if (!form || !state) return;
     const scope = form.elements.scope.value;
     const recipients = (state.roster || []).filter(person => person.kind === 'admin' ? form.elements.include_admin.checked : scope === 'all' || scope === 'customers' && person.kind === 'customer' || scope === 'npcs' && person.kind === 'npc');
-    message('#auction-adjustment-preview', `${recipients.length} existing participants: ${recipients.map(person => person.name).join(', ')}. Identities are captured when confirmed; future arrivals are excluded.`);
+    message('#auction-adjustment-preview', `${recipients.length} existing participants, including offline. Future arrivals excluded.`);
   }
   async function adminAction(action, fields = {}, retry = false) {
     if (!state || stopped || pendingAdmin && !retry) return;
@@ -707,7 +838,16 @@
     try {
       const response = await request(config.action_url, payload);
       if (response.state) acceptState(response.state);
+      if (stopped) return;
       if (action === 'settings') { settingsLoaded = false; renderAdmin(); }
+      if (response.award) {
+        message('#auction-grant-title', `${response.award.item.name} is yours!`);
+        showAward($('#auction-grant-download'), response.award);
+        winnings($('#auction-winnings-list'));
+        document.querySelectorAll('dialog[id^="auction-"][open]').forEach(dialog => dialog.close());
+        $('#auction-grant-result').lootAward = response.award;
+        $('#auction-grant-result').showModal();
+      }
       message('#auction-admin-status', `Control ${response.status || 'applied'}.`);
       pendingAdmin = null;
     } catch (error) {
@@ -739,6 +879,7 @@
     adminAction('settings', {settings, settings_revision: Number(form.dataset.revision)});
   });
   $('#auction-item-form')?.addEventListener('submit', event => { event.preventDefault(); adminAction('select_item', {slug: event.currentTarget.elements.slug.value}); });
+  $('#auction-grant-form')?.addEventListener('submit', event => { event.preventDefault(); adminAction('grant_item', {slug: event.currentTarget.elements.slug.value}); });
   $('#auction-balances-form')?.addEventListener('change', updateAdjustmentPreview);
   $('#auction-balances-form')?.addEventListener('submit', event => {
     event.preventDefault(); const form = event.currentTarget;
@@ -763,6 +904,14 @@
   message('.hud-secondary button span', '');
   secondary[0]?.addEventListener('click', () => { $('#auction-winnings').showModal(); winnings($('#auction-winnings-list')); });
   secondary[1]?.addEventListener('click', () => $('#auction-bidders').showModal());
+  $('#auction-options-open').addEventListener('click', () => $('#auction-options').showModal());
+  for (const popup of document.querySelectorAll('#auction-result, #auction-grant-result')) {
+    popup.addEventListener('close', () => {
+      const award = popup.lootAward;
+      popup.lootAward = null;
+      if (!stopped) window.auctionLoot?.notify(award);
+    });
+  }
   const soundButton = $('#auction-live-sound');
   function syncSound() { soundButton.textContent = muted ? 'Enable sound' : 'Mute sound'; soundButton.setAttribute('aria-pressed', String(muted)); }
   soundButton.addEventListener('click', () => { muted = !muted; if (muted) stopSounds(); try { localStorage.setItem('gruk-auction-muted', String(muted)); } catch (_) { /* Optional preference. */ } syncSound(); });

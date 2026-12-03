@@ -47,7 +47,7 @@ reports and use shipping tools.
    and both file-based and database-stored images.
 2. **Buy:** add gear, register or log in, and check out. Supply fictional shipping
    details when requested; changed prices require confirmation. Review **Loot**
-   and download each purchased item's available artwork.
+   to see purchases with small item previews. Raw item images have no download controls.
 3. **Administer:** log in as Gruk to view sales. Open `/ship?orderId=1` for shipment
    confirmation. With fresh sample data, order **1** ships successfully and order **3** demonstrates
    insufficient stock with rollback. An order can be shipped only once.
@@ -90,14 +90,39 @@ same private `GRUK_PASSWORD`. Enter through the normal conversation. All auction
 bids, balances, grants, and winnings here are labelled **simulated** and held in one
 server process. Existing shop accounts/data at http://localhost are untouched.
 
-The first arrival starts a shared countdown. Offers open at five ears and increase
-by at least five. Try bidding from both customers, reconnecting, and opening
+The first arrival starts a shared 10-second countdown with Gruk hidden behind the
+desk. He pops up for the five-second introduction, then bidding opens. Late arrivals
+join the current phase. Gruk's own accepted bids highlight and bounce his desk
+character and nameplate; other bidders react in their seats. Offers open at five ears and increase
+by at least five. Bidding starts with 20 seconds; accepted human bids leave five
+seconds to respond, up to a hard cutoff 40 seconds after bidding opens. Bids near
+that cutoff can leave less than five seconds. NPCs never extend the timer.
+Talking items share shuffled idle lines across viewers, using each line before
+repeating the pool and carrying unused lines into later appearances.
+Try bidding from both customers, reconnecting, and opening
 Winnings or Loot after a sale. Gruk's **Auction controls** can pause/resume, change
 next-round settings, select an item while paused, grant/reset balances, restrict
 bidding, and rehearse a settlement failure. Turn NPC difficulty Off for an unsold
 round, or try Easy/Normal/Hard with crowd scaling. NPC refills are explicit balance
 actions. Room reset is also in Gruk's store-page **Tools** and preserves rehearsal
 balances/winnings. It is separate from database reset and personal dialogue reset.
+
+Thundergrumble wins show a private deed popup during the between-round result,
+with a small WebP preview and **Download PNG deed** at full resolution.
+The full deed page has **Loot** navigation and a centered **Download PNG** button;
+the deed text remains available to screen readers.
+Loot puts winnings above purchases, with clickable WebP deeds in rows of up to four.
+The Winnings popup keeps **View deed**.
+Dates read **December 3, 2026**; the deed reference sits in the footer.
+To test immediately, open **Auction controls → Gift to yourself**, select
+**Thundergrumble**, and click **Grant item**. This saves one free rehearsal
+gift to the signed-in administrator and opens its deed without changing the live lot.
+**Sample deed** creates no award. Bidding/timing, next-item selection, balances,
+and participant/diagnostic controls expand separately; extra timers sit under
+**Bidding & timing → More timing**. Other items keep an image preview while their
+deeds are prepared; only deeds offer downloads. Rebuild the app image after
+pulling the deed changes (`docker compose build app`) before starting a new
+rehearsal; Pillow and the bundled fonts are included in that image.
 
 When everyone leaves, finish the current lot, hold the next, wait 30 seconds, then
 sleep for one minute before resetting the lineup. Returning during sleep preserves
@@ -116,6 +141,11 @@ recover it. Rehearsal history disappears on shutdown. Production rejects this
 backend, and selecting the unfinished SQL backend fails instead of simulating a sale.
 Keenan's [SQL handoff and acceptance checks](docs/architecture.md#planned-auction-implementation-and-sql-handoff)
 describe what must be implemented and verified before a real classroom release.
+The deed gallery loads up to two nearby previews at a time and retries temporary
+busy responses, retaining clickable deeds and manual retry on failure. The
+[production rendering handoff](docs/architecture.md#planned-production-deed-queue-and-cache)
+covers background jobs, a private shared cache, and classroom-load verification;
+these are planned, not deployed features.
 
 **Common commands from project root:**
 

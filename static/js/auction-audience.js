@@ -255,6 +255,12 @@
   document.addEventListener('visibilitychange', syncBounceMotion);
   reducedMotion.addEventListener('change', syncBounceMotion);
   function bounce(id) {
+    if (sharedRoster?.some(person => person.id === id && person.kind === 'admin')) {
+      selected = id;
+      updateHost();
+      window.auctionGruk?.play('host-bid');
+      return;
+    }
     if (!attendees.some(person => person.id === id)) return;
     selected = id;
     layout(); // Ensure the selected name is visible before pairing its motion.
@@ -286,7 +292,7 @@
     });
     syncBounceMotion();
   }
-  let attendees = [], selected = '', visitor = '', layoutFrame = null;
+  let attendees = [], selected = '', visitor = '', winner = '', winningCue = '', celebration = null, layoutFrame = null;
   let sharedRoster = room.dataset.live === 'true' ? [] : null;
 
   function render() {
@@ -322,9 +328,12 @@
       return {...person, characterAsset: asset, seat: {...seat, fit, size, x,
         headX: x + headOffset * (person.mirror ? -1 : 1)}};
     });
-    if (!attendees.some(person => person.id === selected)) selected = '';
+    if (!attendees.some(person => person.id === selected)
+        && !sharedRoster?.some(person => person.id === selected && person.kind === 'admin')) selected = '';
     audience.replaceChildren();
-    const rowHeights = rows.map((_, r) => 8 + Math.max(
+    // Leave headroom for the celebration jumps, tilted shoulders and winner glow.
+    // The lower clip remains fixed at the bench edge.
+    const rowHeights = rows.map((_, r) => 64 + Math.max(
       ...seats.filter(seat => seat.row === r).map(seat => seat.body),
       ...attendees.filter(person => person.seat.row === r).map(person => person.seat.body)));
     const rowElements = rows.map((row, r) => {
@@ -399,11 +408,11 @@
     labels.replaceChildren();
     // Reserve the selected name first, then NPCs; hide colliding idle labels.
     // The current visitor and NPC names are also listed for assistive technology.
-    const priority = person => person.id === selected ? 3 : person.id === visitor ? 2 : Number(person.npc);
+    const priority = person => person.id === winner ? 4 : person.id === selected ? 3 : person.id === visitor ? 2 : Number(person.npc);
     visible.sort((a, b) => priority(b.person) - priority(a.person));
     for (const {person, x, top} of visible) {
       const label = document.createElement('span');
-      label.className = `audience-name${person.npc ? ' audience-name--npc' : ''}${person.id === selected ? ' is-selected' : ''}`;
+      label.className = `audience-name${person.npc ? ' audience-name--npc' : ''}${person.id === selected ? ' is-selected' : ''}${person.id === winner ? ' is-winner' : ''}`;
       label.textContent = person.latestBid ? `${person.name} · ${person.latestBid}` : person.name;
       label.style.setProperty('--race-color', races[person.race].color);
       label.dataset.race = person.race;
@@ -423,19 +432,83 @@
       }
       if (!placed) label.remove();
     }
-    audience.querySelectorAll('.audience-person').forEach(el => el.classList.toggle('is-selected', el.dataset.person === selected));
+    audience.querySelectorAll('.audience-person').forEach(el => {
+      el.classList.toggle('is-selected', el.dataset.person === selected);
+      el.classList.toggle('is-winner', el.dataset.person === winner);
+    });
+    celebrateCrowd();
+  }
+  function celebrateCrowd() {
+    if (!celebration || reducedMotion.matches || document.hidden) return;
+    const elapsed = document.timeline.currentTime - celebration.start;
+    if (elapsed >= celebration.duration) return;
+    const scale = scene.getBoundingClientRect().width / width;
+    for (const person of attendees) {
+      const figure = audience.querySelector(`[data-person="${person.id}"]`);
+      const label = labels.querySelector(`[data-person="${person.id}"]`);
+      const rise = Math.max(9, Math.min(32, person.seat.body * .18)) * scale;
+      const frames = [
+        {translate: '0 0', rotate: '0deg'},
+        {translate: `0 ${-rise}px`, rotate: '-6deg'},
+        {translate: '0 0', rotate: '0deg'},
+        {translate: `0 ${-rise}px`, rotate: '6deg'},
+        {translate: '0 0', rotate: '0deg'},
+      ];
+      const stagger = (person.seat.column + person.seat.row) % 4 * 55;
+      const animations = [figure, label].filter(Boolean).map(element => {
+        // Names follow the jumps but stay level for readability.
+        const motion = element === figure ? frames : frames.map(({translate}) => ({translate}));
+        const animation = element.animate(motion, {
+          duration: 1000, iterations: (celebration.duration + stagger) / 1000, easing: 'linear',
+        });
+        // Rebuilt labels and late arrivals join the shared beat, without extending it.
+        animation.startTime = celebration.start - stagger;
+        return animation;
+      });
+      activeBounces.set(person.id, animations);
+    }
   }
   function scheduleLayout() {
     if (layoutFrame === null) layoutFrame = requestAnimationFrame(layout);
   }
   // Presentation hooks for future accepted server events; no bidding logic here.
+  function updateHost() {
+    const host = sharedRoster?.find(person => person.kind === 'admin' && person.id === selected);
+    const label = room.querySelector('.auction-host-name');
+    if (label) {
+      label.classList.toggle('is-selected', Boolean(host));
+      label.classList.toggle('is-winner', Boolean(host && host.id === winner));
+      label.textContent = host?.latest_bid ? `Gruk · ${host.latest_bid}` : 'Gruk';
+    }
+    room.querySelector('.gruk-layer')?.classList.toggle('is-selected', Boolean(host));
+    room.querySelector('.gruk-layer')?.classList.toggle('is-winner', Boolean(host && host.id === winner));
+  }
   window.auctionAudience = {
     bounce,
-    update(roster, leader, visitorId) {
+    celebrate(cue, deadline, serverTime) {
+      if (!winner || cue !== winningCue || celebration || reducedMotion.matches || document.hidden) return;
+      const remaining = deadline - serverTime;
+      if (remaining <= 0) return;
+      celebration = {cue, start: document.timeline.currentTime, duration: remaining};
+      scheduleLayout();
+    },
+    stopCelebration() {
+      celebration = null;
+      stopBounces();
+    },
+    update(roster, leader, visitorId, result = null, celebrationEnd = null, serverTime = Date.now()) {
       const changed = JSON.stringify(sharedRoster) !== JSON.stringify(roster);
       sharedRoster = roster;
       selected = leader || '';
       visitor = visitorId || '';
+      winner = result?.outcome === 'sold' ? result.winner_id : '';
+      winningCue = winner ? result.cue_id || result.round_id : '';
+      // State updates maintain the glow but never start or replay the outburst.
+      // Only Gruk's actual hand-impact callback starts it, within the sale window.
+      if (celebration && (!winner || !celebrationEnd || celebrationEnd <= serverTime ||
+          celebration.cue !== winningCue ||
+          document.timeline.currentTime >= celebration.start + celebration.duration)) celebration = null;
+      updateHost();
       if (changed) render();
       else scheduleLayout();
       updateRosterText();

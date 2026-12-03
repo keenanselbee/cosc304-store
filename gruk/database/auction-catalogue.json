@@ -1,6 +1,15 @@
 [
   {
     "slug": "thundergrumble",
+    "deed": {
+      "template": "royal-parchment-v1",
+      "artwork": "images/auction/deeds/thundergrumble-v1.png",
+      "title": "Thundergrumble",
+      "subtitle": "Blessed Blade of the Winded",
+      "origin": "Bought from a knight who needed both hands to catch his breath. Thunder came free.",
+      "contents": "Two blades. One storm. Several honest dents.",
+      "care": "Do not wave indoors. Gruk learned this."
+    },
     "name": "Thundergrumble, Blessed Blade of the Winded",
     "kind": "Weapon",
     "description": "A storm imprisoned between two hammered blades. Its previous owner insisted on announcing the full name before every swing.",
@@ -144,7 +153,7 @@
     "display_height": 155,
     "presentation": "floating",
     "speaker": "Gruk",
-    "introduction": "Wabbajack. Turns problems into different problems.",
+    "introduction": "Wabbajack! Turns problems into different problems.",
     "sales_pitch": "Changes anything into anything. Gruk knows which end to hold.",
     "lines": [
       {"cue": "sold", "text": "Baa."},

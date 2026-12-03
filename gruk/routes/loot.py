@@ -1,4 +1,4 @@
-"""Serve acquired item artwork. Public catalogue images remain public."""
+"""Preview acquired item artwork. Public catalogue images remain public."""
 from io import BytesIO
 from pathlib import Path
 from flask import Blueprint, abort, current_app, send_file
@@ -24,7 +24,7 @@ def artwork_available(image_url, has_image):
     return bool(local_artwork(image_url) or has_image)
 
 
-def item_artwork(product_id, attachment):
+def item_artwork(product_id):
     response = require_login()
     if response is not None:
         return response
@@ -44,7 +44,7 @@ def item_artwork(product_id, attachment):
     path = local_artwork(image_url)
     stem = secure_filename(name.lower().replace(' ', '-')) or f'item-{product_id}'
     if path:
-        response = send_file(path, as_attachment=attachment, download_name=stem + path.suffix.lower())
+        response = send_file(path, as_attachment=False, download_name=stem + path.suffix.lower())
     else:
         data = bytes(image_data or b'')
         if data.startswith(b'\x89PNG\r\n\x1a\n'):
@@ -53,16 +53,19 @@ def item_artwork(product_id, attachment):
             extension, mime = '.jpg', 'image/jpeg'
         else:
             abort(404)
-        response = send_file(BytesIO(data), mimetype=mime, as_attachment=attachment, download_name=stem + extension)
+        response = send_file(BytesIO(data), mimetype=mime, as_attachment=False, download_name=stem + extension)
     response.headers['Cache-Control'] = 'private, no-store'
     return response
 
 
 @bp.get('/loot/items/<int:product_id>/download')
 def download(product_id):
-    return item_artwork(product_id, True)
+    response = require_login()
+    if response is not None:
+        return response
+    abort(410, description='Item image downloads have been retired. View your item in Loot.')
 
 
 @bp.get('/loot/items/<int:product_id>/image')
 def preview(product_id):
-    return item_artwork(product_id, False)
+    return item_artwork(product_id)

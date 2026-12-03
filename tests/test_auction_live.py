@@ -146,13 +146,15 @@ class AuctionLiveTests(unittest.TestCase):
         self.participant.assert_not_called()
         self.backend.get_room_state.assert_not_called()
 
-    def test_winnings_links_only_owned_sold_items_and_download_checks_identity(self):
+    def test_winnings_previews_only_owned_sold_items_and_checks_identity(self):
         self.backend.get_winnings.return_value = [dict(round_id=1, outcome='sold'),
                                                  dict(round_id=2, outcome='vanished')]
         response = self.client.get('/auction/live/winnings')
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json['winnings'][0]['download_url'],
+        self.assertEqual(response.json['winnings'][0]['image_url'],
                          '/auction/live/winnings/1/image')
+        self.assertIsNone(response.json['winnings'][0]['download_url'])
+        self.assertIsNone(response.json['winnings'][1]['image_url'])
         self.assertIsNone(response.json['winnings'][1]['download_url'])
         self.backend.owned_image.side_effect = AuctionError('not_owned', 'Not owned.', 404)
         with patch.object(auction_live, 'send_from_directory') as send:
@@ -160,12 +162,12 @@ class AuctionLiveTests(unittest.TestCase):
             send.assert_not_called()
         self.assertEqual(self.backend.owned_image.call_args.args[0]['id'], 'customer:12')
 
-    def test_download_serves_only_the_saved_owned_artwork(self):
+    def test_preview_serves_only_the_saved_owned_artwork_inline(self):
         self.backend.owned_image.return_value = dict(image='saved/sword.png', slug='saved-sword')
         with patch.object(auction_live, 'send_from_directory', return_value=('saved artwork', 200)) as send:
             response = self.client.get('/auction/live/winnings/1/image?image=secret.txt')
         self.assertEqual(response.status_code, 200)
-        send.assert_called_once_with(auction_live.STATIC, 'saved/sword.png', as_attachment=True,
+        send.assert_called_once_with(auction_live.STATIC, 'saved/sword.png', as_attachment=False,
                                      download_name='rehearsal-saved-sword.png')
 
     def test_production_showcase_sql_or_missing_backend_cannot_expose_simulation(self):
