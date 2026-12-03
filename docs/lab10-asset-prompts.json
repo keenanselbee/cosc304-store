@@ -11,6 +11,14 @@
   ],
   "assets": [
     {
+      "file": "static/images/auction/deeds/royal-parchment-compact-v1.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "static/images/auction/deeds/royal-parchment-v1.png",
+      "prompt": "Use case: precise-object-edit. Edit target: the supplied 1024x1536 portrait royal parchment deed stationery. Create a sibling compact-item stationery template, same aspect ratio and fine paper texture. Change ONLY two areas: (1) remove the handwritten 'Gruk did fancy bits' note at upper left, filling with matching detailed parchment; (2) translate the empty ornate rectangular ownership frame LEFT by 148 pixels at the reference size, retaining its exact size and vertical position. Its target bounds are x220 to804, y510 to746, centered on page x512. Remove the old frame completely from its previous location and repair exposed paper with matching aged fiber, creases and mottling. Keep the frame interior blank. Everything else must remain as close as possible to the source: exact top GRUK'S GLORIOUS GEAR lettering, DEED OF OWNERSHIP ribbon, crown, border filigree, corner ornaments, folds, bottom dark embossed crossed-axes red wax seal, signature Gruk Bargaintusk, fingerprint, ink marks, NO REFUNDS stamp, all at identical positions. Do not add item art, titles, owner text, new ornaments or section headings. No smoothing or blurring; preserve crisp intricate parchment detail, saturated burgundy and gold. Output a full portrait PNG stationery background, 1024x1536 or higher same 2:3 aspect ratio.",
+      "validation": "1024 x 1536 lossless PNG sibling template. Visually checked paper texture, border, crown, seal, signature and centred ownership frame. Removed margin note. Six compact collectible renders reviewed with visible art centred beside WHAT YOU GET; original Thundergrumble, Wabbajack and wish-orb PNG hashes remain identical. Generated variant, not a claim of pixel-identical decoration."
+    },
+    {
       "file": "static/images/auction/deeds/royal-parchment-v1.png",
       "date": "2026-12-03",
       "tool": "User-supplied replacement, copied unchanged",
@@ -3572,6 +3580,62 @@
       ],
       "sha256": "ba77c65abdf5ca31004ff59214a10c1e5fbe6287163fb45cb2badf23179bfd19",
       "validation": "Copied unchanged from the selected Desktop source; transparent artwork visually checked at shop-card and 84px history sizes, with matching Gruk views reviewed together. All 15 storefront images load in the browser."
+    },
+    {
+      "file": "static/images/auction/deeds/affectionate-cube-v1.png",
+      "date": "2026-12-03",
+      "tool": "Existing approved artwork, copied unchanged",
+      "source": "static/images/auction/items/affectionate-cube.png",
+      "validation": "Versioned deed copy preserves the approved item silhouette and transparency. Composed with the existing royal parchment renderer; no new image generation."
+    },
+    {
+      "file": "static/images/auction/deeds/seven-wish-orbs-v1.png",
+      "date": "2026-12-03",
+      "tool": "Existing approved artwork, copied unchanged",
+      "source": "static/images/auction/items/seven-wish-orbs.png",
+      "validation": "Versioned deed copy preserves the approved item silhouette and transparency. Composed with the existing royal parchment renderer; no new image generation."
+    },
+    {
+      "file": "static/images/auction/deeds/holy-grail-v1.png",
+      "date": "2026-12-03",
+      "tool": "Existing approved artwork, copied unchanged",
+      "source": "static/images/auction/items/holy-grail.png",
+      "validation": "Versioned deed copy preserves the approved item silhouette and transparency. Composed with the existing royal parchment renderer; no new image generation."
+    },
+    {
+      "file": "static/images/auction/deeds/ronni-the-witch-v1.png",
+      "date": "2026-12-03",
+      "tool": "Existing approved artwork, copied unchanged",
+      "source": "static/images/auction/items/ronni-talking-doll-left.png",
+      "validation": "Versioned deed copy preserves the approved item silhouette and transparency. Composed with the existing royal parchment renderer; no new image generation."
+    },
+    {
+      "file": "static/images/auction/deeds/devil-fruit-v1.png",
+      "date": "2026-12-03",
+      "tool": "Existing approved artwork, copied unchanged",
+      "source": "static/images/auction/items/demon-fruit.png",
+      "validation": "Versioned deed copy preserves the approved item silhouette and transparency. Composed with the existing royal parchment renderer; no new image generation."
+    },
+    {
+      "file": "static/images/auction/deeds/necronomicon-v1.png",
+      "date": "2026-12-03",
+      "tool": "Existing approved artwork, copied unchanged",
+      "source": "static/images/auction/items/necronomicon.png",
+      "validation": "Versioned deed copy preserves the approved item silhouette and transparency. Composed with the existing royal parchment renderer; no new image generation."
+    },
+    {
+      "file": "static/images/auction/deeds/big-friendly-greeting-device-v1.png",
+      "date": "2026-12-03",
+      "tool": "Existing approved artwork, copied unchanged",
+      "source": "static/images/auction/items/big-friendly-greeting-device.png",
+      "validation": "Versioned deed copy preserves the approved item silhouette and transparency. Composed with the existing royal parchment renderer; no new image generation."
+    },
+    {
+      "file": "static/images/auction/deeds/wabbajack-v1.png",
+      "date": "2026-12-03",
+      "tool": "Existing approved artwork, copied unchanged",
+      "source": "static/images/auction/items/wabbajack.png",
+      "validation": "Versioned deed copy preserves the approved item silhouette and transparency. Composed with the existing royal parchment renderer; no new image generation."
     }
   ],
   "location_manifest": "docs/history/artifact-locations-2026-12-01.json",

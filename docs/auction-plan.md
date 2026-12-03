@@ -331,8 +331,7 @@ Keep critical text literal and readable; Gruk's jokes and later speech supplemen
 
 ### Ownership deeds
 
-Offer a Gruk-written deed as each item is
-prepared. Thundergrumble is the first connected rehearsal deed: the winner sees
+All nine collectible items have connected rehearsal deeds. The winner sees
 the lightweight WebP deed preview and **Download PNG deed** in the shared between-round result interval,
 after Gruk's sale animation and item effects finish. The next lot closes that popup;
 Loot puts auction winnings above purchases as linked WebP deeds, without captions,
@@ -347,6 +346,13 @@ download controls. The reusable royal parchment has the crossed-axes wax
 seal from Gruk's banner, "Gruk did fancy bits." in the margin, and the NO REFUNDS
 stamp. Use Keenan's supplied `royal-parchment-v1.png` unchanged, including its
 "Gruk Bargaintusk" signature and absence of a proprietor tagline.
+Compact collectibles use the separate `royal-parchment-compact-v1.png` variant:
+title, subtitle and ownership frame centred across the page, without the margin
+note; artwork centred in the lower left column beside WHAT YOU GET. This applies
+to the cube, Grail, Ronni, Demon Fruit, Necronomicon and greeting device.
+Thundergrumble, Wabbajack and the wishing orbs keep the original template/layout.
+Select templates explicitly in catalogue deed content and save that choice with
+each award; previously saved original-template deeds retain their old layout.
 Use readable dynamic type for ownership facts, not generated handwriting.
 
 Every award displays the saved winner, item title/subtitle and art, unique deed
@@ -358,7 +364,7 @@ previews; the deed and sample pages use full 2048 x 3072 quality-96 WebP images.
 Downloads retain the full lossless PNG. An optional
 matching PDF can follow. Keep rendering separate from settlement and preserve
 authorization on previews and downloads. The technical/SQL boundary is described
-in [architecture](architecture.md#dynamic-ownership-deeds-first-rehearsal-item).
+in [architecture](architecture.md#dynamic-ownership-deeds).
 
 **Gallery loading is implemented:** at most two visible/nearby previews load per
 browser, with bounded Retry-After handling for temporary busy/rate-limit responses,
@@ -389,7 +395,7 @@ another. Gift deeds say "Host gift | No ears charged". Unobtainium cannot be gra
 This remains a rehearsal control; the SQL implementation must separately authorize
 and record any retained host-grant feature.
 
-Approved working copy below can be revised before the remaining items are enabled:
+Implemented item-specific deed copy:
 
 | Item | Where Gruk got it | What you get | Care instructions |
 | --- | --- | --- | --- |
@@ -400,17 +406,18 @@ Approved working copy below can be revised before the remaining items are enable
 | Demon Fruit | Bought from a pirate before his final swimming lesson. Gruk recommends different instructor. | One mysterious fruit. Powers unspecified. Terrible taste included. | One bite. Stay out of fountain. Gruk means all fountains. |
 | Necronomicon | Collected from a wizard's estate. Wizard still somewhere in book. Estate easier to negotiate with. | One extensively cursed book. Forbidden knowledge. Unsolicited criticism. | Do not fold corners. Do not read aloud. Especially names. |
 | Big Friendly Greeting Device | Bought from a diplomat who said it clears rooms. Gruk thought he meant cleaning. | One green-powered greeting device. Enough hello for everyone. | Point away from shop. Start negotiations with waving. |
-| Wabbajack | Won from a travelling magician. Magician became a chicken before explaining rules. Gruk counted that as concession. | One staff. Three faces. Results may include livestock. | Point strange end away from self. If sheep, wait before complaining. |
+| Wabbajack | Won from a magician who became a chicken before explaining rules. Gruk counted that as concession. | One staff. Three faces. Results may include livestock. | Point strange end away from self. If sheep, wait before complaining. |
 
 **Wish orbs: ownership remains valid; retrieval is pending.** Keep DEED OF
-OWNERSHIP and the actual paid amount. Add the crooked stamp "PROPERTY SECURED.
-LOCATION LESS SO." and "Retrieval pending" below the ownership panel. Planned copy:
+OWNERSHIP and the actual paid amount. Circle "PROPERTY SECURED. LOCATION LESS SO."
+with a thick, uneven dark ink loop beneath the orbs. Omit the former "Retrieval
+pending" label. Implemented copy:
 
 - Where Gruk got it: "Bought from a man who wished for unlimited wealth. Now works in accounting."
 - What you own: "Seven wish orbs, complete set. All seven yours. Currently in seven other places."
 - Care instructions: "Keep this deed safe until orbs recovered. Then count seven. Gruk insists on counting."
 - Delivery arrangement: "Orbs departed shortly after sale. Gruk will find them and arrange delivery. Ownership remains yours. Delivery date remains a mystery."
-- Handwritten note: "Gruk already looking. Very big sky. You first on list." Signed Gruk, beside an orange-juice ring.
+- Handwritten note: "Gruk already looking. Very big sky. You first on list." The existing parchment signature and seal remain below the note.
 
 This is saved souvenir text, not a shipping/tracking subsystem. **Unobtainium
 remains a vanished, uncharged receipt with no ownership deed.** A future optional

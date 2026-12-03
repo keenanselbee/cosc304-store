@@ -350,6 +350,16 @@ on a sold result. The winner's saved display name, charge, UTC settlement date,
 and round number supply the variable fields. Retries and room resets keep that
 result; later catalogue or account-name edits do not rewrite it. Dedicated artwork,
 fonts, and template files must be retained unchanged once used by saved awards.
+Unobtainium has no deed because its vanished result never transfers ownership.
+The wish-orb deed also snapshots an optional bounded `delivery` object (`status`,
+`stamp`, `arrangement`, `note`). Its art is raised to leave room for a hand-drawn
+dark, four-pixel ink loop around the retrieval assurance and Gruk's delivery promise.
+The former "Retrieval pending" label is omitted from rendered and accessible views;
+saved delivery metadata remains compatible. These details appear in the PNG,
+both WebP sizes and accessible page text; they are souvenir copy, not shipment state.
+Compact-template artwork is centered below the ownership panel, in the left
+column beside WHAT YOU GET. Narrow weapons
+(Thundergrumble and Wabbajack) retain their full-height art-column placement.
 
 `gruk/auction/deeds.py` uses Pillow and bundled OFL-licensed EB Garamond to render
 a 2048 x 3072 PNG download, a full-resolution quality-96 WebP for the deed page,
@@ -389,6 +399,26 @@ occupy all four request threads, and neither its semaphore nor cache would be
 shared. Production still uses the showcase and rejects the unimplemented SQL mode.
 Rendering failures never change settlement or create another charge.
 
+The saved `deed.template` selects one of two allowlisted renderer layouts and
+versioned PNG backgrounds. `royal-parchment-v1` retains its original placement,
+including the wish-orb delivery notes. `royal-parchment-compact-v1` centres the
+title/subtitle and ownership frame across the page. Both layouts share reference
+baselines at y=365 for one-line titles and y=453 for subtitles; descenders no longer
+shift the whole heading upward. Font fitting remains bounded, with wrapped text
+centred in its frame. Its visible-alpha artwork
+normally fits a 260 by 340 reference-pixel box centred at (230, 960), beside WHAT YOU GET.
+Artwork-specific display tuning enlarges Ronni by 12% and rotates the BFG a lossless
+90 degrees clockwise, then mirrors it horizontally so its handle faces right,
+inside a 280 by 400 box. Thundergrumble and Wabbajack use 92%
+of their original artwork bounds, retaining their centres. Source item PNGs and
+parchment detail stay intact.
+It removes the margin note and rejects delivery-note content. The six compact
+collectibles opt in explicitly in the catalogue; aspect ratio does not choose
+their template. Original-template compact awards still render with the legacy
+placement. Both layouts share the same saved copy, font fitting, WebP/PNG output,
+authorization and cache key. The original source PNG remains untouched; the compact
+background is a separate generated edit recorded in the asset log.
+
 `deed-previews.js` queues visible/nearby Loot images, with at most two requests in
 flight per browser. It honors numeric/date Retry-After on 503/429, pauses the whole
 gallery during those waits, adds a small random delay, and permits four automatic
@@ -403,8 +433,9 @@ manual retry, and navigation cleanup. This resolves the four-image gallery defec
 but is not a server-wide queue or classroom-capacity verification.
 The host-only `/auction/live/deeds/sample` page uses explicit sample data, creates
 no award, and links from Auction controls. All exports currently say REHEARSAL -
-SIMULATED AWARD. Other items retain inline image previews; vanished/unsold outcomes
-never receive ownership deeds. PDF export and further item layouts remain planned.
+SIMULATED AWARD. All nine collectibles have deeds; historical awards without saved
+deed content retain inline image previews. Vanished/unsold outcomes never receive
+ownership deeds. PDF export remains optional future work.
 
 The winner's result popup displays the private WebP during the existing shared
 result interval, with a PNG download and an Open full deed link opening a new tab.

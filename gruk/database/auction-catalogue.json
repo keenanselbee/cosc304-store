@@ -29,7 +29,16 @@
     "display_height": 100,
     "presentation": "seated",
     "introduction": "Next: friendship cube. Quiet. Strong. Already better than most friends.",
-    "sales_pitch": "Previous owner said never abandon it. Then sold it to Gruk. Mixed messages."
+    "sales_pitch": "Previous owner said never abandon it. Then sold it to Gruk. Mixed messages.",
+    "deed": {
+      "template": "royal-parchment-compact-v1",
+      "artwork": "images/auction/deeds/affectionate-cube-v1.png",
+      "title": "Affectionate Cube",
+      "subtitle": "Friendship with Structural Integrity",
+      "origin": "Previous owner said never abandon it. Then sold it to Gruk. Gruk has questions.",
+      "contents": "One sturdy cube. Glowing hearts. Friendship with excellent load-bearing capacity.",
+      "care": "Keep company. Do not put in furnace. This apparently important."
+    }
   },
   {
     "slug": "seven-wish-orbs",
@@ -43,9 +52,30 @@
     "sales_pitch": "Last owner wished for unlimited wealth. Got job in accounting.",
     "speaker": "Gruk",
     "lines": [
-      {"cue": "sold", "text": "Gruk wishes for orange juice."},
-      {"cue": "sold", "text": "Mmmm, tasty. Gruk get those to you. Eventually. Congratulations."}
-    ]
+      {
+        "cue": "sold",
+        "text": "Gruk wishes for orange juice."
+      },
+      {
+        "cue": "sold",
+        "text": "Mmmm, tasty. Gruk get those to you. Eventually. Congratulations."
+      }
+    ],
+    "deed": {
+      "template": "royal-parchment-v1",
+      "artwork": "images/auction/deeds/seven-wish-orbs-v1.png",
+      "title": "Seven Wish Orbs",
+      "subtitle": "Ownership Certain. Location Less So.",
+      "origin": "Bought from a man who wished for unlimited wealth. Now works in accounting.",
+      "contents": "Seven wish orbs, complete set. All seven yours. Currently in seven other places.",
+      "care": "Keep this deed safe until orbs recovered. Then count seven. Gruk insists on counting.",
+      "delivery": {
+        "status": "Retrieval pending",
+        "stamp": "PROPERTY SECURED. LOCATION LESS SO.",
+        "arrangement": "Orbs departed shortly after sale. Gruk will find them and arrange delivery. Ownership remains yours. Delivery date remains a mystery.",
+        "note": "Gruk already looking. Very big sky. You first on list."
+      }
+    }
   },
   {
     "slug": "holy-grail",
@@ -57,7 +87,16 @@
     "display_height": 100,
     "presentation": "seated",
     "introduction": "Next: fancy cup. No handle. Poor design.",
-    "sales_pitch": "Previous owner said it grants eternal life. Gruk asked if dishwasher safe. No answer."
+    "sales_pitch": "Previous owner said it grants eternal life. Gruk asked if dishwasher safe. No answer.",
+    "deed": {
+      "template": "royal-parchment-compact-v1",
+      "artwork": "images/auction/deeds/holy-grail-v1.png",
+      "title": "The Holy Grail",
+      "subtitle": "Eternal Life. No Handle.",
+      "origin": "Bought from a very old knight. Said cup grants eternal life. Would not explain missing handle.",
+      "contents": "One golden cup. Holy glow. No saucer.",
+      "care": "Hand wash. Do not test eternal life by doing something stupid."
+    }
   },
   {
     "slug": "ronni-the-witch",
@@ -72,15 +111,48 @@
     "introduction": "Ronni, Talking Doll. Four hands. No help carrying boxes. Gruk checked.",
     "sales_pitch": "Says she brings age of stars. Gruk would settle for age of paying customers.",
     "lines": [
-      {"cue": "reply", "text": "Thou hast mistaken my presence for consent to this auction."},
-      {"cue": "idle", "text": "I shall remember whoever bids lowest."},
-      {"cue": "idle", "text": "Four hands, and not one shall count thy coins."},
-      {"cue": "idle", "text": "Touch not the hat."},
-      {"cue": "idle", "text": "My former consort required less instruction."},
-      {"cue": "idle", "text": "A thousand-year voyage beneath the stars... and somehow I am here."},
-      {"cue": "bid", "text": "Thou art purchasing the doll. Do not presume upon the witch."},
-      {"cue": "sold", "text": "Very well. Let us depart before the orc speaks again."}
-    ]
+      {
+        "cue": "reply",
+        "text": "Thou hast mistaken my presence for consent to this auction."
+      },
+      {
+        "cue": "idle",
+        "text": "I shall remember whoever bids lowest."
+      },
+      {
+        "cue": "idle",
+        "text": "Four hands, and not one shall count thy coins."
+      },
+      {
+        "cue": "idle",
+        "text": "Touch not the hat."
+      },
+      {
+        "cue": "idle",
+        "text": "My former consort required less instruction."
+      },
+      {
+        "cue": "idle",
+        "text": "A thousand-year voyage beneath the stars... and somehow I am here."
+      },
+      {
+        "cue": "bid",
+        "text": "Thou art purchasing the doll. Do not presume upon the witch."
+      },
+      {
+        "cue": "sold",
+        "text": "Very well. Let us depart before the orc speaks again."
+      }
+    ],
+    "deed": {
+      "template": "royal-parchment-compact-v1",
+      "artwork": "images/auction/deeds/ronni-the-witch-v1.png",
+      "title": "Ronni",
+      "subtitle": "Talking Doll. Opinions Included.",
+      "origin": "Found sitting on a moonlit ruin. Said she awaiting a consort. Gruk heard consignment.",
+      "contents": "One doll. Four hands. Enormous hat. Cooperation not included.",
+      "care": "Do not touch hat. This deed covers doll, not witch's obedience."
+    }
   },
   {
     "slug": "unobtainium",
@@ -107,9 +179,24 @@
     "introduction": "Demon Fruit. Gives great power. Takes away swimming. Fair trade. Gruk hates baths.",
     "sales_pitch": "One bite. Mysterious powers. Gruk cannot be more specific. Pirate drowned.",
     "lines": [
-      {"cue": "idle", "text": "Apparently tastes terrible. You buying powers or lunch?"},
-      {"cue": "sold", "text": "Sold. No refunds. Stay out of fountain."}
-    ]
+      {
+        "cue": "idle",
+        "text": "Apparently tastes terrible. You buying powers or lunch?"
+      },
+      {
+        "cue": "sold",
+        "text": "Sold. No refunds. Stay out of fountain."
+      }
+    ],
+    "deed": {
+      "template": "royal-parchment-compact-v1",
+      "artwork": "images/auction/deeds/devil-fruit-v1.png",
+      "title": "Demon Fruit",
+      "subtitle": "One Bite. Many Consequences.",
+      "origin": "Bought from a pirate before his final swimming lesson. Gruk recommends different instructor.",
+      "contents": "One mysterious fruit. Powers unspecified. Terrible taste included.",
+      "care": "One bite. Stay out of fountain. Gruk means all fountains."
+    }
   },
   {
     "slug": "necronomicon",
@@ -124,12 +211,36 @@
     "introduction": "Necronomicon. Slightly used. Previous owner unavailable.",
     "sales_pitch": "Previous owner finished book. Book also finished previous owner.",
     "lines": [
-      {"cue": "reply", "text": "He wanted a book he could lose himself in."},
-      {"cue": "idle", "text": "Slightly used? I am extensively cursed."},
-      {"cue": "idle", "text": "Do not fold the corners."},
-      {"cue": "idle", "text": "I was promised a summoning. This is a clearance sale."},
-      {"cue": "bid", "text": "I have swallowed kingdoms. Thou offerest pocket change."}
-    ]
+      {
+        "cue": "reply",
+        "text": "He wanted a book he could lose himself in."
+      },
+      {
+        "cue": "idle",
+        "text": "Slightly used? I am extensively cursed."
+      },
+      {
+        "cue": "idle",
+        "text": "Do not fold the corners."
+      },
+      {
+        "cue": "idle",
+        "text": "I was promised a summoning. This is a clearance sale."
+      },
+      {
+        "cue": "bid",
+        "text": "I have swallowed kingdoms. Thou offerest pocket change."
+      }
+    ],
+    "deed": {
+      "template": "royal-parchment-compact-v1",
+      "artwork": "images/auction/deeds/necronomicon-v1.png",
+      "title": "Necronomicon",
+      "subtitle": "Extensively Cursed. Lightly Used.",
+      "origin": "Collected from a wizard's estate. Wizard still somewhere in book. Estate easier to negotiate with.",
+      "contents": "One extensively cursed book. Forbidden knowledge. Unsolicited criticism.",
+      "care": "Do not fold corners. Do not read aloud. Especially names."
+    }
   },
   {
     "slug": "big-friendly-greeting-device",
@@ -141,7 +252,16 @@
     "display_height": 120,
     "presentation": "floating",
     "introduction": "Big Friendly Greeting Device. For when knocking fails.",
-    "sales_pitch": "Previous owner said it clears rooms. Gruk thought he meant cleaning."
+    "sales_pitch": "Previous owner said it clears rooms. Gruk thought he meant cleaning.",
+    "deed": {
+      "template": "royal-parchment-compact-v1",
+      "artwork": "images/auction/deeds/big-friendly-greeting-device-v1.png",
+      "title": "Big Friendly Greeting Device",
+      "subtitle": "Diplomacy at Unreasonable Volume",
+      "origin": "Bought from a diplomat who said it clears rooms. Gruk thought he meant cleaning.",
+      "contents": "One green-powered greeting device. Enough hello for everyone.",
+      "care": "Point away from shop. Start negotiations with waving."
+    }
   },
   {
     "slug": "wabbajack",
@@ -156,8 +276,23 @@
     "introduction": "Wabbajack! Turns problems into different problems.",
     "sales_pitch": "Changes anything into anything. Gruk knows which end to hold.",
     "lines": [
-      {"cue": "sold", "text": "Baa."},
-      {"cue": "sold", "text": "Sale final."}
-    ]
+      {
+        "cue": "sold",
+        "text": "Baa."
+      },
+      {
+        "cue": "sold",
+        "text": "Sale final."
+      }
+    ],
+    "deed": {
+      "template": "royal-parchment-v1",
+      "artwork": "images/auction/deeds/wabbajack-v1.png",
+      "title": "Wabbajack",
+      "subtitle": "Results May Vary",
+      "origin": "Won from a magician who became a chicken before explaining rules. Gruk counted that as concession.",
+      "contents": "One staff. Three faces. Results may include livestock.",
+      "care": "Point strange end away from self. If sheep, wait before complaining."
+    }
   }
 ]

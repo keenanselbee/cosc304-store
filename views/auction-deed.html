@@ -19,8 +19,13 @@
       <dt>Where Gruk got it</dt><dd>{{ deed.origin }}</dd>
       <dt>What you get</dt><dd>{{ deed.contents }}</dd>
       <dt>Care instructions</dt><dd>{{ deed.care }}</dd>
+      {% if deed.delivery %}
+      <dt>Gruk's stamp</dt><dd>{{ deed.delivery.stamp }}</dd>
+      <dt>Delivery arrangement</dt><dd>{{ deed.delivery.arrangement }}</dd>
+      <dt>Gruk's note</dt><dd>{{ deed.delivery.note }}</dd>
+      {% endif %}
     </dl>
-    <p>Gruk did fancy bits. Signed: Gruk Bargaintusk. Crossed-axes wax seal. No refunds.</p>
+    <p>{% if deed.template == 'royal-parchment-v1' %}Gruk did fancy bits. {% endif %}Signed: Gruk Bargaintusk. Crossed-axes wax seal. No refunds.</p>
     <p>Rehearsal - simulated award.</p>
   </div>
 </section>

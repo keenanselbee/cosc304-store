@@ -271,6 +271,64 @@ class AuctionDeedTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     deeds.validate_content(content)
 
+    def test_all_collectibles_render_deeds_and_keep_saved_delivery_copy(self):
+        items = load_catalogue()
+        self.room.items = items
+        self.assertEqual(sum('deed' in item for item in items), 9)
+        self.assertNotIn('deed', next(item for item in items if item['slug'] == 'unobtainium'))
+        for item in items:
+            if item['slug'] == 'unobtainium':
+                continue
+            with self.subTest(item=item['slug']):
+                award = self.room.perform_action(self.admin, dict(action='grant_item', slug=item['slug'],
+                    generation=1, request_id='all-deeds-' + item['slug']))['award']
+                award['winner_name'] = 'W' * 24
+                with Image.open(BytesIO(deeds.render_deed(award))) as image:
+                    self.assertEqual(image.size, (2048, 3072))
+                    self.assertIn(item['deed']['origin'], image.info['Description'])
+                    if 'delivery' in item['deed']:
+                        self.assertNotIn('Retrieval pending', image.info['Description'])
+                        self.assertIn('Gruk will find them', image.info['Description'])
+                with Image.open(BytesIO(deeds.render_deed(award, variant='preview'))) as image:
+                    self.assertEqual(image.size, (1024, 1536))
+                if 'delivery' in item['deed']:
+                    item['deed']['delivery']['status'] = 'Later edit'
+                    saved = self.room.owned_deed(self.admin, award['round_id'])
+                    self.assertEqual(saved['item']['deed']['delivery']['status'], 'Retrieval pending')
+                    html = self.get(f'/auction/live/winnings/{award["round_id"]}/deed', self.admin).get_data(as_text=True)
+                    self.assertNotIn('Retrieval pending', html)
+                    self.assertIn('Gruk will find them', html)
+                    self.assertNotIn('Later edit', html)
+
+    def test_compact_template_is_saved_with_award_and_legacy_layout_remains_supported(self):
+        cube = next(item for item in load_catalogue() if item['slug'] == 'affectionate-cube')
+        self.room.items = [cube]
+        award = self.room.perform_action(self.admin, dict(action='grant_item', slug=cube['slug'],
+            generation=1, request_id='compact-layout-snapshot'))['award']
+        self.assertEqual(award['item']['deed']['template'], deeds.COMPACT_TEMPLATE)
+        preview = deeds.render_deed(award, variant='preview')
+        cube['deed']['template'] = deeds.TEMPLATE
+        saved = self.room.owned_deed(self.admin, award['round_id'])
+        self.assertEqual(saved['item']['deed']['template'], deeds.COMPACT_TEMPLATE)
+        self.assertEqual(preview, deeds.render_deed(saved, variant='preview'))
+        # Previously awarded compact objects can still use the original layout.
+        legacy = deepcopy(saved)
+        legacy['item']['deed']['template'] = deeds.TEMPLATE
+        self.assertNotEqual(preview, deeds.render_deed(legacy, variant='preview'))
+        with Image.open(BytesIO(deeds.render_deed(saved))) as image:
+            self.assertNotIn('Gruk did fancy bits', image.info['Description'])
+        orbs = next(item['deed'] for item in load_catalogue() if item['slug'] == 'seven-wish-orbs')
+        with self.assertRaisesRegex(ValueError, 'Delivery notes require'):
+            deeds.validate_content(dict(orbs, template=deeds.COMPACT_TEMPLATE))
+
+    def test_delivery_notes_reject_unknown_fields_and_unbounded_text(self):
+        content = next(item['deed'] for item in load_catalogue() if item['slug'] == 'seven-wish-orbs')
+        for field, value in [('status', 'x' * 33), ('arrangement', '\nInjected'), ('unknown', 'value')]:
+            altered = deepcopy(content)
+            altered['delivery'][field] = value
+            with self.assertRaises(ValueError):
+                deeds.validate_content(altered)
+
     def test_busy_renderer_returns_retry_without_changing_award(self):
         result = deepcopy(self.win())
         deeds.RENDER_SLOTS.acquire()

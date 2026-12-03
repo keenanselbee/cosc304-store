@@ -120,7 +120,7 @@ round, or try Easy/Normal/Hard with crowd scaling. NPC refills are explicit bala
 actions. Room reset is also in Gruk's store-page **Tools** and preserves rehearsal
 balances/winnings. It is separate from database reset and personal dialogue reset.
 
-Thundergrumble wins show a private deed popup during the between-round result,
+All nine collectible auction items show a private deed popup during the between-round result,
 with a small WebP preview and **Download PNG deed** at full resolution.
 The full deed page displays a full-resolution quality-96 WebP, with **Loot** navigation
 and a centered **Download PNG** button for the original lossless export;
@@ -128,13 +128,17 @@ the deed text remains available to screen readers.
 Loot puts winnings above purchases, with clickable WebP deeds in rows of up to four.
 The Winnings popup keeps **View deed**.
 Dates read **December 3, 2026**; the deed reference sits in the footer.
+Compact items use centred titles/ownership boxes and lower-left artwork;
+Thundergrumble, Wabbajack and the wishing orbs keep their original layouts.
+Saved awards retain their selected template when the catalogue changes.
 To test immediately, open **Auction controls → Gift to yourself**, select
-**Thundergrumble**, and click **Grant item**. This saves one free rehearsal
+any collectible, and click **Grant item**. This saves one free rehearsal
 gift to the signed-in administrator and opens its deed without changing the live lot.
 **Sample deed** creates no award. Bidding/timing, next-item selection, balances,
 and participant/diagnostic controls expand separately; extra timers sit under
-**Bidding & timing → More timing**. Other items keep an image preview while their
-deeds are prepared; only deeds offer downloads. Rebuild the app image after
+**Bidding & timing → More timing**. The wish-orb deed records ownership and Gruk's
+pending retrieval/delivery promise. Unobtainium remains an uncharged vanished
+receipt without a deed; only deeds offer downloads. Rebuild the app image after
 pulling the deed changes (`docker compose build app`) before starting a new
 rehearsal; Pillow and the bundled fonts are included in that image.
 
