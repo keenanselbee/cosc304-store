@@ -2,7 +2,21 @@
   "tool": "OpenAI built-in image_gen",
   "date": "2026-12-01",
   "prompt_record_format": "Auction-item records use prompt_summary, initial_prompt_summary and revision_prompt_summaries. These are retrospective descriptions of the generation process, not verbatim transcripts. Earlier room and shop records retain their existing format. Original auction-item prompt records are preserved in a private archive. Summaries retain reference influences and do not assert third-party permission.",
+  "manual_contributions": [
+    {
+      "artist": "Keenan Selbee",
+      "scope": "static/images/auction/gruk/",
+      "contribution": "Manually adjusted colouring across multiple generated Gruk poses for greater consistency, including the waiting-A and waiting-B source images."
+    }
+  ],
   "assets": [
+    {
+      "file": "static/images/auction/backgrounds/auction-room.png",
+      "tool": "OpenAI built-in image_gen with manual editing by Keenan Selbee",
+      "source": "Selected generated auction-room artwork developed through the room iterations recorded in this log.",
+      "manual_contribution": "Keenan extensively edited the generated auction-house background. The current runtime image includes his manual work alongside AI-generated artwork.",
+      "status": "Current runtime background, also used for the foreground desk mask. Earlier room-generation entries document the underlying iterations."
+    },
     {
       "file": "static/images/auction/items/gruk-orange-juice-75.png",
       "tool": "OpenAI built-in image_gen",
@@ -1387,6 +1401,7 @@
     },
     {
       "file": "static/images/auction/gruk/waiting-a.png",
+      "manual_contribution": "Keenan adjusted this generated pose in the source PNG to match the other waiting pose; browser colour modifiers were then removed so his edited colours display directly.",
       "tool": "OpenAI built-in image_gen",
       "date": "2026-12-02",
       "reference": [
@@ -1405,6 +1420,7 @@
     },
     {
       "file": "static/images/auction/gruk/waiting-b.png",
+      "manual_contribution": "Keenan adjusted this generated pose in the source PNG to match the other waiting pose; browser colour modifiers were then removed so his edited colours display directly.",
       "tool": "OpenAI built-in image_gen",
       "date": "2026-12-02",
       "reference": [

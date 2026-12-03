@@ -64,8 +64,10 @@
       {% if shop %}{{ timber_rail('bottom-rail') }}{% endif %}
     </main>
     {% if not shop %}{{ timber_rail('bottom-rail') }}</div>{% endif %}
-    {% if not auction %}<footer>
-      <span>Gruk's Glorious Gear. Proudly counting ears since breakfast.</span>
+    {% if not auction %}<footer class="site-footer">
+      <span>Gruk's Glorious Gear. Proudly counting ears since breakfast.
+        <a href="{{ url_for('credits.credits_page') }}">Art &amp; Credits</a>
+        <a href="https://github.com/keenanselbee/cosc304-store#readme">README</a></span>
     </footer>{% endif %}
   </div>
   {% if not auction %}<div class="utility-controls" aria-label="Site controls">

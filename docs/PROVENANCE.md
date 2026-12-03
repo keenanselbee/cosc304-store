@@ -17,13 +17,15 @@ messages. Keenan and Mathijs directed the project and reviewed the resulting wor
 
 OpenAI's built-in image generation tool created and revised mockups and artwork
 from the agreed fantasy theme and selected references. Keenan selected references,
-reviewed iterations and manually edited the Thundergrumble sword before relighting.
+reviewed iterations, extensively edited the auction-room background, adjusted
+Gruk's colouring across multiple poses and manually edited the Thundergrumble
+sword before relighting.
 Detailed generation records and recorded checks remain in the asset logs below.
 The students are responsible for understanding and verifying submitted work.
 
 ## Artwork and inspirations
 
-**Website artwork (`static/images/`, including subfolders): AI-generated.**
+**Website artwork (`static/images/`, including subfolders): AI-generated, with manual edits by Keenan.**
 OpenAI's built-in image generation tool creates and revises website artwork from
 the agreed cartoon fantasy theme and selected visual references. Artwork is
 reviewed for visual fit, readability at intended sizes and transparency where

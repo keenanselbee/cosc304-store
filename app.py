@@ -6,7 +6,7 @@ from gruk.security.limits import configure_request_limits
 
 from gruk.routes import addcart, checkout, listorder, listprod, loaddata, order, showcart
 from gruk.routes import admin, customer, display_image, login, logout, product, ship, validate_login
-from gruk.routes import auction, lab_tools, register, loot
+from gruk.routes import auction, lab_tools, register, loot, credits
 
 app = Flask(__name__, template_folder="views")
 configure_security(app)
@@ -22,7 +22,7 @@ def index():
 
 
 for module in (loaddata, listorder, listprod, addcart, showcart, checkout, order,
-               login, validate_login, logout, product, display_image, admin, customer, ship, auction, lab_tools, register, loot):
+               login, validate_login, logout, product, display_image, admin, customer, ship, auction, lab_tools, register, loot, credits):
     app.register_blueprint(module.bp)
 
 if __name__ == "__main__":

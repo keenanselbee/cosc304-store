@@ -27,6 +27,13 @@ endpoint names, form fields and responses when reorganizing code. Most store
 pages use shared HTML helpers and the `page.html` header/frame. The auction room
 is a scene fragment inside that same layout. There is no frontend build step or ORM.
 
+The public `/credits` page reads the four-column **Item inspirations** table from
+`docs/PROVENANCE.md`, the only documentation file included in the app image.
+The route renders its item/inspiration columns as escaped text; adaptation notes,
+historical notes and local source paths are not exposed. Keep the table's heading and column order
+when editing credits. The normal footer links to this page and the repository
+README; the auction keeps its full-height layout without a footer.
+
 ## Database and transactions
 
 Use `get_connection()` and close connections in `finally`. Bind input values with

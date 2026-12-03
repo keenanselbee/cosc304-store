@@ -8,11 +8,22 @@ from gruk.database.seed import load_pictures
 from gruk.database.setup import SCHEMA
 
 
-def main():
-    for name in ('docs', 'tests', 'scripts', 'tmp', '.git', '.github', '.env',
+def check_packaging(root):
+    for name in ('tests', 'scripts', 'tmp', '.git', '.github', '.env',
                  '.env.production', 'login_credentials.md', 'assets/design', 'assets/audio/masters'):
-        if (Path('/app') / name).exists():
+        if (root / name).exists():
             raise RuntimeError(f'Unexpected packaged file: {name}')
+    docs = root / 'docs'
+    provenance = docs / 'PROVENANCE.md'
+    if docs.is_symlink() or provenance.is_symlink() or not provenance.is_file():
+        raise RuntimeError('Missing regular packaged file: docs/PROVENANCE.md')
+    for entry in docs.iterdir():
+        if entry.name != 'PROVENANCE.md':
+            raise RuntimeError(f'Unexpected packaged file: docs/{entry.name}')
+
+
+def main():
+    check_packaging(Path('/app'))
     assert SCHEMA.is_file()
     assert sum(url is not None for url, _ in load_pictures().values()) == 8
     # Reuse the same disposable-database runner as day-to-day development.

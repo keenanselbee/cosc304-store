@@ -90,4 +90,13 @@ Tests use a disposable database and leave the working store untouched. Do not us
 - [Hosting](docs/hosting.md): release, maintenance and recovery commands.
 - [Provenance](docs/PROVENANCE.md): source, artwork, audio and AI credits.
 
+**Art & Credits:**
+
+The shared footer links to `/credits`, with item inspirations
+and AI assistance. This is an unofficial, noncommercial educational project;
+referenced characters and designs belong to their respective rights holders,
+who do not endorse the project. Fan-inspired artwork was generated and adapted
+using AI tools. Referenced material is used for education and creative commentary,
+with the intention of qualifying under applicable fair dealing or fair use provisions.
+
 Based on the [COSC 304 Python starter](https://github.com/rlawrenc/cosc_304/tree/main/labs/lab7/python).

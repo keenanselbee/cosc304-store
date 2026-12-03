@@ -13,7 +13,9 @@ assets/audio/masters/
 *.bak
 login_credentials.md
 # Design/history and development tools do not belong in the runtime image.
-docs/
+docs/**
+# The public credits page reads only the inspiration table from this document.
+!docs/PROVENANCE.md
 assets/design/
 tests/
 scripts/
