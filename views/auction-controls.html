@@ -49,6 +49,7 @@
       {% endfor %}
       <label>NPC difficulty <select name="difficulty"><option value="off">Off</option><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label>
       <label class="auction-control-check"><input name="crowd_scaling" type="checkbox"> Crowd scaling</label>
+      <label class="auction-control-check"><input name="npc_round_funding" type="checkbox"> Fund NPCs each round</label>
       <label class="auction-control-check"><input name="auto_start" type="checkbox"> Auto-start</label>
     </fieldset>
     <details class="auction-control-timing"><summary>More timing</summary>
@@ -59,7 +60,20 @@
       </fieldset>
       <p class="auction-control-note">Empty-room timers apply the next time everyone leaves.</p>
     </details>
+    <details class="auction-control-timing"><summary>Patron visits</summary>
+      <fieldset><legend>Low on ears</legend>
+        <label class="auction-control-check"><input name="patron_enabled" type="checkbox"> Enable visits</label>
+        {% for name,label,minimum,maximum in [('patron_threshold','No visits at/above (ears)',10,1000),('patron_chance','Maximum chance (%)',0,100),('patron_min','Minimum gift',5,500),('patron_max','Maximum gift',5,500),('patron_cooldown','Rounds between gifts',1,20)] %}
+        <label>{{ label }} <input name="{{ name }}" type="number" min="{{ minimum }}" max="{{ maximum }}"{% if name in ['patron_min','patron_max'] %} step="5"{% endif %} required></label>
+        {% endfor %}
+      </fieldset>
+      <p class="auction-control-note">After receiving no item, the chance rises as your ears fall toward zero. At 20 ears or fewer, two eligible misses guarantee a visit. Cooldown still applies. A zero maximum chance disables visits.</p>
+      <p class="auction-control-note">Gifts favour smaller purses: 58% at 40-80, 24% at 85-150, 12% at 155-250, and 6% at 255-400 ears with default bounds. Custom bounds trim the bands and redistribute their weights.</p>
+      <button type="button" data-auction-action="patron_test">Test visit for me next intermission</button>
+      <p class="auction-control-note">Test ignores your balance and cooldown, grants real rehearsal ears, and waits for a round you do not win.</p>
+    </details>
     <button>Apply next round</button>
+    <p class="auction-control-note">NPC funding tops up to each round's spending caps. Customer balances stay unchanged.</p>
   </form>
   <p id="auction-settings-current"></p>
   </details>

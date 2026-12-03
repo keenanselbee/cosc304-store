@@ -11,6 +11,22 @@
   ],
   "assets": [
     {
+      "file": "static/images/auction/patron/shadow-patron-v2.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "static/images/auction/patron/shadow-patron-v1.png",
+      "prompt": "Use case: precise outpainting / game character asset extension. EDIT TARGET is the supplied transparent hooded patron PNG. Preserve the existing upper-body character as faithfully as possible: identical burgundy hood shape and gold embroidery, completely shadowed face, gold clasp, leather gloves, hand pose, leather purse and purple elf-ear token. Extend the canvas DOWNWARD only, to a roughly 1:2 portrait aspect ratio. Continue the burgundy cloak and torso naturally down to upper thighs, adding about 40 percent more vertical character below the current hands. Replace the existing pale faded bottom edge with continuous opaque dark burgundy fabric folds. The lower cloak must remain solid all the way to the bottom crop, with NO white mist, NO bright halo, NO feathered fade across the torso. Preserve true transparent background around the sides of the silhouette. Leave the same small top margin, head and hands at the same scale relative to canvas width. This figure will be placed behind a timber UI bar; its extended torso needs to disappear behind that bar without a visible cutout fade. Do not add scenery, a table, UI, text, extra hands, feet, or new objects. High-detail painted fantasy texture, warm restrained candle highlights, same palette and lighting as the input. Output one transparent PNG.",
+      "validation": "887x1774 transparent PNG, copied unchanged from generated output. Visually checked extended solid cloak, shadowed hood, gloves and purple ear purse. Browser renders at 120x240, extending 85 pixels beneath the HUD top with the wood/frame painted above it. Original v1 remains preserved."
+    },
+    {
+      "file": "static/images/auction/patron/shadow-patron-v1.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "assets/design/mockups/auction-patron/intermission-patron-v1.png",
+      "prompt": "Use case: background-extraction / character asset. Use the provided concept image as the appearance reference for ONLY the hooded patron in the foreground. Produce a single transparent-background PNG cutout of that same mysterious fantasy merchant, chest-up, offering the small leather purse with a purple pointed elf-ear token peeking out. Deep burgundy hood with delicate muted gold embroidery, face entirely in shadow, leather gloves, warm restrained candlelit highlights, finely painted semi-realistic texture matching Gruk's fantasy auction. Keep both hands and pouch fully inside canvas. Framing compact, portrait 3:4, centered opaque silhouette with a small transparent margin, bottom cloak edge fades softly to transparency. No background, no floor, no parchment card, no lettering, no UI, no coin rain, no extra figures, no strong glow. This asset will sit beside small parchment dialogue above a player's balance; clear silhouette at 130px wide is important. Preserve true alpha.",
+      "validation": "Transparent production cutout inspected in the browser beside the existing parchment texture. Card and falling elf-ear icons align with the actual balance; count and Web Audio transfer were checked during a real rehearsal result interval. The original generated PNG is retained unchanged."
+    },
+    {
       "file": "assets/design/mockups/auction-patron/intermission-patron-v1.png",
       "date": "2026-12-03",
       "tool": "OpenAI built-in image_gen",

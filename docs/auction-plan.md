@@ -1019,48 +1019,140 @@ exact launch arrangement before startup changes.
 ### NPC difficulty and crowd scaling
 
 Connected in the development rehearsal; numerical defaults still require classroom
-rehearsal. Normal with crowd scaling is
+rehearsal. Hard with crowd scaling is
 the default. Admin controls offer Off, Easy, Normal, and Hard, with changes applied
-to future rounds. The seven characters share one offer budget, not seven independent
-budgets of offers. NPCs never counterbid another NPC: one may open, and later offers
-challenge human leaders. Leave the final five seconds free of automatic offers.
+to future rounds. Ordinary offers share one budget across the seven characters;
+Karr has the separate Hard-mode counter budget described below. NPCs can counterbid
+each other only while eligible NPCs outnumber present eligible humans, including
+Gruk once and deduplicating tabs. Recheck that ratio before each offer; never
+self-bid. Leave the final two seconds free of automatic offers for the Grail,
+five seconds for other items, and never extend the deadline for an NPC bid.
 
-| Preset | Ordinary item ceiling | Maximum NPC offers per round, across all seven | Starting/refill allowance per NPC |
-| --- | --- | --- | --- |
-| Off | None | 0 | No implicit balance change |
-| Easy | 10 ears | 2 | 60 ears |
-| Normal | 20 ears | 3 | 100 ears |
-| Hard | 30 ears | 4 | 150 ears |
+| Item interest | Items | Hard ceiling | Shared opportunities | Hard response delay |
+| --- | --- | --- | --- | --- |
+| Low | Cube, Necronomicon | 30 ears | 4 | 3-4 seconds |
+| Moderate | Ronni, Demon Fruit, Wabbajack, Unobtainium | 90 ears | 8 | 2.2-3 seconds |
+| High | Thundergrumble, wishing orbs, greeting device | 170 ears | 11 | 1.7-2.4 seconds |
+| Highest | Holy Grail | 250 ears | 15 | 1.3-2 seconds |
 
-Easy challenges occasionally; Normal participates more often; Hard challenges most
-rounds with shorter response delays. These are upper bounds, not required offers:
-skip opportunities that would violate response spacing, the final-five-second
-quiet period, funds, or the current ceiling. Rotate participating NPCs. Higher
-per-item ceilings are an advanced admin setting; do not secretly match a customer's
-private balance or guarantee that NPCs can always afford another bid.
+Catalogue `npc_interest` selects the tier. Easy uses one-third of its ceiling,
+half its opportunities, 60% of its response chance and two extra seconds of delay;
+Normal uses two-thirds, three-quarters, 80% and one extra second. Round ceilings
+down to five ears and opportunities up. Off has zero opportunities. Explicit
+manual refill allowances remain Easy 60, Normal 100, Hard 150; these are not prices.
+
+At round creation, choose each NPC's ordinary limit within the tier's range:
+Hard Low 25-30, Moderate 60-90, High 120-170, Grail 180-250 ears. Scale these with
+difficulty and round up to five ears, plus choose one delay within the tier's range.
+Snapshot those choices. Response chances by price band (up to 50%, up to 80%, then
+the remainder of the available personal cap) are Low 45/25/10%, Moderate 90/65/30%,
+High 97/80/45%, Highest 100/95/65%. Each due opportunity is consumed even when the
+NPC passes; polling and repeated scheduler ticks cannot reroll it. Rotate among
+eligible non-leading NPCs able to afford the offer. Successful Hard responses have
+a 25% chance of a ten-ear raise for Moderate, 65% chance of a 10-20-ear raise for
+High, and 85% chance of a 15-30-ear raise for Grail. Easy scales the larger-raise
+chance and amount by one-third, Normal by two-thirds. Respect the configured
+minimum and personal cap; opening offers remain minimum.
+These are limits, not target prices; never match a customer's private balance.
+
+In Hard mode, Karr gets a separate budget of two special counters per round, reduced
+to one with six or more affordable present customers when crowd scaling is enabled.
+An accepted human bid that rises by at least 50% and 20 ears gives him one server-side
+chance to respond: 15% for Low, 35% for Moderate, 50% for High/Highest interest.
+A successful roll queues a counter 4.5 seconds later; it raises
+the offer by at least 50% and 20 ears again, obeys the configured minimum raise, and
+rounds up to a five-ear amount. His maximum offer is 150 ears, also limited by his
+remaining event balance. This does not replenish funds or consume ordinary NPC
+offers. His eight-second cooldown starts when a special counter is accepted.
+Opening bids and NPC bids cannot trigger this response. A newer accepted bid cancels
+the pending response; it gets its own chance only if it independently qualifies.
+No retries or polls reroll the decision. Empty rooms, unavailable funds, exhausted
+counter budget, and the item's final quiet period suppress it. Karr never
+extends bidding. This is a deliberate bounded exception to the crowded-room
+opening-only policy; Off, Easy and Normal have no special counters. Karr's ordinary
+Grail offers can exceed 150, up to his snapshotted personal Grail limit; the special
+surprise-counter cap remains 150.
 
 | Present customers who can afford the opening bid | Crowd adjustment |
 | --- | --- |
 | 1 | Full selected difficulty |
-| 2-5 | Reduce the preset offer budget by one |
-| 6-14 | At most one early offer; skip if humans are already competing |
-| 15 or more | No counterbidding; at most one low opening offer if the lot is otherwise silent |
-| 0 | No automatic offers |
+| 2 or more, while NPCs still outnumber humans | Reduce the item opportunity budget by one; NPC rivalry allowed |
+| 6 or more, with humans equal to or outnumbering NPCs | Grail retains up to four ordinary opportunities and its item spending caps; other items get at most one low opening offer (10-ear cap) |
+| 0, host present | Full selected difficulty for solo admin rehearsal |
+| 0, host absent | No automatic offers |
 
 Snapshot the crowd adjustment at round creation, counting distinct eligible customer
-accounts rather than tabs, NPCs, or the administrator. Recheck human presence before
+accounts rather than tabs or NPCs. A present administrator supplies a one-bidder
+fallback when no customer can afford the opening bid; the host does not increase
+crowd scaling when customers are already counted. Recheck human presence before
 each offer; an empty room always suppresses new automation. Automatic Gruk, when
 enabled later, must share the total automatic-offer ceiling and crowd restrictions,
 not bypass them with a second budget. Show the effective policy in admin controls,
 for example "Hard; crowded room; opening offers only". Allow a deliberate admin
 crowd-scaling override for rehearsal; it never overrides the empty-room restriction.
 
-Separate **Apply difficulty** from **Apply difficulty and refill NPC budgets**.
-Changing difficulty alone does not refill funds. The explicit refill restores the
-selected preset allowance after settlement using a recorded balance adjustment;
-preserve prior spending and winnings. Normal room resets never refill NPCs. Initial
-allowances are assigned once when NPC event participation is created; subsequent
-refills never change that saved original allowance. No automatic budget replenishment.
+**Fund NPCs each round** is on by default and applies at the next round creation.
+Top eligible NPCs up to their snapshotted personal ordinary caps, based on item
+interest, difficulty and crowd scaling; Hard-mode Karr tops up to the larger of
+his ordinary limit and 150-ear special cap. Off or an inactive policy adds nothing. Preserve higher balances, original
+allowances, customer/Gruk balances and all winnings; do not add an accumulating
+allowance. Record only actual top-ups, once per round. Turning the toggle off
+restores finite-funds behavior. Difficulty changes do not refill mid-round.
+The separate manual NPC refill still restores the selected preset allowance
+after settlement through a recorded adjustment. Room reset preserves balances;
+the next round may top up NPCs if funding is enabled. SQL must make round creation
+and funding one retry-safe transaction.
+
+### Private low-balance patron
+
+Implemented in the disposable rehearsal; persistent SQL is still the student's
+handoff. At the start of results, a present eligible human with fewer than 200 ears
+who received no collectible in this round gets one private decision. Other-player
+wins, unsold rounds and vanished Unobtainium qualify. NPCs never receive gifts.
+Default chance is `95% * max(0, 1 - balance / 200)`: 0% at/above 200 ears,
+23.75% at 150, 47.5% at 100, 71.25% at 50, 85.5% at twenty and 95% at zero.
+Only balances at twenty ears or fewer accumulate misses toward a guaranteed visit
+after two eligible misses; higher balances clear that miss count. Zero maximum
+chance or disabling visits also disables this guarantee. Gifts use five-ear steps
+within 40-400 by default. After a visit triggers, choose a band: 58% at 40-80,
+24% at 85-150, 12% at 155-250, 6% at 255-400, then choose an amount uniformly
+within that band. The expected gift is 106.95 ears. These are gift odds, separate
+from visit chance. Custom admin bounds clip the fixed bands (up to 80, 150, 250,
+then the permitted maximum) and normalize the remaining weights; fixed bounds
+give exactly that amount. Select and save the amount once when scheduling, never
+on refresh or delivery. A minimum three-completed-round gap remains between
+grants. Room resets preserve this history, funds and winnings. Admin item grants
+do not advance the completed-round counter.
+
+Keep the ordinary result popup for the first half of its existing interval, then
+show the hooded figure and dark brown note above the recipient's balance for the
+remaining half. Default timing is three seconds plus three seconds. Do not cut
+short the sale, dragon, disappearance or other special presentation. The note
+says “Psst. Bid up the next lot.” This is flavour, with no enforced bid or debt.
+The scheduler awards once at the midpoint after rechecking eligibility, presence,
+funds and balance bounds. A departed recipient or balance now at/above the
+threshold cancels that visit;
+a missed window does not award late.
+
+The gift counts down while the displayed balance counts up. Small ear icons drop
+into the balance with a quiet synthesized purse trickle, respecting mute and
+audio permission. Reduced motion shows the final balance immediately, with no
+falling ears or trickle. Refresh cannot re-award or replay that tab's animation.
+The event does not steal focus, require a click, hold the shared auction, or
+replace an owned-deed popup or another open dialog. Hidden tabs skip animation.
+An accessible status message announces the credited amount once. The stranger's
+art is a separate layer beneath the HUD timber/frame, hiding the lower cloak.
+The extended `shadow-patron-v2.png` continues opaque fabric below his hands,
+without a pale fade at the bar. It retains its natural aspect ratio at 120px wide.
+The note matches result popups with a dark brown background, gold border and cream
+text; the transfer amount is gold. It stays twelve pixels above the bar; the falling ears remain above
+the bar to reach the balance. No artwork regeneration or bar resize is needed.
+
+Admin next-round controls group enable, zero-chance threshold, maximum chance,
+gift range and cooldown under
+**Patron visits**. **Test visit for me next intermission** bypasses chance, balance
+and cooldown for the authenticated admin only, waits for a non-winning round,
+and credits a real rehearsal gift. All grants have an adjustment audit entry.
 
 ### Shared settings and room lifecycle
 
@@ -1100,7 +1192,7 @@ recognized as absent, before the 30-second grace begins. Do not depend on unload
 events for correctness; see [browser departure limitations](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/sendBeacon)
 and [page visibility](https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API).
 
-Admin settings should cover opening/raise amounts, bidding duration (default 15
+Admin settings should cover opening/raise amounts, bidding duration (default 20
 seconds), gathering/introduction/result timing, NPC enablement and ceilings,
 automatic Gruk when implemented, automatic start, and grace/sleep durations.
 Validate bounded values and combinations on the server, including automatic-offer

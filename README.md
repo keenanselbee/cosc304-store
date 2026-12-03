@@ -122,9 +122,28 @@ Try bidding from both customers, reconnecting, and opening
 Winnings or Loot after a sale. Gruk's **Auction controls** can pause/resume, change
 next-round settings, select an item while paused, grant/reset balances, restrict
 bidding, and rehearse a settlement failure. Turn NPC difficulty Off for an unsold
-round, or try Easy/Normal/Hard with crowd scaling. NPC refills are explicit balance
-actions. Room reset is also in Gruk's store-page **Tools** and preserves rehearsal
+round, or try Easy/Normal/Hard with crowd scaling. NPCs also bid when Gruk is the
+only person present, for solo admin rehearsal, and outbid each other when they
+outnumber humans. Hard is the default: popular items attract stronger competition,
+especially the Holy Grail; Cube/Necronomicon draw less interest. Karr can counter
+large human raises. **Fund NPCs each round** defaults on and tops up NPC budgets
+without changing customer balances; turn it off to test finite funds.
+See [NPC tuning](docs/auction-plan.md#npc-difficulty-and-crowd-scaling) for caps,
+timing and classroom scaling. Room reset is also in Gruk's store-page **Tools** and preserves rehearsal
 balances/winnings. It is separate from database reset and personal dialogue reset.
+
+Below 200 ears after a non-winning round? A private hooded patron may offer 40-400
+ears during the last half of intermission. Visit chance rises as your balance
+falls, with a three-round cooldown; larger gifts are rarer. The purse counts down above your
+balance as it counts up, with a quiet transfer sound. **Auction controls >
+Bidding & timing > Patron visits** tunes the threshold, maximum chance, gift range and cooldown,
+and can queue a test visit for Gruk's next non-winning intermission. The test
+grants actual rehearsal ears and bypasses the ordinary balance/chance/cooldown
+checks, but still requires a non-winning round. See
+[patron rules](docs/auction-plan.md#private-low-balance-patron) for probabilities
+and gift weights. Persistent SQL support remains part of the handoff.
+For repeatable NPC price tuning, run
+`docker compose exec -e PYTHONPATH=/app app python scripts/simulate-auction-npcs.py --runs 200`.
 
 Rehearsal voices are connected before auction SQL: Gruk, Ronni, the Necronomicon,
 sheep and the approved deeper Elder dragon, with cube, Grail and roster-based crowd

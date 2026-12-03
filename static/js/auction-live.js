@@ -548,6 +548,7 @@
     stopped = true; pendingBid = null; pendingAdmin = null; state = null;
     clearTimeout(pollTimer); clearTimeout(heartbeatTimer); cancelCues();
     showBalance(null);
+    window.auctionPatron?.clear();
     message('.hud-secondary button span', '');
     for (const selector of ['#auction-winnings-list', '#auction-result-download', '#auction-grant-download', '#auction-result-copy', '#auction-result-next', '#auction-admin-queue', '#auction-settings-current', '#auction-adjustment-preview']) {
       $(selector)?.replaceChildren();
@@ -671,6 +672,7 @@
     else if ($('#auction-result').open && !$('#auction-result').lootAward) $('#auction-result').close();
     planItemSpeech(); positionSpeech();
     renderJuice(); renderBidders(); renderBid(); renderClock();
+    window.auctionPatron?.update(state, now, showBalance, emitCue);
   }
   function renderJuice() {
     let prop = room.querySelector('.auction-live-juice');
@@ -907,6 +909,7 @@
     } catch (error) { target.textContent = error.message; }
   }
   function showResult(result) {
+    if (window.auctionPatron?.replacesResult(state, now())) return;
     const key = `${state.generation}:${result.round_id}`;
     if (resultShown === key) return;
     if ([...document.querySelectorAll('dialog[open]')].length) return;
@@ -940,11 +943,16 @@
       form.dataset.revision = state.settings_revision; settingsLoaded = true;
     }
     function describeSettings(settings) {
-      return `${settings.opening} opening / +${settings.increment} ears · ${settings.bid_seconds}s, ${settings.bid_max_seconds}s max / ${settings.bid_extension_seconds}s reply · NPCs ${settings.difficulty}`;
+      return `${settings.opening} opening / +${settings.increment} ears · ${settings.bid_seconds}s, ${settings.bid_max_seconds}s max / ${settings.bid_extension_seconds}s reply · NPCs ${settings.difficulty}, funding ${settings.npc_round_funding ? 'on' : 'off'}`;
     }
     const current = describeSettings(state.round?.settings || state.settings);
     const next = describeSettings(state.settings);
-    message('#auction-settings-current', `Current: ${current}${current !== next ? `\nNext: ${next}` : ''}`);
+    const karr = state.round?.karr_budget ? `\nKarr: ${state.round.karr_counters}/${state.round.karr_budget} special counters used, up to ${state.round.karr_ceiling} ears.` : '';
+    const npcCount = state.roster.filter(person => person.kind === 'npc' && person.eligible).length;
+    const humanCount = state.roster.filter(person => person.kind !== 'npc' && person.present).length;
+    const interestName = state.round?.npc_interest === 'highest' ? 'Grail frenzy' : `${state.round?.npc_interest} interest`;
+    const interest = state.round ? `\nItem: ${interestName} / up to ${state.round.npc_ceiling} ears / ${state.round.npc_budget} opportunities. NPC rivals: ${humanCount > 0 && npcCount > humanCount && state.round.npc_budget > 1 ? 'on' : 'off'}. ${state.round.npc_policy}.` : '';
+    message('#auction-settings-current', `Current: ${current}${current !== next ? `\nNext: ${next}` : ''}${interest}${karr}`);
     const queue = $('#auction-admin-queue');
     if (queue) {
       queue.replaceChildren();

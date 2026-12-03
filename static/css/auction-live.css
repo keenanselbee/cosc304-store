@@ -1,4 +1,19 @@
 .auction-stage { display: contents; }
+#auction-patron { position: fixed; z-index: 40; width: min(236px, calc(100vw - 24px)); display: flex; align-items: center; gap: 0; pointer-events: none; color: #f8e5bd; font: 16px/1.3 Georgia, serif; }
+#auction-patron[hidden], #auction-patron [hidden] { display: none; }
+.patron-figure { position: absolute; top: -155px; z-index: -2; width: 120px; height: auto; pointer-events: none; filter: drop-shadow(0 3px 5px #0008); }
+.patron-figure[hidden] { display: none; }
+.patron-note { flex: 1; min-width: 0; padding: 13px 10px; border: 2px solid #b58c4a; border-radius: 8px; background: #23170f; box-shadow: 0 3px 12px #0008; text-align: center; }
+.patron-note > strong { font-size: 17px; color: #f8e5bd; }
+.patron-note p { margin: 8px 0; font-style: italic; }
+.patron-gift { display: flex; justify-content: center; align-items: center; gap: 6px; min-height: 38px; color: #f5d383; font-size: 29px; font-variant-numeric: tabular-nums; }
+.patron-gift img { width: 27px; height: 34px; object-fit: contain; }
+.patron-caption { display: block; min-height: 2.6em; font-size: 12px; }
+.patron-stream { position: absolute; pointer-events: none; }
+.patron-stream img { position: absolute; width: 15px; height: 20px; object-fit: contain; opacity: 0; }
+.is-transferring .patron-stream img { animation: patron-ear-drop 650ms linear infinite; animation-delay: calc(var(--i) * -210ms); }
+@keyframes patron-ear-drop { 0% { transform: translate(-50%, 0) rotate(-10deg); opacity: 0; } 18% { opacity: .9; } 85% { opacity: .9; } 100% { transform: translate(calc(-50% + var(--fall-x)), var(--fall-y)) rotate(15deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .is-transferring .patron-stream img { animation: none; } }
 .auction-item.is-vanish-restored .auction-item-art,
 .auction-item.is-vanish-restored .unobtainium-flash { animation: none !important; opacity: 0; }
 .hud-secondary { flex-wrap: wrap; }

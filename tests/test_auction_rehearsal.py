@@ -24,6 +24,13 @@ def actor(number=1, balance=100, admin=False):
 
 class RehearsalTests(unittest.TestCase):
     def setUp(self):
+        # Deterministic ordinary bids; Karr's independent coin flip is patched per test.
+        ordinary_roll = patch('gruk.auction.npc_policy.random', return_value=0)
+        variation = patch('gruk.auction.npc_policy.uniform', side_effect=lambda low, high: high)
+        ordinary_roll.start()
+        variation.start()
+        self.addCleanup(ordinary_roll.stop)
+        self.addCleanup(variation.stop)
         self.now = 1000000
         self.room = RehearsalRoom(ITEMS, clock=lambda: self.now)
         self.alice, self.bob, self.admin = actor(), actor(2), actor(99, admin=True)
@@ -581,12 +588,13 @@ class RehearsalTests(unittest.TestCase):
         self.assertEqual(self.room.generation, 1)
 
     def test_npc_policy_counts_accounts_and_snapshots_difficulty(self):
-        for count, budget, ceiling, policy in [(0, 0, 20, 'no customer bidders'),
-                                                (1, 3, 20, 'full difficulty'),
-                                                (2, 2, 20, 'reduced offers'),
+        for count, budget, ceiling, policy in [(0, 4, 30, 'full difficulty'),
+                                                (1, 4, 30, 'full difficulty'),
+                                                (2, 3, 30, 'reduced offers'),
                                                 (6, 1, 10, 'opening offers only')]:
             with self.subTest(customers=count):
                 room = RehearsalRoom(ITEMS, clock=lambda: self.now)
+                self.assertEqual(room.settings['difficulty'], 'hard')
                 for number in range(1, count + 1):
                     person = actor(number)
                     for tab in ('crowd-tab-one', 'crowd-tab-two'):
@@ -600,27 +608,335 @@ class RehearsalTests(unittest.TestCase):
                 self.assertEqual(room.round['npc_budget'], budget)
                 self.assertEqual(room.round['npc_ceiling'], ceiling)
                 self.assertEqual(room.round['npc_policy'], policy)
+                self.assertEqual(room.round['karr_budget'], 1 if count >= 6 else 2)
+                self.assertEqual(room.round['karr_ceiling'], 150)
 
-    def test_npcs_skip_empty_room_final_five_seconds_and_do_not_counter_each_other(self):
+    def test_npc_round_funding_tops_up_once_preserving_humans_and_winnings(self):
+        self.open_karr_round()
+        self.assertTrue(self.room.round['settings']['npc_round_funding'])
+        self.bid(self.alice, 5)
+        self.room._settle(self.now)
+        results = deepcopy(self.room.results)
+        humans = {key: deepcopy(person) for key, person in self.room.people.items()
+                  if person['kind'] != 'npc'}
+        for person in self.room.people.values():
+            if person['kind'] == 'npc':
+                person['balance'] = 0
+        self.room.people['npc:2']['balance'] = 200  # Preserve explicit larger grants.
+        self.room.people['npc:3']['eligible'] = False
+        allowances = {key: person['starting_ears'] for key, person in self.room.people.items()}
+        self.room._new_round(self.now)
+        self.assertEqual(self.room.people['npc:1']['balance'], 30)
+        self.assertEqual(self.room.people['npc:6']['balance'], 150)
+        self.assertEqual(self.room.people['npc:2']['balance'], 200)
+        self.assertEqual(self.room.people['npc:3']['balance'], 0)
+        self.assertEqual(self.room.results, results)
+        self.assertEqual({key: self.room.people[key] for key in humans}, humans)
+        self.assertEqual({key: person['starting_ears'] for key, person in self.room.people.items()}, allowances)
+        audit = self.room.adjustments[-1]
+        self.assertEqual(audit['mode'], 'npc_round_funding')
+        self.assertTrue(all(change['actor_id'].startswith('npc:') for change in audit['changes']))
+        count = len(self.room.adjustments)
+        self.room.people['npc:1']['balance'] = 0
+        for _ in range(3):
+            self.room.get_room_state(self.alice)
+            self.room.tick()
+        self.assertEqual(self.room.people['npc:1']['balance'], 0)
+        self.assertEqual(len(self.room.adjustments), count)
+        self.room._new_round(self.now)
+        self.assertEqual(self.room.people['npc:1']['balance'], 30)
+        self.assertEqual(self.room.people['npc:6']['balance'], 150)
+        self.assertEqual(len(self.room.adjustments), count + 1)
+
+    def test_npc_round_funding_toggle_and_crowd_caps_apply_next_round(self):
+        self.open_karr_round()
+        self.room.people['npc:1']['balance'] = 0
+        self.admin_action('settings', settings_revision=self.room.settings_revision,
+                          settings={'npc_round_funding': False})
+        self.assertTrue(self.room.round['settings']['npc_round_funding'])
+        self.room._new_round(self.now)
+        self.assertEqual(self.room.people['npc:1']['balance'], 0)
+        self.assertFalse(self.room.round['settings']['npc_round_funding'])
+        self.admin_action('settings', settings_revision=self.room.settings_revision,
+                          settings={'npc_round_funding': True})
+        self.assertEqual(self.room.people['npc:1']['balance'], 0)
+        for number in range(3, 7):
+            self.presence(actor(number))
+        self.room._new_round(self.now)
+        self.assertEqual(self.room.people['npc:1']['balance'], 30)
+        self.assertEqual(self.room.people['npc:6']['balance'], 150)
+        for difficulty in ('off', 'easy', 'normal'):
+            self.admin_action('settings', settings_revision=self.room.settings_revision,
+                              settings={'difficulty': difficulty, 'crowd_scaling': False})
+            self.room.people['npc:1']['balance'] = 0
+            self.room.people['npc:6']['balance'] = 0
+            self.room._new_round(self.now)
+            target = {'off': 0, 'easy': 10, 'normal': 20}[difficulty]
+            self.assertEqual(self.room.people['npc:1']['balance'], target)
+            self.assertEqual(self.room.people['npc:6']['balance'], target)
+
+    def test_item_interest_scales_limits_funding_and_snapshots_without_touching_humans(self):
+        self.open_karr_round()
+        for tier, ceiling, budget in [('low', 30, 3), ('moderate', 90, 7),
+                                     ('high', 170, 10), ('highest', 250, 14)]:
+            with self.subTest(tier=tier):
+                self.room.items[0]['npc_interest'] = tier
+                for person in self.room.people.values():
+                    if person['kind'] == 'npc':
+                        person['balance'] = 0
+                self.room._new_round(self.now)
+                self.assertEqual(self.room.round['npc_ceiling'], ceiling)
+                self.assertEqual(self.room.round['npc_budget'], budget)
+                self.assertEqual(self.room.people['npc:1']['balance'], ceiling)
+                self.assertEqual(self.room.people['npc:6']['balance'], max(150, ceiling))
+                self.assertEqual(self.room.people[self.alice['id']]['balance'], 100)
+                self.room.items[0]['npc_interest'] = 'low'
+                self.assertEqual(self.room.round['npc_interest'], tier)
+                state = self.room.get_room_state(self.alice)
+                self.assertNotIn('npc_limits', state['round'])
+                self.assertNotIn('npc_chances', state['round'])
+
+    def test_npc_rivals_recheck_live_headcount_including_host_and_deduplicate_tabs(self):
+        self.room.items[0]['npc_interest'] = 'highest'
+        self.open_karr_round()
+        delay = self.room.round['npc_delay_ms']
+        self.now += delay
+        self.room.tick()
+        self.assertEqual(len(self.room.bids), 1)
+        for number in range(3, 7):
+            self.presence(actor(number))
+        self.presence(self.admin)  # Six customers plus Gruk = seven people.
+        self.presence(self.admin, tab='another-host-tab')
+        self.now += delay
+        self.room.tick()
+        self.assertEqual(len(self.room.bids), 1)
+        self.presence(actor(6), False)  # Six people, seven NPCs: rivals resume.
+        self.room.tick()
+        self.assertEqual(len(self.room.bids), 2)
+        self.assertNotEqual(self.room.bids[0]['actor_id'], self.room.bids[1]['actor_id'])
+        self.assertEqual(self.room.round['npc_attempts'], 2)
+        self.assertEqual(self.room.deadline, self.room.round['bid_started_at'] + 30000)
+        self.room.people['npc:7']['eligible'] = False  # Six vs six also stops rivalry.
+        self.now += delay
+        self.room.tick()
+        self.assertEqual(len(self.room.bids), 2)
+
+    def test_failed_npc_interest_roll_consumes_one_opportunity_without_tick_rerolls(self):
+        self.open_karr_round()
+        self.now += self.room.round['npc_delay_ms']
+        with patch('gruk.auction.npc_policy.random', return_value=.99) as roll:
+            for _ in range(10):
+                self.room.tick()
+                self.room.get_room_state(self.alice)
+            roll.assert_called_once()
+            self.assertEqual(self.room.round['npc_attempts'], 1)
+            self.assertEqual(self.room.bids, [])
+            self.now += self.room.round['npc_delay_ms']
+            self.room.tick()
+            self.assertEqual(roll.call_count, 2)
+            self.assertEqual(self.room.round['npc_attempts'], 2)
+
+    def test_npc_selection_skips_restricted_or_unfunded_actors_and_obeys_shared_budget(self):
+        self.open_karr_round()
+        self.room.people['npc:1']['eligible'] = False
+        self.room.people['npc:2']['balance'] = 0
+        for _ in range(self.room.round['npc_budget'] + 1):
+            self.now += self.room.round['npc_delay_ms']
+            self.presence(self.alice)
+            self.room.tick()
+        self.assertEqual(self.room.bids[0]['actor_id'], 'npc:3')
+        self.assertEqual(len(self.room.bids), self.room.round['npc_budget'])
+        self.assertTrue(all(bid['amount'] <= self.room.round['npc_limits'][bid['actor_id']]
+                            for bid in self.room.bids))
+
+    def test_crowded_grail_keeps_four_counters_and_full_spending_caps(self):
+        for count in (6, 7, 30):
+            room = RehearsalRoom([dict(ITEMS[0], npc_interest='highest')], clock=lambda: self.now)
+            for number in range(1, count + 1):
+                room.update_presence(actor(number), dict(tab_id='single-tab', visible=True, generation=1), 'login')
+            room._new_round(self.now)
+            self.assertEqual(room.round['npc_budget'], 14 if count == 6 else 4)
+            self.assertEqual(room.round['npc_ceiling'], 250)
+            self.assertEqual(room.round['npc_policy'], 'reduced offers' if count == 6 else 'limited Grail counters')
+
+    def test_grail_can_counter_inside_old_quiet_window_but_stops_two_seconds_before_close(self):
+        self.room.items[0]['npc_interest'] = 'highest'
+        self.open_karr_round()
+        deadline = self.room.deadline
+        self.now = deadline - 3000
+        self.presence(self.alice)
+        self.room.tick()
+        self.assertEqual(len(self.room.bids), 1)
+        self.assertEqual(self.room.deadline, deadline)
+        self.now = deadline - 2000
+        self.room.round['npc_next_at'] = self.now
+        self.room.round['last_bid_at'] = None
+        self.room.tick()
+        self.assertEqual(len(self.room.bids), 1)
+
+    def open_karr_round(self):
+        self.admin_action('settings', settings_revision=2,
+                          settings={'difficulty': 'hard', 'bid_seconds': 30, 'bid_max_seconds': 40})
+        self.open_round()
+
+    @patch('gruk.auction.rehearsal.random', return_value=.14)
+    def test_karr_rolls_once_per_receipt_and_has_separate_delayed_counter_budget(self, roll):
+        self.open_karr_round()
+        self.bid(self.alice, 20)
+        roll.assert_not_called()
+        self.room.round['npc_attempts'] = self.room.round['npc_budget']
+        payload = dict(action='bid', generation=self.room.generation, request_id='karr-trigger-once',
+                       round_id=self.room.round['id'], amount=40)
+        self.room.perform_action(self.bob, payload)
+        self.room.perform_action(self.bob, payload)
+        roll.assert_called_once()
+        pending = deepcopy(self.room.round['karr_pending'])
+        self.assertEqual(pending['amount'], 60)
+        self.assertNotIn('karr_pending', self.room.get_room_state(self.alice)['round'])
+        deadline = self.room.deadline
+        ordinary = self.room.round['npc_attempts']
+        self.now = pending['due'] - 1
+        self.room.tick()
+        self.assertEqual(self.room.round['leader']['id'], self.bob['id'])
+        self.now += 1
+        self.room.tick()
+        self.assertEqual(self.room.round['leader']['id'], 'npc:6')
+        self.assertEqual(self.room.round['amount'], 60)
+        self.assertEqual(self.room.round['karr_counters'], 1)
+        self.assertEqual(self.room.round['npc_attempts'], ordinary)
+        self.assertEqual(self.room.people['npc:6']['balance'], 150)
+        self.assertEqual(self.room.deadline, deadline)
+        self.assertEqual(self.room.karr_ready_at, self.now + 8000)
+        roll.assert_called_once()
+
+    @patch('gruk.auction.rehearsal.random', return_value=.5)
+    def test_karr_failed_coin_flip_is_not_rerolled_by_scheduler(self, roll):
+        self.open_karr_round()
+        self.room.round['npc_attempts'] = self.room.round['npc_budget']
+        self.bid(self.alice, 20)
+        self.bid(self.bob, 40)
+        self.assertIsNone(self.room.round['karr_pending'])
+        for _ in range(3):
+            self.now += 1000
+            self.room.tick()
+        roll.assert_called_once()
+        self.assertEqual(self.room.round['karr_counters'], 0)
+
+    @patch('gruk.auction.rehearsal.random', return_value=0)
+    def test_karr_cancels_response_when_price_changes_or_room_empties(self, roll):
+        self.open_karr_round()
+        self.bid(self.alice, 20)
+        self.bid(self.bob, 40)
+        self.assertIsNotNone(self.room.round['karr_pending'])
+        self.bid(self.alice, 45)  # Ordinary newer bid cancels; no fresh coin flip.
+        self.assertIsNone(self.room.round['karr_pending'])
+        roll.assert_called_once()
+        self.room.people['npc:6']['balance'] = 100
+        self.bid(self.bob, 70)
+        # 105 would exceed Karr's remaining 100 ears, so no speculative response.
+        self.assertIsNone(self.room.round['karr_pending'])
+        self.room.people['npc:6']['balance'] = 150
+        self.room._plan_karr(self.now)
+        self.assertIsNotNone(self.room.round['karr_pending'])
+        self.presence(self.alice, False)
+        self.presence(self.bob, False)
+        self.room.tick()
+        self.assertIsNone(self.room.round['karr_pending'])
+        self.assertEqual(self.room.round['karr_counters'], 0)
+
+    @patch('gruk.auction.rehearsal.random', return_value=0)
+    def test_karr_respects_cooldown_quota_cap_and_last_five_seconds(self, roll):
+        self.open_karr_round()
+        self.bid(self.alice, 20)
+        self.room.karr_ready_at = self.now + 1
+        self.bid(self.bob, 40)
+        roll.assert_not_called()
+        self.now += 1
+        self.room._plan_karr(self.now)
+        self.assertIsNotNone(self.room.round['karr_pending'])
+        self.room.round['karr_pending'] = None
+        self.room.round['karr_counters'] = 2
+        self.room._plan_karr(self.now)
+        self.assertIsNone(self.room.round['karr_pending'])
+        self.room.round['karr_counters'] = 0
+        self.room.round['amount'] = 105
+        self.room.people['npc:6']['balance'] = 1000
+        self.room._plan_karr(self.now)  # 160 exceeds his 150-ear cap.
+        self.assertIsNone(self.room.round['karr_pending'])
+        self.room.round['amount'] = 40
+        self.now = self.room.deadline - 9500
+        self.room._plan_karr(self.now)  # Due exactly at the quiet-period boundary.
+        self.assertIsNone(self.room.round['karr_pending'])
+        roll.assert_called_once()
+
+    def test_npcs_bid_with_host_only_but_stop_when_host_leaves(self):
+        self.admin_action('settings', settings_revision=2, settings={'difficulty': 'hard'})
+        self.presence(self.admin)
+        self.presence(self.admin, tab='second-host-tab')
+        for _ in range(2):
+            self.now = self.room.deadline
+            self.presence(self.admin)
+            self.room.tick()
+        self.assertEqual(self.room.phase, 'bidding')
+        self.assertEqual(self.room.round['npc_budget'], 4)
+        self.now += self.room.round['npc_delay_ms']
+        self.room.tick()
+        self.assertEqual(len(self.room.bids), 1)
+        self.assertTrue(self.room.bids[-1]['actor_id'].startswith('npc:'))
+        self.bid(self.admin, 10)
+        self.presence(self.admin, False)
+        self.presence(self.admin, False, tab='second-host-tab')
+        self.now += self.room.round['npc_delay_ms']
+        self.room.tick()
+        self.assertEqual(len(self.room.bids), 2)
+        self.presence(self.admin)
+        self.room.tick()
+        self.assertEqual(len(self.room.bids), 3)
+        self.assertTrue(self.room.bids[-1]['actor_id'].startswith('npc:'))
+
+    def test_result_keeps_all_bidders_beyond_recent_offer_window(self):
+        self.open_round()
+        for number in range(1, 13):
+            person = actor(number)
+            self.presence(person)
+            self.bid(person, number * 5)
+        self.admin_action('pause')
+        self.finish_round()
+        result = self.room.results[-1]
+        self.assertEqual(set(result['bidder_ids']), {f'customer:{number}' for number in range(1, 13)})
+        self.assertEqual(result['winner_id'], 'customer:12')
+        self.assertNotIn(self.admin['id'], result['bidder_ids'])
+        self.assertEqual(len(self.room.get_room_state(self.admin)['bids']), 10)
+
+    def test_customers_without_opening_funds_do_not_enable_npcs_without_host(self):
+        self.admin_action('settings', settings_revision=2, settings={'difficulty': 'hard'})
+        self.presence(actor(1, balance=0))
+        self.now = self.room.deadline
+        self.room.tick()
+        self.assertEqual(self.room.round['npc_budget'], 0)
+        self.assertEqual(self.room.round['npc_policy'], 'no customer bidders or host')
+
+    def test_npcs_counter_each_other_when_outnumbering_humans_but_obey_empty_and_quiet_rules(self):
         self.admin_action('settings', settings_revision=2, settings={'difficulty': 'hard'})
         self.open_round()
-        self.now += 2000
+        self.now += self.room.round['npc_delay_ms']
         self.room.tick()
         self.assertEqual(len(self.room.bids), 1)
         self.assertTrue(self.room.bids[0]['actor_id'].startswith('npc:'))
-        self.now += 2000
+        self.now += self.room.round['npc_delay_ms']
         self.room.tick()
-        self.assertEqual(len(self.room.bids), 1)
-        self.bid(self.alice, 10)
+        self.assertEqual(len(self.room.bids), 2)
+        self.assertNotEqual(self.room.bids[0]['actor_id'], self.room.bids[1]['actor_id'])
+        self.bid(self.alice, 15)
         self.presence(self.alice, False)
         self.presence(self.bob, False)
         self.now += 2000
         self.room.tick()
-        self.assertEqual(len(self.room.bids), 2)
+        self.assertEqual(len(self.room.bids), 3)
         self.now = self.room.deadline - 5000
         self.presence(self.alice)
         self.room.tick()
-        self.assertEqual(len(self.room.bids), 2)
+        self.assertEqual(len(self.room.bids), 3)
 
     def test_difficulty_without_crowd_scaling_and_refill_are_explicit(self):
         for difficulty, budget, ceiling, allowance in [('off', 0, 0, 0), ('easy', 2, 10, 60),
@@ -638,6 +954,7 @@ class RehearsalTests(unittest.TestCase):
                 self.assertEqual(room.round['npc_budget'], budget)
                 self.assertEqual(room.round['npc_ceiling'], ceiling)
                 self.assertEqual(room.people['npc:1']['balance'], 100)
+                self.assertEqual(room.round['karr_budget'], 2 if difficulty == 'hard' else 0)
                 payload = dict(action='adjust_balances', request_id='npc-refill-001', generation=1,
                                mode='npc_refill', scope='npcs', reason='Explicit refill')
                 if difficulty == 'off':

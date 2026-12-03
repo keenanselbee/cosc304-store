@@ -1,6 +1,7 @@
 [
   {
     "slug": "thundergrumble",
+    "npc_interest": "high",
     "deed": {
       "template": "royal-parchment-v1",
       "artwork": "images/auction/deeds/thundergrumble-v1.png",
@@ -22,6 +23,7 @@
   },
   {
     "slug": "affectionate-cube",
+    "npc_interest": "low",
     "name": "Suspiciously Affectionate Cube",
     "kind": "Relic",
     "description": "A heavy grey cube with softly glowing pink hearts. Dependable company, excellent at holding things down, and suspiciously difficult to part with. Gruk has listed it under furniture.",
@@ -44,6 +46,7 @@
   },
   {
     "slug": "seven-wish-orbs",
+    "npc_interest": "high",
     "name": "Seven Orbs of Questionable Wishes",
     "kind": "Relic",
     "description": "Seven red-orange glass orbs containing one through seven eight-pointed stars, joined by dark burgundy constellation lines. Sold as a complete set. Wish fulfilment may involve unexpected career opportunities.",
@@ -82,6 +85,7 @@
   },
   {
     "slug": "holy-grail",
+    "npc_interest": "highest",
     "name": "The Holy Grail",
     "kind": "Relic",
     "description": "An ancient golden chalice engraved with curling leaves. A quiet ivory radiance hints at eternal life. Gruk has listed it under crockery.",
@@ -104,6 +108,7 @@
   },
   {
     "slug": "ronni-the-witch",
+    "npc_interest": "moderate",
     "name": "Ronni, Talking Doll",
     "kind": "Relic",
     "description": "A four-handed moon witch doll with an enormous hat, impeccable manners, and no intention of obeying her purchaser.",
@@ -161,6 +166,7 @@
   },
   {
     "slug": "unobtainium",
+    "npc_interest": "moderate",
     "name": "Unobtainium - Allegedly",
     "kind": "Reagent",
     "description": "A dense, jagged chunk of black-silver metal with cold blue reflections. It appears to exist. Whether it agrees to be owned is another matter.",
@@ -174,6 +180,7 @@
   },
   {
     "slug": "devil-fruit",
+    "npc_interest": "moderate",
     "name": "Demon Fruit - Forbidden Lunch",
     "kind": "Relic",
     "description": "A purple fruit covered in raised spirals, with a curled woody stem. One bite promises mysterious powers at the cost of swimming. Gruk recommends keeping the receipt dry.",
@@ -207,6 +214,7 @@
   },
   {
     "slug": "necronomicon",
+    "npc_interest": "low",
     "name": "Necronomicon - Slightly Used",
     "kind": "Grimoire",
     "description": "A battered leather grimoire with an ancient, deeply offended face. Its pages contain forbidden knowledge and several complaints about the previous owner. Do not fold the corners.",
@@ -252,6 +260,7 @@
   },
   {
     "slug": "big-friendly-greeting-device",
+    "npc_interest": "high",
     "name": "Big Friendly Greeting Device",
     "kind": "Weapon",
     "description": "A bulky grey energy cannon with an ominously green core. Gruk insists it is a diplomatic instrument. Previous negotiations left very little paperwork.",
@@ -274,6 +283,7 @@
   },
   {
     "slug": "wabbajack",
+    "npc_interest": "moderate",
     "name": "Wabbajack - Results May Vary",
     "kind": "Weapon",
     "description": "A twisted staff crowned with three unsettling faces. Its transformations are powerful, unpredictable, and occasionally embarrassing for the seller. Sold as a staff, regardless of the auctioneer's current species.",

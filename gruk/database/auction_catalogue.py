@@ -5,13 +5,14 @@ from pathlib import Path
 import re
 
 from gruk.auction.deeds import validate_content
+from gruk.auction.npc_policy import INTEREST
 from gruk.database.connection import get_connection
 
 CATALOGUE = Path(__file__).with_name('auction-catalogue.json')
 STATIC = Path(__file__).resolve().parents[2] / 'static'
 FIELDS = ('slug', 'name', 'kind', 'description', 'image', 'effect',
           'display_height', 'introduction', 'sales_pitch')
-PRESENTATION_FIELDS = {'presentation', 'speaker', 'lines', 'deed', 'unsold_comment'}
+PRESENTATION_FIELDS = {'presentation', 'speaker', 'lines', 'deed', 'npc_interest', 'unsold_comment'}
 
 
 def load_catalogue(path=CATALOGUE):
@@ -25,10 +26,13 @@ def load_catalogue(path=CATALOGUE):
         item.setdefault('presentation', 'floating')
         item.setdefault('speaker', '')
         item.setdefault('lines', [])
+        item.setdefault('npc_interest', 'low')
         if 'unsold_comment' in item and (not isinstance(item['unsold_comment'], str)
                 or not 1 <= len(item['unsold_comment']) <= 240
                 or any(ord(char) < 32 for char in item['unsold_comment'])):
             raise ValueError('Invalid Gruk unsold comment')
+        if not isinstance(item['npc_interest'], str) or item['npc_interest'] not in INTEREST:
+            raise ValueError('Unsupported NPC item interest')
         if 'deed' in item:
             validate_content(item['deed'])
         if item['presentation'] not in ('floating', 'seated'):

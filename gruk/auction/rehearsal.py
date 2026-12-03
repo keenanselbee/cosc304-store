@@ -5,14 +5,17 @@ Keenan's SQL transactions. A clock can be injected to exercise boundaries quickl
 """
 from copy import deepcopy
 from math import ceil
-from random import shuffle
+from random import random, shuffle
+from random import random as patron_roll
 from threading import RLock
 from time import time
 from uuid import uuid4
 from gruk.auction.audio import reading_ms, unsold_reading_ms
+from gruk.auction import npc_policy
+from gruk.auction.patron import gift_amount, PITY_BALANCE
 
 from gruk.auction.contracts import (AuctionError, DEFAULT_SETTINGS, MAX_BALANCE,
-                                    PRESETS, integer, request_identity, validate_settings)
+                                    NPC_RESET_ALLOWANCES, integer, request_identity, validate_settings, patron_probability)
 
 NPC_NAMES = ('Morg', 'Thrak', 'Vesh', 'Durn', 'Nix', 'Karr', 'Zug')
 # Authored effect plus closing-line reading time, after Gruk's complete sale.
@@ -20,6 +23,10 @@ EFFECT_SECONDS = {'seven-wish-orbs': 15, 'wabbajack': 8, 'unobtainium': 6}
 SALE_SECONDS = 3
 # Let the unclaimed cue finish (1.83s), including one state-poll interval.
 UNSOLD_SECONDS = 3
+KARR_ID = 'npc:6'
+KARR_CEILING = 150
+KARR_DELAY_MS = 4500
+KARR_COOLDOWN_MS = 8000
 
 
 class RehearsalRoom:
@@ -42,6 +49,9 @@ class RehearsalRoom:
         self.settlement_fault = False
         self.juice = dict(level=0, available=False)
         self.dialogue_pools = {}  # Preserve unused idle lines across lineup cycles/resets.
+        self.karr_ready_at = 0
+        self.completed_rounds = 0
+        self.patron_history = {}  # Survives room/dialogue resets, never tied to tabs.
         for index, name in enumerate(NPC_NAMES):
             self.people[f'npc:{index + 1}'] = dict(
                 id=f'npc:{index + 1}', name=name, kind='npc', seat=index,
@@ -113,15 +123,25 @@ class RehearsalRoom:
         self.sequence += 1
         item = deepcopy(self.items[self.position])
         settings = self.settings.copy()
-        ceiling, offers, _ = PRESETS[settings['difficulty']]
+        interest = npc_policy.policy(item.get('npc_interest', 'low'), settings['difficulty'])
+        ceiling, offers = interest['npc_ceiling'], interest['npc_budget']
+        present = self._present(now)
+        npc_ids = [p['id'] for p in self.people.values() if p['kind'] == 'npc' and p['eligible']]
+        outnumbered = len(npc_ids) > len(present)
         count = sum(self.people[p]['kind'] == 'customer' and
-                    self.people[p]['balance'] >= settings['opening'] for p in self._present(now))
+                    self.people[p]['balance'] >= settings['opening'] for p in present)
+        # The host can rehearse alone without changing crowd scaling for customers.
+        if not count and any(self.people[p]['kind'] == 'admin' for p in present):
+            count = 1
         policy = 'full difficulty'
         if not count:
-            offers, policy = 0, 'no customer bidders'
+            offers, policy = 0, 'no customer bidders or host'
         elif settings['crowd_scaling']:
-            if count >= 6:
-                offers, ceiling, policy = min(offers, 1), min(ceiling, 10), 'opening offers only'
+            if count >= 6 and not outnumbered:
+                if interest['npc_interest'] == 'highest':
+                    offers, policy = min(offers, 4), 'limited Grail counters'
+                else:
+                    offers, ceiling, policy = min(offers, 1), min(ceiling, 10), 'opening offers only'
             elif count >= 2:
                 offers, policy = max(0, offers - 1), 'reduced offers'
         self.round = dict(id=self.sequence, item=item, settings=settings,
@@ -135,12 +155,40 @@ class RehearsalRoom:
                           bid_reaction_pending=False, bid_reaction_done=False,
                           effect_deadline=None, npc_ceiling=ceiling, npc_budget=offers,
                           npc_policy=policy, npc_attempts=0, last_bid_at=None,
+                          karr_ceiling=KARR_CEILING if settings['difficulty'] == 'hard' and count else 0,
+                          karr_budget=(1 if settings['crowd_scaling'] and count >= 6 else 2)
+                                      if settings['difficulty'] == 'hard' and count else 0,
+                          karr_counters=0, karr_pending=None,
                           npc_next_at=None)
+        self.round.update({key: value for key, value in interest.items()
+                           if key not in ('npc_ceiling', 'npc_budget')})
+        self.round['npc_limits'] = npc_policy.spending_limits(npc_ids, ceiling if offers else 0,
+                                                            interest['npc_interest'])
+        if settings['npc_round_funding']:
+            self._fund_npcs(now)
         self.phase, self.deadline = 'introduction', now + settings['intro_seconds'] * 1000
         if self.juice['available']:
             self.juice['level'] += 1
             if self.juice['level'] > 3:
                 self.juice = dict(level=0, available=False)
+
+    def _fund_npcs(self, now):
+        """Top up only to this round's caps, once at round creation; never accumulate."""
+        round_ = self.round
+        changes = []
+        for person in self.people.values():
+            if person['kind'] != 'npc' or not person['eligible']:
+                continue
+            target = max(round_['npc_limits'].get(person['id'], 0),
+                         round_['karr_ceiling'] if person['id'] == KARR_ID else 0)
+            if person['balance'] < target:
+                changes.append(dict(actor_id=person['id'], before=person['balance'], after=target))
+                person['balance'] = target
+        if changes:
+            self.adjustments.append(dict(request_id=f'npc-funding-{self.generation}-{round_["id"]}',
+                                         admin_id=None, reason='Automatic NPC round funding',
+                                         mode='npc_round_funding', time=now, round_id=round_['id'],
+                                         changes=changes))
 
     def _bid(self, person, amount, now, request_id):
         round_ = self.round
@@ -155,6 +203,8 @@ class RehearsalRoom:
             raise AuctionError('too_low', f'The next bid is at least {minimum} ears.')
         if amount > person['balance']:
             raise AuctionError('insufficient_funds', 'You do not have enough ears for that bid.')
+        previous_amount = round_['amount'] if round_['leader'] else 0
+        round_['karr_pending'] = None  # Any new accepted bid supersedes a queued response.
         round_['leader'] = dict(id=person['id'], name=person['name'])
         round_['amount'], round_['last_bid_at'] = amount, now
         if person['kind'] != 'npc':
@@ -165,7 +215,27 @@ class RehearsalRoom:
             round_['bid_reaction_pending'] = True
         self.bids.append(dict(id=len(self.bids) + 1, round_id=round_['id'], actor_id=person['id'],
                               amount=amount, time=now, request_id=request_id))
+        if (person['kind'] != 'npc' and previous_amount > 0 and
+                amount - previous_amount >= max(20, previous_amount * .5)):
+            self._plan_karr(now)
         self._changed()
+
+    def _plan_karr(self, now):
+        """One server-side coin flip for this accepted human bid, never on polls/retries."""
+        round_ = self.round
+        if (not round_['karr_ceiling'] or now < self.karr_ready_at or
+                round_['karr_counters'] >= round_['karr_budget']):
+            return
+        # Minimum qualifying surprise, rounded up to a five-ear amount. Respect
+        # the room's configured minimum raise too; never inflate to match wealth.
+        amount = ceil((round_['amount'] + max(20, round_['amount'] * .5, round_['increment'])) / 5) * 5
+        karr = self.people[KARR_ID]
+        due = now + KARR_DELAY_MS
+        if (not karr['eligible'] or amount > min(round_['karr_ceiling'], karr['balance']) or
+                due >= round_['bid_deadline'] - round_['npc_quiet_ms']):
+            return
+        if random() < round_['karr_chance']:
+            round_['karr_pending'] = dict(bid_id=self.bids[-1]['id'], amount=amount, due=due)
 
     def _dialogue(self, now):
         """Publish one room-wide speaking turn; never consume skipped/unstarted lines."""
@@ -221,24 +291,53 @@ class RehearsalRoom:
 
     def _npc(self, now):
         round_ = self.round
-        if (not self._present(now) or round_['npc_attempts'] >= round_['npc_budget']
-                or now >= round_['bid_deadline'] - 5000 or now < round_['npc_next_at']):
+        if not self._present(now):
+            round_['karr_pending'] = None
             return
-        if round_['leader'] and self.people[round_['leader']['id']]['kind'] == 'npc':
+        if now >= round_['bid_deadline'] - round_['npc_quiet_ms']:
+            round_['karr_pending'] = None
+            return
+        npc_ids = [p['id'] for p in self.people.values() if p['kind'] == 'npc' and p['eligible']]
+        if (round_['leader'] and self.people[round_['leader']['id']]['kind'] == 'npc'
+                and len(npc_ids) <= len(self._present(now))):
+            return
+        pending = round_['karr_pending']
+        if pending:
+            if now < pending['due']:
+                return  # Keep the other NPCs from immediately stealing his response.
+            round_['karr_pending'] = None
+            karr = self.people[KARR_ID]
+            if (self.bids[-1]['id'] == pending['bid_id'] and karr['eligible'] and
+                    now >= self.karr_ready_at and round_['karr_counters'] < round_['karr_budget'] and
+                    pending['amount'] <= min(round_['karr_ceiling'], karr['balance'])):
+                round_['karr_counters'] += 1
+                round_['npc_next_at'] = now + round_['npc_delay_ms']
+                self.karr_ready_at = now + KARR_COOLDOWN_MS
+                self._bid(karr, pending['amount'], now, f'karr-{round_["id"]}-{pending["bid_id"]}')
+                return
+        if round_['npc_attempts'] >= round_['npc_budget'] or now < round_['npc_next_at']:
             return
         if round_['npc_policy'] == 'opening offers only' and round_['leader']:
             return
-        delay = {'off': 5000, 'easy': 4000, 'normal': 3000, 'hard': 2000}[round_['settings']['difficulty']]
+        delay = round_['npc_delay_ms']
         if round_['last_bid_at'] is not None and now - round_['last_bid_at'] < delay:
             return
         # One opportunity per scheduler step; never catch up missed offers in a burst.
-        index = (round_['id'] + round_['npc_attempts'] - 1) % 7 + 1
-        person = self.people[f'npc:{index}']
+        offset = (round_['id'] + round_['npc_attempts'] - 1) % len(NPC_NAMES)
         round_['npc_attempts'] += 1
         round_['npc_next_at'] = now + delay
         amount = round_['amount'] + round_['increment'] if round_['leader'] else round_['opening']
-        if amount <= min(round_['npc_ceiling'], person['balance']):
-            self._bid(person, amount, now, f'npc-{round_["id"]}-{round_["npc_attempts"]}')
+        order = [f'npc:{(offset + step) % len(NPC_NAMES) + 1}' for step in range(len(NPC_NAMES))]
+        person = next((self.people[id_] for id_ in order
+                       if self.people[id_]['eligible'] and
+                       id_ != (round_['leader'] or {}).get('id') and
+                       amount <= min(round_['npc_limits'].get(id_, 0), self.people[id_]['balance'])), None)
+        if person:
+            ceiling = min(round_['npc_limits'][person['id']], person['balance'])
+            if npc_policy.accepts_offer(amount, ceiling, round_['npc_chances']):
+                amount = npc_policy.raise_amount(amount, round_['increment'], ceiling,
+                    round_['npc_interest'], bool(round_['leader']), round_['settings']['difficulty'])
+                self._bid(person, amount, now, f'npc-{round_["id"]}-{round_["npc_attempts"]}')
 
     def _settle(self, now):
         if self.settlement_fault:
@@ -279,6 +378,57 @@ class RehearsalRoom:
         if outcome == 'sold' and round_['item']['slug'] == 'seven-wish-orbs':
             self.juice = dict(level=0, available=True)
         self._changed()
+
+    def _plan_patron(self, now):
+        """One private decision per eligible account at the start of intermission."""
+        self.completed_rounds += 1
+        round_, result = self.round, self.round['result']
+        settings = round_['settings']
+        round_['patron_events'] = {}
+        for id_ in self._present(now):
+            person = self.people[id_]
+            test = person.get('patron_test', False)
+            if person['kind'] == 'npc' or result['outcome'] == 'sold' and result['winner_id'] == id_:
+                continue
+            history = self.patron_history.setdefault(id_, dict(misses=0, last=-100))
+            if person['balance'] > PITY_BALANCE:
+                history['misses'] = 0
+            if not test and (not settings['patron_enabled'] or not settings['patron_chance'] or
+                             person['balance'] >= settings['patron_threshold'] or
+                             self.completed_rounds - history['last'] < settings['patron_cooldown']):
+                continue
+            if not test and history['misses'] < 2 and patron_roll() >= patron_probability(person['balance'], settings):
+                if person['balance'] <= PITY_BALANCE:
+                    history['misses'] += 1
+                continue
+            person.pop('patron_test', None)
+            amount = gift_amount(settings['patron_min'], settings['patron_max'])
+            round_['patron_events'][id_] = dict(
+                id=f'{self.generation}:{round_["id"]}:patron:{id_}', status='scheduled',
+                amount=amount, starts_at=now + settings['result_seconds'] * 500,
+                ends_at=self.deadline, test=test)
+
+    def _deliver_patron(self, now):
+        """The scheduler credits once under the room lock, never the browser animation."""
+        if not self.round or self.phase != 'results':
+            return
+        for id_, event in self.round.get('patron_events', {}).items():
+            if event['status'] != 'scheduled' or now < event['starts_at']:
+                continue
+            person = self.people[id_]
+            if (now >= event['ends_at'] or id_ not in self._present(now) or
+                    not event['test'] and person['balance'] >= self.round['settings']['patron_threshold'] or
+                    person['balance'] + event['amount'] > MAX_BALANCE):
+                event['status'] = 'cancelled'
+            else:
+                before = person['balance']
+                person['balance'] += event['amount']
+                event.update(status='granted', before=before, after=person['balance'], granted_at=now)
+                self.patron_history[id_].update(misses=0, last=self.completed_rounds)
+                self.adjustments.append(dict(request_id=event['id'], admin_id=None,
+                    mode='patron_gift', reason='A private patron gift', time=now,
+                    round_id=self.round['id'], changes=[dict(actor_id=id_, before=before, after=person['balance'])]))
+            self._changed()
 
     def _reset_room(self, now):
         self.generation += 1
@@ -323,6 +473,7 @@ class RehearsalRoom:
             now = self.clock()
             present = self._present(now)
             self.leases = {key: expiry for key, expiry in self.leases.items() if expiry > now}
+            self._deliver_patron(now)
             if present:
                 self._arrival(now)
             elif self.phase not in ('waiting', 'sleeping') and self.empty_deadline is None:
@@ -341,6 +492,7 @@ class RehearsalRoom:
             elif self.phase == 'celebration' and now >= self.deadline:
                 self.phase = 'results'
                 self.deadline = now + self.round['settings']['result_seconds'] * 1000
+                self._plan_patron(now)
                 self._changed()
             elif self.phase == 'results' and now >= self.deadline:
                 self.position = (self.position + 1) % len(self.items)
@@ -358,7 +510,7 @@ class RehearsalRoom:
                 self.deadline = now + self.round['settings']['bid_seconds'] * 1000
                 self.round.update(bid_started_at=now, bid_deadline=self.deadline,
                                   hard_deadline=now + self.round['settings']['bid_max_seconds'] * 1000,
-                                  npc_next_at=now + 2000,
+                                  npc_next_at=now + self.round['npc_delay_ms'],
                                   dialogue_next_at=max(now + 6000,
                                       self.round['intro_started_at'] + 3500
                                       + reading_ms(self.round['item'].get('introduction', ''))
@@ -452,7 +604,7 @@ class RehearsalRoom:
                               or (p['kind'] == 'admin' and data.get('include_admin', False))]
                 if not recipients:
                     raise AuctionError('no_recipients', 'No participants match that selection.', 422)
-                allowance = PRESETS[self.settings['difficulty']][2]
+                allowance = NPC_RESET_ALLOWANCES[self.settings['difficulty']]
                 if mode == 'npc_refill' and not allowance:
                     raise AuctionError('invalid_input', 'Select an enabled difficulty before refilling NPCs.', 422)
                 entry.update(mode=mode, recipients=recipients, amount=amount,
@@ -462,6 +614,9 @@ class RehearsalRoom:
             if not busy:
                 self._apply_pending(now)
                 receipt['status'] = entry['status']
+        elif action == 'patron_test':
+            self.people[actor['id']]['patron_test'] = True
+            receipt['status'] = 'queued for your next non-winning intermission'
         elif action == 'restrict':
             target = self.people.get(data.get('actor_id')) if isinstance(data.get('actor_id'), str) else None
             if not target or target['kind'] != 'customer' or type(data.get('restricted')) is not bool:
@@ -505,7 +660,7 @@ class RehearsalRoom:
             me = self.people.get(actor['id'], dict(actor, eligible=True))
             round_ = deepcopy(self.round)
             if round_:
-                for key in ('npc_next_at', 'npc_attempts', 'dialogue_next_at', 'dialogue_count',
+                for key in ('patron_events', 'npc_next_at', 'npc_attempts', 'npc_limits', 'npc_chances', 'karr_chance', 'karr_pending', 'dialogue_next_at', 'dialogue_count',
                             'reply_pending', 'idle_spoken', 'idle_indices_spoken',
                             'bid_reaction_pending', 'bid_reaction_done'):
                     round_.pop(key, None)
@@ -516,6 +671,7 @@ class RehearsalRoom:
                          settings=self.settings.copy(), settings_revision=self.settings_revision,
                          me={k: me[k] for k in ('id', 'name', 'balance', 'eligible', 'is_admin')},
                          roster=[], juice=self.juice.copy(), bids=deepcopy(self.bids[-10:]))
+            state['patron'] = deepcopy(self.round.get('patron_events', {}).get(actor['id'])) if self.round else None
             for person in self.people.values():
                 row = {k: person[k] for k in ('id', 'name', 'kind', 'seat')}
                 row.update(present=person['kind'] == 'npc' or person['id'] in present,

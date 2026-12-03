@@ -637,7 +637,8 @@ A round saves id, item snapshot, settings snapshot, opening/increment, nullable
 leader `{id, name}`, amount, nullable result, `intro_started_at`, fixed
 `bid_started_at`/`hard_deadline`, current `bid_deadline`, effect deadline, shared
 `dialogue` cue (nullable), and the disclosed
-NPC ceiling/budget/policy. Result keys are `round_id`, `item`, `outcome`
+NPC ceiling/budget/policy, plus `karr_ceiling`, `karr_budget` and `karr_counters`.
+The queued Karr response remains server-private. Result keys are `round_id`, `item`, `outcome`
 (`sold`, `vanished`, `unsold`), nullable `winner_id`/`winner_name`, `offer`, `charge`,
 `settled_at`, nullable `post_sale_at`, stable `cue_id`, and unique `bidder_ids` for
 all accepted bidders in that round (not just the ten recent receipts). Winning outcomes reserve
@@ -694,19 +695,70 @@ Pixabay "place" clip is the fallback when a voice is unavailable.
 | gathering_seconds / intro_seconds | 10 / 5 | 3-30 / 3-15 |
 | result_seconds / celebration_seconds | 6 / 3 | 3-15 / 3-10 |
 | grace_seconds / sleep_seconds | 30 / 60 | 10-120 / 15-300 |
-| difficulty | normal | off, easy, normal, hard |
+| difficulty | hard | off, easy, normal, hard |
 | crowd_scaling / auto_start | true / true | actual Booleans |
+| npc_round_funding | true | actual Boolean; applies at next round creation |
+| patron_enabled / patron_chance | true / 95 | actual Boolean / integer 0-100, maximum chance at zero ears |
+| patron_threshold | 200 | integer 10-1000; no visits at or above this balance |
+| patron_min / patron_max | 40 / 400 | ordered multiples of five, each 5-500 |
+| patron_cooldown | 3 | integer 1-20 completed rounds between grants |
 
 Reject Boolean values masquerading as integers. Bids are 5-1000000, balances
 0-1000000. Request and tab IDs are 8-80 ASCII alphanumeric/hyphen/underscore
 characters. A new round snapshots settings; an edit cannot reprice its accepted
 offer or deadline. Grace/sleep timing snapshots the settings at the start of that
-idle cycle. NPC presets `(ceiling, offers, refill)` are Off `(0,0,0)`, Easy
-`(10,2,60)`, Normal `(20,3,100)`, and Hard `(30,4,150)`; use the plan's account-based
-crowd scaling, no empty-room offers, no NPC counterbids, and no offers in the last
-five seconds. Rehearsal bounds are 200 humans plus seven NPCs, 512 live tab leases,
+idle cycle. `npc_policy.py` combines catalogue `npc_interest` with difficulty;
+Hard item ceiling/opportunity pairs are Low `(30,4)`, Moderate `(90,8)`, High
+`(170,11)`, Highest `(250,15)`. Manual refill allowances remain 60/100/150 for
+Easy/Normal/Hard. Use the plan's account-based crowd scaling and no offers in the last
+two seconds for Grail, five for other items (`npc_quiet_ms`). A present host enables full selected NPC difficulty when there are
+no customers able to afford the opening bid; the host does not add to the customer
+count used for crowd scaling. Rehearsal bounds are 200 humans plus seven NPCs, 512 live tab leases,
 and 10000 accepted action receipts. SQL needs bounded reads/leases but must retain
 durable receipt history rather than copying the disposable history limit.
+
+Snapshot `npc_interest`, price-band chances, delay and individual ordinary caps
+when creating the round. Individual Hard caps are Low 25-30, Moderate 60-90,
+High 120-170 and Grail 180-250, scaled with difficulty and rounded up to five ears.
+Keep individual caps and chances server-private. Each due
+opportunity consumes its count and schedules the next time before rolling, even
+on a pass, so neither polls nor repeated ticks retry the same decision. Rotate
+through eligible non-leading NPCs with enough funds; ordinary raises remain bounded.
+NPC-to-NPC bids require strictly more eligible NPCs than distinct present eligible
+humans, counting the host. Recheck live presence/restrictions each attempt. An empty
+room always stops automation. Six humans with seven NPCs retain reduced rivalry;
+six customers plus Gruk use the crowded policy: up to four full-cap Grail
+opportunities, or one opening-only offer on other items. Changing crowd scaling
+does not bypass the headcount rule. The admin summary shows interest/cap/opportunities.
+SQL must import `npc_interest` (currently rehearsal-only catalogue content) and
+persist the round policy, individual caps, next-at time and consumed opportunities.
+Consume each opportunity transactionally once; retries/recovery must not reroll it.
+
+Hard-mode Karr has 150-ear special-counter eligibility and two counters per round,
+or one at six-plus affordable customers with scaling on. It is independent of the
+ordinary offer budget and remains limited by his saved balance. `_bid` compares
+adjacent accepted offers; only a human raise of at least 50% and 20 ears can roll
+the interest-based decision once (Low 15%, Moderate 35%, High/Highest 50%).
+The pending receipt ID, amount and due time stay in the
+locked rehearsal round. The scheduler revalidates presence, funds, the unchanged
+latest receipt, an eight-second post-counter cooldown, and the item's final
+quiet period before accepting a counter at least 4.5 seconds later. This leaves
+the four-second disbelief cooldown free for the second reaction. Any accepted
+new bid invalidates the old pending response. Karr never extends the clock
+or consumes the shared ordinary offer count. SQL should
+persist the decision with the triggering receipt and accept the delayed counter
+transactionally, without rolling again on retry or scheduler recovery.
+
+Default-on `npc_round_funding` tops eligible NPCs up once at round creation to
+their snapshotted personal ordinary cap, or the larger of that and 150 for
+Hard-mode Karr. His ordinary Grail bids can exceed the special-counter cap.
+No offers means no funding. It never reduces a larger balance,
+accumulates an extra allowance, changes saved starting allowances, or touches
+customers, Gruk, or past winnings. Switching it off retains finite funds.
+Rehearsal records changed balances as a system `npc_round_funding` adjustment
+with the round ID. SQL must create the round, top-ups and audit atomically, with
+one funding entry per round so retries/recovery cannot fund twice. Room reset
+preserves balances; a subsequent new round can perform its configured top-up.
 
 Raise `AuctionError(code, message, status=409, retry_after=None)`. The adapter emits
 `{error, code, retry_after}` JSON; global early guard errors emit `{error}` JSON,
@@ -818,13 +870,46 @@ awards, and adjustment history while restarting the lineup and generation.
 - A sold round records one collectible copy. Save final offer and actual charge
   separately; normal charge equals the offer, vanished charge is zero, unsold has
   no winner. Unobtainium never deducts then refunds. Round results plus starting
-  allocations plus admin adjustment records must explain each balance. Persist a
+  allocations plus admin and system adjustment records must explain each balance. Persist a
   unique batch request and recipient rows with reason and before/after values.
   Snapshot recipients at confirmation so retries cannot include later arrivals.
   Apply the entire batch and completion status in one short transaction. Pending
   adjustments block the next round; failed settlement blocks their application.
   Validate positive grant amounts, scope, and resulting balance bounds before any
   update. Reset restores saved starting allowances, with no new random allocation.
+- Private patron recovery is implemented in rehearsal's scheduler, not in a client
+  mutation endpoint. `state.patron` exposes only the caller's scheduled/granted
+  event; other accounts' events are removed from the round snapshot. The room
+  lock protects the midpoint credit and `patron_gift` before/after audit row.
+  `completed_rounds` and per-account miss/last-grant history survive room resets;
+  admin grants do not count as completed rounds. Settings are snapshotted per lot.
+  The private decision uses `patron_chance / 100 * max(0, 1 - balance /
+  patron_threshold)`. Only balances at twenty or fewer accrue pity misses; higher
+  balances clear them. Midpoint delivery cancels if the current balance has
+  reached the threshold, without rolling again. Cooldown also gates pity visits.
+  `patron.py` selects the amount once: weighted bands 58/24/12/6 for up-to-80,
+  85-150, 155-250 and 255-plus ears, clipped to the validated admin bounds.
+  Choose uniformly in five-ear steps inside the selected band. SQL persists the
+  selected amount with the decision; neither settings edits nor retries reroll it.
+  See [patron behavior](auction-plan.md#private-low-balance-patron) for defaults.
+  For SQL, persist event/account history and one unique `(eventId, roundId,
+  customerId)` decision with amount, scheduled times and status. Record misses
+  once at the results transition. At the midpoint, lock the decision and recipient,
+  recheck current presence/eligibility/balance and window, then atomically credit,
+  record before/after adjustment, mark granted and update cooldown. Roll back all
+  changes on failure; multiple scheduler workers must not grant twice. Keep the
+  account's starting allowance and ownership untouched. The admin test request
+  needs its existing authenticated request receipt and a single queued flag;
+  ignore client recipient/amount fields. No SQL migration was added for this work.
+  `auction-patron.js` anchors the dark popup-style note to the actual HUD balance, uses the
+  server timestamps within the existing result interval, and animates only after
+  confirmed credit. Session storage suppresses same-tab replay; it is not an
+  authority for money. Hidden, reduced-motion and competing-dialog cases retain
+  the true balance. The decorative figure is an absolute child at z-index -2 inside
+  the HUD's existing isolated stack, beneath its wood at -1 and iron frame.
+  The note and falling-ear overlay remain separate above the HUD; the
+  note's bottom sits twelve pixels above its top edge. `auction-audio.js` synthesizes at most 28 short triangle ticks
+  through the existing ambience bus; mute/page hide tears them down.
 - NPCs need persistent identities that cannot log in, finite event balances and
   the same bid/settlement invariants. Resolve their foreign-key representation and
   receipts explicitly; do not invent an admin account or use a submitted display
