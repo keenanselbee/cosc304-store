@@ -82,10 +82,10 @@
 /* Initial HTML hides the scene before scripts or character images arrive.
    The page's noscript override keeps the background visible without JS. */
 .auction-room { background: #000; }
-.is-loading .room-scene { opacity: 0; }
-.is-ready .room-scene { animation: room-reveal 2200ms ease-in-out both; }
+.is-loading .room-scene, .is-loading #auction-speech { opacity: 0; }
+.is-ready .room-scene, .is-ready #auction-speech { animation: room-reveal 2200ms ease-in-out both; }
 @keyframes room-reveal { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .room-lantern, .flame { animation: none; }
-  .is-ready .room-scene { animation: none; }
+  .is-ready .room-scene, .is-ready #auction-speech { animation: none; }
 }

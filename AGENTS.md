@@ -6,6 +6,11 @@ Build a laptop-based COSC 304 demo with Flask, SQL Server and plain JavaScript/C
 Keep changes understandable to both students. Preserve the shop while developing
 the approved account-backed auction flow, using fictional money and data. Add dependencies
 or infrastructure only for a concrete need.
+Keep new auction database work comparable to Labs 6 and 8: explicit SQL queries,
+keys, joins and short transactions. Prefer these over generic frameworks or extra services.
+Keep migrations limited to schema changes and necessary one-time data upgrades.
+Use the existing catalogue import for item content; do not add migration frameworks
+or database versions for artwork, dialogue or display tuning.
 
 ## Relevant references
 

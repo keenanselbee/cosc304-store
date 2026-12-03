@@ -3,6 +3,67 @@
 Earlier entries retain the filenames used when the work was contributed. The
 [current architecture](architecture.md) lists the active module locations.
 
+## Auction item catalogue and characters
+
+On 2026-12-02, [OpenAI Codex](https://openai.com/codex/) implemented the first
+SQL-backed auction item showcase: item and event-lineup tables, explicit catalogue
+import, joined room query, floating artwork, separate electrical arcs and Gruk's
+text introduction. It also implemented Ronni's seated presentation, SQL character
+dialogue, separate speech bubble and read-only item preview selector, plus the
+seven-orb set's CSS sprite crops, orbital motion, glow and sparkles. SQL scope
+was compared with the supplied COSC 304 Lab 6 Python
+assignment, Lab 8 development requirements and Python SQL Server course example.
+No new dependency or live bidding service was added. The catalogue uses ordinary
+queries, keys and transactions; bids and settlement remain future work.
+
+The catalogue baseline passed 140 built-image tests, including import rollback,
+escaped dialogue, the upgrade from schema 7 and existing classroom/account tests.
+The administrator-only preview, two-pose revision and subsequent orb addition passed five focused
+built-image catalogue/authorization tests and packaging checks; the full suite
+was not repeated for that revision.
+Browser checks covered artwork and speech at laptop/narrow sizes, keyboard item
+selection, normal/reduced motion, Ronni's reply/idle sequence and disabled bidding.
+Orb checks also verified seven distinct sprites, upright stars during orbiting,
+paused animation and beam clearance. Its explicit local import preserved existing
+catalogue entries, dialogue, event lineup, accounts and balances.
+Final CSS adjustments were checked in the browser and included in a refreshed
+image with asset/catalogue packaging checks. The additive local migration preserved
+signatures of all existing store, account, event and participant records. No public
+deployment was performed.
+
+The collection presents AI-generated fantasy items inspired by gaming and fictional
+references, with original auction dialogue and effects. These are generated
+homages, not official game assets. Keenan supplied reference images and manually
+adjusted the sword; OpenAI's image tool generated and revised the artwork for the
+scene's lighting, perspective and transparency. Codex suggested dialogue approved
+by Keenan. The [asset log](lab10-asset-prompts.json) records files, tools, labelled
+process summaries and validation; its inspiration IDs refer to the table below.
+Summaries are not verbatim prompts; original records are preserved privately.
+
+### Item inspirations
+
+This is the central reference attribution for the items below. Except for the
+linked publisher guidance, original URLs for the user-supplied reference images
+were not supplied. The table records inspiration, not a claim of publisher approval.
+
+| Inspiration ID | Project item | Reference and how it was used |
+| --- | --- | --- |
+| demon-fruit | Demon Fruit | Devil Fruits from **One Piece** informed the purple spiral fruit and swimming drawback. The supplied image informed a text description; it was not passed to the image tool. The runtime sprite is AI-generated. |
+| wish-orbs | Seven Orbs of Questionable Wishes; the dragon | **Dragon Ball** wish spheres and **Shenron** informed the numbered star spheres and serpentine dragon. User-supplied imagery informed the generated artwork; the wish, orange-juice gag and scene effects were adapted for this project. |
+| ronni | Ronni, Talking Doll | **Ranni, Elden Ring — FromSoftware/Bandai Namco.** Keenan identifies the supplied references as in-game imagery. AI-generated adaptations retain the hat, blue skin, four hands and cloak, omit the spectral second face, and use seated poses and auction-room lighting. |
+| thundergrumble | Thundergrumble | **Thunderfury, World of Warcraft — Blizzard Entertainment.** Weapon and electricity references informed generated sword and effect artwork; Keenan manually adjusted the sword before scene relighting. |
+| greeting-device | Big Friendly Greeting Device | **DOOM BFG.** Supplied game renders and a physical-replica photograph informed the generated silhouette, materials and green lighting. |
+| wabbajack | Wabbajack | **The Elder Scrolls / Bethesda.** Supplied staff artwork informed a text description; it was not passed to image generation. Generated artwork and the sheep gag adapt the concept to the auction. |
+| affectionate-cube | Suspiciously Affectionate Cube | **Companion Cube, Portal — Valve.** Supplied imagery informed the generated block-and-heart design, adjusted for tabletop perspective and lighting. |
+
+For Ronni, the [FromSoftware FAQ](https://www.fromsoftware.jp/ww/faq-other.html)
+(reviewed 2026-12-03) permits publishing artwork for personal enjoyment, subject
+to restrictions on commercial use and content contrary to public policy, presenting
+ethical problems or considerably harming the game image. FromSoftware reserves
+removal rights. This supports the noncommercial fan-art presentation; it is not
+a blanket licence for source-image redistribution or other publishers' properties.
+The FAQ does not specifically address AI-generated artwork.
+
 ## Customer accounts and Loot
 
 On 2026-12-02, [OpenAI Codex](https://openai.com/codex/) helped implement Keenan's
@@ -104,6 +165,40 @@ Keenan supplied the combined `Untitled Session 46_mixdown.wav`. The unchanged 48
 [OpenAI Codex](https://openai.com/codex/) inspected the waveform and created `scripts/export-shutter-audio.cjs` to export a 16-bit PCM WAV for browser playback. The export preserves the speed, stereo channels and duration, reducing gain to approximately 0.753637 so its sample peak is −1 dBFS; the float master contains peaks above full scale. Regenerate with `node scripts/export-shutter-audio.cjs`. Codex integrated playback, persistent mute controls and shared shutter timing. The impact onset selected from waveform analysis is 1.915 seconds; this is the animation's landing cue, not the later amplitude peak. Browser checks validate decoding, timing, mute, failure fallback and both entrance paths; final perceived synchronization should also be reviewed by the students on their demonstration laptop.
 
 The existing descending footsteps remain synthesized using Web Audio. They do not use either Pixabay recording.
+
+`static/audio/wabbajack-void-hiccup.wav` and `wabbajack-void-return.wav` are
+unchanged copies of Keenan's selected **Void hiccup** effects from the local
+`delay-orc` project. That project's Codex-assisted renderer applies reversed
+suction and nonlinear processing to original deterministic oscillator/noise
+synthesis; no external recordings or sheep voice are included in these clips.
+Source filenames, renderer paths, format and SHA-256 hashes are recorded in
+[`assets/audio/wabbajack-void-source.json`](../assets/audio/wabbajack-void-source.json).
+[OpenAI Codex](https://openai.com/codex/) integrated playback at 65% gain with
+transformation timing, persistent mute, cancellation and reduced-motion handling.
+
+`static/audio/unobtainium-vanish.wav` is an original synthesized effect made with
+[OpenAI Codex](https://openai.com/codex/) using sine oscillators, a frequency
+sweep and seeded noise bursts with short amplitude envelopes for the electrical
+snap and crackling tail, without sampled recordings or an audio
+generation service. Its reproducible source is
+`scripts/generate-unobtainium-audio.cjs` (`node scripts/generate-unobtainium-audio.cjs`).
+The 0.95-second mono 48 kHz, 16-bit PCM file peaks at approximately -3.1 dBFS;
+its impact starts at 0.60 seconds to match the localized disappearance flash.
+Browser playback uses 45% volume and the shop's persistent mute preference.
+
+The dragon wish uses isolated effects from Keenan's `delay-orc` project,
+created with [OpenAI Codex](https://openai.com/codex/) using original procedural
+synthesis, without soundtrack or game recordings. Charging, juice puff and
+**Solar torrent** with crashes are copied byte-for-byte. The arrival rumble
+recreates only the source's 49 Hz/filtered-noise component, excluding its dragon
+call. No Gruk dialogue or dragon voice clips are imported.
+
+Reproduce with `node scripts/import-wish-audio.cjs <path-to-delay-orc>`.
+[Source manifest](../assets/audio/wish-dragon-source.json) records filenames,
+SHA-256 hashes, durations, source renderers, gains and playback rate. Solar
+torrent's 2.8 seconds plays in 2.75 seconds to match the shorter flight window.
+All effects use the saved mute preference and stop on reset, tab hiding,
+navigation or before the closing line.
 
 ## Lab 10 entrance implementation
 

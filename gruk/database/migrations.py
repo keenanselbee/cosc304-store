@@ -75,5 +75,46 @@ def customer_auction_accounts(cursor):
         PRIMARY KEY (eventId,customerId));''')
 
 
+def auction_catalogue(cursor):
+    cursor.execute('''CREATE TABLE auction_item (
+        itemId int IDENTITY PRIMARY KEY,
+        slug varchar(64) NOT NULL UNIQUE,
+        itemName nvarchar(120) NOT NULL,
+        kind varchar(12) NOT NULL CHECK (kind IN ('Weapon','Grimoire','Reagent','Relic')),
+        description nvarchar(600) NOT NULL,
+        imagePath varchar(180) NOT NULL,
+        effectKey varchar(16) NOT NULL CHECK (effectKey IN ('none','lightning')),
+        displayHeight smallint NOT NULL CHECK (displayHeight BETWEEN 100 AND 260),
+        introduction nvarchar(240) NOT NULL,
+        salesPitch nvarchar(240) NOT NULL);
+        CREATE TABLE auction_event_item (
+        eventId int NOT NULL REFERENCES auction_event(eventId),
+        itemId int NOT NULL REFERENCES auction_item(itemId),
+        position int NOT NULL CHECK (position>0),
+        isEnabled bit NOT NULL DEFAULT 1,
+        PRIMARY KEY (eventId,itemId),
+        UNIQUE (eventId,position));''')
+
+
+def talking_collectibles(cursor):
+    from gruk.database.auction_catalogue import load_catalogue, import_catalogue
+    cursor.execute('''ALTER TABLE auction_item ADD
+        presentation varchar(12) NOT NULL DEFAULT 'floating'
+            CHECK (presentation IN ('floating','seated')),
+        speakerName nvarchar(80) NOT NULL DEFAULT '';
+        CREATE TABLE auction_item_line (
+        itemId int NOT NULL REFERENCES auction_item(itemId),
+        lineNumber smallint NOT NULL CHECK (lineNumber BETWEEN 1 AND 20),
+        cue varchar(12) NOT NULL CHECK (cue IN ('reply','idle','bid','sold')),
+        lineText nvarchar(240) NOT NULL,
+        PRIMARY KEY (itemId,lineNumber));''')
+    event = cursor.execute('SELECT eventId FROM auction_event WHERE isOpen=1').fetchone()
+    if event:
+        # Seed new collectibles only; preserve any existing catalogue edits.
+        existing = {row[0] for row in cursor.execute('SELECT slug FROM auction_item')}
+        import_catalogue(cursor, [item for item in load_catalogue()
+                                  if item['slug'] not in existing], event[0])
+
+
 MIGRATIONS = {2: secure_accounts, 3: request_counters, 4: shipment_orders, 5: checkout_requests,
-              6: customer_auction_accounts}
+              6: customer_auction_accounts, 7: auction_catalogue, 8: talking_collectibles}

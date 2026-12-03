@@ -1,7 +1,592 @@
 {
   "tool": "OpenAI built-in image_gen",
   "date": "2026-12-01",
+  "prompt_record_format": "Auction-item records use prompt_summary, initial_prompt_summary and revision_prompt_summaries. These are retrospective descriptions of the generation process, not verbatim transcripts. Earlier room and shop records retain their existing format. Original auction-item prompt records are preserved in a private archive. Summaries retain reference influences and do not assert third-party permission.",
   "assets": [
+    {
+      "file": "static/images/auction/items/gruk-orange-juice-75.png",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-03",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-a499a177-37a0-4c26-bd37-754b991b859c.png",
+      "reference": "static/images/auction/items/gruk-orange-juice.png",
+      "prompt_summary": "Edited the generated orange-juice glass to three-quarters full while preserving the glass, umbrella, perspective, lighting and sprite registration.",
+      "transparent_background": true,
+      "size_px": [
+        1254,
+        1254
+      ],
+      "validation": "Matched glass and umbrella framing with transparent upper glass. Used for the returned drink after the summon preview; also prepared for the first following live round. Half and quarter levels await live-round integration."
+    },
+    {
+      "file": "static/images/auction/items/gruk-orange-juice-50.png",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-03",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-dc5ec353-4b78-4252-8048-12d1b68544fb.png",
+      "reference": "static/images/auction/items/gruk-orange-juice.png",
+      "prompt_summary": "Edited the same generated drink to half full, keeping the glass and umbrella aligned with the other fill-level sprites.",
+      "transparent_background": true,
+      "size_px": [
+        1254,
+        1254
+      ],
+      "validation": "Visually inspected decreasing fill levels with consistent glass and umbrella framing. RGBA sprites prepared for between-round desk-prop progression; not yet connected to live rounds."
+    },
+    {
+      "file": "static/images/auction/items/gruk-orange-juice-25.png",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-03",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-bf3ef4b7-b3a0-487a-9772-a9c3bf9f6217.png",
+      "reference": "static/images/auction/items/gruk-orange-juice.png",
+      "prompt_summary": "Edited the same generated drink to one-quarter full, preserving its silhouette, lighting and transparent background.",
+      "transparent_background": true,
+      "size_px": [
+        1254,
+        1254
+      ],
+      "validation": "Visually inspected decreasing fill levels with consistent glass and umbrella framing. RGBA sprites prepared for between-round desk-prop progression; not yet connected to live rounds."
+    },
+    {
+      "file": "static/images/auction/gruk/juice-reach.png",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-35a57e6a-e15c-4864-a318-cb332a35fb91.png",
+      "reference": [
+        "static/images/auction/gruk/waiting-a.png",
+        "static/images/auction/items/gruk-orange-juice.png"
+      ],
+      "prompt_summary": "Edited the existing Gruk sprite into a pose reaching toward the drink on the viewer-left side of his desk, preserving character identity and desktop registration.",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "transparent_background": true,
+      "size_px": [
+        1254,
+        1254
+      ],
+      "validation": "RGBA dimensions and transparency inspected. Registered at the existing desktop anchor; reaching/drinking poses and returned glass checked in the disposable browser preview. Golden rebound trails and impact sparks are browser-generated shapes, not new artwork."
+    },
+    {
+      "file": "static/images/auction/gruk/juice-drink.png",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-89c41349-2a10-4de3-9e92-01e01e8fb2b0.png",
+      "reference": [
+        "static/images/auction/gruk/waiting-a.png",
+        "static/images/auction/items/gruk-orange-juice.png"
+      ],
+      "prompt_summary": "Edited Gruk into a sipping pose with the generated orange-juice glass and small umbrella; kept his body placement and warm scene lighting consistent.",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "transparent_background": true,
+      "size_px": [
+        1254,
+        1254
+      ],
+      "validation": "RGBA dimensions and transparency inspected. Registered at the existing desktop anchor; reaching/drinking poses and returned glass checked in the disposable browser preview. Golden rebound trails and impact sparks are browser-generated shapes, not new artwork."
+    },
+    {
+      "file": "Z:/backup/grukdemo/2026-12-03-auction-items-cleanup/static/images/auction/items/gruk-orange-juice-sipped.png",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-0ade8824-34bb-425a-ab32-1e18cb94a3a8.png",
+      "reference": [
+        "static/images/auction/items/gruk-orange-juice.png"
+      ],
+      "prompt_summary": "Created an earlier partially consumed version of the generated orange-juice glass with its umbrella, framing and lighting preserved.",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "transparent_background": true,
+      "size_px": [
+        1254,
+        1254
+      ],
+      "validation": "RGBA dimensions and transparency inspected. Registered at the existing desktop anchor; reaching/drinking poses and returned glass checked in the disposable browser preview. Golden rebound trails and impact sparks are browser-generated shapes, not new artwork.",
+      "status": "Superseded iteration; archived outside the repository, not used at runtime.",
+      "sha256": "2effe69a50be67dc8ab759133a5e4468c38f54c2e227b9d7c79e3445a17cea65"
+    },
+    {
+      "file": "static/images/auction/items/wish-dragon-shadow.png",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-9a8b1927-95bd-4c95-abb6-9b5fff011aa7.png",
+      "reference": "Z:/backup/grukdemo/2026-12-03-auction-items-cleanup/assets/design/auction-items/wish-dragon-large-red-eyes.png",
+      "prompt_summary": "Reduced the red eyes of the AI-generated smoky dragon while retaining its silhouette, placement and transparency.",
+      "transparent_background": true,
+      "size_px": [
+        1536,
+        1024
+      ],
+      "validation": "Smaller red eyes preserve the existing sprite placement and alpha. Prior large-eye variant retained in design sources. Departure uses CSS blur, drift and three copies of the existing Necronomicon smoke atlas; no new smoke artwork.",
+      "inspiration_id": "wish-orbs"
+    },
+    {
+      "file": "Z:/backup/grukdemo/2026-12-03-auction-items-cleanup/assets/design/auction-items/wish-dragon-large-red-eyes.png",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-e3c99247-9a2a-4f86-8cc2-66081331c4ff.png",
+      "reference": "Z:/backup/grukdemo/2026-12-03-auction-items-cleanup/assets/design/auction-items/wish-dragon-green-eyes.png",
+      "prompt_summary": "Revised the AI-generated shadow dragon to have prominent red eyes, preserving its smoky silhouette.",
+      "transparent_background": true,
+      "size_px": [
+        1536,
+        1024
+      ],
+      "validation": "Replaced small green eyes with large scarlet eyes; preserved smoky dragon silhouette and alpha. Original asset retained as a design reference.",
+      "status": "Superseded iteration; archived outside the repository, not used at runtime.",
+      "sha256": "683ab8bad2012c3ca9a291b35f8e6357b91efadc625e8df687d80322264471ad",
+      "inspiration_id": "wish-orbs"
+    },
+    {
+      "file": "static/images/auction/items/gruk-orange-juice.png",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-ed2ab336-ba6f-492f-88e2-dccbb2e9cc26.png",
+      "prompt_summary": "Generated an isolated glass of orange juice with a small paper umbrella, warm auction-room lighting and a tabletop-compatible perspective.",
+      "transparent_background": true,
+      "size_px": [
+        1254,
+        1254
+      ],
+      "validation": "Transparent square prop, warm-lit orange juice and turquoise/coral umbrella. Foot registered at 97.5% canvas to the left desktop, source position (724,300). CSS golden puff and particles are code effects, not part of the sprite."
+    },
+    {
+      "file": "Z:/backup/grukdemo/2026-12-03-auction-items-cleanup/assets/design/auction-items/wish-dragon-green-eyes.png",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-658e06a1-33a2-4695-a06f-6f00ffb5fd92.png",
+      "prompt_summary": "AI-generated a smoky shadow dragon with a coiled serpentine body, horns, whiskers, small arms and initially green eyes.",
+      "transparent_background": true,
+      "size_px": [
+        1536,
+        1024
+      ],
+      "validation": "RGBA silhouette with transparent exterior, coiled body, horns, whiskers and faint green eyes. Copied unchanged into runtime assets; CSS confines the shadow to the rear stage behind the host and props. Browser composition and cancellation checks accompany the feature.",
+      "status": "Superseded iteration; archived outside the repository, not used at runtime.",
+      "sha256": "115880baf224d8095219eadda770c7807bdf10fc039674287262ca4e98356f9d",
+      "inspiration_id": "wish-orbs"
+    },
+    {
+      "file": "static/images/auction/items/holy-grail.png",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-cd56a0f7-99be-4bb2-b702-00ed75ca1388.png",
+      "reference": "Z:/backup/grukdemo/2026-12-03-auction-items-cleanup/assets/design/auction-items/holy-grail-flat-foot.png",
+      "prompt_summary": "Revised the generated gold chalice so its foot reads as a shallow circular ellipse, retaining the previously adjusted rim, ornament and warm lighting.",
+      "transparent_background": true,
+      "size_px": [
+        1254,
+        1254
+      ],
+      "validation": "Foot changed to a shallow elliptical perimeter with a curved front bevel, retaining the approved visible inner rim, gold ornament and warm lighting. Original alpha preserved; prior version backed up byte-for-byte. Same runtime size and tabletop anchor."
+    },
+    {
+      "file": "Z:/backup/grukdemo/2026-12-03-auction-items-cleanup/assets/design/auction-items/holy-grail-flat-foot.png",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-83294e7a-f76f-4e4a-a008-4c0f72de2fd4.png",
+      "reference": "Z:/backup/grukdemo/2026-12-03-auction-items-cleanup/assets/design/auction-items/holy-grail-level-rim.png",
+      "prompt_summary": "Revised the generated chalice to show a shallow bowl opening and inner back lip, preserving its engraved gold surface and tabletop placement.",
+      "transparent_background": true,
+      "size_px": [
+        1254,
+        1254
+      ],
+      "validation": "Edited from the prior runtime Grail to reveal a shallow ellipse and inner back lip while preserving gold ornament, lighting, stem, foot and transparent alpha. Prior sprite copied byte-for-byte to the design reference before replacement. Runtime uses the same 85-source-pixel display height and tabletop contact anchor.",
+      "status": "Superseded iteration; archived outside the repository, not used at runtime.",
+      "sha256": "4d86feacd10b22eb202d5ac1259e14f0d093e66e3f941858f13ea970794462a4"
+    },
+    {
+      "file": "static/images/auction/items/necronomicon-smoke.png",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-761b2a81-66b7-441b-ba43-6901e429b565.png",
+      "prompt_summary": "Generated a transparent animation atlas of restrained dark smoke tendrils for placement behind the talking book, leaving its face unobscured.",
+      "transparent_background": true,
+      "size_px": [
+        1254,
+        1254
+      ],
+      "validation": "Original RGBA sprite atlas preserved. Sixteen equal cells played with existing fire-sprite keyframes at 2.4 seconds per loop. CSS darkens the charcoal tendrils and masks cell edges; explicit z-index 0/1/2 keeps smoke behind the cover and speaking-mouth patch. Browser checked wide/narrow composition, frame movement, reduced-motion static frame, hidden-tab pause, talking pose and missing-smoke fallback. No SQL or dialogue changes. Reused by a second mirrored right-side layer at opacity 0.3 (0.18 reduced motion), 3.1-second loop with -1.2-second phase offset and a directional mask. Both remain below the face; no second image download required."
+    },
+    {
+      "file": "static/images/auction/items/demon-fruit.png",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-346ae6a9-f4a9-4c6e-b8b3-a562f5583812.png",
+      "reference": "User-supplied purple spiral fruit reference used for concept discussion, not passed to image generation. Attribution is recorded under the demon-fruit inspiration ID.",
+      "prompt_summary": "AI-generated with OpenAI's image tool: a purple fantasy fruit with raised spiral markings and a looping woody stem, lit and framed for the auction table. The supplied reference informed the text description. The runtime sprite is generated artwork, not an extracted game or anime asset.",
+      "transparent_background": true,
+      "size_px": [
+        1254,
+        1254
+      ],
+      "validation": "Original generated RGBA alpha preserved. Browser inspected seated fruit, tabletop contact and Gruk introduction at wide/narrow laptop sizes. Introduction, pitch and idle use Gruk's bubble; sold line remains reserved for settlement. Existing catalogue/import/authorization tests passed on disposable SQL data.",
+      "inspiration_id": "demon-fruit"
+    },
+    {
+      "file": "static/images/auction/gruk/sheep-baa.png",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-505f8a85-2df5-4981-8585-ff0fef898c55.png",
+      "prompt_summary": "Edited the generated sheep into a mouth-open bleating pose while retaining its body, lighting and sprite alignment.",
+      "reference": "static/images/auction/gruk/sheep.png",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "transparent_background": true,
+      "size_px": [
+        1254,
+        1254
+      ],
+      "validation": "Original generated RGBA alpha preserved; no raster postprocessing. Inspected in the auction room at wide and narrow laptop sizes. Sheep uses a feathered mouth-only overlay to preserve body registration. Magic uses sixteen equal atlas cells and a CSS edge mask; explosion covers the swap at 400ms and finishes at 1.2s. Browser checks passed for normal/reduced motion, animated mouth, both SQL lines, return, cancellation, hidden tab, changed motion preference, missing artwork and unchanged balance/no mutation requests."
+    },
+    {
+      "file": "static/images/auction/items/wabbajack-magic.png",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-3906951e-a3d3-4dc7-9f11-ecc623b8b4d4.png",
+      "prompt_summary": "Generated a transparent violet magic animation atlas for the staff, using swirling trails and a consistent frame origin for browser playback.",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "transparent_background": true,
+      "size_px": [
+        1254,
+        1254
+      ],
+      "validation": "Original generated RGBA alpha preserved; no raster postprocessing. Inspected in the auction room at wide and narrow laptop sizes. Sheep uses a feathered mouth-only overlay to preserve body registration. Magic uses sixteen equal atlas cells and a CSS edge mask; explosion covers the swap at 400ms and finishes at 1.2s. Browser checks passed for normal/reduced motion, animated mouth, both SQL lines, return, cancellation, hidden tab, changed motion preference, missing artwork and unchanged balance/no mutation requests."
+    },
+    {
+      "file": "static/images/auction/items/wabbajack-blast.png",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-8ffd7abc-1b2c-4986-ad8c-c160ca701f1e.png",
+      "prompt_summary": "Generated a transparent purple magical burst animation for the Gruk-to-sheep transformation, with the brightest phase covering the sprite swap.",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "transparent_background": true,
+      "size_px": [
+        1254,
+        1254
+      ],
+      "validation": "Original generated RGBA alpha preserved; no raster postprocessing. Inspected in the auction room at wide and narrow laptop sizes. Sheep uses a feathered mouth-only overlay to preserve body registration. Magic uses sixteen equal atlas cells and a CSS edge mask; explosion covers the swap at 400ms and finishes at 1.2s. Browser checks passed for normal/reduced motion, animated mouth, both SQL lines, return, cancellation, hidden tab, changed motion preference, missing artwork and unchanged balance/no mutation requests."
+    },
+    {
+      "file": "static/images/auction/items/wabbajack.png",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-8aa19766-06f4-4e68-911d-f47a3a2159f6.png",
+      "reference": "User-supplied Wabbajack artwork in conversation, original URL not supplied. Used for concept discussion; generated from text without passing that image to the tool.",
+      "prompt_summary": "Generated a Wabbajack-inspired staff with a long twisted shaft and an elongated metal head containing distorted faces. The supplied artwork informed the text description; it was not passed to the image tool. Added warm room lighting and restrained violet accents.",
+      "transparent_background": true,
+      "size_px": [
+        1254,
+        1254
+      ],
+      "validation": "Original RGBA alpha preserved. Visually inspected staff above the table, below the overhead beam, with a five-degree tilt and transparent violet sprite magic. Existing five catalogue/SQL tests passed, including admin-only preview selection. Scoped local import preserved other catalogue, lineup, dialogue, store and participation records."
+    },
+    {
+      "file": "static/images/auction/gruk/sheep.png",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-df51a133-683a-48bd-a840-542ea9087cbb.png",
+      "prompt_summary": "Generated a warm-lit sheep sprite for Gruk's temporary transformation, standing with all legs visible and no desk or room baked into the image.",
+      "transparent_background": true,
+      "size_px": [
+        1254,
+        1254
+      ],
+      "validation": "Original RGBA alpha preserved. Hooves register to source y300, centred on the desk anchor x783, in front of the desk mask. The baa variant supplies only a feathered mouth patch. Wide/narrow browser inspection and normal/reduced-motion preview checks passed; no spoken audio added."
+    },
+    {
+      "file": "static/images/auction/items/necronomicon.png",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-c76b3fcc-1e17-4440-889f-ca71ac36af5a.png",
+      "reference": "Text-based AI generation; no reference image supplied to the image tool. Concept inspiration is recorded in PROVENANCE.md.",
+      "prompt_summary": "Generated a Necronomicon-inspired book from a text description developed during concept discussion, with no reference image supplied to the image tool. Used wrinkled brown leather, an embossed disapproving face, dim red eyes and visible page edges.",
+      "transparent_background": true,
+      "validation": "RGBA PNG verified and original alpha preserved. Resting book visually inspected in the browser at 1536, 1366 and 800px widths: low hover, five-degree tilt, warm light and table clearance. Muted red bubble inspected for one-line and multiline replies; text and tail remain joined and legible. Existing five SQL catalogue tests passed on disposable databases; scoped local import preserved other catalogue, lineup, dialogue, store and participation records.",
+      "size_px": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "file": "static/images/auction/items/necronomicon-speaking.png",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-c8de7b07-2ac4-4149-a22f-b303a93d3ce2.png",
+      "reference": "Edit target: necronomicon.png; preserve framing and outline while opening only the mouth.",
+      "prompt_summary": "Edited only the generated book's mouth into a speaking expression while preserving the cover, face placement, lighting and outline for animation.",
+      "transparent_background": true,
+      "validation": "RGBA PNG verified and original alpha preserved. CSS overlays only a feathered mouth patch, preserving the base book outline. Browser checked SQL introduction, pitch, reply/idle rotation, exclusion of the stored bid cue, three-second speaking animation, static reduced-motion expression and pause behavior. No spoken audio generated.",
+      "size_px": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "file": "static/images/auction/gruk/shocked.png",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-a81aa698-af47-4567-9f7e-9314e1dd591e.png",
+      "reference": "static/images/auction/gruk/waiting-a.png",
+      "prompt_summary": "Edited the existing Gruk sprite into a startled reaction pose for the unobtainium disappearance while preserving character identity and room lighting.",
+      "transparent_background": true,
+      "size_px": [
+        1254,
+        1254
+      ],
+      "validation": "Transparent alpha verified. Same character, clothing and warm lighting, with wide eyes, open mouth, palms raised and gaze toward the item table. Uses waiting pose registration x627/y1010 at scale0.16; existing desk/ledger masks remain in front. Static reaction held 2.6 seconds, with immediate reduced-motion variant."
+    },
+    {
+      "file": "static/images/auction/items/unobtainium.png",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-564d686a-4d57-46b0-a677-c544c909950d.png",
+      "reference": "User-supplied photograph of a dark metallic chunk suspended over an illuminated circular base; original URL not supplied. Image interpreted as a material/shape reference; no base reproduced.",
+      "prompt_summary": "Generated a dark irregular metallic mineral chunk using the supplied levitation photograph as a shape and material reference, without reproducing its illuminated support base.",
+      "transparent_background": true,
+      "size_px": [
+        1254,
+        1254
+      ],
+      "validation": "Corner transparency verified. Jagged black-silver metallic ore with cool blue fractures and warm edge reflections; no pedestal. Shared hovering presentation, separate blue CSS shimmer and admin-only visual disappearance preview."
+    },
+    {
+      "file": "static/images/auction/items/big-friendly-greeting-device.png",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-56666653-46e6-43ef-93ce-4caead20f0ba.png",
+      "reference": "User-supplied DOOM BFG game renders and physical replica photograph informed the described silhouette, materials and green lighting. Original URLs not supplied. Newly generated tribute artwork.",
+      "prompt_summary": "Generated a DOOM BFG-inspired energy cannon using the supplied game renders and replica photograph as design references. Retained a broad industrial form and green illuminated openings, adapted to a horizontal floating presentation with warm auction-room lighting.",
+      "transparent_background": true,
+      "size_px": [
+        1254,
+        1254
+      ],
+      "validation": "Transparent corner alpha verified. Horizontal grey energy cannon, left-facing green muzzle and green side strip; no cradle. Floating presentation uses 120 source-room pixels with shared hover and separate registered CSS plasma pulse."
+    },
+    {
+      "file": "static/images/auction/items/affectionate-cube.png",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-181ac42e-bfb1-4727-832b-95b189900ebd.png",
+      "reference": "Z:/backup/grukdemo/2026-12-03-auction-items-cleanup/assets/design/auction-items/affectionate-cube-raised-angle.png; user requested nearly straight-on elevation with less visible top, preserving right side.",
+      "prompt_summary": "Revised the generated Portal Companion Cube-inspired sprite to a nearly level view with less top visible, retaining the visible right side, heart panels and warm lighting.",
+      "transparent_background": true,
+      "size_px": [
+        1254,
+        1254
+      ],
+      "validation": "Lowered camera to near eye level, right face retained and top mostly hidden. Corner alpha verified. Previous raised-angle sprite archived and SHA256-verified. Base now registers at 92% canvas height; 80% CSS scale retained, contact at source (946,315), tight shadow and glow aligned to the two visible hearts."
+    },
+    {
+      "file": "Z:/backup/grukdemo/2026-12-03-auction-items-cleanup/assets/design/auction-items/affectionate-cube-raised-angle.png",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-862afcdd-b432-4b32-a3aa-4de9af41bbb9.png",
+      "reference": "Z:/backup/grukdemo/2026-12-03-auction-items-cleanup/assets/design/auction-items/affectionate-cube-front-angle.png; earlier sprite based on user-supplied Portal Companion Cube reference.",
+      "prompt_summary": "Adjusted the generated Companion Cube-inspired sprite's perspective and tabletop presentation while retaining its grey blocks, recessed seams and pink heart panels.",
+      "transparent_background": true,
+      "size_px": [
+        1254,
+        1254
+      ],
+      "validation": "Revised three-quarter perspective with visible right side and shallow top, preserved warm firelight and heart design. Transparent alpha verified. Prior sprite archived with matching SHA256 before replacement. Runtime keeps 80% size, moves base to source (946,315), adds a tight CSS contact shadow and realigns the three heart glow regions.",
+      "status": "Superseded iteration; archived outside the repository, not used at runtime.",
+      "sha256": "0363bf6d0d7ecae8d9c1f77f61d31bba78d5a5f07e7cea9ed00da3d3cadfcff2"
+    },
+    {
+      "file": "Z:/backup/grukdemo/2026-12-03-auction-items-cleanup/assets/design/auction-items/affectionate-cube-front-angle.png",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-319f6793-171a-423c-9f13-bf56cc05d359.png",
+      "reference": "User-supplied Companion Cube reference from Portal; original image URL not provided. Newly generated tribute artwork, not a claim of original character design.",
+      "prompt_summary": "Generated a Portal Companion Cube-inspired collectible from the supplied reference, retaining the block-and-heart design and adapting its materials, perspective and lighting to the auction room.",
+      "transparent_background": true,
+      "size_px": [
+        1254,
+        1254
+      ],
+      "validation": "Transparent corner alpha verified. Three-quarter stationary cube with weathered grey blocks, pink hearts and warm right-side firelight. Sprite base registers at 94% height; separate CSS glow aligns with front, right and upper panels.",
+      "status": "Superseded iteration; archived outside the repository, not used at runtime.",
+      "sha256": "21f861068c9a39b3943c7635b31dd5cd3cdd041a7ba4760f03003563d9c1ac92"
+    },
+    {
+      "file": "Z:/backup/grukdemo/2026-12-03-auction-items-cleanup/assets/design/auction-items/holy-grail-level-rim.png",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-b5e392ab-98b6-432f-aa58-9379854f7d27.png",
+      "reference": "Z:/backup/grukdemo/2026-12-03-auction-items-cleanup/assets/design/auction-items/holy-grail-high-angle.png",
+      "prompt_summary": "Adjusted the generated chalice toward a lower viewpoint, reducing the visible bowl interior and retaining gold ornament, stem and foot.",
+      "transparent_background": true,
+      "size_px": [
+        1254,
+        1254
+      ],
+      "validation": "Revised view from slightly below the bowl: rim nearly edge-on, no broad visible bowl interior, more underside curvature and flatter foot. Gold engraving and warm scene lighting retained. Genuine alpha verified at corner. CSS retains 85% scale and existing glow, with foot registration changed to 96% to retain source tabletop anchor (946,318). Previous artwork copied to design sources and hash-verified before replacement. Preserved previous nearly level-rim version for comparison; runtime now uses the shallow open-rim edit.",
+      "status": "Superseded iteration; archived outside the repository, not used at runtime.",
+      "sha256": "e784cc1ff1d353928a391eb1645e6ac90222d144d328e7ce4065cb665fde8a9f"
+    },
+    {
+      "file": "Z:/backup/grukdemo/2026-12-03-auction-items-cleanup/assets/design/auction-items/holy-grail-high-angle.png",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-aa50ab67-6328-4bbc-ae37-0b59f595a9d3.png",
+      "reference": "User-provided chalice reference identified by Keenan as AI-generated, used for general bowl, stem and leafwork direction. The originating AI tool and source URL were not supplied. Runtime artwork was generated with OpenAI's image tool.",
+      "prompt_summary": "Generated an ornate golden chalice using the supplied AI-generated reference for bowl, stem and leafwork direction, then adapted its perspective and warm lighting for the auction table.",
+      "transparent_background": true,
+      "size_px": [
+        1254,
+        1254
+      ],
+      "validation": "Inspected ornate gold chalice with broad bowl, short stem and full foot. PNG corner alpha 0. Browser verified foot at 98% sprite height meets the purple tabletop at source y315, stationary presentation at 100px height, soft CSS glow and four rising motes, pause and reduced-motion support, SQL introduction/pitch, narrow/laptop layout and unchanged balance. No new database migration; one Relic catalogue entry. Future sale reactions remain documented copy.",
+      "status": "Superseded iteration; archived outside the repository, not used at runtime.",
+      "sha256": "97db4a1ae1fd3067ebac5661021e82a2d441c65d891c4ad88cd00b6c2aa7ca7c"
+    },
+    {
+      "file": "static/images/auction/items/seven-wish-orbs.png",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-1af2290a-0029-4659-bc5c-68d0c10bcefd.png",
+      "reference": [
+        "User-supplied wish-orb reference; attribution is recorded under the wish-orbs inspiration ID.",
+        "assets/design/auction-items/wish-orb-material.png"
+      ],
+      "prompt_summary": "Generated a wish-orb set of seven amber glass spheres carrying one through seven red stars. Used the supplied franchise reference and generated material study, arranging separated orbs for browser sprite cropping and animation.",
+      "transparent_background": true,
+      "size_px": [
+        1254,
+        1254
+      ],
+      "validation": "Visually verified exactly seven spheres with one through seven red stars; central four-star orb. Transparent corners checked. Browser uses seven circular 420px sprite crops from this same image, with six orbit wrappers and inverse artwork rotation. Verified keyboard preview, motion, pause, reduced motion, beam clearance at 1536, 1366 and 800px widths, SQL dialogue and unchanged funds. One SQL item and event-lineup entry; no bidding or award implementation.",
+      "inspiration_id": "wish-orbs"
+    },
+    {
+      "file": "assets/design/auction-items/wish-orb-material.png",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-2254ffc7-92f1-4d73-b487-5330b19e86e0.png",
+      "prompt_summary": "Generated a single unmarked amber-orange glass sphere as a material study for the wish-orb set, with warm highlights and a transparent surround.",
+      "transparent_background": true,
+      "status": "Material reference only; not served by the application.",
+      "validation": "Inspected single unmarked orange glass sphere; used as reference for the complete seven-orb set. Painted stars in the final image replaced the initial plan for code-drawn stars.",
+      "inspiration_id": "wish-orbs"
+    },
+    {
+      "file": "static/images/auction/items/ronni-talking-doll-left.png",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-a400a397-3518-42f1-ba48-195729cacf7b.png",
+      "reference": [
+        "User-supplied in-game character reference; attribution is recorded under the ronni inspiration ID.",
+        "Z:/backup/grukdemo/2026-12-03-auction-items-cleanup/assets/design/auction-items/ronni-seated-v1.png",
+        "static/images/auction/backgrounds/auction-room.png"
+      ],
+      "prompt_summary": "Adapted the generated talking doll using supplied in-game character references for a seated pose with legs over the table edge. Retained the blue skin, four hands, hat, braids and cloak, omitted the spectral second face, and matched the auction-room lighting.",
+      "transparent_background": true,
+      "size_px": [
+        1024,
+        1536
+      ],
+      "validation": "Single face, four hands, hanging skirt/boots; alpha corner and sampled outer area 0. Browser-registered hips to the purple tabletop with warm right-brazier and softer left fill. Original pose supplies the unchanged lower body in both displayed versions.",
+      "inspiration_id": "ronni"
+    },
+    {
+      "file": "static/images/auction/items/ronni-talking-doll-front.png",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-416ad625-a712-497c-b672-61db49358e75.png",
+      "reference": [
+        "static/images/auction/items/ronni-talking-doll-left.png"
+      ],
+      "prompt_summary": "Edited the generated talking doll to face more toward the viewer with a restrained unimpressed expression. Preserved its seated body, costume, lighting and registration for the alternate talking pose.",
+      "transparent_background": true,
+      "size_px": [
+        1024,
+        1536
+      ],
+      "validation": "Subtle forward-facing head variation. Runtime clips this asset to its upper 30% and retains the base sprite's lower 70%, enforcing identical hands, skirt and legs rather than relying on generated pixel consistency. Browser checked manual/automatic poses and raised bubble at laptop/narrow sizes.",
+      "inspiration_id": "ronni"
+    },
+    {
+      "file": "Z:/backup/grukdemo/2026-12-03-auction-items-cleanup/assets/design/auction-items/ronni-seated-v1.png",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-04733556-8018-42f9-9c3d-8a78ba718d1f.png",
+      "reference": [
+        "User-supplied in-game character reference; attribution is recorded under the ronni inspiration ID."
+      ],
+      "prompt_summary": "Generated a seated talking doll using user-supplied in-game references for the character's face, hat, hair, cloak and four hands. Omitted the spectral second face and adapted the illustration to a warm-lit auction-table presentation.",
+      "transparent_background": true,
+      "size_px": [
+        1254,
+        1254
+      ],
+      "validation": "Inspected generated sprite: single face without spectral duplicate, four hands, upright seated base, alpha corner 0. Browser checked seated on the purple table at 1536x864, 1366x768 and 800x900, no levitation or lightning. Separate pale-blue HTML bubble shows SQL dialogue. Artwork is a generated homage, not an official or licensed game asset.",
+      "status": "Superseded iteration; archived outside the repository, not used at runtime.",
+      "sha256": "36298e1d443afb136031900bff1df1a753141b479c5c273346eb10f65a20e988",
+      "inspiration_id": "ronni"
+    },
+    {
+      "file": "static/images/auction/items/lightning-orb-sheet.png",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-c04ae3ac-9929-4b2b-a1d7-2463b0f7a0f2.png",
+      "reference": [
+        "User-supplied Thunderfury electricity reference (World of Warcraft, Blizzard Entertainment); original URL not supplied."
+      ],
+      "prompt_summary": "Removed the background and broad haze from the generated sixteen-frame lightning-ring atlas, retaining compact white arcs with blue edges in aligned transparent cells.",
+      "initial_prompt_summary": "Requested a sixteen-frame atlas of irregular blue-white lightning rings around the sword's orb, informed by the supplied Thunderfury electricity reference, without reproducing the weapon or room.",
+      "transparent_background": true,
+      "size_px": [
+        1254,
+        1254
+      ],
+      "frames": {
+        "columns": 4,
+        "rows": 4,
+        "fps": 10
+      },
+      "validation": "Alpha sampled at corner and empty frame center: 1/255. Browser inspected at 1536x864, 1366x768 and 800x900: blue-white arcs around the orb without a rectangular background. Frame advancement and reduced-motion fallback passed. Blade and bubble remain clear of each other and blade tips clear the beam."
+    },
+    {
+      "file": "Z:/backup/grukdemo/2026-12-03-auction-items-cleanup/assets/design/auction-items/lightning-sheet-v1.png",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-a0b92c4c-342c-4361-a55a-0dbe90dbd37f.png",
+      "prompt_summary": "Generated and refined an earlier transparent lightning animation atlas for the sword, with aligned branching blue-white arcs and clear cell margins.",
+      "initial_prompt_summary": "Requested an initial transparent atlas of branching electrical arcs for the floating sword, with consistent positions and margins for animation.",
+      "transparent_background": true,
+      "size_px": [
+        1024,
+        1536
+      ],
+      "frames": {
+        "columns": 4,
+        "rows": 4,
+        "width": 256,
+        "height": 384,
+        "fps": 10
+      },
+      "validation": "Alpha inspected; clear areas transparent (sample outside alpha 0, gutter 1). Browser shows changing electrical branches with no rectangular background. Sprite uses existing fire-sprite CSS frame stepping, moves with the sword, pauses with hidden tabs, and uses a dim static frame for reduced motion. Asset loading, frame advancement and beam/bubble clearance checked at laptop and narrow sizes.",
+      "status": "Superseded iteration; archived outside the repository, not used at runtime.",
+      "sha256": "8e68a4fe69aabb32a7c6b32df36a5485d7f7a4f7be5c95f552c9676723cf9bcf"
+    },
+    {
+      "file": "static/images/auction/items/thundergrumble.png",
+      "tool": "OpenAI built-in image_gen",
+      "date": "2026-12-02",
+      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-bc7ae79b-9ce8-49f7-a46b-e80a8c96789b.png",
+      "reference": [
+        "User-supplied Thunderfury weapon reference images (World of Warcraft, Blizzard Entertainment); original image URLs not supplied.",
+        "assets/design/auction-items/thundergrumble-user-adjusted.png",
+        "Auction-room browser screenshot showing the sword on the purple table between two braziers."
+      ],
+      "manual_contribution": "Keenan adjusted the generated sword proportions/transparency in the supplied Copy.png. That exact input is preserved as thundergrumble-user-adjusted.png before lighting edits.",
+      "prompt_summary": "Generated an upright Thunderfury-inspired storm sword using the supplied World of Warcraft references. Iterated its forked blade, glowing round orb, grip proportions and orc-forged details; incorporated Keenan's manual adjustment and relit the result for the two auction braziers.",
+      "revision_prompt_summaries": [
+        "Moved the sword design closer to the supplied Thunderfury references, emphasizing two separated silver-blue blade prongs, an open channel and a round storm orb.",
+        "Balanced that reference-derived silhouette with heavier orc-forged details, dark steel and restrained bronze accents.",
+        "Lengthened and narrowed the weapon and grip to read as a greatsword rather than a dagger.",
+        "Corrected excessive elongation with a fresh redraw using more balanced blade, orb and handle proportions.",
+        "Relit the user-adjusted sword for nearby brazier light while retaining its geometry, transparency and blue orb."
+      ],
+      "design_variants": [
+        "Z:/backup/grukdemo/2026-12-03-auction-items-cleanup/assets/design/auction-items/thundergrumble-v1.png",
+        "Z:/backup/grukdemo/2026-12-03-auction-items-cleanup/assets/design/auction-items/thundergrumble-v2.png",
+        "Z:/backup/grukdemo/2026-12-03-auction-items-cleanup/assets/design/auction-items/thundergrumble-v3.png"
+      ],
+      "transparent_background": true,
+      "validation": "1024x1536 PNG with alpha; visually checked upright on the purple table in the browser at 1536x864, 1366x768 and 800x900. Separate animated lightning sprite and reduced-motion fallback. User-adjusted source is retained; final lighting is an illustrated approximation of both braziers, not physical light simulation. No voice recording. Generated homage is not represented as official or licensed Blizzard artwork."
+    },
     {
       "file": "static/images/auction/gruk/bid-left-broad.png",
       "tool": "OpenAI built-in image_gen",
@@ -2503,5 +3088,6 @@
       "validation": "Transparent PNG confirmed; original generated alpha preserved. Centered on the lower shutter with CSS contain sizing."
     }
   ],
-  "location_manifest": "docs/history/artifact-locations-2026-12-01.json"
+  "location_manifest": "docs/history/artifact-locations-2026-12-01.json",
+  "inspiration_index": "PROVENANCE.md#item-inspirations"
 }

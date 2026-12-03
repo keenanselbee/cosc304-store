@@ -1,0 +1,154 @@
+[
+  {
+    "slug": "thundergrumble",
+    "name": "Thundergrumble, Blessed Blade of the Winded",
+    "kind": "Weapon",
+    "description": "A storm imprisoned between two hammered blades. Its previous owner insisted on announcing the full name before every swing.",
+    "image": "images/auction/items/thundergrumble.png",
+    "effect": "lightning",
+    "display_height": 155,
+    "introduction": "DID SOMEONE SAY THUNDERGRUMBLE, BLESSED BLADE OF THE WINDED?",
+    "sales_pitch": "Gruk did. Very loud. Sword comes with thunder. Indoor use costs extra."
+  },
+  {
+    "slug": "affectionate-cube",
+    "name": "Suspiciously Affectionate Cube",
+    "kind": "Relic",
+    "description": "A heavy grey cube with softly glowing pink hearts. Dependable company, excellent at holding things down, and suspiciously difficult to part with. Gruk has listed it under furniture.",
+    "image": "images/auction/items/affectionate-cube.png",
+    "effect": "none",
+    "display_height": 100,
+    "presentation": "seated",
+    "introduction": "Next: friendship cube. Quiet. Strong. Already better than most friends.",
+    "sales_pitch": "Previous owner said never abandon it. Then sold it to Gruk. Mixed messages."
+  },
+  {
+    "slug": "seven-wish-orbs",
+    "name": "Seven Orbs of Questionable Wishes",
+    "kind": "Relic",
+    "description": "Seven amber glass orbs containing one through seven red stars. Sold as a complete set. Wish fulfilment may involve unexpected career opportunities.",
+    "image": "images/auction/items/seven-wish-orbs.png",
+    "effect": "none",
+    "display_height": 150,
+    "introduction": "Seven balls. One wish. Gruk already checked - cannot wish for refund.",
+    "sales_pitch": "Last owner wished for unlimited wealth. Got job in accounting.",
+    "speaker": "Gruk",
+    "lines": [
+      {"cue": "sold", "text": "Gruk wishes for orange juice."},
+      {"cue": "sold", "text": "Mmmm, tasty. Gruk get those to you. Eventually. Congratulations."}
+    ]
+  },
+  {
+    "slug": "holy-grail",
+    "name": "The Holy Grail",
+    "kind": "Relic",
+    "description": "An ancient golden chalice engraved with curling leaves. A quiet ivory radiance hints at eternal life. Gruk has listed it under crockery.",
+    "image": "images/auction/items/holy-grail.png",
+    "effect": "none",
+    "display_height": 100,
+    "presentation": "seated",
+    "introduction": "Next: fancy cup. No handle. Poor design.",
+    "sales_pitch": "Previous owner said it grants eternal life. Gruk asked if dishwasher safe. No answer."
+  },
+  {
+    "slug": "ronni-the-witch",
+    "name": "Ronni, Talking Doll",
+    "kind": "Relic",
+    "description": "A four-handed moon witch doll with an enormous hat, impeccable manners, and no intention of obeying her purchaser.",
+    "image": "images/auction/items/ronni-talking-doll-left.png",
+    "effect": "none",
+    "display_height": 150,
+    "presentation": "seated",
+    "speaker": "Ronni",
+    "introduction": "Ronni, Talking Doll. Four hands. No help carrying boxes. Gruk checked.",
+    "sales_pitch": "Says she brings age of stars. Gruk would settle for age of paying customers.",
+    "lines": [
+      {"cue": "reply", "text": "Thou hast mistaken my presence for consent to this auction."},
+      {"cue": "idle", "text": "I shall remember whoever bids lowest."},
+      {"cue": "idle", "text": "Four hands, and not one shall count thy coins."},
+      {"cue": "idle", "text": "Touch not the hat."},
+      {"cue": "idle", "text": "My former consort required less instruction."},
+      {"cue": "idle", "text": "A thousand-year voyage beneath the stars... and somehow I am here."},
+      {"cue": "bid", "text": "Thou art purchasing the doll. Do not presume upon the witch."},
+      {"cue": "sold", "text": "Very well. Let us depart before the orc speaks again."}
+    ]
+  },
+  {
+    "slug": "unobtainium",
+    "name": "Unobtainium - Allegedly",
+    "kind": "Reagent",
+    "description": "A dense, jagged chunk of black-silver metal with cold blue reflections. It appears to exist. Whether it agrees to be owned is another matter.",
+    "image": "images/auction/items/unobtainium.png",
+    "effect": "none",
+    "display_height": 120,
+    "presentation": "floating",
+    "introduction": "Unobtainium. Gruk obtained some. Already suspicious.",
+    "sales_pitch": "Rarest material in existence. Ownership apparently negotiable."
+  },
+  {
+    "slug": "devil-fruit",
+    "name": "Demon Fruit - Forbidden Lunch",
+    "kind": "Relic",
+    "description": "A purple fruit covered in raised spirals, with a curled woody stem. One bite promises mysterious powers at the cost of swimming. Gruk recommends keeping the receipt dry.",
+    "image": "images/auction/items/demon-fruit.png",
+    "effect": "none",
+    "display_height": 100,
+    "presentation": "seated",
+    "speaker": "Gruk",
+    "introduction": "Demon Fruit. Gives great power. Takes away swimming. Fair trade. Gruk hates baths.",
+    "sales_pitch": "One bite. Mysterious powers. Gruk cannot be more specific. Pirate drowned.",
+    "lines": [
+      {"cue": "idle", "text": "Apparently tastes terrible. You buying powers or lunch?"},
+      {"cue": "sold", "text": "Sold. No refunds. Stay out of fountain."}
+    ]
+  },
+  {
+    "slug": "necronomicon",
+    "name": "Necronomicon - Slightly Used",
+    "kind": "Grimoire",
+    "description": "A battered leather grimoire with an ancient, deeply offended face. Its pages contain forbidden knowledge and several complaints about the previous owner. Do not fold the corners.",
+    "image": "images/auction/items/necronomicon.png",
+    "effect": "none",
+    "display_height": 110,
+    "presentation": "floating",
+    "speaker": "Necronomicon",
+    "introduction": "Necronomicon. Slightly used. Previous owner unavailable.",
+    "sales_pitch": "Previous owner finished book. Book also finished previous owner.",
+    "lines": [
+      {"cue": "reply", "text": "He wanted a book he could lose himself in."},
+      {"cue": "idle", "text": "Slightly used? I am extensively cursed."},
+      {"cue": "idle", "text": "Do not fold the corners."},
+      {"cue": "idle", "text": "I was promised a summoning. This is a clearance sale."},
+      {"cue": "bid", "text": "I have swallowed kingdoms. Thou offerest pocket change."}
+    ]
+  },
+  {
+    "slug": "big-friendly-greeting-device",
+    "name": "Big Friendly Greeting Device",
+    "kind": "Weapon",
+    "description": "A bulky grey energy cannon with an ominously green core. Gruk insists it is a diplomatic instrument. Previous negotiations left very little paperwork.",
+    "image": "images/auction/items/big-friendly-greeting-device.png",
+    "effect": "none",
+    "display_height": 120,
+    "presentation": "floating",
+    "introduction": "Big Friendly Greeting Device. For when knocking fails.",
+    "sales_pitch": "Previous owner said it clears rooms. Gruk thought he meant cleaning."
+  },
+  {
+    "slug": "wabbajack",
+    "name": "Wabbajack - Results May Vary",
+    "kind": "Weapon",
+    "description": "A twisted staff crowned with three unsettling faces. Its transformations are powerful, unpredictable, and occasionally embarrassing for the seller. Sold as a staff, regardless of the auctioneer's current species.",
+    "image": "images/auction/items/wabbajack.png",
+    "effect": "none",
+    "display_height": 155,
+    "presentation": "floating",
+    "speaker": "Gruk",
+    "introduction": "Wabbajack. Turns problems into different problems.",
+    "sales_pitch": "Changes anything into anything. Gruk knows which end to hold.",
+    "lines": [
+      {"cue": "sold", "text": "Baa."},
+      {"cue": "sold", "text": "Sale final."}
+    ]
+  }
+]

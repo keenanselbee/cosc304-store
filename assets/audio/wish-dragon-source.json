@@ -1,0 +1,59 @@
+{
+  "name": "Wish-dragon effects with Solar torrent",
+  "date": "2026-12-03",
+  "source_project": "Keenan’s delay-orc",
+  "source_manifest": "assets/dragon-balls/manifest.json",
+  "renderers": [
+    "scripts/render-dragon-gag.cjs",
+    "scripts/render-dragon-energy-variants.cjs"
+  ],
+  "credit": "Original procedural synthesis in Keenan’s delay-orc with OpenAI Codex assistance. No soundtrack or game recordings. No Gruk or dragon voice effects imported.",
+  "ai_tool_url": "https://openai.com/codex/",
+  "processing": "Three isolated effects copied byte-for-byte. Solar torrent plus crashes plays 1.01818 times faster to fit the 2.75-second scatter. Browser volume and cancellation apply to all effects. Arrival is the non-vocal component only.",
+  "assets": [
+    {
+      "file": "static/audio/wish-charge.wav",
+      "source": "dist/audio/dragon-balls/juice-charge.wav",
+      "sha256": "6ce3b7fb9f111c00dd96f1c1315057d187ef16ca09be4cea00a3721ab2de29a1",
+      "seconds": 2.1,
+      "sample_rate": 24000,
+      "channels": 1,
+      "cue_seconds": 0,
+      "browser_gain": 0.45,
+      "playback_rate": 1
+    },
+    {
+      "file": "static/audio/wish-juice-puff.wav",
+      "source": "dist/audio/dragon-balls/juice-puff.wav",
+      "sha256": "5f32580a49960ab60b211a99c6364e181106db2131d77648757974c5cc6dafe2",
+      "seconds": 0.65,
+      "sample_rate": 24000,
+      "channels": 1,
+      "cue_seconds": 6,
+      "browser_gain": 0.35,
+      "playback_rate": 1
+    },
+    {
+      "file": "static/audio/wish-solar-scatter.wav",
+      "source": "dist/audio/dragon-balls/energy-solar-crashes.wav",
+      "sha256": "e5d2ab761b8172466da0df38bfb1230bb0dafbea594e6ac4df22bae64ecae104",
+      "seconds": 2.8,
+      "sample_rate": 24000,
+      "channels": 2,
+      "cue_seconds": 6.5,
+      "browser_gain": 0.45,
+      "playback_rate": 1.018181818181818
+    },
+    {
+      "file": "static/audio/wish-arrival-rumble.wav",
+      "source": "scripts/render-dragon-gag.cjs: non-vocal arrival component",
+      "sha256": "bd5fb2a3b4998b2bf5ce7e9bbacfa4043a9e0d4f9c4ba1ea278cdd3fcd045d0c",
+      "seconds": 2,
+      "sample_rate": 24000,
+      "channels": 1,
+      "cue_seconds": 2,
+      "browser_gain": 0.45,
+      "processing": "Recreated only the original 49 Hz and filtered-noise transient; excluded the deep dragon-call layer."
+    }
+  ]
+}

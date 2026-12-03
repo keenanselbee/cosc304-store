@@ -19,6 +19,7 @@
   const poses = {
     'waiting-a': {x: 627, y: 1010, scale: .16},
     'waiting-b': {x: 627, y: 1010, scale: .16},
+    'shocked': {x: 627, y: 1010, scale: .16},
     // Padded cutout: match waiting-a's crown-to-desk height, not canvas width.
     'presenting-a': {x: 550, y: 963, scale: .1916, file: 'presenting-a-broad.png'},
     'presenting-b': {x: 555, y: 1010, scale: .16, brightness: .93, contrast: 1.02},
@@ -32,6 +33,10 @@
     'duck-b': {x: 620, y: 1050, scale: .16, brightness: .90, contrast: 1.01},
   };
   const layer = document.createElement('div');
+  if (room.querySelector('.wish-juice')) {
+    poses['juice-reach'] = {x: 675, y: 1010, scale: .16};
+    poses['juice-drink'] = {x: 627, y: 1010, scale: .16};
+  }
   layer.className = 'gruk-layer';
   const motion = document.createElement('div');
   motion.className = 'gruk-motion';
@@ -39,7 +44,7 @@
   const desk = document.createElement('div');
   desk.className = 'gruk-desk-mask';
   // Keep Gruk and his desk beneath the audience and the existing light overlays.
-  scene.querySelector('.room-background').after(layer, desk);
+  (scene.querySelector('.wish-summon-backdrop') || scene.querySelector('.room-background')).after(layer, desk);
   const images = new Map();
   let ready = false;
   const loaded = Promise.all(Object.entries(poses).map(async ([id, pose]) => {
@@ -80,6 +85,7 @@
     if (!chosen) return false;
     motion.replaceChildren(images.get(chosen));
     motion.dataset.pose = chosen;
+    room.dispatchEvent(new CustomEvent('gruk-pose-change', {detail: {pose: chosen}}));
     return true;
   }
   function idle() {
@@ -114,6 +120,13 @@
     reset();
     if (!images.size) return;
     if (action === 'waiting') { idle(); return; }
+    // Held until the item sequence explicitly returns the glass or resets.
+    if (action === 'juice-reach' || action === 'juice-drink') { show(action); return; }
+    if (action === 'shocked') {
+      show('shocked');
+      later(2600, idle);
+      return;
+    }
     if (action === 'presenting' || action === 'final-call') {
       show(variant(action));
       if (action === 'presenting') later(2400, idle);
@@ -142,7 +155,7 @@
       later(3000, idle);
     }
   }
-  window.auctionGruk = {play, ready: loaded};
+  window.auctionGruk = {play, ready: loaded, hasPose: id => images.has(id)};
   function stopMotion() {
     reset();
     if (images.size) idle();

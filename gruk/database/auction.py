@@ -1,10 +1,47 @@
 """Account-owned entry and one-time event allowances. No bidding/settlement yet."""
 import secrets
+import re
 from flask import abort, current_app, g
+from gruk.database.auction_catalogue import STATIC
 from gruk.database.connection import get_connection
 from gruk.security.auth import current_user
 
 ALLOCATIONS = {'dozens': (40, 60), 'hundreds': (200, 400), 'lost-count': (400, 1000)}
+
+
+def showcase_items():
+    """Enabled SQL catalogue previews; these are not active bidding lots."""
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        rows = cursor.execute('''SELECT i.itemId,i.slug,i.itemName,
+            i.kind,i.description,i.imagePath,i.effectKey,i.displayHeight,i.introduction,i.salesPitch,
+            i.presentation,i.speakerName
+            FROM auction_event e
+            JOIN auction_event_item q ON q.eventId=e.eventId
+            JOIN auction_item i ON i.itemId=q.itemId
+            WHERE e.isOpen=1 AND q.isEnabled=1 ORDER BY q.position''').fetchall()
+        items = []
+        for row in rows:
+            item = dict(zip(('id','slug','name','kind','description','image','effect','height',
+                             'introduction','sales_pitch','presentation','speaker'), row))
+            # Metadata never selects arbitrary scripts, markup or remote assets.
+            if (not re.fullmatch(r'images/auction/items/[a-z0-9-]+\.(png|webp)', item['image'])
+                    or not (STATIC / item['image']).is_file()):
+                item['image'] = None
+            item['effect'] = item['effect'] if item['effect'] in ('none', 'lightning') else 'none'
+            item['presentation'] = 'seated' if item['presentation'] == 'seated' else 'floating'
+            item['lines'] = []
+            items.append(item)
+        by_id = {item['id']: item for item in items}
+        for item_id, cue, line in cursor.execute('''SELECT l.itemId,l.cue,l.lineText
+                FROM auction_item_line l JOIN auction_event_item q ON q.itemId=l.itemId
+                JOIN auction_event e ON e.eventId=q.eventId
+                WHERE e.isOpen=1 AND q.isEnabled=1 ORDER BY l.itemId,l.lineNumber'''):
+            by_id[item_id]['lines'].append({'cue': cue, 'text': line})
+        return items
+    finally:
+        connection.close()
 
 
 def participant():

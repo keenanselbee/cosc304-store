@@ -15,7 +15,7 @@ SCHEMA = Path(__file__).resolve().with_name('store-schema.sql')
 STORE_TABLES = ('review', 'shipment', 'productinventory', 'warehouse', 'orderproduct',
                 'incart', 'product', 'category', 'ordersummary', 'paymentmethod', 'customer')
 VERSION = max(MIGRATIONS)
-SUPPORT_TABLES = ('auction_participant', 'auction_event', 'request_limit', 'schema_version')
+SUPPORT_TABLES = ('auction_item_line', 'auction_event_item', 'auction_item', 'auction_participant', 'auction_event', 'request_limit', 'schema_version')
 
 
 def database_name(value=None):
@@ -113,7 +113,12 @@ def setup_database(database=None, *, reset=False, configure_admin=False):
         if cursor.execute("SELECT OBJECT_ID('dbo.request_limit', 'U')").fetchone()[0] is None:
             raise ValueError('Incomplete request-limit schema; no changes saved')
         if VERSION >= 6:
-            for table in ('auction_event', 'auction_participant'):
+            auction_tables = ('auction_event', 'auction_participant')
+            if VERSION >= 7:
+                auction_tables += ('auction_item', 'auction_event_item')
+            if VERSION >= 8:
+                auction_tables += ('auction_item_line',)
+            for table in auction_tables:
                 if cursor.execute('SELECT OBJECT_ID(?, \'U\')', 'dbo.' + table).fetchone()[0] is None:
                     raise ValueError('Incomplete auction schema; no changes saved')
         if configure_admin:

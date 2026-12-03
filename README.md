@@ -50,8 +50,16 @@ reports and use shipping tools.
    in the popup; signed-in visitors skip it. Descend into the cellar with Gruk,
    seven NPCs and your seated character. The administrator appears as Gruk at the
    podium instead of taking an audience seat. Returning participants enter directly.
-   SQL preserves access and starting funds across logins. Live bidding and winnings
-   are not available yet; Loot shows an empty auction-winnings section.
+   Gruk's upper-left **Auction controls → Preview item → Show** previews the SQL
+   lineup: Thundergrumble, Affectionate Cube, Seven Wish Orbs, Holy Grail, Ronni,
+   Unobtainium, Demon Fruit, Necronomicon, Big Friendly Greeting Device and Wabbajack.
+   Each has artwork, effects and Gruk dialogue; Ronni and the Necronomicon also speak.
+   Try **Preview dragon summon**, **Preview disappearance** and **Preview transformation**
+   on their respective items. Their reset/restore controls cancel the effects.
+   These previews do not charge anyone or create winnings.
+   SQL preserves auction access and starting funds across logins. Live bidding,
+   settlement and between-round transitions are still planned; Loot's auction-winnings
+   section is currently empty. See the [auction plan](docs/auction-plan.md) for details.
 
 JavaScript is required for the dialogue. **Mute**, transition skip and reduced
 motion are supported. Rejection closes the shop until reload; all visitors

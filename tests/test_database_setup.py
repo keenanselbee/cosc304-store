@@ -123,6 +123,41 @@ class DatabaseSetupTests(unittest.TestCase):
         setup_database(self.database)
         self.assertEqual(self.sql('SELECT checkoutKey FROM ordersummary WHERE orderId=1'), [(key,)])
 
+    def test_item_migration_preserves_accounts_balances_and_catalogue_edits(self):
+        previous = {v: migrate for v, migrate in MIGRATIONS.items() if v < 7}
+        with patch.dict('gruk.database.setup.MIGRATIONS', previous, clear=True), \
+                patch('gruk.database.setup.VERSION', 6):
+            setup_database(self.database)
+        self.sql("INSERT INTO auction_participant(eventId,customerId,elfCount,startingEars,balance) VALUES (1,3,'dozens',50,43)")
+        before = self.snapshot()
+        account = self.sql('SELECT customerId,password,authVersion FROM customer')
+        participation = self.sql('SELECT * FROM auction_participant')
+        setup_database(self.database)
+        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.sql('SELECT customerId,password,authVersion FROM customer'), account)
+        self.assertEqual(self.sql('SELECT * FROM auction_participant'), participation)
+        self.sql("UPDATE auction_item SET itemName='Private catalogue edit' WHERE slug='thundergrumble'")
+        setup_database(self.database)
+        self.assertEqual(self.sql("SELECT itemName FROM auction_item WHERE slug='thundergrumble'"), [('Private catalogue edit',)])
+
+    def test_talking_item_upgrade_preserves_version_seven_catalogue(self):
+        previous = {v: migrate for v, migrate in MIGRATIONS.items() if v < 8}
+        with patch.dict('gruk.database.setup.MIGRATIONS', previous, clear=True), \
+                patch('gruk.database.setup.VERSION', 7):
+            setup_database(self.database)
+        self.sql('''INSERT INTO auction_item(slug,itemName,kind,description,imagePath,effectKey,
+                    displayHeight,introduction,salesPitch)
+                    VALUES ('thundergrumble','Private sword name','Weapon','Edited description',
+                    'images/auction/items/thundergrumble.png','lightning',155,'Hello','My pitch')''')
+        self.sql('INSERT INTO auction_event_item(eventId,itemId,position) VALUES (1,1,1)')
+        setup_database(self.database)
+        self.assertEqual(self.sql("SELECT itemName,introduction FROM auction_item WHERE slug='thundergrumble'"),
+                         [('Private sword name', 'Hello')])
+        self.assertEqual(self.sql("SELECT presentation FROM auction_item WHERE slug='ronni-the-witch'"), [('seated',)])
+        self.assertEqual(self.sql('''SELECT COUNT(*) FROM auction_item_line AS l
+            JOIN auction_item AS i ON i.itemId=l.itemId
+            WHERE i.slug='ronni-the-witch' '''), [(8,)])
+
     def test_private_admin_seed_reset_and_explicit_update_preserve_store(self):
         setup_database(self.database)
         query = "SELECT password,authVersion FROM customer WHERE userid='gruk'"

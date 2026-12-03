@@ -2,13 +2,13 @@
 
 import secrets
 
-from flask import Blueprint, current_app, jsonify, redirect, render_template, request, session, url_for
+from flask import Blueprint, abort, current_app, jsonify, redirect, render_template, request, session, url_for
 from werkzeug.exceptions import HTTPException
 from gruk.security.auth import current_user, renew_session
 from gruk.security.names import validate_name
 from gruk.security.registration import RegistrationError, register_customer
 from gruk.routes.validate_login import authenticate
-from gruk.database.auction import participant, join_event
+from gruk.database.auction import participant, join_event, showcase_items
 from gruk.security.limits import require_limit
 from gruk.presentation import html_page
 
@@ -137,9 +137,16 @@ def entry():
 
 @bp.get("/auction")
 def auction_page():
+    admin = bool(current_user() and current_user()['is_admin'])
+    if 'item' in request.args and not admin:
+        abort(403, description='Item previews require administrator access.')
     if not participant():
         return redirect(url_for("listprod.list_products", gruk="auction", _anchor="gruk-quote"))
-    return html_page("Gruk's Auction House", render_template("auction.html"), auction=True)
+    items = showcase_items()
+    selected = next((item for item in items if item['slug'] == request.args.get('item')),
+                    items[0] if items else None)
+    return html_page("Gruk's Auction House", render_template("auction.html",
+                     auction_item=selected, auction_items=items, auction_admin=admin), auction=True)
 
 
 @bp.after_request

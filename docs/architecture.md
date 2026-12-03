@@ -62,6 +62,240 @@ schemas and unsupported versions stop setup rather than silently replacing data.
 An explicit reset recreates known tables and seeds data in one transaction.
 Exercise destructive setup and migration checks only in disposable databases.
 
+## Auction item catalogue
+
+Keep auction SQL comparable to Labs 6 and 8: explicit parameterized queries,
+ordinary joins, primary/foreign keys and short commit/rollback transactions.
+No ORM, generic content engine or additional service is needed. Item artwork stays
+in files; SQL stores its local path, as with the lab's productImageURL example.
+
+| Table | Responsibility |
+| --- | --- |
+| `auction_item` | Stable item ID, unique slug, name, kind, description, image path, supported effect, floating/seated presentation, display height, speaker name and Gruk's two lines. |
+| `auction_event_item` | Event/item foreign keys, unique position within the event and enabled flag. One catalogue item can be included in different events. |
+| `auction_item_line` | Item foreign key and ordered character lines, with a cue of reply, idle, bid or sold. |
+
+The room joins these tables to the open `auction_event` and displays the first
+enabled entry, or an enabled item selected by an administrator with the read-only
+**Preview item** control (`/auction?item=<slug>`). The collapsible controls sit at
+the room's upper left. The server rejects item-preview parameters from non-admins,
+including stale sessions whose SQL role has changed. This selects only the admin's
+own preview; it does not change the item for other browsers.
+Unknown/disabled administrator selections fall back to the first
+enabled entry. This is a showcase, not a running lot: no countdown, bid or award is
+implied. SQL failures remain visible as an unavailable response; an empty lineup
+shows the waiting state. Text is escaped, local raster paths are restricted and
+effect names select only supported presentation code. Ordinary web requests have
+read-only access to these new tables under production SQL credentials.
+
+To add an item, place a transparent PNG/WebP under `static/images/auction/items/`
+and add an entry to `gruk/database/auction-catalogue.json`. Use a unique lowercase
+slug, one of Weapon/Grimoire/Reagent/Relic, effect `none` or `lightning`, and a
+display height of 100-260 source-room pixels. Optional `presentation` is `floating`
+(default) or `seated`; optional `speaker` and `lines` hold the collectible's own
+dialogue. Each line has `cue` and `text`; at most 20 lines of 240 characters.
+Then explicitly import locally:
+
+```powershell
+docker compose exec -T app python -m gruk.database.auction_catalogue --event 1
+```
+
+Use the intended SQL event ID if it differs from the seeded event 1. The command
+validates every entry before writing, updates matching slugs without changing IDs,
+and appends new event entries in file order. It preserves existing positions,
+enabled flags, unlisted items, accounts and balances. The whole import commits or
+rolls back. It is a developer/setup command, not a public or customer action;
+production imports require the privileged setup connection. Normal restarts never
+overwrite catalogue edits. Initial setup follows the approved catalogue order:
+Thundergrumble, Suspiciously Affectionate Cube, Seven Orbs of Questionable Wishes,
+The Holy Grail, Ronni, Unobtainium, Demon Fruit, Necronomicon,
+Big Friendly Greeting Device and Wabbajack.
+Character lines are replaced together with their item in the same import transaction.
+Migration 8 adds presentation fields and the dialogue table, seeding missing items
+without overwriting existing catalogue entries or participation.
+
+To apply the file order to an existing event without changing item content:
+
+```sh
+docker compose exec -T app python -m gruk.database.auction_catalogue --event 1 --reorder-only
+```
+
+Every listed item must already belong to that event. Unlisted entries retain
+their relative order after the listed items; IDs and enabled flags stay intact.
+The transaction moves positions above the occupied range before assigning the
+final order, avoiding collisions with the unique event/position constraint.
+Failure rolls back both steps. This explicit developer command requires no
+schema migration and does not run on restart. The administrator preview and
+future live rotation share these SQL positions rather than separate browser lists.
+
+Presentation runs Gruk's introduction, then his pitch after 8.5 seconds. A talking
+collectible replies 6.5 seconds later and cycles its reply/idle lines every 11
+seconds in a separate bubble, hiding Gruk's bubble to keep the stage readable.
+Talking-item bubbles anchor their lower-left pointer beside a registered mouth
+position on the resting sprite. Replies grow upward as text wraps; resizing
+recalculates the mouth position without changing Gruk's separate bubble layout.
+Hidden tabs suspend this timer; returning resumes it. Bid/sold lines do not play
+in the idle cycle; the explicit Wabbajack and dragon previews use their sold lines
+without creating a sale. SQL remains the source of dialogue; browser code
+uses textContent and does not interpret lines as HTML or grant funds.
+Ronni's two head poses are presentation assets: the lower 70% always comes from
+the same base sprite so hands, dress and legs never jump. Automatic pose changes
+follow her lines and respect reduced motion; administrators can compare either
+pose manually. Her stable SQL slug remains `ronni-the-witch` despite the display
+name **Ronni, Talking Doll**.
+
+The seven-orb summon is an administrator-only local presentation preview using
+the same cancellable timer as the item dialogue. Its two `sold` lines come from
+the catalogue's existing dialogue table; it never runs in the ordinary idle
+cycle. `wish-summon-backdrop` sits after the room background and before Gruk's
+injected layer and desk mask. The transparent dragon is masked to the rear stage,
+with a separate golden pulse and dim background. Orb animations pause while
+charged. At 2s Gruk looks shocked; at 4s he wishes for orange juice. At 6s a
+glass with a paper umbrella appears in a golden puff at desktop (724,300), the
+dragon softens and drifts upward into three fading smoke wisps, and the orbs
+flare gold. The wisps reuse the Necronomicon's sixteen-frame atlas behind the
+host and props, disappearing within 2.2 seconds. At 6.5s seven temporary atlas
+copies rebound rapidly within the visible room for about 2.75 seconds, leaving
+delayed golden light trails and brief impact sparks. Constant-speed paths are
+precomputed for Web Animations; no physics loop or dependency is needed.
+At 7s Gruk reaches left, holds his drink at 7.45s, and returns it at 9.25s.
+Two registered poses and the three-quarters-full prop variant provide the sip;
+the desk glass and its shadow are hidden while he holds it. At 9.25s temporary
+effects are removed and Gruk delivers his dismissive delivery line. At 12.25s the
+preview is complete: the partly filled drink and final line remain, and the
+original orbs stay hidden until reset. The prop persists only within this page;
+future event-wide persistence belongs with confirmed live settlement. Reset, page
+exit, tab hiding and motion-preference changes cancel the timer and audio.
+Reset also cancels Web Animations and removes all temporary orb copies.
+Reduced motion keeps short static fades without scattering or puff particles.
+Four isolated effects from `delay-orc` play at their visual cues: charging at
+0s, a non-vocal arrival rumble at 2s, juice puff at 6s, and Solar torrent with
+crashes at 6.5s. The 2.8s scatter recording plays at 2.8/2.75 speed to fit the
+shorter flights; all effects stop before the closing line. No Gruk or dragon
+voice layers are included. The four effects share mute and cancellation, and a
+missing or blocked clip leaves the visuals running. Source hashes and settings
+are in `assets/audio/wish-dragon-source.json`.
+Missing dragon, glass or drinking-pose artwork, or missing
+catalogue dialogue disables the preview with a status message; blocked audio
+does not prevent the visuals. No sale API, settlement or replay tracking is
+implemented here; future confirmed sales need event-ID deduplication separately.
+
+Demon Fruit keeps the stable SQL slug `devil-fruit` so imports preserve its item ID
+and event links. Its artwork is `demon-fruit.png`; existing installations apply
+this catalogue update explicitly with the import command above.
+It uses the seated presentation with a contact shadow, displayed at 57.75%
+of its 100-source-pixel catalogue height while retaining its tabletop contact. Its `Gruk` speaker lines reuse his existing bubble: introduction,
+pitch, then idle. Other speaking items retain their separate bubbles. Only `reply`
+and `idle` cues cycle automatically; the fruit's `sold` line remains reserved for
+confirmed settlement. Explicit gag previews can rehearse other items' sold lines
+without recording a sale. Catalogue additions use the existing transactional import.
+
+Necronomicon reuses the floating item and ordered dialogue flow at 57.5% of its
+110-source-pixel catalogue height, anchored just above the table. A square artwork
+wrapper tilts the book five degrees while the existing outer layer handles its
+gentle hover. Only a feathered mouth region from the speaking sprite overlays
+the resting artwork, keeping the outline fixed. A transparent sixteen-frame black
+smoke atlas curls behind the cover at 2.4s per loop. A second mirrored use of the
+same atlas softly favours the right side at 0.3 opacity, with a 3.1s loop and -1.2s
+phase offset. Explicit layer ordering keeps both cover and mouth above the smoke.
+It shares the book's hover/tilt, pauses with
+the room and shows a dim static frame for reduced motion. Each reply starts a three-second
+speaking burst; reduced motion holds a static speaking expression and hidden
+tabs pause the animation. Its item bubble uses deep dusty-red parchment and dark burgundy
+text with the same tail geometry. A missing speaking sprite leaves the base
+book and dialogue usable. The bid taunt is stored but reserved for a future
+server-confirmed low bid; it is not part of the idle preview. No schema change.
+
+Wabbajack uses the same floating catalogue presentation, with a five-degree
+tilt and a transparent sixteen-frame violet magic atlas, using the fire sprite
+playback pattern. Its admin-only preview charges the staff, then plays a large
+purple explosion directly over Gruk. The sheep swap occurs 400ms into the 1.2s
+blast, under its dense middle frames. Sheep hooves register to source y=300,
+centred on the shared desk anchor x=783 and rendered in front of the desk mask.
+A feathered mouth patch animates for 1.5s on each sheep line, preserving the
+body and hoof positions. The return uses the same explosion and covered swap.
+The sheep layer hides Gruk's normal layer temporarily; his name and speech anchor
+follow the sheep. Its two `sold` lines are stored with speaker `Gruk` and delivered
+through his existing bubble, not a second item bubble. One cancellable timer
+sequences all stages and suspends the ordinary pitch. Restore, tab hiding, page
+exit or a motion-preference change cancels the preview and restores Gruk.
+Reduced motion uses static swaps and speaking poses with no explosion.
+The isolated Void hiccup misfire and return clips from `delay-orc` play at 65%
+gain through Web Audio, unlocked by the preview click. Their .45s/.12s impact
+offsets align to the swaps at .85s/5.9s. Reduced motion skips the suction and
+plays the impact at each static swap. The existing persistent mute control,
+cancel and hidden-tab handling stop both playing and scheduled sounds. Missing
+or blocked audio leaves the visual preview usable. No sheep voice is included.
+Missing required artwork disables the preview. No mutation requests are sent.
+Future confirmed sale playback must deduplicate by round and leave normal staff
+ownership/charges unchanged; the preview does not implement settlement.
+
+The seven-orb set is one `auction_item` and one event-lineup entry. Its transparent
+catalogue image also supplies seven CSS sprite crops: the four-star orb stays in
+the centre while six wrappers orbit, counter-rotating the artwork to keep the
+stars upright. This slug-specific presentation needs no additional SQL columns.
+Orbiting and sparkles pause with the room and stop for reduced-motion preferences.
+
+The Holy Grail reuses seated presentation to stay stationary on the table. A shallow
+view into the bowl reveals the inner back rim, matching the tabletop angle. Its
+sprite's foot registers at 96% of its height. CSS scales it to 85% of the catalogue
+height and anchors it at source (946,318), on the tabletop oval. An ivory-gold halo
+gently pulses behind the cup, with luminous edges and four rising motes. Hidden
+tabs pause these effects; reduced motion keeps a static glow and hides the motes.
+The existing catalogue import adds it without a schema change.
+
+Suspiciously Affectionate Cube uses the same seated presentation and catalogue
+import. CSS scales it to 80% of its catalogue height, leaving cloth visible around
+the base. Its sprite base registers at 92% of the image height to the tabletop
+at source (946,317), slightly back from the cloth's front edge. Its nearly eye-level
+view keeps the right side visible with minimal top; a soft CSS contact shadow grounds
+the base. A square CSS overlay pulses softly over the front and right heart
+panels and moves with the artwork. Every five seconds a shared CSS wrapper rocks
+three degrees, hops 6% of its height, then settles with a small wobble. Its shadow
+stays on the cloth and softens during the hop. Hidden tabs pause these animations;
+reduced motion keeps the cube and glow static. It has no separate speaker or
+special ownership rules.
+
+Big Friendly Greeting Device uses floating presentation at 120 source-room
+pixels scaled to 85% in CSS, reusing Thundergrumble's gentle levitation. The horizontal sprite's
+transparent lower margin leaves it hovering above the table. A square CSS overlay
+registers to the green muzzle and side strip, moving with the artwork. Both hover
+and glow pause with the room and become static for reduced motion. Its metadata
+and Gruk lines use the existing catalogue; no schema change is needed.
+
+Unobtainium uses the same floating presentation at 120 source-room pixels scaled
+to 60% in CSS, with a blue shimmer and a low hover just above the tablecloth.
+The BFG retains its original centre; Unobtainium sits lower over the table.
+Its admin-only disappearance/restore control changes local
+artwork classes and preview dialogue, suspending the ordinary pitch timer while
+vanished. At the .60-second disappearance, the shared Gruk controller shows
+the registered shocked sprite for 2.6 seconds, then returns to waiting. The speech
+bubble remains visible during the buildup, hides when the ore vanishes, and stays
+hidden through shock; a pose-change event reveals
+the reaction line when he returns to waiting. Reduced
+motion uses an immediate static pose; restore or tab hiding cancels pending
+reactions. It sends no mutation request and writes no bids, balances, awards or catalogue
+state. Reduced motion hides the item immediately; restore resumes the introduction
+and pitch. No settlement fields are added before live rounds exist. The auction
+plan specifies the future server-owned vanished outcome with zero charged.
+The original synthesized `unobtainium-vanish.wav` starts on the preview click;
+its .60-second electrical crack aligns with a bright white flash as the ore
+disappears, followed by a brief crackling tail. Reduced motion suppresses the flash and starts audio at the impact. The
+preview sound button shares `gruk-auction-muted` with the shop; restore, mute,
+page exit or tab hiding stops the sound. Missing/blocked audio leaves the effect
+usable. Regenerate the WAV with `node scripts/generate-unobtainium-audio.cjs`.
+
+For live bidding, add an `auction_round` referencing event/item and an `auction_bid`
+referencing round/participant. Each repeated appearance gets a new round ID. Store
+the final bidder, offer, actual charge and outcome on the round; Loot can join
+normal sold outcomes to the item rather than maintaining a second winnings copy.
+Unobtainium's vanished receipt grants no ownership. A short settlement
+transaction must check the deadline/status, apply the item's settlement behavior
+(normally deduct the winner's balance) and save the final outcome exactly once,
+rolling back together on failure. Bid concurrency,
+NPC identity, item snapshots and round control must be implemented and tested
+before enabling bidding. These auction collectibles do not use shop shipment stock.
+
 ## Local database maintenance
 
 To apply a changed private Gruk password without resetting store data, update
@@ -120,8 +354,8 @@ orders are bounded to 25 entries. Tools is available to every visitor on store
 pages and is currently omitted from the auction room; personal
 Gruk reset requires a CSRF-protected POST and affects only that browser's dialogue
 but never SQL participation or funds. Database tools remain administrator-only and disabled in
-production. Add future auction administration to the admin Tools menu as those
-features are implemented, with server-side administrator checks on every action.
+production. Add future auction administration to the room's upper-left
+**Auction controls**, with server-side administrator checks on every action.
 Login/logout and mutations require CSRF tokens.
 Login/logout rotate tokens while preserving the cart and browser allowance. Only
 successful authentication within the entry popup preserves the pending dialogue. Ordinary
@@ -170,7 +404,8 @@ transparent nine-slice image so the riveted corners retain their proportions;
 text and controls remain HTML.
 
 The auction audience and Gruk scripts are independent presentation layers. The room
-shows seven NPCs plus the accepted visitor using approved stylized sprites; other
+shows seven NPCs plus the accepted customer using approved stylized sprites;
+the administrator appears as Gruk at the podium instead of taking a seat. Other
 browsers are not synchronized yet. Fixed seat footprints preserve layout during
 artwork edits. Gruk and audience hooks animate accepted events once bidding is
 implemented; they never change balances. Scene loading waits for the visible
