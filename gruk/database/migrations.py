@@ -1,4 +1,4 @@
-"""Versioned database upgrades; called inside database_setup's transaction."""
+"""database upgrades run inside setup's transaction"""
 import os
 import secrets
 from gruk.security.passwords import hash_password
@@ -12,7 +12,7 @@ def secure_accounts(cursor):
     for customer_id, password in accounts:
         cursor.execute('UPDATE customer SET password=?, isActive=? WHERE customerId=?',
                        [hash_password(password or secrets.token_urlsafe(32)), bool(password), customer_id])
-    # The shared Gruk login is convenient only for local demonstrations.
+    # enable the local admin account
     if os.getenv('APP_ENV', 'development') == 'development':
         cursor.execute("UPDATE customer SET isAdmin=1 WHERE userid='gruk'")
     else:
@@ -28,12 +28,11 @@ def request_counters(cursor):
 
 
 def shipment_orders(cursor):
-    """Link shipments to orders without removing historical shipment records."""
+    """link shipments to orders and keep old records"""
     cursor.execute('''ALTER TABLE shipment ADD orderId int NULL;
         ALTER TABLE shipment ADD CONSTRAINT FK_shipment_order
             FOREIGN KEY (orderId) REFERENCES ordersummary(orderId);''')
-    # Earlier routes recorded only "Order <id>" in the description. Link the first
-    # matching shipment; preserve any historical duplicates as unlinked records.
+    # link the first matching shipment and leave duplicates unchanged
     cursor.execute('''WITH existing AS (
         SELECT s.shipmentId, o.orderId,
             ROW_NUMBER() OVER (PARTITION BY o.orderId ORDER BY s.shipmentId) AS position
@@ -48,14 +47,14 @@ def shipment_orders(cursor):
 
 
 def checkout_requests(cursor):
-    """Old orders have no request key; new checkouts can commit only once."""
+    """prevent duplicate checkouts without changing old orders"""
     cursor.execute('ALTER TABLE ordersummary ADD checkoutKey char(32) NULL;')
     cursor.execute('''CREATE UNIQUE INDEX UX_order_checkout
         ON ordersummary(customerId, checkoutKey) WHERE checkoutKey IS NOT NULL;''')
 
 
 def customer_auction_accounts(cursor):
-    # Fail atomically on ambiguous legacy usernames instead of silently renaming owners.
+    # reject duplicate usernames instead of renaming accounts
     cursor.execute('ALTER TABLE customer ALTER COLUMN userid nvarchar(24) COLLATE Latin1_General_100_CI_AS NULL;')
     cursor.execute('CREATE UNIQUE INDEX UX_customer_username ON customer(userid) WHERE userid IS NOT NULL;')
     cursor.execute("UPDATE customer SET isActive=0,isAdmin=0,authVersion=authVersion+1 WHERE userid='grog';")
@@ -110,16 +109,15 @@ def talking_collectibles(cursor):
         PRIMARY KEY (itemId,lineNumber));''')
     event = cursor.execute('SELECT eventId FROM auction_event WHERE isOpen=1').fetchone()
     if event:
-        # Seed new collectibles only; preserve any existing catalogue edits.
+        # add missing items and keep existing edits
         existing = {row[0] for row in cursor.execute('SELECT slug FROM auction_item')}
         import_catalogue(cursor, [item for item in load_catalogue()
                                   if item['slug'] not in existing], event[0])
 
 
 def host_auction_allowance(cursor):
-    """Permit the host's fixed allowance; preserve spending and customer balances."""
-    # Migration 6 used an automatically named column CHECK. Resolve that name
-    # from SQL metadata rather than relying on a database-specific generated name.
+    """update the host allowance and keep previous spending"""
+    # find the old check constraint's generated name
     checks = list(cursor.execute('''SELECT name FROM sys.check_constraints
         WHERE parent_object_id=OBJECT_ID('auction_participant')
           AND parent_column_id=COLUMNPROPERTY(OBJECT_ID('auction_participant'),'startingEars','ColumnId')'''))
@@ -127,14 +125,53 @@ def host_auction_allowance(cursor):
         cursor.execute('ALTER TABLE auction_participant DROP CONSTRAINT [' + name.replace(']', ']]') + ']')
     cursor.execute('''ALTER TABLE auction_participant ADD CONSTRAINT CK_auction_starting_ears
         CHECK (startingEars BETWEEN 40 AND 1000 OR startingEars=56723)''')
-    # Run once as a versioned upgrade. Preserve ears already spent; normal joins
-    # and restarts never top up an existing participant.
+    # increase the allowance once without replacing the current balance
     cursor.execute('''UPDATE p SET balance=p.balance+(56723-p.startingEars), startingEars=56723
         FROM auction_participant p JOIN customer c ON c.customerId=p.customerId
         JOIN auction_event e ON e.eventId=p.eventId
         WHERE c.isAdmin=1 AND e.isOpen=1 AND p.startingEars<>56723''')
 
 
+def auction_rounds(cursor):
+    """add the shared room and human bidding tables"""
+    cursor.execute('''ALTER TABLE auction_participant ADD
+        seat int NULL CHECK (seat=-1 OR seat BETWEEN 7 AND 206),
+        isEligible bit NOT NULL DEFAULT 1;
+        ALTER TABLE auction_participant ADD CONSTRAINT CK_auction_balance
+            CHECK (balance BETWEEN 0 AND 1000000);''')
+    cursor.execute('''CREATE UNIQUE INDEX UX_auction_customer_seat
+        ON auction_participant(eventId,seat) WHERE seat IS NOT NULL;''')
+    auction_room_tables(cursor)
+    auction_bid_tables(cursor)
+
+
+def auction_room_tables(cursor):
+    # TODO: create the room, presence and round tables with their constraints
+    pass
+
+
+def auction_bid_tables(cursor):
+    cursor.execute('''CREATE TABLE auction_bid (
+        bidId bigint IDENTITY PRIMARY KEY,
+        eventId int NOT NULL,
+        roundId int NOT NULL,
+        customerId int NOT NULL,
+        amount int NOT NULL CHECK (amount BETWEEN 5 AND 1000000),
+        acceptedAt datetime2 NOT NULL DEFAULT SYSUTCDATETIME(),
+        requestId varchar(80) COLLATE Latin1_General_100_BIN2 NOT NULL,
+        FOREIGN KEY (eventId,roundId) REFERENCES auction_round(eventId,roundId),
+        FOREIGN KEY (eventId,customerId) REFERENCES auction_participant(eventId,customerId),
+        UNIQUE (eventId,customerId,requestId));
+        CREATE INDEX IX_auction_bid_round ON auction_bid(roundId,bidId);
+        CREATE TABLE auction_request_receipt (
+        eventId int NOT NULL REFERENCES auction_room(eventId),
+        customerId int NOT NULL REFERENCES customer(customerId),
+        requestId varchar(80) COLLATE Latin1_General_100_BIN2 NOT NULL,
+        payload nvarchar(max) NOT NULL CHECK (ISJSON(payload)=1),
+        response nvarchar(max) NOT NULL CHECK (ISJSON(response)=1),
+        PRIMARY KEY (eventId,customerId,requestId));''')
+
+
 MIGRATIONS = {2: secure_accounts, 3: request_counters, 4: shipment_orders, 5: checkout_requests,
               6: customer_auction_accounts, 7: auction_catalogue, 8: talking_collectibles,
-              9: host_auction_allowance}
+              9: host_auction_allowance, 10: auction_rounds}
