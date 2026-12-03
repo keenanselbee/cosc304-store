@@ -1133,9 +1133,16 @@ Accepted bids use character calls outside speech/crowd ducking and the shared
 item-effect source. Eight named profiles cover Gruk and the seven NPCs. Customer
 profiles cover masculine and feminine presentations of all seven races, using
 stable fictional ID-based voice/pitch assignment, never a guess about the user.
-The 45 short WAVs include three takes for each of 15 profiles. Per-participant
+The 48 short WAVs include three takes for each of 16 profiles. Per-participant
 shuffled bags use every take and avoid consecutive repeats across bag boundaries;
 small bounded playback-rate variations preserve each character's identity.
+Vesh uses the approved exaggerated feminine disguise, with three preserved masters
+and source hashes/settings in `assets/audio/vesh-bid-selection.json`. The bid importer
+verifies those masters; her NPC-only profile cannot be selected for customers.
+Her former call remains the masculine elf customer bank, preserving both customer
+presentations. `node scripts/render-vesh-auditions.cjs` uses the adjacent Delay Orc
+checkout (or a supplied path) to reproduce the three disguise strengths as a
+standalone comparison in `tmp/vesh-auditions/index.html`, without installing them.
 At most two calls overlap on a separate compressor bus at 0.8 gain. The oldest
 fades in 12ms before a replacement starts. The unchanged 0.21-second "place" clip
 at gain 1.5 is fallback only for an unavailable voice or unassigned appearance.

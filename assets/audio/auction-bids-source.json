@@ -92,17 +92,17 @@
       "source": "delay-orc/dist/audio/bid-voices/nix-3.wav"
     },
     {
-      "file": "static/audio/auction/bid-vesh-1.wav",
+      "file": "static/audio/auction/bid-elf-masculine-1.wav",
       "sha256": "a6b4c3636a237895d9005932a3d69dfa2b493980916fd60134aebad030990db3",
       "source": "delay-orc/dist/audio/bid-voices/vesh-1.wav"
     },
     {
-      "file": "static/audio/auction/bid-vesh-2.wav",
+      "file": "static/audio/auction/bid-elf-masculine-2.wav",
       "sha256": "4efa509ff5939ad4d0ea093766e80607d085f537848f579b7ab2e6bdddc2f83b",
       "source": "delay-orc/dist/audio/bid-voices/vesh-2.wav"
     },
     {
-      "file": "static/audio/auction/bid-vesh-3.wav",
+      "file": "static/audio/auction/bid-elf-masculine-3.wav",
       "sha256": "4cb56b83b4e880e5dccc277578ae5d807c4121d0fcc330e4c02fe1499287f143",
       "source": "delay-orc/dist/audio/bid-voices/vesh-3.wav"
     },
@@ -120,6 +120,21 @@
       "file": "static/audio/auction/bid-zug-3.wav",
       "sha256": "d375d7010070aab9010b8f21a064690676018679b8283c2d383876faaab68333",
       "source": "delay-orc/dist/audio/bid-voices/zug-3.wav"
+    },
+    {
+      "file": "static/audio/auction/bid-vesh-1.wav",
+      "sha256": "33ddf6a1618c32561e989d3354a270bf9effef8a30859263244ab9ffe9344dea",
+      "source": "assets/audio/masters/auction/bid-vesh-1.wav; approved exaggerated disguise"
+    },
+    {
+      "file": "static/audio/auction/bid-vesh-2.wav",
+      "sha256": "19da62897fc9516cd693a7b29a4861e94a4c1e36881bf2731325bd61659eb23d",
+      "source": "assets/audio/masters/auction/bid-vesh-2.wav; approved exaggerated disguise"
+    },
+    {
+      "file": "static/audio/auction/bid-vesh-3.wav",
+      "sha256": "5701d18dd007361bc583966b569c206d8e5ebac301396a49350db86444f488bb",
+      "source": "assets/audio/masters/auction/bid-vesh-3.wav; approved exaggerated disguise"
     },
     {
       "file": "static/audio/auction/bid-goblin-feminine-1.wav",
@@ -228,6 +243,18 @@
     }
   ],
   "sources": [
+    {
+      "file": "assets/audio/masters/auction/bid-vesh-1.wav",
+      "sha256": "33ddf6a1618c32561e989d3354a270bf9effef8a30859263244ab9ffe9344dea"
+    },
+    {
+      "file": "assets/audio/masters/auction/bid-vesh-2.wav",
+      "sha256": "19da62897fc9516cd693a7b29a4861e94a4c1e36881bf2731325bd61659eb23d"
+    },
+    {
+      "file": "assets/audio/masters/auction/bid-vesh-3.wav",
+      "sha256": "5701d18dd007361bc583966b569c206d8e5ebac301396a49350db86444f488bb"
+    },
     {
       "file": "delay-orc/dist/audio/speech/gruk-base.wav",
       "sha256": "7bf811d7f62be5d9238b666b5e0327e3c785371a054fdc7ccb6f2f346d5038c7"

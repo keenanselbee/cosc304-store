@@ -14,7 +14,7 @@
     if (actor.kind === 'npc') return bank.profiles.find(p => p.name === actor.name);
     if (!appearance) return null;
     const voice = seed(actor.id) % 5 === 0 ? 'feminine' : 'masculine';
-    return bank.profiles.find(p => p.id !== 'gruk' && p.race === appearance.race && p.voice === voice);
+    return bank.profiles.find(p => p.id !== 'gruk' && !p.npc_only && p.race === appearance.race && p.voice === voice);
   }
   function picker(random = Math.random) {
     const bags = new Map(), last = new Map();

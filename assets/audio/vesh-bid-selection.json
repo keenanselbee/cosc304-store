@@ -1,0 +1,42 @@
+{
+  "selection": "Exaggerated disguise approved December 3, 2026",
+  "generator": "scripts/render-vesh-auditions.cjs",
+  "profile": {
+    "id": "exaggerated",
+    "name": "Exaggerated disguise",
+    "description": "More obvious effort to sound gruff: lower, rougher and slightly strained.",
+    "speed": 0.84,
+    "cut": 3200,
+    "rough": 0.24,
+    "wobble": 0.012,
+    "pitch": -0.14,
+    "duration": 0.39
+  },
+  "sources": [
+    {
+      "bank": "delay-orc",
+      "file": "dist/audio/ronni/composed-sound-eh.wav",
+      "sha256": "42f91d32d657de54742bfb93f2432cc97a9328feafecb34f7ba9de2fb3f8f030"
+    }
+  ],
+  "takes": [
+    {
+      "id": "vesh-1",
+      "file": "assets/audio/masters/auction/bid-vesh-1.wav",
+      "sha256": "33ddf6a1618c32561e989d3354a270bf9effef8a30859263244ab9ffe9344dea",
+      "seconds": 0.455
+    },
+    {
+      "id": "vesh-2",
+      "file": "assets/audio/masters/auction/bid-vesh-2.wav",
+      "sha256": "19da62897fc9516cd693a7b29a4861e94a4c1e36881bf2731325bd61659eb23d",
+      "seconds": 0.455
+    },
+    {
+      "id": "vesh-3",
+      "file": "assets/audio/masters/auction/bid-vesh-3.wav",
+      "sha256": "5701d18dd007361bc583966b569c206d8e5ebac301396a49350db86444f488bb",
+      "seconds": 0.455
+    }
+  ]
+}

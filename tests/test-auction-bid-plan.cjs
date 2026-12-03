@@ -18,12 +18,14 @@ for(const race of ['orc','ogre','goblin','troll','dragonborn','tiefling','elf'])
   for(let i=1;i<=100;i++) {
     const actor={id:'customer:'+i,name:'Gruk',kind:'customer'},appearance={race};
     const profile=plan.profile(bank,actor,appearance); voices.add(profile.voice);
-    assert.equal(profile.race,race);assert.notEqual(profile.id,'gruk');
+    assert.equal(profile.race,race);assert.notEqual(profile.id,'gruk');assert(!profile.npc_only);
     const call=pick(bank,actor,appearance);assert(call.rate>.95&&call.rate<1.05);
   }
   assert.equal(voices.size,2);
 }
 assert.equal(pick(bank,{id:'unknown',kind:'customer'},null),null);
+assert.equal(plan.profile(bank,{id:'npc:3',name:'Vesh',kind:'npc'}).voice,'feminine');
+assert.equal(plan.profile(bank,{id:'npc:3',name:'Vesh',kind:'npc'}).npc_only,true);
 const bid = (amount, time = 10000, round_id = 1) => ({amount, time, round_id});
 assert.equal(plan.largeRaise(null, bid(100)), false); // Opening offers do not count.
 assert.equal(plan.largeRaise(bid(5), bid(10)), false); // 100%, but an ordinary raise.

@@ -2953,16 +2953,23 @@
         "name": "Nix"
       },
       {
-        "id": "vesh",
+        "id": "elf-masculine",
         "race": "elf",
         "voice": "masculine",
-        "name": "Vesh"
+        "name": "Elf masculine"
       },
       {
         "id": "zug",
         "race": "orc",
         "voice": "masculine",
         "name": "Zug"
+      },
+      {
+        "id": "vesh",
+        "race": "elf",
+        "voice": "feminine",
+        "name": "Vesh",
+        "npc_only": true
       },
       {
         "id": "goblin-feminine",
@@ -3117,21 +3124,21 @@
         "seconds": 0.505
       },
       {
-        "id": "vesh-1",
-        "profile": "vesh",
-        "url": "/static/audio/auction/bid-vesh-1.wav",
+        "id": "elf-masculine-1",
+        "profile": "elf-masculine",
+        "url": "/static/audio/auction/bid-elf-masculine-1.wav",
         "seconds": 0.355
       },
       {
-        "id": "vesh-2",
-        "profile": "vesh",
-        "url": "/static/audio/auction/bid-vesh-2.wav",
+        "id": "elf-masculine-2",
+        "profile": "elf-masculine",
+        "url": "/static/audio/auction/bid-elf-masculine-2.wav",
         "seconds": 0.355
       },
       {
-        "id": "vesh-3",
-        "profile": "vesh",
-        "url": "/static/audio/auction/bid-vesh-3.wav",
+        "id": "elf-masculine-3",
+        "profile": "elf-masculine",
+        "url": "/static/audio/auction/bid-elf-masculine-3.wav",
         "seconds": 0.355
       },
       {
@@ -3151,6 +3158,24 @@
         "profile": "zug",
         "url": "/static/audio/auction/bid-zug-3.wav",
         "seconds": 0.48504166666666665
+      },
+      {
+        "id": "vesh-1",
+        "profile": "vesh",
+        "url": "/static/audio/auction/bid-vesh-1.wav",
+        "seconds": 0.455
+      },
+      {
+        "id": "vesh-2",
+        "profile": "vesh",
+        "url": "/static/audio/auction/bid-vesh-2.wav",
+        "seconds": 0.455
+      },
+      {
+        "id": "vesh-3",
+        "profile": "vesh",
+        "url": "/static/audio/auction/bid-vesh-3.wav",
+        "seconds": 0.455
       },
       {
         "id": "goblin-feminine-1",

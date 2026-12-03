@@ -5,7 +5,8 @@ module.exports = function importBidVoices(source) {
   const original = JSON.parse(fs.readFileSync(path.join(source, 'assets/bid-voices/manifest.json'), 'utf8'));
   const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
   const provenance = {source: 'Delay Orc character bid auditions; matching alternate presentations use the same recorded source banks and processing.', assets: [], sources: []};
-  const profiles = original.profiles.map(p => ({id: p.id, race: p.race.toLowerCase().replace(' host', ''), voice: p.voice, name: p.name}));
+  const profiles = original.profiles.map(p => ({id: p.id === 'vesh' ? 'elf-masculine' : p.id,
+    race: p.race.toLowerCase().replace(' host', ''), voice: p.voice, name: p.id === 'vesh' ? 'Elf masculine' : p.name}));
   const clips = [];
   function save(id, bytes, origin) {
     const file = 'static/audio/auction/bid-' + id + '.wav'; fs.writeFileSync(path.join(root, file), bytes);
@@ -14,7 +15,14 @@ module.exports = function importBidVoices(source) {
   }
   for (const clip of original.clips) {
     const bytes = fs.readFileSync(path.join(source, 'dist', clip.url)); assert.equal(hash(bytes), clip.sha256);
-    save(clip.id, bytes, 'delay-orc/dist/' + clip.url);
+    save(clip.id.replace(/^vesh-/, 'elf-masculine-'), bytes, 'delay-orc/dist/' + clip.url);
+  }
+  const selection = JSON.parse(fs.readFileSync(path.join(root, 'assets/audio/vesh-bid-selection.json'), 'utf8'));
+  profiles.push({id: 'vesh', race: 'elf', voice: 'feminine', name: 'Vesh', npc_only: true});
+  for (const take of selection.takes) {
+    const bytes = fs.readFileSync(path.join(root, take.file)); assert.equal(hash(bytes), take.sha256);
+    save(take.id, bytes, take.file + '; approved exaggerated disguise');
+    provenance.sources.push({file: take.file, sha256: take.sha256});
   }
   function read(file) {
     const b = fs.readFileSync(path.join(source, 'dist', file));

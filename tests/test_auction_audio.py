@@ -57,11 +57,11 @@ class AuctionAudioTests(unittest.TestCase):
 
     def test_bid_voices_cover_host_and_both_presentations_of_every_creature(self):
         bank = json.loads((ROOT / 'static/audio/auction/manifest.json').read_text())['bidVoices']
-        self.assertEqual(len(bank['clips']), 45)
-        self.assertEqual(len({clip['id'] for clip in bank['clips']}), 45)
+        self.assertEqual(len(bank['clips']), 48)
+        self.assertEqual(len({clip['id'] for clip in bank['clips']}), 48)
         for race in ('orc', 'ogre', 'goblin', 'troll', 'dragonborn', 'tiefling', 'elf'):
             for voice in ('masculine', 'feminine'):
-                profiles = [p for p in bank['profiles'] if p['id'] != 'gruk' and p['race'] == race and p['voice'] == voice]
+                profiles = [p for p in bank['profiles'] if p['id'] != 'gruk' and not p.get('npc_only') and p['race'] == race and p['voice'] == voice]
                 self.assertEqual(len(profiles), 1, (race, voice))
         self.assertTrue(any(p['id'] == 'gruk' for p in bank['profiles']))
         for profile in bank['profiles']:
