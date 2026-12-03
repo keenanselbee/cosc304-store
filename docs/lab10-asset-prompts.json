@@ -453,21 +453,25 @@
       "file": "static/images/auction/items/seven-wish-orbs.png",
       "tool": "OpenAI built-in image_gen",
       "date": "2026-12-03",
-      "source": "C:/Users/Keenan/Desktop/rework/seven-wish-orbs-constellations-red-v1.png",
+      "source": "C:/Users/Keenan/Desktop/rework/seven-wish-orbs-dark-connections-v1.png",
       "reference": [
         "User-supplied wish-orb reference; attribution is recorded under the wish-orbs inspiration ID.",
-        "assets/design/auction-items/wish-orb-material.png"
+        "assets/design/auction-items/wish-orb-material.png",
+        "Z:/backup/grukdemo/2026-12-03-wish-orbs-dark-connections/seven-wish-orbs-light-connections.png"
       ],
-      "prompt_summary": "Edited the existing seven-orb atlas to red-orange glass with one through seven eight-pointed stars. Linked each multi-star group with glowing constellation lines; retained the original seven sphere positions and transparent surround for existing orbit/scatter crops.",
+      "prompt_summary": "Replaced the bright connecting segments between each multi-star group with non-luminous dark burgundy lines. Preserved the seven red-orange glass spheres, one through seven eight-pointed stars, fine luminous star outlines, glass reflections and original atlas registration. The single-star sphere has no connection.",
       "transparent_background": true,
       "size_px": [
         1254,
         1254
       ],
-      "validation": "User-selected final revision copied byte-for-byte from rework; SHA-256 matched. Dimensions and transparent outer samples checked. Inspected in the actual room templates at 1366x768 and 800x900. Verified seven eight-pointed-star groups numbered one through seven and connected lines within each multi-star orb, unchanged atlas crop centres and orbit/scatter asset paths.",
+      "validation": "Approved draft copied byte-for-byte to the existing runtime path; SHA-256 matched. 1254x1254 PNG with transparent corners. Browser verified seven registered orb crops, orbit animation and reduced-motion fallback. Separate decorative sparkle overlays remain removed; painted glass reflections and star outlines remain.",
       "inspiration_id": "wish-orbs",
       "initial_prompt_summary": "Generated a wish-orb set of seven amber glass spheres carrying one through seven red stars. Used the supplied franchise reference and generated material study, arranging separated orbs for browser sprite cropping and animation.",
-      "sha256": "a5f3134752f89a9bdbd31a27bbfdbd1e4867fd2f7de89e70efe6cc4c946ffcf9"
+      "sha256": "24232891d21effeb5afff7052501f8019360ce54fab1eca320763fa0be000684",
+      "revision_prompt_summaries": [
+        "Edited the existing seven-orb atlas to red-orange glass with one through seven eight-pointed stars. Linked each multi-star group with glowing constellation lines; retained the original seven sphere positions and transparent surround for existing orbit/scatter crops."
+      ]
     },
     {
       "file": "assets/design/auction-items/wish-orb-material.png",
@@ -482,62 +486,80 @@
     },
     {
       "file": "static/images/auction/items/ronni-talking-doll-left.png",
-      "tool": "OpenAI built-in image_gen",
+      "tool": "OpenAI built-in image_gen with manual editing by Keenan Selbee",
       "date": "2026-12-03",
-      "source": "C:/Users/Keenan/Desktop/rework/ronni-shaggy-pale-porcelain-platinum-left-v2.png",
+      "source": "C:/Users/Keenan/Desktop/rework/ronni-brazier-relighting/ronni-brazier-relit-left-v1.png",
       "reference": [
         "User-supplied in-game character reference; attribution is recorded under the ronni inspiration ID.",
         "Z:/backup/grukdemo/2026-12-03-auction-items-cleanup/assets/design/auction-items/ronni-seated-v1.png",
-        "static/images/auction/backgrounds/auction-room.png"
+        "static/images/auction/backgrounds/auction-room.png",
+        "Z:/backup/grukdemo/2026-12-03-ronni-brazier-relighting/before/ronni-talking-doll-left.png",
+        "Auction-room screenshot: dominant nearby screen-right brazier and much weaker distant screen-left brazier."
       ],
-      "prompt_summary": "Edited the approved platinum-haired porcelain doll to look about 25 degrees toward viewer left. Preserved the subdued purple hat, silver trim, white dress and white-on-white front skirt embroidery, dark mauve shaggy fur mantle draped over the circular table, four articulated porcelain hands and bare doll feet. Kept pale cracked porcelain skin, pale lips, short platinum hair distinct from fur, and source lighting.",
+      "prompt_summary": "Relit the approved left head pose without changing the porcelain doll design, subdued purple hat and fur, white clothing, platinum hair, silver trim, four hands, bare porcelain feet or circular-table drape. Dominant warm upper-right brazier light catches right-facing surfaces, with approximately 15–20% distant left fill and darker brim/fur/pleat occlusion. The left pose established lighting; the middle and front poses use that relit sprite as their matching illumination reference.",
       "transparent_background": true,
       "size_px": [
         1024,
         1536
       ],
-      "validation": "User-selected final revision copied byte-for-byte from rework; SHA-256 matched. Dimensions and transparent outer samples checked. Inspected in the actual room templates at 1366x768 and 800x900. All three head states share the left sprite lower 70%, keeping the circular-table drape, hands, skirt and feet stationary. Preview/live browser checks cover the 280ms middle-frame turn, reversal, interruption, stage replacement, keyboard selection, reduced motion, hidden tabs and missing-image fallbacks.",
+      "validation": "1024x1536 PNG, transparent corner alpha 0; rework-to-runtime SHA-256 matched. Browser inspected directional lighting and the muted-purple bubble with dark plum text. Shared lower 70% retains tabletop fit and stable body. Preview/live turn, reverse/interruption, keyboard, reduced-motion, hidden-tab, stage-replacement and missing-image checks passed; no pose-controller changes.",
       "inspiration_id": "ronni",
       "initial_prompt_summary": "Adapted the generated talking doll using supplied in-game character references for a seated pose with legs over the table edge. Retained the blue skin, four hands, hat, braids and cloak, omitted the spectral second face, and matched the auction-room lighting.",
-      "sha256": "cc29771e62954e4de9753b463e2095bfc1376f967977b8e079cf5dcbc352f8eb"
+      "sha256": "b134b29c45e84b5f9e70a0bdb046e1a45f1e8ca124ef8426e3aef06d41283faa",
+      "revision_prompt_summaries": [
+        "Edited the approved platinum-haired porcelain doll to look about 25 degrees toward viewer left. Preserved the subdued purple hat, silver trim, white dress and white-on-white front skirt embroidery, dark mauve shaggy fur mantle draped over the circular table, four articulated porcelain hands and bare doll feet. Kept pale cracked porcelain skin, pale lips, short platinum hair distinct from fur, and source lighting."
+      ],
+      "manual_contribution": "Keenan manually edited this relit PNG in the Desktop rework folder. The edited file was then copied unchanged into the runtime image path."
     },
     {
       "file": "static/images/auction/items/ronni-talking-doll-front.png",
-      "tool": "OpenAI built-in image_gen",
+      "tool": "OpenAI built-in image_gen with manual editing by Keenan Selbee",
       "date": "2026-12-03",
-      "source": "C:/Users/Keenan/Desktop/rework/ronni-shaggy-pale-porcelain-platinum-hair-v2.png",
+      "source": "C:/Users/Keenan/Desktop/rework/ronni-brazier-relighting/ronni-brazier-relit-front-v1.png",
       "reference": [
-        "static/images/auction/items/ronni-talking-doll-left.png"
+        "static/images/auction/items/ronni-talking-doll-left.png",
+        "Z:/backup/grukdemo/2026-12-03-ronni-brazier-relighting/before/ronni-talking-doll-front.png",
+        "Auction-room screenshot: dominant nearby screen-right brazier and much weaker distant screen-left brazier."
       ],
-      "prompt_summary": "Refined the straight-on platinum-haired porcelain doll with paler porcelain skin and lips, fine visible facial cracks, white-on-white lower-front dress embroidery and silver trim elsewhere. Retained the subdued purple hat, dark mauve shaggy fur mantle spreading over the circular tabletop, white clothing, four articulated hands and smooth bare porcelain feet. Kept platinum hair separate from the darker cloak fur.",
+      "prompt_summary": "Relit the approved front head pose without changing the porcelain doll design, subdued purple hat and fur, white clothing, platinum hair, silver trim, four hands, bare porcelain feet or circular-table drape. Dominant warm upper-right brazier light catches right-facing surfaces, with approximately 15–20% distant left fill and darker brim/fur/pleat occlusion. The left pose established lighting; the middle and front poses use that relit sprite as their matching illumination reference.",
       "transparent_background": true,
       "size_px": [
         1024,
         1536
       ],
-      "validation": "User-selected final revision copied byte-for-byte from rework; SHA-256 matched. Dimensions and transparent outer samples checked. Inspected in the actual room templates at 1366x768 and 800x900. All three head states share the left sprite lower 70%, keeping the circular-table drape, hands, skirt and feet stationary. Preview/live browser checks cover the 280ms middle-frame turn, reversal, interruption, stage replacement, keyboard selection, reduced motion, hidden tabs and missing-image fallbacks.",
+      "validation": "1024x1536 PNG, transparent corner alpha 0; rework-to-runtime SHA-256 matched. Browser inspected directional lighting and the muted-purple bubble with dark plum text. Shared lower 70% retains tabletop fit and stable body. Preview/live turn, reverse/interruption, keyboard, reduced-motion, hidden-tab, stage-replacement and missing-image checks passed; no pose-controller changes.",
       "inspiration_id": "ronni",
       "initial_prompt_summary": "Edited the generated talking doll to face more toward the viewer with a restrained unimpressed expression. Preserved its seated body, costume, lighting and registration for the alternate talking pose.",
-      "sha256": "6c88b4a220bade624af2051e9ab8512f2789027a0db0a56392a07b8ee0b29e8b"
+      "sha256": "5750265c1e8f5dc3601fd0c7bbb970c45887b0db6522be96cd9ae48ca6be1de2",
+      "revision_prompt_summaries": [
+        "Refined the straight-on platinum-haired porcelain doll with paler porcelain skin and lips, fine visible facial cracks, white-on-white lower-front dress embroidery and silver trim elsewhere. Retained the subdued purple hat, dark mauve shaggy fur mantle spreading over the circular tabletop, white clothing, four articulated hands and smooth bare porcelain feet. Kept platinum hair separate from the darker cloak fur."
+      ],
+      "manual_contribution": "Keenan manually edited this relit PNG in the Desktop rework folder. The edited file was then copied unchanged into the runtime image path."
     },
     {
       "file": "static/images/auction/items/ronni-talking-doll-middle.png",
-      "tool": "OpenAI built-in image_gen",
+      "tool": "OpenAI built-in image_gen with manual editing by Keenan Selbee",
       "reference": [
-        "static/images/auction/items/ronni-talking-doll-front.png"
+        "static/images/auction/items/ronni-talking-doll-front.png",
+        "Z:/backup/grukdemo/2026-12-03-ronni-brazier-relighting/before/ronni-talking-doll-middle.png",
+        "Auction-room screenshot: dominant nearby screen-right brazier and much weaker distant screen-left brazier."
       ],
       "inspiration_id": "ronni",
       "date": "2026-12-03",
-      "source": "C:/Users/Keenan/Desktop/rework/ronni-shaggy-pale-porcelain-platinum-audience-angled-v2.png",
-      "prompt_summary": "Edited the approved straight-on porcelain doll to a subtle approximately ten-degree viewer-left head angle with eyes toward the audience. Preserved the same costume, tabletop-fitting mantle, pale cracked porcelain, platinum hair, silver trim and lighting. This audience-angled pose is the intermediate frame between the left and forward states.",
+      "source": "C:/Users/Keenan/Desktop/rework/ronni-brazier-relighting/ronni-brazier-relit-middle-v1.png",
+      "prompt_summary": "Relit the approved middle head pose without changing the porcelain doll design, subdued purple hat and fur, white clothing, platinum hair, silver trim, four hands, bare porcelain feet or circular-table drape. Dominant warm upper-right brazier light catches right-facing surfaces, with approximately 15–20% distant left fill and darker brim/fur/pleat occlusion. The left pose established lighting; the middle and front poses use that relit sprite as their matching illumination reference.",
       "transparent_background": true,
       "size_px": [
         1024,
         1536
       ],
-      "sha256": "8214b3921f9492728e0f75fe6d89d7a25881d5d7f2a5607c1598f5c832346e69",
-      "validation": "User-selected final revision copied byte-for-byte from rework; SHA-256 matched. Dimensions and transparent outer samples checked. Inspected in the actual room templates at 1366x768 and 800x900. All three head states share the left sprite lower 70%, keeping the circular-table drape, hands, skirt and feet stationary. Preview/live browser checks cover the 280ms middle-frame turn, reversal, interruption, stage replacement, keyboard selection, reduced motion, hidden tabs and missing-image fallbacks.",
-      "initial_prompt_summary": "Edited the approved straight-on porcelain doll to a subtle approximately ten-degree viewer-left head angle with eyes toward the audience. Preserved the same costume, tabletop-fitting mantle, pale cracked porcelain, platinum hair, silver trim and lighting. This audience-angled pose is the intermediate frame between the left and forward states."
+      "sha256": "50425077c81355b8d3a997de68bc397dcb423d9b992acda30fe1bf01c21eeded",
+      "validation": "1024x1536 PNG, transparent corner alpha 0; rework-to-runtime SHA-256 matched. Browser inspected directional lighting and the muted-purple bubble with dark plum text. Shared lower 70% retains tabletop fit and stable body. Preview/live turn, reverse/interruption, keyboard, reduced-motion, hidden-tab, stage-replacement and missing-image checks passed; no pose-controller changes.",
+      "initial_prompt_summary": "Edited the approved straight-on porcelain doll to a subtle approximately ten-degree viewer-left head angle with eyes toward the audience. Preserved the same costume, tabletop-fitting mantle, pale cracked porcelain, platinum hair, silver trim and lighting. This audience-angled pose is the intermediate frame between the left and forward states.",
+      "revision_prompt_summaries": [
+        "Edited the approved straight-on porcelain doll to a subtle approximately ten-degree viewer-left head angle with eyes toward the audience. Preserved the same costume, tabletop-fitting mantle, pale cracked porcelain, platinum hair, silver trim and lighting. This audience-angled pose is the intermediate frame between the left and forward states."
+      ],
+      "manual_contribution": "Keenan manually edited this relit PNG in the Desktop rework folder. The edited file was then copied unchanged into the runtime image path."
     },
     {
       "file": "Z:/backup/grukdemo/2026-12-03-auction-items-cleanup/assets/design/auction-items/ronni-seated-v1.png",
