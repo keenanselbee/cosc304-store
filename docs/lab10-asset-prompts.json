@@ -160,6 +160,7 @@
     },
     {
       "file": "static/images/auction/items/holy-grail.png",
+      "inspiration_id": "holy-grail",
       "tool": "OpenAI built-in image_gen",
       "date": "2026-12-02",
       "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-cd56a0f7-99be-4bb2-b702-00ed75ca1388.png",
@@ -285,6 +286,7 @@
     },
     {
       "file": "static/images/auction/items/necronomicon.png",
+      "inspiration_id": "necronomicon",
       "tool": "OpenAI built-in image_gen",
       "date": "2026-12-02",
       "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-c76b3fcc-1e17-4440-889f-ca71ac36af5a.png",
@@ -299,6 +301,7 @@
     },
     {
       "file": "static/images/auction/items/necronomicon-speaking.png",
+      "inspiration_id": "necronomicon",
       "tool": "OpenAI built-in image_gen",
       "date": "2026-12-02",
       "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-c8de7b07-2ac4-4149-a22f-b303a93d3ce2.png",
@@ -327,11 +330,12 @@
     },
     {
       "file": "static/images/auction/items/unobtainium.png",
+      "inspiration_id": "unobtainium",
       "tool": "OpenAI built-in image_gen",
       "date": "2026-12-02",
       "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-564d686a-4d57-46b0-a677-c544c909950d.png",
-      "reference": "User-supplied photograph of a dark metallic chunk suspended over an illuminated circular base; original URL not supplied. Image interpreted as a material/shape reference; no base reproduced.",
-      "prompt_summary": "Generated a dark irregular metallic mineral chunk using the supplied levitation photograph as a shape and material reference, without reproducing its illuminated support base.",
+      "reference": "User-supplied image identified by Keenan as a generic lump of coal, used for shape and material direction; original URL not supplied. Concept inspiration is recorded under the unobtainium inspiration ID.",
+      "prompt_summary": "Generated a dark irregular metallic mineral chunk informed by the supplied coal reference, without reproducing its illuminated support base. Adapted the artwork for a hovering auction collectible.",
       "transparent_background": true,
       "size_px": [
         1254,
