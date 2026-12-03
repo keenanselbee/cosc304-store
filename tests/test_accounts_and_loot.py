@@ -91,12 +91,16 @@ class AccountsAndLootTests(DatabaseTest):
     def test_admin_hosts_as_gruk_without_changing_participation(self):
         self.login_client()
         welcome = 'Gruk knows Gruk. No questions. Come around back.'
-        self.assertEqual(self.entrance().json['speech'], welcome)
+        entry = self.entrance().json
+        self.assertEqual(entry['speech'], welcome)
+        self.assertEqual(entry['starting_ears'], 56723)
         before = read_rows('SELECT * FROM auction_participant WHERE customerId=?', [self.customer_id])
         page = self.client.get('/auction').text
         self.assertIn('data-auction-host="true"', page)
         self.assertIn('class="audience-name auction-host-name">Gruk</span>', page)
-        self.assertEqual(self.choose('start').json['speech'], welcome)
+        returning = self.choose('start').json
+        self.assertEqual(returning['speech'], welcome)
+        self.assertTrue(returning['enter'])
         # A changed SQL role applies immediately, even to the same signed session.
         connection = get_connection()
         try:
@@ -132,15 +136,32 @@ class AccountsAndLootTests(DatabaseTest):
         self.assertEqual(read_rows('SELECT COUNT(*) FROM auction_participant WHERE customerId=?',[self.customer_id]),[(1,)])
 
     def test_ranges_use_inclusive_limits(self):
-        self.authenticate_session()
+        self.login_client(self.create_customer())
+        with self.client.session_transaction() as state:
+            customer_id = state['customer_id']
         for count,low,high in [('dozens',40,60),('hundreds',200,400),('lost-count',400,1000)]:
             for offset,expected in [(0,low),(high-low,high)]:
                 connection=get_connection()
-                connection.execute('DELETE FROM auction_participant WHERE customerId=?',self.customer_id)
+                connection.execute('DELETE FROM auction_participant WHERE customerId=?',customer_id)
                 connection.commit(); connection.close()
                 with patch('gruk.database.auction.secrets.randbelow',return_value=offset):
                     result=self.entrance(count=count)
                 self.assertEqual(result.json['starting_ears'],expected)
+
+    def test_admin_allowance_is_not_replenished_by_rejoining(self):
+        self.login_client()
+        self.entrance()
+        connection = get_connection()
+        try:
+            connection.execute('UPDATE auction_participant SET balance=56000 WHERE customerId=?', self.customer_id)
+            connection.commit()
+        finally:
+            connection.close()
+        user = {'id':self.customer_id, 'username':'gruk', 'is_admin':True}
+        with app.test_request_context('/'), patch('gruk.database.auction.current_user', return_value=user):
+            self.assertEqual(join_event('lost-count')['balance'], 56000)
+        self.assertEqual(read_rows('SELECT startingEars,balance FROM auction_participant WHERE customerId=?',
+                                  [self.customer_id]), [(56723, 56000)])
 
     def test_reset_logout_and_account_switch_do_not_transfer_or_refill(self):
         self.login_client()

@@ -89,7 +89,8 @@ def entry():
         if guest:
             speech = _HOST_WELCOME if current_user()['is_admin'] else "Gruk remembers you. Come around back."
             return state_reply("accepted", speech,
-                               name=guest["name"], starting_ears=guest.get("starting_ears"))
+                               name=guest["name"], starting_ears=guest.get("starting_ears"),
+                               enter=bool(current_user()['is_admin']))
         session.pop("auction_count", None)
         return state_reply("elf", "You not an elf, are you?")
     if action == "elf" and stage == "elf":

@@ -7,6 +7,7 @@ participation. Shared Grog login is disabled while its historical records remain
 classmates on laptops, with one lot at a time and 15-second bidding windows.
 Each customer's accepted dialogue answer determines their random starting balance:
 Dozens gives 40-60 ears, Hundreds 200-400, and Lost count 400-1000, inclusive.
+Gruk's administrator account receives 56,723 ears once per event.
 
 **Implemented locally:** Gruk conversation, moderated registration/sign-in, SQL account/event
 participation, shutter/footstep transition, the approved room, four swinging
@@ -147,7 +148,9 @@ The administrator appears as Gruk at the podium with a **Gruk** name label and
 does not occupy an audience seat. SQL account role selects this presentation;
 participation, unlock state and balance remain unchanged. Gruk's administrator
 welcome is **Gruk knows Gruk. No questions. Come around back.** on acceptance and
-return visits through the dialogue. Customers retain the personal welcome.
+return visits through the dialogue. His returning welcome automatically starts
+the shutter after two seconds; a first unlock also allows the board-fall animation.
+Customers retain the personal welcome.
 
 The participant's stable event/customer ID selects from the distinct guest designs,
 with a modest 1.4 weight for unique armor. Each design uses its best-spaced reserved
@@ -598,6 +601,95 @@ Reduced-motion mode shows the result and winner highlight without vigorous
 motion. Reconnects show the current state without replaying old celebrations. Add new
 auction sound effects and voice only after the visual timing and bidding behavior work.
 
+## Occasional Gruk bids — approved future behavior
+
+Gruk can occasionally bid for his own stock when the administrator is absent.
+This is a playful, beatable opponent using fictional ears. His existing podium
+character, name label, poses and SQL account are the foundation; automatic bids,
+presence tracking and settlement are not implemented yet. Add this after ordinary
+customer bids and transactional settlement work. Keep an administrator-only
+**Gruk joins the bidding** setting, default off until the behavior is verified.
+
+### Challenge and timing
+
+- Starting tuning proposal: participate in 25% of eligible rounds, with at most
+  two scheduled opportunities around seconds 6 and 10 of the 15-second round.
+  Choose and persist the schedule once per round on the server. Do not reroll it
+  on page refresh, polling or worker restart.
+- Only react to a real customer's leading bid. Raise by one normal increment,
+  never bid against himself or chase another automatic bidder. Allow at least
+  two seconds after the customer's bid. If an opportunity is no longer valid,
+  skip it rather than queueing a burst of catch-up offers.
+- Give each item a modest automatic-Gruk ceiling, independent of his 56,723-ear
+  balance. Start around 20-30 ears for introductory lots, so a customer with 40
+  ears can beat him. Skip the offer if the next increment exceeds that ceiling
+  or his actual remaining funds. Higher-value lots need deliberate tuning.
+- No automatic Gruk offers in the final five seconds. Keep the fixed server
+  deadline and leave students time to respond. Accepted manual administrator bids
+  follow the ordinary timing, increment and affordability rules.
+
+### Administrator presence and control
+
+- Reuse the planned authenticated room-state polling to refresh a server-timed
+  administrator presence lease, at most once every 10 seconds. Proposed expiry:
+  30 seconds without a heartbeat. No separate presence service is needed.
+- Any active administrator auction tab suppresses automatic Gruk bids. Logging
+  in elsewhere need not suppress him; the administrator must be in the room.
+  Derive identity and role from the server session, never a submitted username
+  or client-provided `isAdmin` flag.
+- Decide eligibility at round creation. If the administrator arrives mid-round,
+  cancel its remaining automatic Gruk opportunities; do not resume them that
+  round if the administrator leaves again. Keep already accepted bids valid.
+  If presence is uncertain, skip an automatic offer.
+- The manual and automatic bidder use the same private administrator customer ID
+  and event participation. Never create another account, audience avatar or
+  allowance. Presence affects automation only; it grants no authority or funds.
+
+### Shared SQL bidding and results
+
+Use the same server bid validation, round lock and settlement transaction as
+customers and the other planned NPCs. Recheck presence, deadline, current leader,
+increment, ceiling and funds when executing a scheduled opportunity. Use the
+shared NPC scheduler's persisted action identity and duplicate protection so
+multiple workers or browsers cannot submit the same scheduled offer twice.
+Do not add a separate Gruk bidding engine, timer per browser or migration just
+for these draft lines. Add only the fields needed when real rounds are implemented.
+
+If Gruk wins, the result stands: debit his event balance and record the round's
+winner and price exactly once. The item appears in Gruk's Loot using the same
+ownership query as other winners; customers see him as the winner, but cannot
+access his private Loot. Do not refund his price, reset his allowance or grant
+the item to a runner-up. The catalogue entry can return in a later round under
+the normal rotation rules, without immediately repeating it as a consolation.
+If settlement fails, show no win or celebration until the transaction succeeds.
+
+### Gruk reactions and prepared dialogue
+
+After an accepted manual or automatic Gruk bid, give his body and podium name a
+small synchronized bounce and show the accepted amount beside his name. Reuse
+the current pose/animation system; keep him behind the desk and ledger masks.
+Reduced motion uses a static highlight. A pending or rejected bid triggers no
+bounce, and reconnecting shows current state without replaying old reactions.
+
+| Confirmed event | Prepared line |
+| --- | --- |
+| Gruk places his first automatic bid | That cheap? Gruk bids too. |
+| Gruk places a second automatic bid | One more. Gruk has excellent taste. |
+| A customer outbids Gruk | Good. Gruk was testing your commitment. |
+| Gruk reaches his automatic ceiling | Fine. Gruk lets you have a chance. |
+| Gruk wins after successful settlement | Sold! To Gruk. Excellent customer. Very handsome. |
+| A customer wins after outbidding Gruk | Good purchase. Gruk almost kept that one. |
+
+These lines are prepared copy, not an active idle-dialogue pool. Play only the
+matching confirmed event, avoid repeating a line on each poll, and give the
+closing countdown/result priority over banter. A Gruk win uses the normal winner
+highlight and celebration; it does not pretend a classmate won.
+
+Before enabling: test the per-round bid cap and ceiling, final-five-second cutoff,
+no self/NPC bidding wars, manual takeover, multiple administrator tabs, stale
+presence, duplicate workers, reconnects and ordinary affordability. Verify Gruk
+settlement rollback, exactly one charge/win, private Loot ownership and no refill.
+
 ## Planned multiplayer and database behavior
 
 - Run **one lot at a time**, with a **15-second bidding duration**. Real classmates are the primary bidders; the seven lowball NPCs are part of the initial planned experience. The server schedules NPC offers once for the shared room, never independently in each browser. Use low per-item ceilings and staggered timing so a modest student offer can beat them. Tune NPC ceilings and bid increments so even a guest starting with 40 ears can participate.
@@ -682,7 +774,7 @@ share the stage coordinates and stay above the purple table, behind the audience
 2. The centered bottom bar, seven NPCs, current visitor and Gruk are displayed in the ordinary room. Only approved stylized artwork is served. Resolve foreground cropping on short laptops before finalizing interactive seats.
 3. Thundergrumble, Ronni, Seven Orbs of Questionable Wishes, The Holy Grail, Suspiciously Affectionate Cube, Big Friendly Greeting Device, Unobtainium, Necronomicon, Wabbajack and Demon Fruit are SQL-backed item previews. Finalize the remaining ten item concepts and artwork, then extend the catalogue with the documented import command. Implement Unobtainium's no-charge exception and Wabbajack's post-sale gag alongside live round settlement.
 4. Build one complete local presentation sequence with one item: introduction, 15-second countdown, low NPC offers, guest bid, confirmed result, celebration, blackout/result popup and next-round reveal. Include the winner's download control and the nonwinner/unsold outcomes. Use temporary development controls to preview states without pretending a sale occurred.
-5. Build on SQL account/event participation: add moderation controls, server-controlled rounds/NPCs, transactional bidding, settlement and admin controls. Expand to the 20-item rotation without showing its size or position in the UI.
+5. Build on SQL account/event participation: add moderation controls, server-controlled rounds/NPCs, transactional bidding, settlement and admin controls. Then add [occasional Gruk bids](#occasional-gruk-bids--approved-future-behavior) using the same scheduler and account rules. Expand to the 20-item rotation without showing its size or position in the UI.
 6. Verify simultaneous and late bids, duplicate requests, rollback, stable seats, refresh/reconnect behavior and classroom-sized traffic. Verify the shared blackout/result interval, persistent winnings/download access, item-cycle wrap and juice-level progression/reset guard. Add remaining auction sound and voice afterward.
 7. Before a further public release, verify normal DNS/browser access and deploy the reviewed changes. Preserve the recorded shop endpoint and backup/recovery checks.
 8. Complete the feature marking checklist, one-page executive summary, screenshot walkthrough, setup instructions, sample data, demo credentials, source/AI documentation and submission ZIP. Include both students' email addresses for badge eligibility.

@@ -140,11 +140,12 @@
         password.value = '';
         if (dialog.open) dialog.close();
         say(data.speech);
+        const boardWasLocked = nav.dataset.unlocked !== 'true';
         revealAuction();
         if (data.enter) {
           entryScheduled = true;
-          // Let the board fall (850 ms), then hold the revealed link for two seconds.
-          autoEntryTimer = setTimeout(enterAuction, reducedMotion.matches ? 2000 : 2850);
+          // Read the welcome for two seconds; allow another 850 ms only if the board falls.
+          autoEntryTimer = setTimeout(enterAuction, reducedMotion.matches || !boardWasLocked ? 2000 : 2850);
         }
       } else if (data.stage === 'elf' || data.stage === 'count') {
         step(data.stage, false);

@@ -116,5 +116,25 @@ def talking_collectibles(cursor):
                                   if item['slug'] not in existing], event[0])
 
 
+def host_auction_allowance(cursor):
+    """Permit the host's fixed allowance; preserve spending and customer balances."""
+    # Migration 6 used an automatically named column CHECK. Resolve that name
+    # from SQL metadata rather than relying on a database-specific generated name.
+    checks = list(cursor.execute('''SELECT name FROM sys.check_constraints
+        WHERE parent_object_id=OBJECT_ID('auction_participant')
+          AND parent_column_id=COLUMNPROPERTY(OBJECT_ID('auction_participant'),'startingEars','ColumnId')'''))
+    for (name,) in checks:
+        cursor.execute('ALTER TABLE auction_participant DROP CONSTRAINT [' + name.replace(']', ']]') + ']')
+    cursor.execute('''ALTER TABLE auction_participant ADD CONSTRAINT CK_auction_starting_ears
+        CHECK (startingEars BETWEEN 40 AND 1000 OR startingEars=56723)''')
+    # Run once as a versioned upgrade. Preserve ears already spent; normal joins
+    # and restarts never top up an existing participant.
+    cursor.execute('''UPDATE p SET balance=p.balance+(56723-p.startingEars), startingEars=56723
+        FROM auction_participant p JOIN customer c ON c.customerId=p.customerId
+        JOIN auction_event e ON e.eventId=p.eventId
+        WHERE c.isAdmin=1 AND e.isOpen=1 AND p.startingEars<>56723''')
+
+
 MIGRATIONS = {2: secure_accounts, 3: request_counters, 4: shipment_orders, 5: checkout_requests,
-              6: customer_auction_accounts, 7: auction_catalogue, 8: talking_collectibles}
+              6: customer_auction_accounts, 7: auction_catalogue, 8: talking_collectibles,
+              9: host_auction_allowance}

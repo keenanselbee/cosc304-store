@@ -332,6 +332,10 @@ auction_event permits one open event. auction_participant has a composite primar
 key (eventId,customerId), elf-count answer, initial allocation, current balance and
 join time. A transaction-owned per-participant application lock and the primary key
 prevent duplicate allowances. SQL, not the old guest cookie, authorizes room access.
+Regular customers receive the answer-dependent 40-1000-ear allowance; the
+administrator receives 56,723 once per event. Migration 9 permits that exact host
+allowance and adjusts existing administrators in the open event once, preserving
+ears already spent. Rejoining, dialogue resets and later restarts never refill it.
 Changing accounts replaces auction ownership; logging out removes access. Dialogue
 reset clears only presentation state. Bidding and settlement remain future work.
 

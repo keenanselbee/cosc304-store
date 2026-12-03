@@ -158,6 +158,38 @@ class DatabaseSetupTests(unittest.TestCase):
             JOIN auction_item AS i ON i.itemId=l.itemId
             WHERE i.slug='ronni-the-witch' '''), [(8,)])
 
+    def test_host_allowance_upgrade_preserves_spending_and_rolls_back(self):
+        previous = {v: migrate for v, migrate in MIGRATIONS.items() if v < 9}
+        with patch.dict('gruk.database.setup.MIGRATIONS', previous, clear=True), \
+                patch('gruk.database.setup.VERSION', 8):
+            setup_database(self.database)
+        self.sql("""INSERT INTO auction_participant(eventId,customerId,elfCount,startingEars,balance)
+            VALUES (1,1,'dozens',50,43), (1,3,'hundreds',250,200)""")
+        before = self.snapshot()
+        old = self.sql('SELECT * FROM auction_participant ORDER BY customerId')
+        upgrade = MIGRATIONS[9]
+        def fail_after_upgrade(cursor):
+            upgrade(cursor)
+            raise RuntimeError('Simulated upgrade failure')
+        with patch.dict(MIGRATIONS, {9: fail_after_upgrade}), self.assertRaises(RuntimeError):
+            setup_database(self.database)
+        self.assertEqual(self.sql('SELECT * FROM auction_participant ORDER BY customerId'), old)
+        self.assertEqual(self.sql('SELECT MAX(version) FROM schema_version'), [(8,)])
+        with self.assertRaises(IntegrityError):
+            self.sql('UPDATE auction_participant SET startingEars=56723 WHERE customerId=1')
+        setup_database(self.database)
+        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.sql('SELECT customerId,startingEars,balance FROM auction_participant ORDER BY customerId'),
+                         [(1,56723,56716), (3,250,200)])
+        self.assertEqual(self.sql('SELECT eventId,customerId,elfCount,joinedAt FROM auction_participant ORDER BY customerId'),
+                         [(r[0],r[1],r[2],r[5]) for r in old])
+        for invalid in (39, 1001, 56724):
+            with self.assertRaises(IntegrityError):
+                self.sql('UPDATE auction_participant SET startingEars=? WHERE customerId=1', [invalid])
+        self.sql('UPDATE auction_participant SET balance=56000 WHERE customerId=1')
+        setup_database(self.database)
+        self.assertEqual(self.sql('SELECT balance FROM auction_participant WHERE customerId=1'), [(56000,)])
+
     def test_private_admin_seed_reset_and_explicit_update_preserve_store(self):
         setup_database(self.database)
         query = "SELECT password,authVersion FROM customer WHERE userid='gruk'"

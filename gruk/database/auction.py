@@ -7,6 +7,7 @@ from gruk.database.connection import get_connection
 from gruk.security.auth import current_user
 
 ALLOCATIONS = {'dozens': (40, 60), 'hundreds': (200, 400), 'lost-count': (400, 1000)}
+HOST_STARTING_EARS = 56723
 
 
 def showcase_items():
@@ -87,7 +88,7 @@ def join_event(count):
         if not cursor.execute('SELECT customerId FROM auction_participant WHERE eventId=? AND customerId=?',
                               event[0], user['id']).fetchone():
             low, high = ALLOCATIONS[count]
-            amount = low + secrets.randbelow(high - low + 1)
+            amount = HOST_STARTING_EARS if user['is_admin'] else low + secrets.randbelow(high - low + 1)
             cursor.execute('''INSERT INTO auction_participant(eventId,customerId,elfCount,startingEars,balance)
                 VALUES (?,?,?,?,?)''', event[0], user['id'], count, amount, amount)
         connection.commit()

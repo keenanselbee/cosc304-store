@@ -339,4 +339,11 @@ participation and balances are preserved. Sixteen account/ownership tests and te
 request-limit tests passed in disposable databases, including both 35-browser
 shared-IP scenarios. Browser checks covered the podium label at 1536px and 800px,
 seven NPCs without a duplicate admin seat, and normal customer seating after
-logout and registration. No live bidding or deployment was tested.
+logout and registration. Codex also synchronized the introduction bubble with the
+room fade, restored the returning host's two-second automatic entrance, and added
+the one-time 56,723-ear host allowance. The allowance revision passed 17 account
+tests, 17 setup/migration tests and 10 request-limit tests, including rollback,
+preserved spending and shared-IP scenarios; built-image account and packaging checks
+also passed. Browser checks measured matching scene/speech opacity and the return
+delay in normal and reduced-motion modes. The local upgrade preserved unrelated
+data. No live bidding or deployment was tested.
