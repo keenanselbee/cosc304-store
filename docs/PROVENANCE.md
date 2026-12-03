@@ -1,7 +1,11 @@
 # Provenance
 
-Earlier entries retain the filenames used when the work was contributed. The
-[current architecture](architecture.md) lists the active module locations.
+This is a dated record of sources, AI assistance and checks performed at the time,
+not current setup instructions. Earlier entries retain their original filenames,
+account policies and test counts. In particular, guest-only entry and shared Grog
+login have been superseded by individual customer accounts. Use the
+[README](../README.md), [architecture](architecture.md) and [hosting guide](hosting.md)
+for current behavior, active module locations and the last recorded deployment.
 
 ## Auction item catalogue and characters
 

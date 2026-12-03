@@ -6,8 +6,8 @@ without publishing app or database ports. The home computer can be switched off.
 The normal `docker compose up` setup remains local with a separate database volume.
 Workers, D1 and a separately managed database are not used.
 
-The shop and original auction entrance are deployed on DigitalOcean through the
-`gruk-demo` tunnel. The published route sends `gruk.bid` to `http://app:5000`;
+The last recorded deployment contains the shop and original auction entrance on
+DigitalOcean through the `gruk-demo` tunnel. Its route sends `gruk.bid` to `http://app:5000`;
 Always Use HTTPS redirects unencrypted requests. Recorded HTTPS endpoint checks
 passed on 2026-12-01 using the resolved Cloudflare address with hostname/TLS
 verification. Normal DNS access and the audiovisual browser flow need a separate
@@ -251,9 +251,11 @@ recovery; use them for a new installation or an explicitly approved change:
 
 1. In Cloudflare, create a remotely managed Cloudflare Tunnel for the domain.
    Put its connector token in `TUNNEL_TOKEN` in `.env.production`.
-2. Add a published application route for `gruk.bid`, using service type **HTTP**
-   and URL **app:5000**. Leave the origin Host header unchanged. The Docker
-   connector resolves this private service name.
+2. Add a published application route for `gruk.bid`, leaving subdomain and path
+   blank. In a single **Service URL** field, enter **http://app:5000**, including
+   the protocol. If the form separates type and address, select **HTTP** and enter
+   **app:5000**. Leave the origin Host header unchanged. The Docker connector
+   resolves this private service name.
 3. Enable **Always Use HTTPS** for the domain. Keep Cloudflare's standard DDoS
    protection enabled. Do not add a rule that caches application HTML.
 4. Start the connector:
@@ -279,11 +281,13 @@ another network. Run the 35-browser shared-IP scenarios after authentication or
 request-limit changes, and the recovery rehearsal after schema/deployment changes.
 Neither check establishes capacity for future live bidding.
 
-Recorded private-server and public-endpoint checks passed on 2026-12-01, including
-guest entry, shared Grog login, administrator isolation, CSRF and backup recovery.
-Those public checks used a resolved Cloudflare address while local DNS caches
-expired; normal classroom DNS/browser access still needs verification. Detailed
-past measurements are not a substitute for checking the current release.
+Recorded private-server and public-endpoint checks passed on 2026-12-01 against
+the earlier guest-entry/shared-Grog release, including administrator isolation,
+CSRF and backup recovery. They do not verify the newer individual-account flow
+or item showcase in this branch. Those public checks used a resolved Cloudflare
+address while local DNS caches expired; normal classroom DNS/browser access still
+needs verification. Detailed past measurements are not a substitute for checking
+the current release.
 
 See [architecture](architecture.md#accounts-and-request-protection) for the
 current browser/network limits and their scope.

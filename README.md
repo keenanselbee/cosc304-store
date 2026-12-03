@@ -4,8 +4,9 @@ A fantasy shop built with Python 3.12, Flask and SQL Server by **Mathijs Deelen
 and Keenan Selbee**. Shopping, accounts and shipping are implemented. The auction
 entrance and animated cellar run locally; multiplayer bidding is still planned.
 
-The live demo at https://gruk.bid has the shop and original entrance. The cellar
-awaits deployment; see [hosting](docs/hosting.md) for verification status.
+The last recorded deployment at https://gruk.bid contains the shop and original
+entrance. The account-backed cellar awaits deployment; see
+[hosting](docs/hosting.md) for verification status.
 
 ## Run locally
 

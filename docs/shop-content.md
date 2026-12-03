@@ -12,7 +12,7 @@ The shop identity, catalogue, product subtext and speech-bubble pool below are i
 | Shopkeeper | Gruk Bargaintusk |
 | Tagline | Sharp axes. Strong potions. No refunds. |
 | Welcome heading | Gruk's Glorious Gear |
-| Wooden sign | ELF EARS ONLY, followed by the bloody purple ear icon |
+| Hanging iron sign | ELF EARS ONLY in gold lettering, followed by the bloody purple ear icon |
 | Default speech bubble | Gruk is all ears, financially speaking. |
 | Footer line | Gruk's Glorious Gear. Proudly counting ears since breakfast. |
 
@@ -28,7 +28,8 @@ Gruk is a broad green orc with two large tusks, one nicked eyebrow and a worn le
 
 He is proud, practical and a little too enthusiastic about axes. He understands selling better than spelling and is suspicious of anything described as delicate. He insists that dents are evidence of quality testing. He remembers repeat customers because repeat customers are good for business.
 
-Use an original cartoon orc design with the chunky shapes and exaggerated equipment of fantasy games. One static illustration is enough for the first version.
+The shop uses its selected static orc illustration. The auction uses separate
+registered poses with the same character identity; see the [auction plan](auction-plan.md).
 
 ### Gruk's voice
 
@@ -142,9 +143,10 @@ Placeholders represent values supplied by the application. Only display success 
 - Display each price as a number followed by the bloody purple ear icon in a 32 px box. Use `elf ear` or `elf ears` in accessible labels and plain-text fallbacks rather than a dollar sign.
 - Use whole-number prices for the themed catalogue. Preserve accurate decimal values if existing data contains fractions; do not silently round stored order amounts for the theme.
 - Use `Price`, `Quantity` and `Total` as the standard shopping labels.
-- Keep `Shop`, `Cart`, `Checkout`, `My Account`, `Sales Report`, `Login` and `Logout` easy to identify.
+- Keep `Shop`, `Auction`, `Cart`, `Loot`, `Checkout`, `My Account`, `Admin`, `Login` and `Logout` easy to identify. Sales Report is an administrator feature.
 - Use `Add to Cart` and `Continue Shopping` on product pages.
-- Elf ears are the displayed currency. This content does not require a wallet, earning system, combat or item statistics.
+- Shop prices use fictional elf ears without a shop wallet. Auction participation
+  has a separate SQL event balance; combat and item statistics remain flavour text.
 
 ## Image Notes
 
@@ -163,7 +165,7 @@ The table below records early image ideas. Selected source images take precedenc
 | Suspicious Red Potion | Round red bottle with a cork and a simple health symbol |
 | Blue Thinking Juice | Tall blue bottle with a small star symbol |
 | Bottled Bad Idea | Uneven green bottle with bubbles and a warning symbol |
-| Currency icon | Purple pointed cartoon ear with crimson blood, readable at 32 px; use a larger version on the wooden sign |
+| Currency icon | Purple pointed cartoon ear with crimson blood, readable at 32 px; use a larger version on the hanging sign |
 
 The selected artwork provides two images per product: a standalone item for URL-based display and a smaller Gruk demonstration for database-backed display. The welcome scene uses its own static Gruk illustration. The two storage methods do not require different artwork, but the selected pair makes the product page more useful and playful.
 
@@ -185,7 +187,7 @@ The selected artwork provides two images per product: a standalone item for URL-
 | Hanging sign | `static/images/hanging-sign-lettered.png` | Current shop sign with integrated lettering and chains |
 | Eight product pairs | `static/images/products/` | Full-resolution selected item sources and matching `-gruk` demonstration images |
 
-These assets were generated with OpenAI's built-in image generation tool using the selected visual references. Retained prompts and summaries of earlier edits are recorded in [Lab 8 Asset Prompts](lab8-asset-prompts.json), with a general credit in [Provenance](PROVENANCE.md). The listed assets are imported and used in the frontend. Texture repetition, sizing and composition were checked in the desktop browser during styling. Earlier image directions above are creative drafts; the selected source images take precedence for visual details.
+These assets were generated with OpenAI's built-in image generation tool using the selected visual references. Retained prompts and summaries of earlier edits are recorded in [Lab 8 Asset Prompts](lab8-asset-prompts.json); the iron-sign revision and auction assets are in [Lab 10 Asset Prompts](lab10-asset-prompts.json), with a general credit in [Provenance](PROVENANCE.md). Runtime assets above are used in the frontend; the clean ear remains a design source. Earlier image directions are creative drafts; selected source images take precedence for visual details.
 
 This file holds current content, labelled draft ideas, reusable quotes and image notes. `gruk/database/seed.py` defines initial product names, descriptions and prices; existing database edits are preserved at startup. Unused ideas remain here.
 
