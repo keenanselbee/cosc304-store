@@ -11,6 +11,8 @@ from gruk.routes import auction, lab_tools, register, loot
 app = Flask(__name__, template_folder="views")
 configure_security(app)
 configure_request_limits(app)
+# Local markup edits must reload along with CSS/JS, without enabling the debugger.
+app.config['TEMPLATES_AUTO_RELOAD'] = not app.config['PRODUCTION']
 app.jinja_env.globals['csrf_token'] = csrf_token
 
 

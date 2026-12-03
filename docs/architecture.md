@@ -415,6 +415,10 @@ artwork edits. Gruk and audience hooks animate accepted events once bidding is
 implemented; they never change balances. Scene loading waits for the visible
 cutouts and Gruk poses, with the existing three-second fallback.
 
+Local Flask development reloads edited templates without enabling the debugger,
+so replaced HTML effects do not remain cached alongside newer CSS. Production
+keeps normal template caching; deploy matching templates and browser assets together.
+
 Serve only runtime files from `static/`. Keep design sources and audio masters
 outside it. Record image prompts and source relationships in the lab asset logs;
 keep the general artwork credit in [provenance](PROVENANCE.md). Do not generate
