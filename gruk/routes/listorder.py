@@ -2,8 +2,8 @@
 
 from flask import Blueprint, current_app, request, abort, url_for
 from gruk.database.connection import get_connection
-from gruk.presentation import escape_html, format_currency, html_page
-from gruk.routes.loot import artwork_available
+from gruk.presentation import escape_html, format_currency, html_page, image_source
+from gruk.routes.loot import artwork_available, local_artwork
 from gruk.security.auth import current_user, require_login
 
 bp = Blueprint("listorder", __name__)
@@ -87,7 +87,12 @@ def list_orders():
                 for product_id, product_name, quantity, price, image_url, has_image in items:
                     artwork = 'No artwork available'
                     if artwork_available(image_url, has_image):
-                        artwork = f'<img class="loot-thumbnail" src="{url_for("loot.preview", product_id=product_id)}" alt="{escape_html(product_name)}">' if customer_id == user['id'] else ''
+                        source = url_for('loot.preview', product_id=product_id)
+                        if user['is_admin'] and customer_id != user['id']:
+                            # These catalogue images are already public. Keep the
+                            # personal Loot preview endpoint ownership-restricted.
+                            source = image_source(image_url) if local_artwork(image_url) else url_for('display_image.display_image', id=product_id)
+                        artwork = f'<img class="loot-thumbnail" src="{escape_html(source)}" alt="{escape_html(product_name)}">'
                     output.append(
                         f"<tr><td>{product_id}</td>"
                         f"<td>{escape_html(product_name)}</td>"

@@ -69,6 +69,23 @@ schemas and unsupported versions stop setup rather than silently replacing data.
 An explicit reset recreates known tables and seeds data in one transaction.
 Exercise destructive setup and migration checks only in disposable databases.
 
+## Shop content import
+
+[shop_catalogue.py](../gruk/database/shop_catalogue.py) defines the five sellable
+categories shared by browsing, cart eligibility and checkout SQL. Its JSON manifest
+covers existing products 9-29; only 13, 14, 15, 18, 22, 24 and 25 become active.
+Fresh seed overlays this content while preserving original IDs and seed prices.
+Active items require both standalone and Gruk images; retired items require only
+the standalone PNG. Product-page Gruk pitches come from the same manifest.
+
+The explicit `python -m gruk.database.shop_catalogue` command defaults to rollback;
+`--apply` commits. It validates files before SQL, checks the complete ID/name mapping
+under update/serializable locks, resolves categories, and updates only category,
+description, image URL and image BLOB. The caller owns one short transaction with
+rollback on failure. It never changes current prices, purchases, stock or shipments.
+No migration/version is added for content. See [shop content](shop-content.md) for
+the approved selection and separate stock-allocation decision.
+
 ## Auction item catalogue
 
 Keep auction SQL comparable to Labs 6 and 8: explicit parameterized queries,
@@ -904,7 +921,9 @@ reset clears only presentation state. Bidding and settlement remain future work.
 Loot retains bounded purchase history and an empty winnings section until settlement.
 Purchased artwork previews check customer ownership; paths are restricted to local
 static/images raster files, with PNG/JPEG database-image fallback. Remote URLs are
-never fetched. Purchased products use 84-pixel thumbnails, with no raw-image download
+never fetched. The administrator's all-customer order view uses the existing public
+catalogue images for other customers' purchases; personal Loot preview authorization
+remains ownership-restricted. Purchased products use 84-pixel thumbnails, with no raw-image download
 controls. Loot places auction winnings before purchases. Owned deeds appear as
 linked WebP previews without captions, in a responsive gallery capped at four
 columns; the bounded browser loader uses the existing ownership-checked preview route.

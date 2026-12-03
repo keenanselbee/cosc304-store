@@ -60,7 +60,7 @@ class DatabaseSetupTests(unittest.TestCase):
     def test_fresh_seed_reset_and_images_match(self):
         setup_database(self.database)
         before = self.snapshot()
-        self.assertEqual({r[1] for r in before['category']}, {'Weapons', 'Armour', 'Potions', 'Past Stock'})
+        self.assertEqual({r[1] for r in before['category']}, {'Weapons', 'Armour', 'Potions', 'Adventuring Gear', 'Magic & Curios', 'Past Stock'})
         self.assertEqual(len(before['product']), 29)
         self.assertEqual(len(before['customer']), 5)
         username, password, admin, active = self.sql(

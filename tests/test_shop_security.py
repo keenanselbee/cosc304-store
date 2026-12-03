@@ -1,7 +1,10 @@
 """Public-demo boundaries for cart requests, checkout ownership and order history."""
 from decimal import Decimal
+from pathlib import Path
 from unittest.mock import patch
 
+from app import app
+from gruk.database.connection import get_connection
 from gruk.routes import order
 from support import DatabaseTest, Page, read_rows
 
@@ -86,6 +89,33 @@ class ShopSecurityTests(DatabaseTest):
         self.assertIn(admin_product[1], all_orders)
         self.assertIn(self.product[1], all_orders)
         self.assertNotIn(self.product[1], Page(self.client.get('/listorder?mine=1')).text)
+
+    def test_admin_other_customer_artwork_uses_public_images(self):
+        admin_id = self.customer_id
+        self.customer_id = self.create_customer()
+        self.create_order([(self.product[0], 1, self.product[2])])
+        self.customer_id = admin_id
+        self.authenticate_session()
+        path = 'images/products/almost-eternal-torch.png'
+        data = (Path(app.static_folder) / path).read_bytes()
+        for image_url, expected in [(path, '/static/' + path),
+                                    (None, f'/displayImage?id={self.product[0]}')]:
+            with self.subTest(source=expected):
+                connection = get_connection()
+                try:
+                    connection.execute('UPDATE product SET productImageURL=?, productImage=? WHERE productId=?',
+                                       image_url, data, self.product[0])
+                    connection.commit()
+                finally:
+                    connection.close()
+                page = Page(self.client.get('/listorder'))
+                self.assertIn(expected, page.images)
+                image = self.client.get(expected)
+                self.assertEqual(image.status_code, 200)
+                self.assertEqual(image.data, data)
+                # Reviewing an order does not make its artwork an owned purchase.
+                self.assertEqual(self.client.get(f'/loot/items/{self.product[0]}/image').status_code, 404)
+                self.assertNotIn(expected, Page(self.client.get('/listorder?mine=1')).images)
 
     def test_order_pages_are_bounded_and_account_summary_remains_complete(self):
         self.customer_id = self.create_customer()

@@ -28,7 +28,7 @@
       <button type="submit" name="category" value="{{ category }}">Search</button>
     </div>
     <div class="category-buttons" aria-label="Product category">
-      {% for choice in ['', 'Weapons', 'Armour', 'Potions'] %}
+      {% for choice in ('',) + categories %}
       <button class="category-button {{ 'selected' if category == choice else '' }}" type="submit" name="category" value="{{ choice }}" aria-pressed="{{ 'true' if category == choice else 'false' }}">{{ choice or 'All' }}</button>
       {% endfor %}
     </div>
@@ -67,7 +67,7 @@
   {% else %}
   <div class="product-grid">
     {% for product in products %}
-    <article class="product-card" data-product-id="{{ product.productId }}">
+    <article class="product-card" data-product-id="{{ product.productId }}" data-gruk-pitch="{{ pitches.get(product.productId, '') }}">
       <a class="product-art" href="{{ url_for('product.product_details', id=product.productId) }}" tabindex="-1" aria-hidden="true">
         {% if product.productImageURL %}<img src="{{ image_source(product.productImageURL) }}" alt="" loading="lazy" width="300" height="260">
         {% else %}<span class="no-art">Gruk misplaced the picture</span>{% endif %}

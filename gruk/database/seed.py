@@ -3,6 +3,7 @@
 from datetime import datetime
 from pathlib import Path
 from gruk.database.accounts import gruk_password
+from gruk.database.shop_catalogue import SELLABLE_CATEGORIES, load_catalogue
 
 ROOT = Path(__file__).resolve().parents[2]
 # id, name, elf ears, category, description, image stem
@@ -95,6 +96,13 @@ CATALOGUE = [
      "From Gruk's older stock. No longer offered in the shop.",
      None)]
 
+# Content changes are fresh-seed data, not migrations or automatic startup imports.
+_expanded = {item['id']: item for item in load_catalogue()}
+CATALOGUE = [(number, name, price, _expanded[number]['category'],
+              _expanded[number]['description'], Path(_expanded[number]['image']).stem)
+             if number in _expanded else (number, name, price, category, description, stem)
+             for number, name, price, category, description, stem in CATALOGUE]
+
 # Fictional local demo profiles; migrations hash these passwords before setup commits.
 # first, last, email, phone, address, city, state, postal code, country, user, password
 CUSTOMERS = [
@@ -131,9 +139,9 @@ def load_pictures():
             url = f'images/products/{stem}.png'
             item = ROOT / 'static' / url
             portrait = ROOT / 'static/images/products' / f'{stem}-gruk.png'
-            if not item.is_file() or not portrait.is_file():
+            if not item.is_file() or (category in SELLABLE_CATEGORIES and not portrait.is_file()):
                 raise ValueError(f'Missing seed artwork for {name}')
-            pictures[product_id] = (url, portrait.read_bytes())
+            pictures[product_id] = (url, portrait.read_bytes() if category in SELLABLE_CATEGORIES else None)
         else:
             pictures[product_id] = (None, None)
     return pictures
@@ -144,7 +152,7 @@ def seed_store(cursor):
     admin_password = gruk_password()
     pictures = load_pictures()
     categories = {}
-    for category in ('Weapons', 'Armour', 'Potions', 'Past Stock'):
+    for category in (*SELLABLE_CATEGORIES, 'Past Stock'):
         cursor.execute('INSERT INTO category(categoryName) OUTPUT INSERTED.categoryId VALUES (?)', category)
         categories[category] = cursor.fetchone()[0]
     for expected_id, name, price, category, description, stem in CATALOGUE:

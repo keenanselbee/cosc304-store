@@ -43,7 +43,7 @@ registered poses with the same character identity; see the [auction plan](auctio
 
 ## Current Catalogue
 
-Eight current products across three categories. Prices are per item in elf ears. Product IDs 1-8 follow the order below. `gruk/database/seed.py` defines the initial catalogue, past stock and sample orders; existing database edits are preserved at startup.
+Fifteen current products across five categories. Prices are per item in elf ears. The original product IDs 1-8 follow the order below; seven additions are listed next. `gruk/database/seed.py` defines the initial catalogue, past stock and sample orders; existing database edits are preserved at startup.
 
 | Product | Category | Price | Description |
 |---|---|---:|---|
@@ -56,95 +56,87 @@ Eight current products across three categories. Prices are per item in elf ears.
 | Blue Thinking Juice | Potions | 15 | A blue potion favoured by spellcasters. Gruk tried some once. Had two thoughts. Did not enjoy it. |
 | Bottled Bad Idea | Potions | 12 | A fizzy green potion with a crooked warning label. For adventurers who believe reading instructions ruins the surprise. |
 
-### Past Stock and Sample Orders
+### Selected additions and historical artwork
 
-The storefront shows the eight products above. Fresh sample data also includes past-stock products without artwork or storefront cards, retaining useful order-history examples. Existing databases preserve their product IDs and order relationships.
+The selected Desktop integration plan is implemented: IDs **13, 14, 15, 18, 22,
+24 and 25** join IDs 1-8. The other fourteen records remain **Past Stock**. The
+five sellable categories are Weapons, Armour, Potions, Adventuring Gear, and
+Magic & Curios. Past Stock has no storefront filter or purchase action.
 
-Fresh sample orders use whole-number elf-ear prices and matching totals. On fresh data, order 1 demonstrates successful shipping and order 3 demonstrates insufficient stock. Existing purchases retain their saved prices; startup never reprices history.
+| ID | Added product | Category | Seed ears | Description | Gruk's pitch |
+|---|---|---|---:|---|---|
+| 13 | Secondhand Chainmail | Armour | 28 | A patched chainmail shirt with mismatched rings and a reassuring amount of weight. Previous dents included. | Already broken in. Mostly by arrows. |
+| 14 | Goblin Lockpick Set | Adventuring Gear | 9 | Five bent lockpicks in a battered leather roll. For doors whose owners have misplaced their generosity. | Opens doors. Gruk usually uses shoulder. This quieter. |
+| 15 | Dragonproof Mittens | Armour | 16 | Thick leather mittens with heavy stitching and a history of brief encounters with fire. Dragon not included. | Dragonproof name. Gruk recommends testing with smaller fire. |
+| 18 | Cracked Crystal Ball | Magic & Curios | 30 | A violet crystal ball with a branching crack and a sturdy brass stand. Forecasts may arrive in pieces. | Future still visible. Just in several directions. |
+| 22 | Potion of Loud Snoring | Potions | 8 | A corked lavender potion for deep sleep and extremely public dreaming. Best taken far from watch duty. | You sleep. Whole camp knows. Excellent communication. |
+| 24 | Slightly Cursed Compass | Magic & Curios | 19 | A crooked brass compass whose green needle has strong opinions about where you should go. Rarely north. | Always points somewhere. Gruk calls that reliable. |
+| 25 | Goblin Lantern | Adventuring Gear | 17 | A dented iron lantern with mismatched panes and a warm, stubborn flame. Repairs add character and ventilation. | Lights dark places. Also shows how dirty they are. |
 
-### Proposed return of historical stock
+Descriptions, paths and pitches live in
+[shop-catalogue.json](../gruk/database/shop-catalogue.json); existing database
+prices are preserved by the content import. Fresh setup uses the prices above.
+The seven product pages retain both examples required for the course: a standalone
+image URL and matching Gruk illustration stored as a database BLOB. Search,
+category buttons, direct cart requests and checkout share the same five-category
+eligibility rules. The fifteen cards fit the existing responsive grid; category
+buttons wrap on narrow screens.
 
-The current database and seed catalogue agree: IDs 9–29 are 21 products with no
-file or database artwork. Return these existing records to the shop after their
-artwork and copy are ready, giving 29 shop products. This is a plan, not an applied
-catalogue change. Keep the eight existing products and their artwork intact.
+| Retired ID | Historical item |
+|---|---|
+| 9 | Goblin Pocket Hammer |
+| 10 | Rusty Throwing Knife |
+| 11 | Apprentice's Bent Wand |
+| 12 | Moth-Eaten Mage Robe |
+| 16 | Wobbly Spear |
+| 17 | Spare Troll Tooth |
+| 19 | Gruk's Sharpening Stone |
+| 20 | Suspiciously Strong Rope |
+| 21 | Dungeon Bedroll |
+| 23 | Ogre-Sized Mug |
+| 26 | Emergency Smoke Flask |
+| 27 | Rusty Bear Trap |
+| 28 | Lucky Bone Charm |
+| 29 | Almost Eternal Torch |
 
-Use five categories: **Weapons**, **Armour**, **Potions**, **Adventuring Gear**, and
-**Magic & Curios**. The last two are new. Past Stock remains an internal retirement
-category, not a customer-facing shelf. Category labels describe the products;
-"historical" describes their order history, not a separate kind of merchandise.
+All 21 historical records now have standalone artwork. These fourteen remain
+unavailable, including through direct cart requests and old-cart checkout. Their
+images appear on real owned purchase records; no orders or ownership were created
+to display them. Existing owner checks and administrator thumbnail behavior stay
+in effect. Loot uses small previews without raw-image download controls; supported
+auction ownership deeds remain downloadable.
 
-| ID | Returning item | Ears | Proposed category | Artwork direction |
-|---|---|---|---|---|
-| 9 | Goblin Pocket Hammer | 18 | Adventuring Gear | Stubby battered hammer, chunky iron head, short wrapped grip |
-| 10 | Rusty Throwing Knife | 15 | Weapons | Nicked rusty blade, leather grip, complete silhouette |
-| 11 | Apprentice's Bent Wand | 22 | Magic & Curios | Crooked wooden wand, patched handle, tiny errant spark |
-| 12 | Moth-Eaten Mage Robe | 24 | Armour | Empty purple robe with visible moth holes and rough patches |
-| 13 | Secondhand Chainmail | 28 | Armour | Sagging iron mail shirt, mismatched repair rings |
-| 14 | Goblin Lockpick Set | 9 | Adventuring Gear | A few bent picks in an open rolled leather pouch |
-| 15 | Dragonproof Mittens | 16 | Armour | Oversized padded leather mittens, scorch marks, heavy stitching |
-| 16 | Wobbly Spear | 25 | Weapons | Slightly bowed shaft, crooked metal point, full shaft visible |
-| 17 | Spare Troll Tooth | 7 | Magic & Curios | One oversized chipped tooth with greenish root |
-| 18 | Cracked Crystal Ball | 30 | Magic & Curios | Fractured violet crystal ball in a squat brass stand |
-| 19 | Gruk's Sharpening Stone | 6 | Adventuring Gear | Grooved whetstone in a battered wooden cradle |
-| 20 | Suspiciously Strong Rope | 12 | Adventuring Gear | Thick coiled rope, oversized knot, clearly visible fibres |
-| 21 | Dungeon Bedroll | 14 | Adventuring Gear | Rolled patched blanket, two broad leather straps |
-| 22 | Potion of Loud Snoring | 8 | Potions | Squat lavender bottle, cork and sleeping-face symbol |
-| 23 | Ogre-Sized Mug | 10 | Adventuring Gear | Huge dented tankard with an oversized handle |
-| 24 | Slightly Cursed Compass | 19 | Magic & Curios | Crooked brass compass, odd green needle, subtle ominous glow |
-| 25 | Goblin Lantern | 17 | Adventuring Gear | Dented iron lantern, warm flame, mismatched glass panes |
-| 26 | Emergency Smoke Flask | 11 | Potions | Stoppered grey flask, smoke-swirl symbol, restrained smoke wisp |
-| 27 | Rusty Bear Trap | 21 | Adventuring Gear | Cartoon rusty trap, blunt exaggerated teeth and coiled chain |
-| 28 | Lucky Bone Charm | 4 | Magic & Curios | Small carved bone pendant on frayed cord |
-| 29 | Almost Eternal Torch | 8 | Adventuring Gear | Rag-wrapped torch with a stubborn small amber flame |
+The 28 selected PNGs were copied unchanged from the Desktop expanded-items drafts:
+21 standalone items and seven Gruk demonstrations. Original files and products
+1-8 were preserved. Prompts, source filenames, hashes and visual checks are in
+[the lab asset log](lab10-asset-prompts.json). The transparent artwork was inspected
+at shop-card and 84-pixel history sizes.
 
-**Artwork sequence:** start with the knife, robe, and crystal ball as a pilot for
-metal, cloth, and magic. Use the existing shop axe, boots, potion, and Gruk images
-as visual references: warm painted highlights, bold readable outlines, worn
-materials, transparent backgrounds, complete silhouettes, consistent object scale,
-and no generated labels or surrounding scene. Match the shop rather than the
-auction's dramatic stage lighting. Review those three together before producing
-the remaining 18 standalone PNGs in small batches. Record prompts and visual
-checks in the lab asset log; inspect at card and 84-pixel Loot sizes.
+### Catalogue import and stock
 
-Preserve the product page's two-image presentation: each returning item ultimately
-gets a matching Gruk demonstration image as well (21 item PNGs plus 21 Gruk views).
-Reuse each item's approved PNG as the reference when generating its demonstration
-so shape, colour, and wear agree. Keep the existing URL/BLOB image examples for the
-course; individual new pairs can be reviewed before their records are activated.
-Do not require generated text inside artwork: names, descriptions, prices, and
-Gruk's one-line pitches remain editable HTML/data.
+Existing stores adopt the content explicitly, with no schema migration:
 
-**Content preparation:** retain the current names and proposed prices above;
-replace the generic retired-stock description with a short description and one
-Gruk line per item. Prepare a small shop-specific manifest with stable product ID,
-expected existing name, category, description, price proposal, item path, and Gruk
-image path. The existing importer is auction-specific: extend that simple explicit
-import pattern for shop content, rather than mixing product and auction tables.
+```powershell
+docker compose exec -T app python -m gruk.database.shop_catalogue
+docker compose exec -T app python -m gruk.database.shop_catalogue --apply
+```
 
-**SQL handoff for Keenan:** resolve/create the two category records, validate the
-manifest and all files, then update the existing product rows by ID with expected
-name checks in a short transaction. Update category, descriptions, image URL, and
-image BLOB; preserve IDs, order lines, saved order prices, shipments, and existing
-inventory. Do not reset or reseed the database, recreate products, or change
-historical totals. Preserve current prices unless an explicit price update is
-selected. Plan a separate explicit stock allocation for newly offered items;
-many historical products have no inventory row, and artwork imports must never
-silently replenish stock. Keep fresh seed data consistent after the import works.
-This is content DML, not a schema migration or a new migration framework.
+The first command validates the full operation and rolls it back; the second
+commits it. It checks all images and expected product ID/name pairs before updates.
+One transaction assigns categories, descriptions, standalone paths and the seven
+Gruk BLOBs. Repeat imports are safe. It preserves product IDs, current prices,
+customers, orders, saved prices/totals, inventory and shipments. Fresh setup uses
+the same selected content; ordinary restarts never overwrite catalogue edits.
 
-**Shop integration:** define the five sellable categories once and use them in
-search validation, category buttons, add-to-cart eligibility, and checkout's SQL
-revalidation. All four currently assume only three categories. Update product-page
-retirement messaging, allow category buttons to wrap, and use bounded pagination
-(12 cards per page) with search/category preserved across pages. Recheck old-order
-totals and thumbnails, all five filters, purchase eligibility, both image sources,
-and the existing successful/failed-shipment demo cases in a disposable database.
-Keep the exceptional auction catalogue separate; this expansion covers shop
-products 1–29 and does not make auction prizes ordinary shop purchases.
+**Stock remains separate:** the working store's seven additions have zero stock.
+They can be ordered under the existing shop model, but shipping requires an
+explicit stock allocation. Keenan should choose that allocation for the class demo;
+importing artwork never silently replenishes inventory. Fresh sample order 1 still
+demonstrates successful shipping and order 3 insufficient stock with rollback.
 
-Loot retains small item previews without raw-image download controls. Ownership
-deeds remain downloadable for supported auction awards.
+Rollback, repeat import, new-category checkout, retired old-cart rejection and
+historical thumbnail ownership have automated coverage. This shop content work
+does not implement the separate live auction bidding/settlement SQL.
 
 ### Draft category introductions
 
@@ -190,7 +182,9 @@ These fixed lines appear below Continue Shopping on each current product page. T
 | Blue Thinking Juice | Gruk had two thoughts after drinking this. Both were about axes. |
 | Bottled Bad Idea | Gruk cannot remember making this. Label suggests that is normal. |
 
-Other products use: Gruk would use this himself. But Gruk would rather sell it.
+The seven catalogue additions use their item-specific `pitch` in
+`gruk/database/shop-catalogue.json`. Products without a specific line use:
+Gruk would use this himself. But Gruk would rather sell it.
 
 ### Spare lines
 

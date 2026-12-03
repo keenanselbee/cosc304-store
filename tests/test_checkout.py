@@ -46,7 +46,7 @@ class CheckoutTests(DatabaseTest):
                 actual = {int(form['data']['id']) for form in page.forms if form['action'] == '/addcart'}
                 expected = {row[0] for row in read_rows(
                     "SELECT p.productId FROM product p JOIN category c ON p.categoryId = c.categoryId "
-                    "WHERE p.productName LIKE ? AND c.categoryName IN ('Weapons', 'Armour', 'Potions')", [f"%{term}%"])}
+                    "WHERE p.productName LIKE ? AND c.categoryName IN ('Weapons', 'Armour', 'Potions', 'Adventuring Gear', 'Magic & Curios')", [f"%{term}%"])}
                 self.assertEqual(actual, expected)
         for term in (self.token + "missing", "' OR 1=1 --"):
             response = self.client.get("/listprod", query_string={"productName": term})

@@ -1,0 +1,191 @@
+[
+  {
+    "id": 9,
+    "name": "Goblin Pocket Hammer",
+    "category": "Past Stock",
+    "description": "From Gruk's older stock. No longer offered in the shop.",
+    "pitch": "",
+    "image": "images/products/goblin-pocket-hammer.png",
+    "gruk_image": null
+  },
+  {
+    "id": 10,
+    "name": "Rusty Throwing Knife",
+    "category": "Past Stock",
+    "description": "From Gruk's older stock. No longer offered in the shop.",
+    "pitch": "",
+    "image": "images/products/rusty-throwing-knife.png",
+    "gruk_image": null
+  },
+  {
+    "id": 11,
+    "name": "Apprentice's Bent Wand",
+    "category": "Past Stock",
+    "description": "From Gruk's older stock. No longer offered in the shop.",
+    "pitch": "",
+    "image": "images/products/apprentices-bent-wand.png",
+    "gruk_image": null
+  },
+  {
+    "id": 12,
+    "name": "Moth-Eaten Mage Robe",
+    "category": "Past Stock",
+    "description": "From Gruk's older stock. No longer offered in the shop.",
+    "pitch": "",
+    "image": "images/products/moth-eaten-mage-robe.png",
+    "gruk_image": null
+  },
+  {
+    "id": 13,
+    "name": "Secondhand Chainmail",
+    "category": "Armour",
+    "description": "A patched chainmail shirt with mismatched rings and a reassuring amount of weight. Previous dents included.",
+    "pitch": "Already broken in. Mostly by arrows.",
+    "image": "images/products/secondhand-chainmail.png",
+    "gruk_image": "images/products/secondhand-chainmail-gruk.png"
+  },
+  {
+    "id": 14,
+    "name": "Goblin Lockpick Set",
+    "category": "Adventuring Gear",
+    "description": "Five bent lockpicks in a battered leather roll. For doors whose owners have misplaced their generosity.",
+    "pitch": "Opens doors. Gruk usually uses shoulder. This quieter.",
+    "image": "images/products/goblin-lockpick-set.png",
+    "gruk_image": "images/products/goblin-lockpick-set-gruk.png"
+  },
+  {
+    "id": 15,
+    "name": "Dragonproof Mittens",
+    "category": "Armour",
+    "description": "Thick leather mittens with heavy stitching and a history of brief encounters with fire. Dragon not included.",
+    "pitch": "Dragonproof name. Gruk recommends testing with smaller fire.",
+    "image": "images/products/dragonproof-mittens.png",
+    "gruk_image": "images/products/dragonproof-mittens-gruk.png"
+  },
+  {
+    "id": 16,
+    "name": "Wobbly Spear",
+    "category": "Past Stock",
+    "description": "From Gruk's older stock. No longer offered in the shop.",
+    "pitch": "",
+    "image": "images/products/wobbly-spear.png",
+    "gruk_image": null
+  },
+  {
+    "id": 17,
+    "name": "Spare Troll Tooth",
+    "category": "Past Stock",
+    "description": "From Gruk's older stock. No longer offered in the shop.",
+    "pitch": "",
+    "image": "images/products/spare-troll-tooth.png",
+    "gruk_image": null
+  },
+  {
+    "id": 18,
+    "name": "Cracked Crystal Ball",
+    "category": "Magic & Curios",
+    "description": "A violet crystal ball with a branching crack and a sturdy brass stand. Forecasts may arrive in pieces.",
+    "pitch": "Future still visible. Just in several directions.",
+    "image": "images/products/cracked-crystal-ball.png",
+    "gruk_image": "images/products/cracked-crystal-ball-gruk.png"
+  },
+  {
+    "id": 19,
+    "name": "Gruk's Sharpening Stone",
+    "category": "Past Stock",
+    "description": "From Gruk's older stock. No longer offered in the shop.",
+    "pitch": "",
+    "image": "images/products/gruks-sharpening-stone.png",
+    "gruk_image": null
+  },
+  {
+    "id": 20,
+    "name": "Suspiciously Strong Rope",
+    "category": "Past Stock",
+    "description": "From Gruk's older stock. No longer offered in the shop.",
+    "pitch": "",
+    "image": "images/products/suspiciously-strong-rope.png",
+    "gruk_image": null
+  },
+  {
+    "id": 21,
+    "name": "Dungeon Bedroll",
+    "category": "Past Stock",
+    "description": "From Gruk's older stock. No longer offered in the shop.",
+    "pitch": "",
+    "image": "images/products/dungeon-bedroll.png",
+    "gruk_image": null
+  },
+  {
+    "id": 22,
+    "name": "Potion of Loud Snoring",
+    "category": "Potions",
+    "description": "A corked lavender potion for deep sleep and extremely public dreaming. Best taken far from watch duty.",
+    "pitch": "You sleep. Whole camp knows. Excellent communication.",
+    "image": "images/products/potion-of-loud-snoring.png",
+    "gruk_image": "images/products/potion-of-loud-snoring-gruk.png"
+  },
+  {
+    "id": 23,
+    "name": "Ogre-Sized Mug",
+    "category": "Past Stock",
+    "description": "From Gruk's older stock. No longer offered in the shop.",
+    "pitch": "",
+    "image": "images/products/ogre-sized-mug.png",
+    "gruk_image": null
+  },
+  {
+    "id": 24,
+    "name": "Slightly Cursed Compass",
+    "category": "Magic & Curios",
+    "description": "A crooked brass compass whose green needle has strong opinions about where you should go. Rarely north.",
+    "pitch": "Always points somewhere. Gruk calls that reliable.",
+    "image": "images/products/slightly-cursed-compass.png",
+    "gruk_image": "images/products/slightly-cursed-compass-gruk.png"
+  },
+  {
+    "id": 25,
+    "name": "Goblin Lantern",
+    "category": "Adventuring Gear",
+    "description": "A dented iron lantern with mismatched panes and a warm, stubborn flame. Repairs add character and ventilation.",
+    "pitch": "Lights dark places. Also shows how dirty they are.",
+    "image": "images/products/goblin-lantern.png",
+    "gruk_image": "images/products/goblin-lantern-gruk.png"
+  },
+  {
+    "id": 26,
+    "name": "Emergency Smoke Flask",
+    "category": "Past Stock",
+    "description": "From Gruk's older stock. No longer offered in the shop.",
+    "pitch": "",
+    "image": "images/products/emergency-smoke-flask.png",
+    "gruk_image": null
+  },
+  {
+    "id": 27,
+    "name": "Rusty Bear Trap",
+    "category": "Past Stock",
+    "description": "From Gruk's older stock. No longer offered in the shop.",
+    "pitch": "",
+    "image": "images/products/rusty-bear-trap.png",
+    "gruk_image": null
+  },
+  {
+    "id": 28,
+    "name": "Lucky Bone Charm",
+    "category": "Past Stock",
+    "description": "From Gruk's older stock. No longer offered in the shop.",
+    "pitch": "",
+    "image": "images/products/lucky-bone-charm.png",
+    "gruk_image": null
+  },
+  {
+    "id": 29,
+    "name": "Almost Eternal Torch",
+    "category": "Past Stock",
+    "description": "From Gruk's older stock. No longer offered in the shop.",
+    "pitch": "",
+    "image": "images/products/almost-eternal-torch.png",
+    "gruk_image": null
+  }
+]

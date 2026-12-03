@@ -43,7 +43,7 @@ reports and use shipping tools.
 
 **Feature walkthrough:**
 
-1. **Browse:** search or filter the catalogue. Open a product to see its details
+1. **Browse:** search or filter fifteen products across five categories. Open a product to see its details
    and both file-based and database-stored images.
 2. **Buy:** add gear, register or log in, and check out. Supply fictional shipping
    details when requested; changed prices require confirmation. Review **Loot**
@@ -75,6 +75,19 @@ For deliberate database resets or password changes, see
 
 Registration is required for auction entry. Multiple accounts can obtain separate
 allowances; there is no self-service password recovery in this class demo.
+
+**Import the selected shop artwork into an existing store:**
+
+```powershell
+docker compose exec -T app python -m gruk.database.shop_catalogue
+docker compose exec -T app python -m gruk.database.shop_catalogue --apply
+```
+
+The first command validates and rolls back; **--apply** commits the selected content.
+It activates seven existing products, gives fourteen retired products historical
+artwork, and preserves prices, orders and stock. Fresh setup already includes it.
+The seven additions need a separate stock allocation before shipping them.
+See [shop content](docs/shop-content.md#catalogue-import-and-stock).
 
 **Rehearse the shared auction before implementing SQL:**
 

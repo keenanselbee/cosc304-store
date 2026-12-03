@@ -3180,6 +3180,398 @@
       "file": "static/images/auction/shutter-handle-v1.png",
       "prompt": "Use case: stylized-concept. Asset type: transparent fantasy game UI hardware sprite for the bottom center of an orc merchant's wooden shutter. Generate ONE single heavy medieval forged-iron drawer pull handle, straight-on front elevation, wide horizontal U shaped hanging bail grip connecting two small thick riveted mounting plates. Charcoal blackened hammered iron, warm worn bronze bevel highlights and large bronze domed rivets, handcrafted irregularities, substantial rounded grip for a large orc hand. Restrained angular pointed mounting plates matching medieval hinge straps. Hand-painted polished cartoon fantasy RPG inventory art, realistic tactile scratches and bevels, warm amber upper-left lighting. Whole assembly about three times wider than tall, centered and fills most of a landscape canvas with little transparent padding. Real transparent background, including the opening inside the U grip. NO wood, door, rectangle backing, room, floor, lettering, logo or extra objects. The result must read clearly at 150px wide. Entire hardware visible, no cropped edges.",
       "validation": "Transparent PNG confirmed; original generated alpha preserved. Centered on the lower shutter with CSS contain sizing."
+    },
+    {
+      "file": "static/images/products/goblin-pocket-hammer.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Keenan supplied expanded items/9-goblin-pocket-hammer-v1.png",
+      "prompt": "Use case: stylized-concept. Create ONE standalone fantasy shop inventory item for Gruk's Glorious Gear. Supplied images are STYLE REFERENCES ONLY (existing axe, boots and potion), not objects to include. Match their high-quality hand-painted game-asset look: sturdy slightly exaggerated proportions, bold readable silhouette, clean convincing worn materials, warm amber highlights on upper-facing edges, softer neutral fill and clear shaded recesses. Similar texture density and finish; not photoreal product photography, not flat vector, not cartoon line art, not dramatic auction-stage lighting.\nComposition: centered single item or specified coherent set, complete silhouette with comfortable transparent margins, fills about 85–90% of square 1024x1024 canvas, appropriate slight three-quarter product view. Must remain identifiable at a 240px card and 84px inventory thumbnail. Genuine alpha background, including gaps/holes. No opaque backdrop, floor plane, surrounding scene, pedestal unless part of named object, detached shadow, human, orc, border, watermark or typography. Only the requested object, no bonus props.\nSUBJECT: One stubby battered utility hammer: chunky rectangular dark iron head, slightly mushroomed striking faces, squat wooden shaft with a short worn brown leather-wrapped grip. A few irregular brass rivets. Practical pocket-sized goblin tool, not a warhammer.",
+      "references": [
+        "static/images/products/slightly-used-war-axe.png",
+        "static/images/products/boots-of-strategic-retreat.png",
+        "static/images/products/suspicious-red-potion.png"
+      ],
+      "sha256": "616a0aa2311776c48ee5742774af624e7a0ccbfd1ea1ec97d7d6a23386018443",
+      "validation": "Copied unchanged from the selected Desktop source; transparent artwork visually checked at shop-card and 84px history sizes, with matching Gruk views reviewed together. All 15 storefront images load in the browser."
+    },
+    {
+      "file": "static/images/products/rusty-throwing-knife.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Keenan supplied expanded items/10-rusty-throwing-knife-v1.png",
+      "prompt": "Use case: stylized-concept. Create ONE standalone fantasy shop inventory item for Gruk's Glorious Gear. Supplied images are STYLE REFERENCES ONLY (existing axe, boots and potion), not objects to include. Match their high-quality hand-painted game-asset look: sturdy slightly exaggerated proportions, bold readable silhouette, clean convincing worn materials, warm amber highlights on upper-facing edges, softer neutral fill and clear shaded recesses. Similar texture density and finish; not photoreal product photography, not flat vector, not cartoon line art, not dramatic auction-stage lighting.\nComposition: centered single item or specified coherent set, complete silhouette with comfortable transparent margins, fills about 85–90% of square 1024x1024 canvas, appropriate slight three-quarter product view. Must remain identifiable at a 240px card and 84px inventory thumbnail. Genuine alpha background, including gaps/holes. No opaque backdrop, floor plane, surrounding scene, pedestal unless part of named object, detached shadow, human, orc, border, watermark or typography. Only the requested object, no bonus props.\nSUBJECT: One balanced throwing knife: broad pointed leaf-shaped iron blade with shallow edge nicks and patchy reddish rust, simple short leather-wrapped grip, small blunt metal pommel, minimal guard. Complete knife visible, diagonal lower-left handle to upper-right tip. Clearly a modest knife, not a sword.",
+      "references": [
+        "static/images/products/slightly-used-war-axe.png",
+        "static/images/products/boots-of-strategic-retreat.png",
+        "static/images/products/suspicious-red-potion.png"
+      ],
+      "sha256": "1fa5d97f279ce838dcec09898db8bfa50fef2051168800e41d9aa6e869a13574",
+      "validation": "Copied unchanged from the selected Desktop source; transparent artwork visually checked at shop-card and 84px history sizes, with matching Gruk views reviewed together. All 15 storefront images load in the browser."
+    },
+    {
+      "file": "static/images/products/apprentices-bent-wand.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Keenan supplied expanded items/11-apprentices-bent-wand-v1.png",
+      "prompt": "Use case: stylized-concept. Create ONE standalone fantasy shop inventory item for Gruk's Glorious Gear. Supplied images are STYLE REFERENCES ONLY (existing axe, boots and potion), not objects to include. Match their high-quality hand-painted game-asset look: sturdy slightly exaggerated proportions, bold readable silhouette, clean convincing worn materials, warm amber highlights on upper-facing edges, softer neutral fill and clear shaded recesses. Similar texture density and finish; not photoreal product photography, not flat vector, not cartoon line art, not dramatic auction-stage lighting.\nComposition: centered single item or specified coherent set, complete silhouette with comfortable transparent margins, fills about 85–90% of square 1024x1024 canvas, appropriate slight three-quarter product view. Must remain identifiable at a 240px card and 84px inventory thumbnail. Genuine alpha background, including gaps/holes. No opaque backdrop, floor plane, surrounding scene, pedestal unless part of named object, detached shadow, human, orc, border, watermark or typography. Only the requested object, no bonus props.\nSUBJECT: One crooked wooden wand, slightly bent with a knobbly tip, worn patched leather handle tied with coarse cord, tiny errant amber magical spark at the tip. Warm brown wood grain. Comical amateur workmanship, recognizable simple wand. Spark is very small and attached visually to tip, no cloud of particles.",
+      "references": [
+        "static/images/products/slightly-used-war-axe.png",
+        "static/images/products/boots-of-strategic-retreat.png",
+        "static/images/products/suspicious-red-potion.png"
+      ],
+      "sha256": "4d6f0652a726034841619e286fa01a2f409f03faace8cf46e84465b89378d8a8",
+      "validation": "Copied unchanged from the selected Desktop source; transparent artwork visually checked at shop-card and 84px history sizes, with matching Gruk views reviewed together. All 15 storefront images load in the browser."
+    },
+    {
+      "file": "static/images/products/moth-eaten-mage-robe.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Keenan supplied expanded items/12-moth-eaten-mage-robe-v1.png",
+      "prompt": "Use case: stylized-concept. Create ONE standalone fantasy shop inventory item for Gruk's Glorious Gear. Supplied images are STYLE REFERENCES ONLY (existing axe, boots and potion), not objects to include. Match their high-quality hand-painted game-asset look: sturdy slightly exaggerated proportions, bold readable silhouette, clean convincing worn materials, warm amber highlights on upper-facing edges, softer neutral fill and clear shaded recesses. Similar texture density and finish; not photoreal product photography, not flat vector, not cartoon line art, not dramatic auction-stage lighting.\nComposition: centered single item or specified coherent set, complete silhouette with comfortable transparent margins, fills about 85–90% of square 1024x1024 canvas, appropriate slight three-quarter product view. Must remain identifiable at a 240px card and 84px inventory thumbnail. Genuine alpha background, including gaps/holes. No opaque backdrop, floor plane, surrounding scene, pedestal unless part of named object, detached shadow, human, orc, border, watermark or typography. Only the requested object, no bonus props.\nSUBJECT: One EMPTY hooded mage robe in worn dusty purple wool, arranged upright to show its full front, loose drooping sleeves and open empty hood. Visible irregular moth holes, rough brown and mauve cloth patches with large hand stitches, frayed hem, simple rope belt. Natural cloth volume and believable folds. Absolutely no wearer, face, body, hands, mannequin, hanger or stand.",
+      "references": [
+        "static/images/products/slightly-used-war-axe.png",
+        "static/images/products/boots-of-strategic-retreat.png",
+        "static/images/products/suspicious-red-potion.png"
+      ],
+      "sha256": "95fbf54057da93c4e744cbc80ebe3ff26d34badd6c94ce6183b20573f4308299",
+      "validation": "Copied unchanged from the selected Desktop source; transparent artwork visually checked at shop-card and 84px history sizes, with matching Gruk views reviewed together. All 15 storefront images load in the browser."
+    },
+    {
+      "file": "static/images/products/secondhand-chainmail.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Keenan supplied expanded items/13-secondhand-chainmail-v1.png",
+      "prompt": "Use case: stylized-concept. Create ONE standalone fantasy shop inventory item for Gruk's Glorious Gear. Supplied images are STYLE REFERENCES ONLY (existing axe, boots and potion), not objects to include. Match their high-quality hand-painted game-asset look: sturdy slightly exaggerated proportions, bold readable silhouette, clean convincing worn materials, warm amber highlights on upper-facing edges, softer neutral fill and clear shaded recesses. Similar texture density and finish; not photoreal product photography, not flat vector, not cartoon line art, not dramatic auction-stage lighting.\nComposition: centered single item or specified coherent set, complete silhouette with comfortable transparent margins, fills about 85–90% of square 1024x1024 canvas, appropriate slight three-quarter product view. Must remain identifiable at a 240px card and 84px inventory thumbnail. Genuine alpha background, including gaps/holes. No opaque backdrop, floor plane, surrounding scene, pedestal unless part of named object, detached shadow, human, orc, border, watermark or typography. Only the requested object, no bonus props.\nSUBJECT: One empty sagging iron chainmail shirt, complete short sleeves and neck opening, slightly uneven hem. Interlinked dull dark iron rings, a few patches repaired using visibly mismatched larger bronze and steel rings. Readable broad shirt shape with convincing sagging weight. No wearer, armour stand, mannequin, hanger or helmet.",
+      "references": [
+        "static/images/products/slightly-used-war-axe.png",
+        "static/images/products/boots-of-strategic-retreat.png",
+        "static/images/products/suspicious-red-potion.png"
+      ],
+      "sha256": "f3c1ab4bbcd1727ff53660ed93661a28225aea01c26318a5f59d9fae2d99ae29",
+      "validation": "Copied unchanged from the selected Desktop source; transparent artwork visually checked at shop-card and 84px history sizes, with matching Gruk views reviewed together. All 15 storefront images load in the browser."
+    },
+    {
+      "file": "static/images/products/goblin-lockpick-set.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Keenan supplied expanded items/14-goblin-lockpick-set-v1.png",
+      "prompt": "Use case: stylized-concept. Create ONE standalone fantasy shop inventory item for Gruk's Glorious Gear. Supplied images are STYLE REFERENCES ONLY (existing axe, boots and potion), not objects to include. Match their high-quality hand-painted game-asset look: sturdy slightly exaggerated proportions, bold readable silhouette, clean convincing worn materials, warm amber highlights on upper-facing edges, softer neutral fill and clear shaded recesses. Similar texture density and finish; not photoreal product photography, not flat vector, not cartoon line art, not dramatic auction-stage lighting.\nComposition: centered single item or specified coherent set, complete silhouette with comfortable transparent margins, fills about 85–90% of square 1024x1024 canvas, appropriate slight three-quarter product view. Must remain identifiable at a 240px card and 84px inventory thumbnail. Genuine alpha background, including gaps/holes. No opaque backdrop, floor plane, surrounding scene, pedestal unless part of named object, detached shadow, human, orc, border, watermark or typography. Only the requested object, no bonus props.\nSUBJECT: One open rolled brown leather tool pouch holding a small set of five visibly bent metal lockpicks of different practical hook/rake shapes. Large coarse stitching, cracked leather, tie cord and a simple buckle. The picks remain neatly associated with the pouch, all visible; compact unified inventory silhouette. Not a pile of tools or modern lockpicking kit.",
+      "references": [
+        "static/images/products/slightly-used-war-axe.png",
+        "static/images/products/boots-of-strategic-retreat.png",
+        "static/images/products/suspicious-red-potion.png"
+      ],
+      "sha256": "a34440e999a3be10ca1c3b93d2a8aa8154a112fe03668a1c41a8c0e9d63d5cec",
+      "validation": "Copied unchanged from the selected Desktop source; transparent artwork visually checked at shop-card and 84px history sizes, with matching Gruk views reviewed together. All 15 storefront images load in the browser."
+    },
+    {
+      "file": "static/images/products/dragonproof-mittens.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Keenan supplied expanded items/15-dragonproof-mittens-v1.png",
+      "prompt": "Use case: stylized-concept. Create ONE standalone fantasy shop inventory item for Gruk's Glorious Gear. Supplied images are STYLE REFERENCES ONLY (existing axe, boots and potion), not objects to include. Match their high-quality hand-painted game-asset look: sturdy slightly exaggerated proportions, bold readable silhouette, clean convincing worn materials, warm amber highlights on upper-facing edges, softer neutral fill and clear shaded recesses. Similar texture density and finish; not photoreal product photography, not flat vector, not cartoon line art, not dramatic auction-stage lighting.\nComposition: centered single item or specified coherent set, complete silhouette with comfortable transparent margins, fills about 85–90% of square 1024x1024 canvas, appropriate slight three-quarter product view. Must remain identifiable at a 240px card and 84px inventory thumbnail. Genuine alpha background, including gaps/holes. No opaque backdrop, floor plane, surrounding scene, pedestal unless part of named object, detached shadow, human, orc, border, watermark or typography. Only the requested object, no bonus props.\nSUBJECT: One PAIR of oversized thick padded brown leather mittens with clear mitten thumbs, heavy cream stitching and rolled coarse cloth cuffs. Dark scorch marks on the finger ends and one clumsy reinforcement patch. Chunky friendly silhouettes, comically overbuilt for hot work. Both mittens fully visible, no hands or person, no active fire.",
+      "references": [
+        "static/images/products/slightly-used-war-axe.png",
+        "static/images/products/boots-of-strategic-retreat.png",
+        "static/images/products/suspicious-red-potion.png"
+      ],
+      "sha256": "a0562d01af80668589bd862e18eb2750c80a4d2649f53635a3b6af190384359e",
+      "validation": "Copied unchanged from the selected Desktop source; transparent artwork visually checked at shop-card and 84px history sizes, with matching Gruk views reviewed together. All 15 storefront images load in the browser."
+    },
+    {
+      "file": "static/images/products/wobbly-spear.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Keenan supplied expanded items/16-wobbly-spear-v1.png",
+      "prompt": "Use case: stylized-concept. Create ONE standalone fantasy shop inventory item for Gruk's Glorious Gear. Supplied images are STYLE REFERENCES ONLY (existing axe, boots and potion), not objects to include. Match their high-quality hand-painted game-asset look: sturdy slightly exaggerated proportions, bold readable silhouette, clean convincing worn materials, warm amber highlights on upper-facing edges, softer neutral fill and clear shaded recesses. Similar texture density and finish; not photoreal product photography, not flat vector, not cartoon line art, not dramatic auction-stage lighting.\nComposition: centered single item or specified coherent set, complete silhouette with comfortable transparent margins, fills about 85–90% of square 1024x1024 canvas, appropriate slight three-quarter product view. Must remain identifiable at a 240px card and 84px inventory thumbnail. Genuine alpha background, including gaps/holes. No opaque backdrop, floor plane, surrounding scene, pedestal unless part of named object, detached shadow, human, orc, border, watermark or typography. Only the requested object, no bonus props.\nSUBJECT: One complete spear with a noticeably but mildly bowed wooden shaft, crooked small leaf-shaped iron spear point, rough binding cord and worn leather grip. Full shaft and blunt butt visible. Lay diagonally from lower-left butt to upper-right point across square canvas, long enough to clearly read as a spear. The bend looks like poor workmanship, not a snake or magic curve.",
+      "references": [
+        "static/images/products/slightly-used-war-axe.png",
+        "static/images/products/boots-of-strategic-retreat.png",
+        "static/images/products/suspicious-red-potion.png"
+      ],
+      "sha256": "9680884d22780f281e018d12bbfce621036f4dee575198c8862538df40d3e2a6",
+      "validation": "Copied unchanged from the selected Desktop source; transparent artwork visually checked at shop-card and 84px history sizes, with matching Gruk views reviewed together. All 15 storefront images load in the browser."
+    },
+    {
+      "file": "static/images/products/spare-troll-tooth.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Keenan supplied expanded items/17-spare-troll-tooth-v1.png",
+      "prompt": "Use case: stylized-concept. Create ONE standalone fantasy shop inventory item for Gruk's Glorious Gear. Supplied images are STYLE REFERENCES ONLY (existing axe, boots and potion), not objects to include. Match their high-quality hand-painted game-asset look: sturdy slightly exaggerated proportions, bold readable silhouette, clean convincing worn materials, warm amber highlights on upper-facing edges, softer neutral fill and clear shaded recesses. Similar texture density and finish; not photoreal product photography, not flat vector, not cartoon line art, not dramatic auction-stage lighting.\nComposition: centered single item or specified coherent set, complete silhouette with comfortable transparent margins, fills about 85–90% of square 1024x1024 canvas, appropriate slight three-quarter product view. Must remain identifiable at a 240px card and 84px inventory thumbnail. Genuine alpha background, including gaps/holes. No opaque backdrop, floor plane, surrounding scene, pedestal unless part of named object, detached shadow, human, orc, border, watermark or typography. Only the requested object, no bonus props.\nSUBJECT: One oversized chipped troll tooth, solid yellowed ivory crown tapering into a greenish root, worn enamel with a few grooves and one clear corner chip. Chunky curved molar/tusk hybrid, recognizably an odd fantasy tooth. Clean dry collectible, no blood, flesh, gum, severed head, necklace or extra objects.",
+      "references": [
+        "static/images/products/slightly-used-war-axe.png",
+        "static/images/products/boots-of-strategic-retreat.png",
+        "static/images/products/suspicious-red-potion.png"
+      ],
+      "sha256": "c40afbec75be781f87d0ae8522c9105ce511fe18cc33f5594c5bed69e750d2e7",
+      "validation": "Copied unchanged from the selected Desktop source; transparent artwork visually checked at shop-card and 84px history sizes, with matching Gruk views reviewed together. All 15 storefront images load in the browser."
+    },
+    {
+      "file": "static/images/products/cracked-crystal-ball.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Keenan supplied expanded items/18-cracked-crystal-ball-v1.png",
+      "prompt": "Use case: stylized-concept. Create ONE standalone fantasy shop inventory item for Gruk's Glorious Gear. Supplied images are STYLE REFERENCES ONLY (existing axe, boots and potion), not objects to include. Match their high-quality hand-painted game-asset look: sturdy slightly exaggerated proportions, bold readable silhouette, clean convincing worn materials, warm amber highlights on upper-facing edges, softer neutral fill and clear shaded recesses. Similar texture density and finish; not photoreal product photography, not flat vector, not cartoon line art, not dramatic auction-stage lighting.\nComposition: centered single item or specified coherent set, complete silhouette with comfortable transparent margins, fills about 85–90% of square 1024x1024 canvas, appropriate slight three-quarter product view. Must remain identifiable at a 240px card and 84px inventory thumbnail. Genuine alpha background, including gaps/holes. No opaque backdrop, floor plane, surrounding scene, pedestal unless part of named object, detached shadow, human, orc, border, watermark or typography. Only the requested object, no bonus props.\nSUBJECT: One violet crystal ball with several clear branching fractures through its glass, intact spherical silhouette, seated securely in a squat tarnished brass three-footed stand with simple chunky curved supports. Restrained violet mist contained INSIDE the sphere, warm specular highlights and dim internal magic. Cracks visible even in a small thumbnail. No escaping fog, external particles, stars, written runes, faces or scenery.",
+      "references": [
+        "static/images/products/slightly-used-war-axe.png",
+        "static/images/products/boots-of-strategic-retreat.png",
+        "static/images/products/suspicious-red-potion.png"
+      ],
+      "sha256": "7c498423dd52fa31943c674c610509af715275e1d75e6aa39ecb96f0f02f9a6b",
+      "validation": "Copied unchanged from the selected Desktop source; transparent artwork visually checked at shop-card and 84px history sizes, with matching Gruk views reviewed together. All 15 storefront images load in the browser."
+    },
+    {
+      "file": "static/images/products/gruks-sharpening-stone.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Keenan supplied expanded items/19-gruks-sharpening-stone-v1.png",
+      "prompt": "Use case: stylized-concept. Create ONE standalone fantasy shop inventory item for Gruk's Glorious Gear. Supplied images are STYLE REFERENCES ONLY (existing axe, boots and potion), not objects to include. Match their high-quality hand-painted game-asset look: sturdy slightly exaggerated proportions, bold readable silhouette, clean convincing worn materials, warm amber highlights on upper-facing edges, softer neutral fill and clear shaded recesses. Similar texture density and finish; not photoreal product photography, not flat vector, not cartoon line art, not dramatic auction-stage lighting.\nComposition: centered single item or specified coherent set, complete silhouette with comfortable transparent margins, fills about 85–90% of square 1024x1024 canvas, appropriate slight three-quarter product view. Must remain identifiable at a 240px card and 84px inventory thumbnail. Genuine alpha background, including gaps/holes. No opaque backdrop, floor plane, surrounding scene, pedestal unless part of named object, detached shadow, human, orc, border, watermark or typography. Only the requested object, no bonus props.\nSUBJECT: One heavily grooved grey sharpening whetstone seated in a battered rectangular wooden cradle. Obvious worn concave top, scrape marks and a little dull stone dust in the cradle. Rough warm brown wood, chipped edges, a couple plain iron nails. Compact three-quarter view shows top and front. No knife, hands or separate tool.",
+      "references": [
+        "static/images/products/slightly-used-war-axe.png",
+        "static/images/products/boots-of-strategic-retreat.png",
+        "static/images/products/suspicious-red-potion.png"
+      ],
+      "sha256": "09f06b49eb04fe52ed75e874bb0e758a8c9f4c8a49763e3d878bfd8178a6ac2e",
+      "validation": "Copied unchanged from the selected Desktop source; transparent artwork visually checked at shop-card and 84px history sizes, with matching Gruk views reviewed together. All 15 storefront images load in the browser."
+    },
+    {
+      "file": "static/images/products/suspiciously-strong-rope.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Keenan supplied expanded items/20-suspiciously-strong-rope-v1.png",
+      "prompt": "Use case: stylized-concept. Create ONE standalone fantasy shop inventory item for Gruk's Glorious Gear. Supplied images are STYLE REFERENCES ONLY (existing axe, boots and potion), not objects to include. Match their high-quality hand-painted game-asset look: sturdy slightly exaggerated proportions, bold readable silhouette, clean convincing worn materials, warm amber highlights on upper-facing edges, softer neutral fill and clear shaded recesses. Similar texture density and finish; not photoreal product photography, not flat vector, not cartoon line art, not dramatic auction-stage lighting.\nComposition: centered single item or specified coherent set, complete silhouette with comfortable transparent margins, fills about 85–90% of square 1024x1024 canvas, appropriate slight three-quarter product view. Must remain identifiable at a 240px card and 84px inventory thumbnail. Genuine alpha background, including gaps/holes. No opaque backdrop, floor plane, surrounding scene, pedestal unless part of named object, detached shadow, human, orc, border, watermark or typography. Only the requested object, no bonus props.\nSUBJECT: One tidy thick coil of tawny hemp rope with an oversized stout knot near its front and one short free end. Clearly visible twisted fibres, worn fuzz, substantial believable thickness. Unified circular/oval silhouette with central opening, warm golden-brown material. No hands, hooks, anchor, scene or decorative magic.",
+      "references": [
+        "static/images/products/slightly-used-war-axe.png",
+        "static/images/products/boots-of-strategic-retreat.png",
+        "static/images/products/suspicious-red-potion.png"
+      ],
+      "sha256": "b97e3527bc7e025bc9303bd766e00215b255e4ead1f64e44605982b5964fde54",
+      "validation": "Copied unchanged from the selected Desktop source; transparent artwork visually checked at shop-card and 84px history sizes, with matching Gruk views reviewed together. All 15 storefront images load in the browser."
+    },
+    {
+      "file": "static/images/products/dungeon-bedroll.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Keenan supplied expanded items/21-dungeon-bedroll-v1.png",
+      "prompt": "Use case: stylized-concept. Create ONE standalone fantasy shop inventory item for Gruk's Glorious Gear. Supplied images are STYLE REFERENCES ONLY (existing axe, boots and potion), not objects to include. Match their high-quality hand-painted game-asset look: sturdy slightly exaggerated proportions, bold readable silhouette, clean convincing worn materials, warm amber highlights on upper-facing edges, softer neutral fill and clear shaded recesses. Similar texture density and finish; not photoreal product photography, not flat vector, not cartoon line art, not dramatic auction-stage lighting.\nComposition: centered single item or specified coherent set, complete silhouette with comfortable transparent margins, fills about 85–90% of square 1024x1024 canvas, appropriate slight three-quarter product view. Must remain identifiable at a 240px card and 84px inventory thumbnail. Genuine alpha background, including gaps/holes. No opaque backdrop, floor plane, surrounding scene, pedestal unless part of named object, detached shadow, human, orc, border, watermark or typography. Only the requested object, no bonus props.\nSUBJECT: One tightly rolled patched olive-brown wool blanket secured by two broad worn dark leather straps with simple brass buckles. A few large contrasting tan patches and coarse stitches, frayed rolled ends, compressed cloth layers clearly visible. Compact horizontal three-quarter view. No backpack, pillows, weapon, campsite or person.",
+      "references": [
+        "static/images/products/slightly-used-war-axe.png",
+        "static/images/products/boots-of-strategic-retreat.png",
+        "static/images/products/suspicious-red-potion.png"
+      ],
+      "sha256": "785380d1d9cad9be02dd9688f0277ced00b646ae3473b9f0e9ffd04c0ea790b4",
+      "validation": "Copied unchanged from the selected Desktop source; transparent artwork visually checked at shop-card and 84px history sizes, with matching Gruk views reviewed together. All 15 storefront images load in the browser."
+    },
+    {
+      "file": "static/images/products/potion-of-loud-snoring.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Keenan supplied expanded items/22-potion-of-loud-snoring-v1.png",
+      "prompt": "Use case: stylized-concept. Create ONE standalone fantasy shop inventory item for Gruk's Glorious Gear. Supplied images are STYLE REFERENCES ONLY (existing axe, boots and potion), not objects to include. Match their high-quality hand-painted game-asset look: sturdy slightly exaggerated proportions, bold readable silhouette, clean convincing worn materials, warm amber highlights on upper-facing edges, softer neutral fill and clear shaded recesses. Similar texture density and finish; not photoreal product photography, not flat vector, not cartoon line art, not dramatic auction-stage lighting.\nComposition: centered single item or specified coherent set, complete silhouette with comfortable transparent margins, fills about 85–90% of square 1024x1024 canvas, appropriate slight three-quarter product view. Must remain identifiable at a 240px card and 84px inventory thumbnail. Genuine alpha background, including gaps/holes. No opaque backdrop, floor plane, surrounding scene, pedestal unless part of named object, detached shadow, human, orc, border, watermark or typography. Only the requested object, no bonus props.\nSUBJECT: One squat lavender potion bottle, thick slightly uneven clear glass, purple-lavender liquid, large worn cork and coarse twine neck wrap. A small old parchment tag bears ONLY a simple closed-eye sleepy-face pictogram, no letters or Z symbols. Drowsy character comes from rounded squat bottle proportions, not an actual face on the glass. No smoke, sparkles or surrounding scene.",
+      "references": [
+        "static/images/products/slightly-used-war-axe.png",
+        "static/images/products/boots-of-strategic-retreat.png",
+        "static/images/products/suspicious-red-potion.png"
+      ],
+      "sha256": "0bdce82f2291450ec430885c064b876b624c133975b049c4d414931eb23058a9",
+      "validation": "Copied unchanged from the selected Desktop source; transparent artwork visually checked at shop-card and 84px history sizes, with matching Gruk views reviewed together. All 15 storefront images load in the browser."
+    },
+    {
+      "file": "static/images/products/ogre-sized-mug.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Keenan supplied expanded items/23-ogre-sized-mug-v1.png",
+      "prompt": "Use case: stylized-concept. Create ONE standalone fantasy shop inventory item for Gruk's Glorious Gear. Supplied images are STYLE REFERENCES ONLY (existing axe, boots and potion), not objects to include. Match their high-quality hand-painted game-asset look: sturdy slightly exaggerated proportions, bold readable silhouette, clean convincing worn materials, warm amber highlights on upper-facing edges, softer neutral fill and clear shaded recesses. Similar texture density and finish; not photoreal product photography, not flat vector, not cartoon line art, not dramatic auction-stage lighting.\nComposition: centered single item or specified coherent set, complete silhouette with comfortable transparent margins, fills about 85–90% of square 1024x1024 canvas, appropriate slight three-quarter product view. Must remain identifiable at a 240px card and 84px inventory thumbnail. Genuine alpha background, including gaps/holes. No opaque backdrop, floor plane, surrounding scene, pedestal unless part of named object, detached shadow, human, orc, border, watermark or typography. Only the requested object, no bonus props.\nSUBJECT: One enormous-looking squat dented pewter tankard with a very oversized thick handle, heavy wide foot, a few crude hammered repairs and tarnished brass reinforcement bands. Strong thick rim with dark empty interior just visible. Comically robust ogre craftsmanship, not an ordinary delicate cup. No drink foam, logos, lettering, hand or person.",
+      "references": [
+        "static/images/products/slightly-used-war-axe.png",
+        "static/images/products/boots-of-strategic-retreat.png",
+        "static/images/products/suspicious-red-potion.png"
+      ],
+      "sha256": "9b2e35942b6868e741630dd3f90c009857f0fe94fb5655b9509be25d146717b7",
+      "validation": "Copied unchanged from the selected Desktop source; transparent artwork visually checked at shop-card and 84px history sizes, with matching Gruk views reviewed together. All 15 storefront images load in the browser."
+    },
+    {
+      "file": "static/images/products/slightly-cursed-compass.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Keenan supplied expanded items/24-slightly-cursed-compass-v1.png",
+      "prompt": "Use case: stylized-concept. Create ONE standalone fantasy shop inventory item for Gruk's Glorious Gear. Supplied images are STYLE REFERENCES ONLY (existing axe, boots and potion), not objects to include. Match their high-quality hand-painted game-asset look: sturdy slightly exaggerated proportions, bold readable silhouette, clean convincing worn materials, warm amber highlights on upper-facing edges, softer neutral fill and clear shaded recesses. Similar texture density and finish; not photoreal product photography, not flat vector, not cartoon line art, not dramatic auction-stage lighting.\nComposition: centered single item or specified coherent set, complete silhouette with comfortable transparent margins, fills about 85–90% of square 1024x1024 canvas, appropriate slight three-quarter product view. Must remain identifiable at a 240px card and 84px inventory thumbnail. Genuine alpha background, including gaps/holes. No opaque backdrop, floor plane, surrounding scene, pedestal unless part of named object, detached shadow, human, orc, border, watermark or typography. Only the requested object, no bonus props.\nSUBJECT: One crooked tarnished brass pocket compass, hinged lid propped open behind its round face. Odd bent GREEN needle beneath scratched glass, a small restrained green glow INSIDE the dial only. Uneven craftsmanship, worn hinge and chunky rim. Dial uses simple ticks with no letters, words or numbers. Readable navigational compass, no floating runes or smoke.",
+      "references": [
+        "static/images/products/slightly-used-war-axe.png",
+        "static/images/products/boots-of-strategic-retreat.png",
+        "static/images/products/suspicious-red-potion.png"
+      ],
+      "sha256": "5631bc23c85c9ef79d10801ec4537df0063202e654a5abc95db4dd7bad74436c",
+      "validation": "Copied unchanged from the selected Desktop source; transparent artwork visually checked at shop-card and 84px history sizes, with matching Gruk views reviewed together. All 15 storefront images load in the browser."
+    },
+    {
+      "file": "static/images/products/goblin-lantern.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Keenan supplied expanded items/25-goblin-lantern-v1.png",
+      "prompt": "Use case: stylized-concept. Create ONE standalone fantasy shop inventory item for Gruk's Glorious Gear. Supplied images are STYLE REFERENCES ONLY (existing axe, boots and potion), not objects to include. Match their high-quality hand-painted game-asset look: sturdy slightly exaggerated proportions, bold readable silhouette, clean convincing worn materials, warm amber highlights on upper-facing edges, softer neutral fill and clear shaded recesses. Similar texture density and finish; not photoreal product photography, not flat vector, not cartoon line art, not dramatic auction-stage lighting.\nComposition: centered single item or specified coherent set, complete silhouette with comfortable transparent margins, fills about 85–90% of square 1024x1024 canvas, appropriate slight three-quarter product view. Must remain identifiable at a 240px card and 84px inventory thumbnail. Genuine alpha background, including gaps/holes. No opaque backdrop, floor plane, surrounding scene, pedestal unless part of named object, detached shadow, human, orc, border, watermark or typography. Only the requested object, no bonus props.\nSUBJECT: One small dented iron carrying lantern with a sturdy loop handle, squat cage, mismatched amber and slightly smoky glass panes, obvious patch repairs and a little warm candle flame INSIDE. Dull dark iron with restrained rust and warm highlights. Whole handle and base visible, three-quarter view. No hanging chain, ceiling, wall, surrounding light halo or scenery.",
+      "references": [
+        "static/images/products/slightly-used-war-axe.png",
+        "static/images/products/boots-of-strategic-retreat.png",
+        "static/images/products/suspicious-red-potion.png"
+      ],
+      "sha256": "c3af10a6854b2904d7366a175d66313127f65d6206ac78a0eb23e2c1e31c1d2b",
+      "validation": "Copied unchanged from the selected Desktop source; transparent artwork visually checked at shop-card and 84px history sizes, with matching Gruk views reviewed together. All 15 storefront images load in the browser."
+    },
+    {
+      "file": "static/images/products/emergency-smoke-flask.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Keenan supplied expanded items/26-emergency-smoke-flask-v1.png",
+      "prompt": "Use case: stylized-concept. Create ONE standalone fantasy shop inventory item for Gruk's Glorious Gear. Supplied images are STYLE REFERENCES ONLY (existing axe, boots and potion), not objects to include. Match their high-quality hand-painted game-asset look: sturdy slightly exaggerated proportions, bold readable silhouette, clean convincing worn materials, warm amber highlights on upper-facing edges, softer neutral fill and clear shaded recesses. Similar texture density and finish; not photoreal product photography, not flat vector, not cartoon line art, not dramatic auction-stage lighting.\nComposition: centered single item or specified coherent set, complete silhouette with comfortable transparent margins, fills about 85–90% of square 1024x1024 canvas, appropriate slight three-quarter product view. Must remain identifiable at a 240px card and 84px inventory thumbnail. Genuine alpha background, including gaps/holes. No opaque backdrop, floor plane, surrounding scene, pedestal unless part of named object, detached shadow, human, orc, border, watermark or typography. Only the requested object, no bonus props.\nSUBJECT: One stoppered squat grey smoky-glass flask, thick cork secured with brown cord, small simple dark smoke-swirl pictogram painted on a worn tan paper label, no text. A single very restrained short grey smoke wisp curls just above the cork as if it leaks slightly. Stout practical emergency bottle, not a potion cauldron or grenade. Keep wisp within complete silhouette and canvas, no cloud.",
+      "references": [
+        "static/images/products/slightly-used-war-axe.png",
+        "static/images/products/boots-of-strategic-retreat.png",
+        "static/images/products/suspicious-red-potion.png"
+      ],
+      "sha256": "7fc81604f8a1e5a7fe9bea13f95d3b0d253baae4e42e93064ffe2b28a93b14c9",
+      "validation": "Copied unchanged from the selected Desktop source; transparent artwork visually checked at shop-card and 84px history sizes, with matching Gruk views reviewed together. All 15 storefront images load in the browser."
+    },
+    {
+      "file": "static/images/products/rusty-bear-trap.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Keenan supplied expanded items/27-rusty-bear-trap-v1.png",
+      "prompt": "Use case: stylized-concept. Create ONE standalone fantasy shop inventory item for Gruk's Glorious Gear. Supplied images are STYLE REFERENCES ONLY (existing axe, boots and potion), not objects to include. Match their high-quality hand-painted game-asset look: sturdy slightly exaggerated proportions, bold readable silhouette, clean convincing worn materials, warm amber highlights on upper-facing edges, softer neutral fill and clear shaded recesses. Similar texture density and finish; not photoreal product photography, not flat vector, not cartoon line art, not dramatic auction-stage lighting.\nComposition: centered single item or specified coherent set, complete silhouette with comfortable transparent margins, fills about 85–90% of square 1024x1024 canvas, appropriate slight three-quarter product view. Must remain identifiable at a 240px card and 84px inventory thumbnail. Genuine alpha background, including gaps/holes. No opaque backdrop, floor plane, surrounding scene, pedestal unless part of named object, detached shadow, human, orc, border, watermark or typography. Only the requested object, no bonus props.\nSUBJECT: One cartoon-fantasy rusty iron bear trap with its two curved jaws OPEN, blunt exaggerated square teeth, a broad pressure plate and short coiled chain neatly gathered beside it. Heavy battered metal, orange rust in crevices, readable mechanical shape. Clearly stylized and blunt, no blood, animal, person, injury, bait or gore. Compact unified inventory composition.",
+      "references": [
+        "static/images/products/slightly-used-war-axe.png",
+        "static/images/products/boots-of-strategic-retreat.png",
+        "static/images/products/suspicious-red-potion.png"
+      ],
+      "sha256": "583247dba49583875897d04ae3db48c7e84b16b3240d24f013a51e4978060330",
+      "validation": "Copied unchanged from the selected Desktop source; transparent artwork visually checked at shop-card and 84px history sizes, with matching Gruk views reviewed together. All 15 storefront images load in the browser."
+    },
+    {
+      "file": "static/images/products/lucky-bone-charm.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Keenan supplied expanded items/28-lucky-bone-charm-v1.png",
+      "prompt": "Use case: stylized-concept. Create ONE standalone fantasy shop inventory item for Gruk's Glorious Gear. Supplied images are STYLE REFERENCES ONLY (existing axe, boots and potion), not objects to include. Match their high-quality hand-painted game-asset look: sturdy slightly exaggerated proportions, bold readable silhouette, clean convincing worn materials, warm amber highlights on upper-facing edges, softer neutral fill and clear shaded recesses. Similar texture density and finish; not photoreal product photography, not flat vector, not cartoon line art, not dramatic auction-stage lighting.\nComposition: centered single item or specified coherent set, complete silhouette with comfortable transparent margins, fills about 85–90% of square 1024x1024 canvas, appropriate slight three-quarter product view. Must remain identifiable at a 240px card and 84px inventory thumbnail. Genuine alpha background, including gaps/holes. No opaque backdrop, floor plane, surrounding scene, pedestal unless part of named object, detached shadow, human, orc, border, watermark or typography. Only the requested object, no bonus props.\nSUBJECT: One small carved ivory bone pendant on a short frayed dark brown cord loop. A chunky slightly asymmetric curved bone with a few simple hand-cut grooves and a drilled attachment hole, worn smooth edges and one tiny chip. Cord arranged as a clear loop above the bone for a unified pendant silhouette. No skull, letters, glowing runes, body parts or extra charms.",
+      "references": [
+        "static/images/products/slightly-used-war-axe.png",
+        "static/images/products/boots-of-strategic-retreat.png",
+        "static/images/products/suspicious-red-potion.png"
+      ],
+      "sha256": "81dba2312d279a0d181de4e773f058c8f0465fdb5677829540dc8b3cb50b1203",
+      "validation": "Copied unchanged from the selected Desktop source; transparent artwork visually checked at shop-card and 84px history sizes, with matching Gruk views reviewed together. All 15 storefront images load in the browser."
+    },
+    {
+      "file": "static/images/products/almost-eternal-torch.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Keenan supplied expanded items/29-almost-eternal-torch-v1.png",
+      "prompt": "Use case: stylized-concept. Create ONE standalone fantasy shop inventory item for Gruk's Glorious Gear. Supplied images are STYLE REFERENCES ONLY (existing axe, boots and potion), not objects to include. Match their high-quality hand-painted game-asset look: sturdy slightly exaggerated proportions, bold readable silhouette, clean convincing worn materials, warm amber highlights on upper-facing edges, softer neutral fill and clear shaded recesses. Similar texture density and finish; not photoreal product photography, not flat vector, not cartoon line art, not dramatic auction-stage lighting.\nComposition: centered single item or specified coherent set, complete silhouette with comfortable transparent margins, fills about 85–90% of square 1024x1024 canvas, appropriate slight three-quarter product view. Must remain identifiable at a 240px card and 84px inventory thumbnail. Genuine alpha background, including gaps/holes. No opaque backdrop, floor plane, surrounding scene, pedestal unless part of named object, detached shadow, human, orc, border, watermark or typography. Only the requested object, no bonus props.\nSUBJECT: One short rough wooden torch wrapped at its head in several dirty cloth strips, held by old iron wire. Small stubborn amber-orange flame burns from the rag tip, with a tiny blackened fringe. Full shaft and butt visible, slight diagonal tilt. Warm wood and worn fabric, modest attached flame within canvas. No huge fire, external sparks, smoke plume, hand or background lighting halo.",
+      "references": [
+        "static/images/products/slightly-used-war-axe.png",
+        "static/images/products/boots-of-strategic-retreat.png",
+        "static/images/products/suspicious-red-potion.png"
+      ],
+      "sha256": "aaa2e223aaa935c08d2626b073c3489dda60c47d7461724760132941e77b3379",
+      "validation": "Copied unchanged from the selected Desktop source; transparent artwork visually checked at shop-card and 84px history sizes, with matching Gruk views reviewed together. All 15 storefront images load in the browser."
+    },
+    {
+      "file": "static/images/products/secondhand-chainmail-gruk.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Keenan supplied expanded items/13-secondhand-chainmail-gruk-v1.png",
+      "prompt": "Use case: identity-preserve.\nCreate ONE matching Gruk product-demonstration illustration for the fantasy shop Gruk's Glorious Gear.\nInput image 1 is the character identity master: preserve Gruk's very broad muscular body, olive yellow-green skin, pointed ears, two ivory upward tusks, broad nose, dark brown eyebrows, short shaped beard, long dark hair tied high with red band, worn brown leather apron with brass buckles and stitched pocket, leather wrist cuffs, and cream towel with two faded red stripes on SCREEN RIGHT shoulder. Same character, not a generic orc. Input image 2 shows the existing product demonstration rendering style and expressive acting ONLY: do not include its red potion, cork or fire. Input image 3 is the EXACT selected item design: reproduce its distinctive shape, colors, materials, repairs and details faithfully, adapting only its perspective/scale to the pose.\nWarm painterly cartoon-fantasy game artwork, chunky readable shapes, polished worn textures, warm upper-left highlights and soft neutral fill matching existing shop assets. Consistent skin color and lighting across the set.\nSquare composition, waist-up isolated Gruk and requested item, full hair, ears, elbows, hands and prop visible with transparent padding all around. Complete lower apron edge at waist, no arbitrary rectangular crop through limbs. Genuine transparent alpha everywhere outside the silhouette and in gaps. No room, counter, floor, scenery, backdrop, detached shadows, glow halo, words, letters, watermark, extra character or unrelated props. Correct anatomy: exactly two arms and two hands with sensible grips. Readable item and facial reaction at small product-card size.\nPOSE AND ITEM:\nGruk tries on the approved secondhand short-sleeved chainmail shirt OVER his usual leather apron. Same round brown leather-trimmed neck, sagging repaired metal rings, uneven hem, leather sleeve trim and mismatched patches as the item reference. Shirt is snug across his broad belly. He pinches the mail near his waist with one hand while the other gives an optimistic thumbs up, wearing a sheepish proud grin. Keep his recognizable apron visible below the chainmail hem, wrist cuffs and shoulder towel.",
+      "references": [
+        "C:/Google Drive/Education/COSC 304/repositories/cosc304-store/static/images/gruk.png",
+        "C:/Google Drive/Education/COSC 304/repositories/cosc304-store/static/images/products/suspicious-red-potion-gruk.png",
+        "C:/Users/Keenan/Desktop/expanded items/13-secondhand-chainmail-v1.png"
+      ],
+      "sha256": "d63516499746edd4050f4d8b6857a7cc131048d534e49737ff5ea4c14364d65c",
+      "validation": "Copied unchanged from the selected Desktop source; transparent artwork visually checked at shop-card and 84px history sizes, with matching Gruk views reviewed together. All 15 storefront images load in the browser."
+    },
+    {
+      "file": "static/images/products/goblin-lockpick-set-gruk.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Keenan supplied expanded items/14-goblin-lockpick-set-gruk-v1.png",
+      "prompt": "Use case: identity-preserve.\nCreate ONE matching Gruk product-demonstration illustration for the fantasy shop Gruk's Glorious Gear.\nInput image 1 is the character identity master: preserve Gruk's very broad muscular body, olive yellow-green skin, pointed ears, two ivory upward tusks, broad nose, dark brown eyebrows, short shaped beard, long dark hair tied high with red band, worn brown leather apron with brass buckles and stitched pocket, leather wrist cuffs, and cream towel with two faded red stripes on SCREEN RIGHT shoulder. Same character, not a generic orc. Input image 2 shows the existing product demonstration rendering style and expressive acting ONLY: do not include its red potion, cork or fire. Input image 3 is the EXACT selected item design: reproduce its distinctive shape, colors, materials, repairs and details faithfully, adapting only its perspective/scale to the pose.\nWarm painterly cartoon-fantasy game artwork, chunky readable shapes, polished worn textures, warm upper-left highlights and soft neutral fill matching existing shop assets. Consistent skin color and lighting across the set.\nSquare composition, waist-up isolated Gruk and requested item, full hair, ears, elbows, hands and prop visible with transparent padding all around. Complete lower apron edge at waist, no arbitrary rectangular crop through limbs. Genuine transparent alpha everywhere outside the silhouette and in gaps. No room, counter, floor, scenery, backdrop, detached shadows, glow halo, words, letters, watermark, extra character or unrelated props. Correct anatomy: exactly two arms and two hands with sensible grips. Readable item and facial reaction at small product-card size.\nPOSE AND ITEM:\nGruk holds the approved open rolled leather lockpick pouch facing the viewer at chest height in one hand, showing its familiar buckled rolled flap, stitched pockets and bent metal tools. He holds ONE removed bent pick delicately between thumb and finger of the other hand, eyebrows lowered in exaggerated concentration and a conspiratorial grin. Four picks remain in the pouch, five total. No lock, door or extra tools.",
+      "references": [
+        "C:/Google Drive/Education/COSC 304/repositories/cosc304-store/static/images/gruk.png",
+        "C:/Google Drive/Education/COSC 304/repositories/cosc304-store/static/images/products/suspicious-red-potion-gruk.png",
+        "C:/Users/Keenan/Desktop/expanded items/14-goblin-lockpick-set-v1.png"
+      ],
+      "sha256": "bf21b0d1c4eebe6c972307073cc731f1e7eb8786e395ae8a095015edf4218604",
+      "validation": "Copied unchanged from the selected Desktop source; transparent artwork visually checked at shop-card and 84px history sizes, with matching Gruk views reviewed together. All 15 storefront images load in the browser."
+    },
+    {
+      "file": "static/images/products/dragonproof-mittens-gruk.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Keenan supplied expanded items/15-dragonproof-mittens-gruk-v1.png",
+      "prompt": "Use case: identity-preserve.\nCreate ONE matching Gruk product-demonstration illustration for the fantasy shop Gruk's Glorious Gear.\nInput image 1 is the character identity master: preserve Gruk's very broad muscular body, olive yellow-green skin, pointed ears, two ivory upward tusks, broad nose, dark brown eyebrows, short shaped beard, long dark hair tied high with red band, worn brown leather apron with brass buckles and stitched pocket, leather wrist cuffs, and cream towel with two faded red stripes on SCREEN RIGHT shoulder. Same character, not a generic orc. Input image 2 shows the existing product demonstration rendering style and expressive acting ONLY: do not include its red potion, cork or fire. Input image 3 is the EXACT selected item design: reproduce its distinctive shape, colors, materials, repairs and details faithfully, adapting only its perspective/scale to the pose.\nWarm painterly cartoon-fantasy game artwork, chunky readable shapes, polished worn textures, warm upper-left highlights and soft neutral fill matching existing shop assets. Consistent skin color and lighting across the set.\nSquare composition, waist-up isolated Gruk and requested item, full hair, ears, elbows, hands and prop visible with transparent padding all around. Complete lower apron edge at waist, no arbitrary rectangular crop through limbs. Genuine transparent alpha everywhere outside the silhouette and in gaps. No room, counter, floor, scenery, backdrop, detached shadows, glow halo, words, letters, watermark, extra character or unrelated props. Correct anatomy: exactly two arms and two hands with sensible grips. Readable item and facial reaction at small product-card size.\nPOSE AND ITEM:\nGruk wears the approved pair of thick scorched brown leather mittens with pale padded cuffs, buckled straps and prominent tan repair stitching, one on EACH hand. Both mittened hands raised at chest height, one palm angled toward viewer and one showing its patched back; keep clear single-thumb mitten construction, no fingers poking out. He beams with absurd confidence as if proudly demonstrating protective gloves. No fire, dragon or extra props.",
+      "references": [
+        "C:/Google Drive/Education/COSC 304/repositories/cosc304-store/static/images/gruk.png",
+        "C:/Google Drive/Education/COSC 304/repositories/cosc304-store/static/images/products/suspicious-red-potion-gruk.png",
+        "C:/Users/Keenan/Desktop/expanded items/15-dragonproof-mittens-v1.png"
+      ],
+      "sha256": "7c3d2eab916325c03631390e96ae7d7df0414719d5619b0a82f90fbb7631b262",
+      "validation": "Copied unchanged from the selected Desktop source; transparent artwork visually checked at shop-card and 84px history sizes, with matching Gruk views reviewed together. All 15 storefront images load in the browser."
+    },
+    {
+      "file": "static/images/products/cracked-crystal-ball-gruk.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Keenan supplied expanded items/18-cracked-crystal-ball-gruk-v1.png",
+      "prompt": "Use case: identity-preserve.\nCreate ONE matching Gruk product-demonstration illustration for the fantasy shop Gruk's Glorious Gear.\nInput image 1 is the character identity master: preserve Gruk's very broad muscular body, olive yellow-green skin, pointed ears, two ivory upward tusks, broad nose, dark brown eyebrows, short shaped beard, long dark hair tied high with red band, worn brown leather apron with brass buckles and stitched pocket, leather wrist cuffs, and cream towel with two faded red stripes on SCREEN RIGHT shoulder. Same character, not a generic orc. Input image 2 shows the existing product demonstration rendering style and expressive acting ONLY: do not include its red potion, cork or fire. Input image 3 is the EXACT selected item design: reproduce its distinctive shape, colors, materials, repairs and details faithfully, adapting only its perspective/scale to the pose.\nWarm painterly cartoon-fantasy game artwork, chunky readable shapes, polished worn textures, warm upper-left highlights and soft neutral fill matching existing shop assets. Consistent skin color and lighting across the set.\nSquare composition, waist-up isolated Gruk and requested item, full hair, ears, elbows, hands and prop visible with transparent padding all around. Complete lower apron edge at waist, no arbitrary rectangular crop through limbs. Genuine transparent alpha everywhere outside the silhouette and in gaps. No room, counter, floor, scenery, backdrop, detached shadows, glow halo, words, letters, watermark, extra character or unrelated props. Correct anatomy: exactly two arms and two hands with sensible grips. Readable item and facial reaction at small product-card size.\nPOSE AND ITEM:\nGruk cradles the brass stand of the cracked violet crystal ball at chest height in one broad palm, other hand hovering over the sphere in an exaggerated fortune-teller gesture. He squints suspiciously into its swirling violet interior with one raised eyebrow. Keep all three stand feet and most cracks visible; subtle violet bounce only on nearby fingers.",
+      "references": [
+        "C:/Google Drive/Education/COSC 304/repositories/cosc304-store/static/images/gruk.png",
+        "C:/Google Drive/Education/COSC 304/repositories/cosc304-store/static/images/products/suspicious-red-potion-gruk.png",
+        "C:/Users/Keenan/Desktop/expanded items/18-cracked-crystal-ball-v1.png"
+      ],
+      "sha256": "45180c416473ce6fb57c80bfe5fa0ad40a84f6ec7fd7b490f67118648d9e1601",
+      "validation": "Copied unchanged from the selected Desktop source; transparent artwork visually checked at shop-card and 84px history sizes, with matching Gruk views reviewed together. All 15 storefront images load in the browser."
+    },
+    {
+      "file": "static/images/products/potion-of-loud-snoring-gruk.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Keenan supplied expanded items/22-potion-of-loud-snoring-gruk-v1.png",
+      "prompt": "Use case: identity-preserve.\nCreate ONE matching Gruk product-demonstration illustration for the fantasy shop Gruk's Glorious Gear.\nInput image 1 is the character identity master: preserve Gruk's very broad muscular body, olive yellow-green skin, pointed ears, two ivory upward tusks, broad nose, dark brown eyebrows, short shaped beard, long dark hair tied high with red band, worn brown leather apron with brass buckles and stitched pocket, leather wrist cuffs, and cream towel with two faded red stripes on SCREEN RIGHT shoulder. Same character, not a generic orc. Input image 2 shows the existing product demonstration rendering style and expressive acting ONLY: do not include its red potion, cork or fire. Input image 3 is the EXACT selected item design: reproduce its distinctive shape, colors, materials, repairs and details faithfully, adapting only its perspective/scale to the pose.\nWarm painterly cartoon-fantasy game artwork, chunky readable shapes, polished worn textures, warm upper-left highlights and soft neutral fill matching existing shop assets. Consistent skin color and lighting across the set.\nSquare composition, waist-up isolated Gruk and requested item, full hair, ears, elbows, hands and prop visible with transparent padding all around. Complete lower apron edge at waist, no arbitrary rectangular crop through limbs. Genuine transparent alpha everywhere outside the silhouette and in gaps. No room, counter, floor, scenery, backdrop, detached shadows, glow halo, words, letters, watermark, extra character or unrelated props. Correct anatomy: exactly two arms and two hands with sensible grips. Readable item and facial reaction at small product-card size.\nPOSE AND ITEM:\nGruk has comically nodded off while presenting the potion: head gently tilted, eyes closed, mouth slightly open between his tusks. One hand securely holds the upright corked lavender bottle at chest height with its sleepy-face tag facing the viewer. Other relaxed hand rests over his belly. No bed, pillow, bubbles, Z letters or breath cloud.",
+      "references": [
+        "C:/Google Drive/Education/COSC 304/repositories/cosc304-store/static/images/gruk.png",
+        "C:/Google Drive/Education/COSC 304/repositories/cosc304-store/static/images/products/suspicious-red-potion-gruk.png",
+        "C:/Users/Keenan/Desktop/expanded items/22-potion-of-loud-snoring-v1.png"
+      ],
+      "sha256": "4abc161840abed706350e84bea39202a6de85ec6cdaad592eb08acad590b31ca",
+      "validation": "Copied unchanged from the selected Desktop source; transparent artwork visually checked at shop-card and 84px history sizes, with matching Gruk views reviewed together. All 15 storefront images load in the browser."
+    },
+    {
+      "file": "static/images/products/slightly-cursed-compass-gruk.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Keenan supplied expanded items/24-slightly-cursed-compass-gruk-v1.png",
+      "prompt": "Use case: identity-preserve.\nCreate ONE matching Gruk product-demonstration illustration for the fantasy shop Gruk's Glorious Gear.\nInput image 1 is the character identity master: preserve Gruk's very broad muscular body, olive yellow-green skin, pointed ears, two ivory upward tusks, broad nose, dark brown eyebrows, short shaped beard, long dark hair tied high with red band, worn brown leather apron with brass buckles and stitched pocket, leather wrist cuffs, and cream towel with two faded red stripes on SCREEN RIGHT shoulder. Same character, not a generic orc. Input image 2 shows the existing product demonstration rendering style and expressive acting ONLY: do not include its red potion, cork or fire. Input image 3 is the EXACT selected item design: reproduce its distinctive shape, colors, materials, repairs and details faithfully, adapting only its perspective/scale to the pose.\nWarm painterly cartoon-fantasy game artwork, chunky readable shapes, polished worn textures, warm upper-left highlights and soft neutral fill matching existing shop assets. Consistent skin color and lighting across the set.\nSquare composition, waist-up isolated Gruk and requested item, full hair, ears, elbows, hands and prop visible with transparent padding all around. Complete lower apron edge at waist, no arbitrary rectangular crop through limbs. Genuine transparent alpha everywhere outside the silhouette and in gaps. No room, counter, floor, scenery, backdrop, detached shadows, glow halo, words, letters, watermark, extra character or unrelated props. Correct anatomy: exactly two arms and two hands with sensible grips. Readable item and facial reaction at small product-card size.\nPOSE AND ITEM:\nGruk holds the open brass compass out prominently in one palm, angled so its bent green needle and dial face are visible to the viewer. His other index finger points confidently off to the side while his sideways glance and one raised eyebrow show uncertainty. One compass only, lid and lower brass ring intact; restrained green light inside the dial.",
+      "references": [
+        "C:/Google Drive/Education/COSC 304/repositories/cosc304-store/static/images/gruk.png",
+        "C:/Google Drive/Education/COSC 304/repositories/cosc304-store/static/images/products/suspicious-red-potion-gruk.png",
+        "C:/Users/Keenan/Desktop/expanded items/24-slightly-cursed-compass-v1.png"
+      ],
+      "sha256": "ce0c738dc2b7f7cddb51fb774d4f42bbd8946b395bf067248146d5db0ecb9f0a",
+      "validation": "Copied unchanged from the selected Desktop source; transparent artwork visually checked at shop-card and 84px history sizes, with matching Gruk views reviewed together. All 15 storefront images load in the browser."
+    },
+    {
+      "file": "static/images/products/goblin-lantern-gruk.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Keenan supplied expanded items/25-goblin-lantern-gruk-v1.png",
+      "prompt": "Use case: identity-preserve.\nCreate ONE matching Gruk product-demonstration illustration for the fantasy shop Gruk's Glorious Gear.\nInput image 1 is the character identity master: preserve Gruk's very broad muscular body, olive yellow-green skin, pointed ears, two ivory upward tusks, broad nose, dark brown eyebrows, short shaped beard, long dark hair tied high with red band, worn brown leather apron with brass buckles and stitched pocket, leather wrist cuffs, and cream towel with two faded red stripes on SCREEN RIGHT shoulder. Same character, not a generic orc. Input image 2 shows the existing product demonstration rendering style and expressive acting ONLY: do not include its red potion, cork or fire. Input image 3 is the EXACT selected item design: reproduce its distinctive shape, colors, materials, repairs and details faithfully, adapting only its perspective/scale to the pose.\nWarm painterly cartoon-fantasy game artwork, chunky readable shapes, polished worn textures, warm upper-left highlights and soft neutral fill matching existing shop assets. Consistent skin color and lighting across the set.\nSquare composition, waist-up isolated Gruk and requested item, full hair, ears, elbows, hands and prop visible with transparent padding all around. Complete lower apron edge at waist, no arbitrary rectangular crop through limbs. Genuine transparent alpha everywhere outside the silhouette and in gaps. No room, counter, floor, scenery, backdrop, detached shadows, glow halo, words, letters, watermark, extra character or unrelated props. Correct anatomy: exactly two arms and two hands with sensible grips. Readable item and facial reaction at small product-card size.\nPOSE AND ITEM:\nGruk proudly lifts the lit iron lantern by its loop handle in one hand beside his chest, with the lantern fully visible and not covering his face. His other hand makes a broad salesman's open-palm presentation gesture beneath it without touching its hot base. Wide mischievous grin, subtle amber lantern light on nearby hand and apron only.",
+      "references": [
+        "C:/Google Drive/Education/COSC 304/repositories/cosc304-store/static/images/gruk.png",
+        "C:/Google Drive/Education/COSC 304/repositories/cosc304-store/static/images/products/suspicious-red-potion-gruk.png",
+        "C:/Users/Keenan/Desktop/expanded items/25-goblin-lantern-v1.png"
+      ],
+      "sha256": "ba77c65abdf5ca31004ff59214a10c1e5fbe6287163fb45cb2badf23179bfd19",
+      "validation": "Copied unchanged from the selected Desktop source; transparent artwork visually checked at shop-card and 84px history sizes, with matching Gruk views reviewed together. All 15 storefront images load in the browser."
     }
   ],
   "location_manifest": "docs/history/artifact-locations-2026-12-01.json",

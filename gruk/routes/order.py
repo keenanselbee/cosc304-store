@@ -5,6 +5,7 @@ from decimal import Decimal, InvalidOperation
 
 from flask import Blueprint, request, session, current_app, url_for, abort
 from gruk.database.connection import get_connection
+from gruk.database.shop_catalogue import SELLABLE_CATEGORIES
 from gruk.presentation import escape_html, format_currency, html_page
 from gruk.security.auth import current_user, require_login
 from gruk.routes.addcart import MAX_CART_ITEMS, MAX_ITEM_QUANTITY
@@ -94,8 +95,8 @@ def place_order():
 
             cursor.execute("SELECT p.productName, p.productPrice FROM product p "
                            "JOIN category c ON p.categoryId=c.categoryId WHERE p.productId = ? "
-                           "AND c.categoryName IN ('Weapons', 'Armour', 'Potions')",
-                           int(product_id))
+                           "AND c.categoryName IN (?, ?, ?, ?, ?)",
+                           int(product_id), *SELLABLE_CATEGORIES)
             product = cursor.fetchone()
             if product is None:
                 raise ValueError(f"Product {product_id} was not found")

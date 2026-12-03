@@ -9,7 +9,7 @@
     <p class="product-meta">Product ID: {{ product_id }}{% if category %} · {{ category }}{% endif %}</p>
     <p class="product-description">{{ description or '' }}</p>
     <p class="detail-price">{{ format_currency(price)|safe }}</p>
-    {% if category == 'Past Stock' %}<p>This item is no longer offered. Gruk has new gear on the shelves.</p>
+    {% if not sellable %}<p>This item is no longer offered. Gruk has new gear on the shelves.</p>
     {% else %}<form class="add-cart-form" method="post" action="{{ url_for('addcart.add_to_cart') }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="id" value="{{ product_id }}">
@@ -25,6 +25,6 @@
       6: 'Gruk tried a sip. Eyebrows should grow back.',
       7: 'Gruk had two thoughts after drinking this. Both were about axes.',
       8: 'Gruk cannot remember making this. Label suggests that is normal.'} %}
-    <p class="gruk-aside">{{ gruk_lines.get(product_id, 'Gruk would use this himself. But Gruk would rather sell it.') }}</p>
+    <p class="gruk-aside">{{ gruk_pitch or gruk_lines.get(product_id, 'Gruk would use this himself. But Gruk would rather sell it.') }}</p>
   </div>
 </article>

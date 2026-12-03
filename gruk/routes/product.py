@@ -2,6 +2,7 @@
 
 from flask import Blueprint, current_app, request, url_for, render_template
 from gruk.database.connection import get_connection
+from gruk.database.shop_catalogue import SELLABLE_CATEGORIES, pitches
 from gruk.presentation import escape_html, format_currency, html_page, image_source
 
 bp = Blueprint("product", __name__)
@@ -41,6 +42,7 @@ def product_details():
         output = render_template("product.html", product_id=product_id, name=name, price=price,
                                  description=description, image_url=image_source(image_url),
                                  has_database_image=image_data is not None, category=category,
+                                 sellable=category in SELLABLE_CATEGORIES, gruk_pitch=pitches().get(product_id),
                                  format_currency=format_currency)
         return html_page(name, output)
     except Exception:

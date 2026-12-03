@@ -4,6 +4,7 @@ import re
 from uuid import uuid4
 from flask import Blueprint, redirect, request, session, url_for, current_app, abort
 from gruk.database.connection import get_connection
+from gruk.database.shop_catalogue import SELLABLE_CATEGORIES
 from gruk.presentation import html_page
 from gruk.security.config import require_csrf
 from gruk.security.limits import require_limit
@@ -33,7 +34,7 @@ def add_to_cart():
         if row is None:
             return html_page("Missing Product", "<h1>Product not found</h1>"), 404
         name, price, category = row
-        if category not in ("Weapons", "Armour", "Potions"):
+        if category not in SELLABLE_CATEGORIES:
             return html_page("Past Stock", "<h1>This item is no longer offered</h1>"
                              '<p><a href="/listprod">Browse current gear</a></p>'), 400
         if price is None or price < 0:
