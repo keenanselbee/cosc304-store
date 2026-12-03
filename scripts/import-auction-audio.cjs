@@ -3,15 +3,26 @@
 const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto'), assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..'), source = path.resolve(process.argv.slice(2).find(arg => !arg.startsWith('--')) || path.join(root, '../delay-orc'));
 const unsoldOnly = process.argv.includes('--unsold-only');
+const ronniOnly = process.argv.includes('--ronni-only');
+const partial = unsoldOnly || ronniOnly;
+assert(!(unsoldOnly && ronniOnly), 'Choose one partial import');
 const out = path.join(root, 'static/audio/auction'), masters = path.join(root, 'assets/audio/masters/auction');
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
 const sourceData = name => read(path.join(source, 'assets', name, 'manifest.json'));
 const catalogue = read(path.join(root, 'gruk/database/auction-catalogue.json'));
-const rate = 24000, manifest = unsoldOnly ? read(path.join(out, 'manifest.json')) : {version: 1, lines: [], effects: {}, crowd: null};
-const provenance = unsoldOnly ? read(path.join(root, 'assets/audio/auction-voices-source.json')) : {source: 'Keenan\'s Delay Orc workshop', date: '2026-12-03',
+const rate = 24000, manifest = partial ? read(path.join(out, 'manifest.json')) : {version: 1, lines: [], effects: {}, crowd: null};
+const provenance = partial ? read(path.join(root, 'assets/audio/auction-voices-source.json')) : {source: 'Keenan\'s Delay Orc workshop', date: '2026-12-03',
   selections: {gruk: 'A little lower; six intentions at 60%', ronni: 'feminine-v2 spectral',
     book: 'Unbound legion', sheep: 'Indignant bleat', dragon: 'Storm of the elder dragon (approved December 3)',
     cube: 'Pocket companion', crowd: 'Approved creature mix; current auction celebration duration', grail: '15%, no speech ducking'}, assets: []};
+const lineOrder = new Map(manifest.lines.map((line, index) => [line.id, index]));
+const assetOrder = new Map(provenance.assets.map((asset, index) => [asset.file, index]));
+function writePartial() {
+  manifest.lines.sort((a, b) => (lineOrder.get(a.id) ?? Infinity) - (lineOrder.get(b.id) ?? Infinity));
+  provenance.assets.sort((a, b) => (assetOrder.get(a.file) ?? Infinity) - (assetOrder.get(b.file) ?? Infinity));
+  fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+  fs.writeFileSync(path.join(root, 'assets/audio/auction-voices-source.json'), JSON.stringify(provenance, null, 2) + '\n');
+}
 fs.mkdirSync(out, {recursive: true}); fs.mkdirSync(masters, {recursive: true});
 const hash = data => crypto.createHash('sha256').update(data).digest('hex');
 function record(file, bytes, origin, extra = {}) {
@@ -66,20 +77,24 @@ if (unsoldOnly) {
   provenance.assets = provenance.assets.filter(asset => !ids.has(path.basename(asset.file, '.wav')));
   for (const item of catalogue) if (item.unsold_comment)
     gruk(item.slug + '-unsold', item.slug, item.unsold_comment, 'dismissive');
-  fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
-  fs.writeFileSync(path.join(root, 'assets/audio/auction-voices-source.json'), JSON.stringify(provenance, null, 2) + '\n');
+  writePartial();
   console.log('Prepared unsold comments; existing performances and effects preserved.');
   process.exit(0);
 }
-for (const item of catalogue) {
+if (!ronniOnly) for (const item of catalogue) {
   if (item.unsold_comment) gruk(item.slug + '-unsold', item.slug, item.unsold_comment, 'dismissive');
   gruk(item.slug + '-introduction', item.slug, item.introduction, item.slug === 'thundergrumble' ? 'excited' : 'casual');
   gruk(item.slug + '-pitch', item.slug, item.sales_pitch, 'boastful');
   if (item.speaker === 'Gruk' && item.slug !== 'wabbajack') (item.lines || []).forEach((line, i) =>
     gruk(item.slug + '-line-' + i, item.slug, line.text, line.cue === 'sold' ? 'dismissive' : 'casual'));
 }
-gruk('gruk-sold', '*', 'Sold. Good purchase. No refunds.', 'pleased');
-gruk('gruk-vanished', 'unobtainium', "Oh, so that's why it's called that. Keep your ears.", 'suspicious');
+if (!ronniOnly) {
+  gruk('gruk-sold', '*', 'Sold. Good purchase. No refunds.', 'pleased');
+  gruk('gruk-vanished', 'unobtainium', "Oh, so that's why it's called that. Keep your ears.", 'suspicious');
+} else {
+  manifest.lines = manifest.lines.filter(line => !line.id.startsWith('ronni-line-'));
+  provenance.assets = provenance.assets.filter(asset => !path.basename(asset.file).startsWith('ronni-line-'));
+}
 const ronni = sourceData('ronni'), spectral = ronni.profiles.find(p => p.id === 'spectral');
 const ronniItem = catalogue.find(i => i.slug === 'ronni-the-witch');
 const bank = Object.fromEntries(spectral.bank.map(c => [c.id, pcm(c.url)]));
@@ -107,6 +122,11 @@ for (const [index, line] of ronniItem.lines.entries()) {
   for (const e of events) { const start = Math.round(e.at * rate); for (let i = 0; i < bank[e.id].length; i++) audio[start + i] += bank[e.id][i] * e.gain; }
   manifest.lines.push({id, item_slug: ronniItem.slug, speaker: 'Ronni', text: line.text, gain: .85,
     url: save(id, audio, 'Approved Ronni spectral bank; new restrained performance'), seconds: audio.length / rate, words, review: true});
+}
+if (ronniOnly) {
+  writePartial();
+  console.log('Prepared Ronni lines; other performances and effects preserved.');
+  process.exit(0);
 }
 const book = sourceData('necronomicon'), legion = book.profiles.find(p => p.id === 'legion');
 for (const line of book.lines) {

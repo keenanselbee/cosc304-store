@@ -87,8 +87,8 @@ Implemented count choices run from highest to lowest: **Lost count**, **Hundreds
 
 | Answer | Gruk's reply | Starting ears |
 | --- | --- | --- |
-| Lost count | Gruk impressed! What's your name? | 400-1000 |
-| Hundreds | Amazing! What's your name? | 200-400 |
+| Lost count | Gruk impressed!! What's your name? | 400-1000 |
+| Hundreds | Glorious! What's your name? | 200-400 |
 | Dozens | Good work! What's your name? | 40-60 |
 | A few | Not worth Gruk time. | No entry |
 

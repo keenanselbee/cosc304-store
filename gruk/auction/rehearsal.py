@@ -369,7 +369,8 @@ class RehearsalRoom:
         closing_line = next((line['text'] for line in round_['item'].get('lines', [])
                              if line['cue'] == 'sold'), 'Sold. Good purchase. No refunds.')
         # Allow one state-poll interval and pose completion before reading starts.
-        reading_seconds = ceil(reading_ms(closing_line) / 1000) + 2
+        closing_buffer = 1.5 if round_['item']['slug'] == 'ronni-the-witch' else 2
+        reading_seconds = ceil(reading_ms(closing_line) / 1000) + closing_buffer
         duration = (SALE_SECONDS + max(round_['settings']['celebration_seconds'],
                                       EFFECT_SECONDS.get(round_['item']['slug'], reading_seconds))
                     if leader else UNSOLD_SECONDS + ceil(result.get('unsold_comment_ms', 0) / 1000))

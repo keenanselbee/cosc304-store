@@ -339,9 +339,11 @@ class RehearsalTests(unittest.TestCase):
                 self.assertEqual(len(self.room.results), 1)
 
     def test_closing_line_gets_reading_time_and_admin_can_extend_it(self):
-        for configured, expected in [(3, 8), (10, 10)]:
-            with self.subTest(celebration_seconds=configured):
+        for slug, configured, expected in [('test-item', 3, 8), ('test-item', 10, 10),
+                                            ('ronni-the-witch', 3, 7.5), ('ronni-the-witch', 10, 10)]:
+            with self.subTest(slug=slug, celebration_seconds=configured):
                 self.setUp()
+                self.room.items[0]['slug'] = slug
                 self.room.items[0]['lines'] = [dict(cue='sold', text='A longer closing line ' * 5)]
                 self.admin_action('settings', settings_revision=self.room.settings_revision,
                                   settings={'celebration_seconds': configured})

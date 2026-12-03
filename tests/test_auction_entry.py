@@ -70,8 +70,8 @@ class AuctionEntryTests(unittest.TestCase):
 
     def test_accepted_counts_have_the_correct_replies(self):
         for answer, speech in [('dozens', "Good work! What's your name?"),
-                               ('hundreds', "Amazing! What's your name?"),
-                               ('lost-count', "Gruk impressed! What's your name?")]:
+                               ('hundreds', "Glorious! What's your name?"),
+                               ('lost-count', "Gruk impressed!! What's your name?")]:
             with self.subTest(answer=answer):
                 self.choose('start')
                 self.choose('elf', answer='no')

@@ -16,8 +16,8 @@ bp = Blueprint("auction", __name__)
 
 _COUNT_OPTIONS = {
     "dozens": ("Good work! What's your name?", 40, 60),
-    "hundreds": ("Amazing! What's your name?", 200, 400),
-    "lost-count": ("Gruk impressed! What's your name?", 400, 1000),
+    "hundreds": ("Glorious! What's your name?", 200, 400),
+    "lost-count": ("Gruk impressed!! What's your name?", 400, 1000),
 }
 
 _HOST_WELCOME = "Gruk knows Gruk. No questions. Come around back."

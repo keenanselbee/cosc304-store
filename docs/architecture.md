@@ -1069,6 +1069,9 @@ API, plugin or new service runs in the application.
 Use `node scripts/import-auction-audio.cjs --unsold-only` to refresh just the ten
 Gruk unsold comments, preserving existing performances and effects. Catalogue
 `unsold_comment` is always Gruk's line, even when the item has its own speaker.
+Use `--ronni-only` to refresh her catalogue lines from the existing approved
+spectral bank, preserving other performances and the manifest order. Her four-hands
+line is now "Four hands. Not one raised in approval." with a matching new take.
 At the post-sale handoff the crowd stops scheduling cheers but lets active voices
 finish while its cheering bed fades into idle. Result transitions fade the crowd
 over 350ms; mute, hiding and reset retain prompt cancellation.
@@ -1222,7 +1225,8 @@ motion do not replay it. Unsold outcomes have no victory outburst. Vanished outc
 use the same initial outburst, clearing the apparent winner at the disappearance;
 reconnect restores the current appearance without replaying the celebration.
 The server reserves the complete three-second sale plus the closing reading time
-(rounded up, with two seconds for poll/pose handoff), or six/eight/15 seconds for
+(rounded up, with two seconds for poll/pose handoff, trimmed to 1.5 seconds for
+Ronni's closing line), or six/eight/15 seconds for
 Unobtainium/Wabbajack/orbs, respectively. Admin celebration settings can extend
 these budgets; client speech never changes the shared deadlines.
 The prepared book dialogue/mouth reaction and wish-orb drinking sequence were also
