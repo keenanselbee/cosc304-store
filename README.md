@@ -6,7 +6,8 @@ Stack: Python 3.12, Flask, SQL Server and plain JavaScript/CSS\
 Local requirement: **Docker Desktop**
 
 Shopping, accounts and shipping are implemented. The auction entrance and
-animated cellar run locally; multiplayer bidding is still planned.
+animated cellar run locally. An isolated development rehearsal now connects shared
+bidding, results, NPCs, and host controls; persistent auction SQL remains to be implemented.
 
 The last recorded deployment at https://gruk.bid contains the shop and original
 entrance. The account-backed cellar awaits deployment; see
@@ -62,9 +63,9 @@ reports and use shipping tools.
    Try **Preview dragon summon**, **Preview disappearance** and **Preview transformation**
    on their respective items. Their reset/restore controls cancel the effects.
    These previews do not charge anyone or create winnings.
-   SQL preserves auction access and starting funds across logins. Live bidding,
-   settlement and between-round transitions are still planned; Loot's auction-winnings
-   section is currently empty. See the [auction plan](docs/auction-plan.md) for details.
+   SQL preserves auction access and starting funds across logins. The normal app
+   retains this showcase. Use the separate rehearsal below to exercise simulated
+   bidding, settlement, and winnings. See the [auction plan](docs/auction-plan.md).
 
 JavaScript is required for the dialogue. **Mute**, transition skip and reduced
 motion are supported. Rejection closes the shop until reload; all visitors
@@ -74,6 +75,47 @@ For deliberate database resets or password changes, see
 
 Registration is required for auction entry. Multiple accounts can obtain separate
 allowances; there is no self-service password recovery in this class demo.
+
+**Rehearse the shared auction before implementing SQL:**
+
+With the normal local services running, start the isolated rehearsal:
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.rehearsal.yml up -d --no-deps auction-rehearsal
+```
+
+Open **http://localhost:5080**. This creates a new disposable account database;
+register separate customers in two browser profiles, or sign in as `gruk` with the
+same private `GRUK_PASSWORD`. Enter through the normal conversation. All auction
+bids, balances, grants, and winnings here are labelled **simulated** and held in one
+server process. Existing shop accounts/data at http://localhost are untouched.
+
+The first arrival starts a shared countdown. Offers open at five ears and increase
+by at least five. Try bidding from both customers, reconnecting, and opening
+Winnings or Loot after a sale. Gruk's **Auction controls** can pause/resume, change
+next-round settings, select an item while paused, grant/reset balances, restrict
+bidding, and rehearse a settlement failure. Turn NPC difficulty Off for an unsold
+round, or try Easy/Normal/Hard with crowd scaling. NPC refills are explicit balance
+actions. Room reset is also in Gruk's store-page **Tools** and preserves rehearsal
+balances/winnings. It is separate from database reset and personal dialogue reset.
+
+When everyone leaves, finish the current lot, hold the next, wait 30 seconds, then
+sleep for one minute before resetting the lineup. Returning during sleep preserves
+the position and gives a three-second wake countdown. A missing departure signal
+can take 15 seconds to detect. Manual pause overrides automatic starts.
+
+Stop cleanly to remove this run's disposable database:
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.rehearsal.yml stop auction-rehearsal
+```
+
+The startup log names its generated `rehearsal_...` database; a forced kill can leave
+that disposable database behind. Do not reset the working `orders` database to
+recover it. Rehearsal history disappears on shutdown. Production rejects this
+backend, and selecting the unfinished SQL backend fails instead of simulating a sale.
+Keenan's [SQL handoff and acceptance checks](docs/architecture.md#planned-auction-implementation-and-sql-handoff)
+describe what must be implemented and verified before a real classroom release.
 
 **Common commands from project root:**
 

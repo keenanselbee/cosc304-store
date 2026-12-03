@@ -44,9 +44,10 @@ these specific auction features. The local simulation is development evidence on
 ## Remaining work
 
 - [ ] **Keenan:** confirm custom credit with the TA and agree the round rules/SQL contracts before implementing them.
-- [ ] **Codex preparation:** build the complete labelled rehearsal, route/UI integration, speech cues, function stubs and acceptance tests while leaving the agreed SQL bodies for Keenan.
+- [x] **Codex preparation:** labelled shared rehearsal, route/UI integration, future speech cue IDs, SQL function stubs, and acceptance tests prepared. New SQL bodies remain Keenan's work; SQL-only tests explicitly skip until implemented.
 - [ ] **Keenan + integration:** implement and verify one ordinary item through real SQL bidding, settlement and Loot, then complete the ten-item classroom release described in the [auction plan](auction-plan.md#completion-priorities-and-course-scope).
 - [ ] Complete the shared-IP, concurrency, recovery, restricted-SQL and browser acceptance checks before claiming the demo ready.
+- [ ] Rehearse shared first arrival, 30-second empty grace, one-minute sleep, and return/reset behavior; demonstrate admin settings and room reset from both control locations. Verify separate balance reset/grant actions preserve winnings and apply only once, including to offline recipients.
 - [ ] **Recommended shop addition (+3):** cart quantity editing/removal, with validated quantities and correct totals.
 - [ ] Complete the submission documents below.
 - [ ] Deploy the finished auction to gruk.bid and verify the live flow and marker logins.
@@ -67,7 +68,7 @@ auction and documentation before expanding toward bonus marks.
 - [ ] Completed official feature checklist with code references (**2 marks**).
 - [ ] Screenshot walkthrough: up to 15 pages (**4 marks**).
 - [ ] Significant web/AI sources and how they were used (**2 marks**).
-- [ ] README with working setup instructions, website URL, sample data and feature walkthrough. Include documented auction start/pause controls, initial accounts/funds and how a marker can demonstrate a real sale without editing code.
+- [ ] README with working setup instructions, website URL, sample data and feature walkthrough. Include auction start/pause/reset controls, initial accounts/funds, safe admin settings and balance actions, and how a marker can demonstrate a real sale without editing code.
 - [ ] Include `login_credentials.md` with usable marker login details in the private submission ZIP; keep it out of Git.
 - [ ] Submission ZIP containing the code, required documentation and `login_credentials.md`, without production environment secrets.
 - [ ] Both students' identifying details; add email addresses if seeking the digital badge.
