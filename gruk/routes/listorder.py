@@ -105,7 +105,24 @@ def list_orders():
             output.append(f'<p><a href="{escape_html(url_for("listorder.list_orders", page=page-1, mine=int(own_orders)))}">Previous orders</a></p>')
         if has_next:
             output.append(f'<p><a href="{escape_html(url_for("listorder.list_orders", page=page+1, mine=int(own_orders)))}">More orders</a></p>')
-        output.append('<h2 id="winnings">Auction winnings</h2><p>No winnings yet. Live bidding is not available yet.</p>')
+        output.append('<h2 id="winnings">Auction winnings</h2>')
+        if current_app.config.get('AUCTION_BACKEND') == 'rehearsal' and not current_app.config['PRODUCTION']:
+            output.append('<p>Development rehearsal &mdash; simulated bids and balances. '
+                          'These awards are separate from shop purchases and disappear when the rehearsal stops.</p>')
+            actor = {'id': f'customer:{user["id"]}'}
+            wins = current_app.extensions['auction_backend'].get_winnings(actor)
+            if not wins:
+                output.append('<p>No rehearsal winnings yet.</p>')
+            for win in reversed(wins):
+                label = escape_html(win['item']['name'])
+                if win['outcome'] == 'vanished':
+                    output.append(f'<p>{label}: vanished, not charged. No collectible.</p>')
+                else:
+                    link = url_for('auction_live.download', round_id=win['round_id'])
+                    output.append(f'<p>{label}: {win["charge"]} ears. '
+                                  f'<a href="{escape_html(link)}">Download image</a></p>')
+        else:
+            output.append('<p>No winnings yet. Live bidding is not available yet.</p>')
         return html_page("Loot", "".join(output))
     except Exception:
         # Log the actual error in the terminal; do not display credentials to users.

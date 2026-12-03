@@ -22,6 +22,10 @@
   <script defer src="{{ url_for('static', filename='js/auction-room.js') }}"></script>
   <script defer src="{{ url_for('static', filename='js/auction-items.js') }}"></script>
   {% endif %}
+  {% if auction_live %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auction-live.css') }}">
+  <script defer src="{{ url_for('static', filename='js/auction-live.js') }}"></script>
+  {% endif %}
   <script defer src="{{ url_for('static', filename='js/tools.js') }}"></script>
   {% if shop %}
   <script defer src="{{ url_for('static', filename='js/gruk.js') }}"></script>
@@ -80,6 +84,15 @@
           <small>Restart the conversation and reopen the shop. Your auction access and balance are kept.</small>
         </form>
         {% if is_admin %}
+        {% if auction_live %}
+        <div id="auction-store-control">
+          <script type="application/json" id="auction-live-config">{{ auction_live_config|tojson }}</script>
+          <p>Development rehearsal &mdash; simulated bids and balances</p>
+          <button type="button" class="tools-action" data-auction-action="reset_room">Reset auction room</button>
+          <small>Restart the lineup after the current result. Balances and winnings are kept.</small>
+          <p id="auction-admin-status" role="status"></p>
+        </div>
+        {% endif %}
         {% if allow_database_reset %}<a class="tools-action" href="{{ url_for('loaddata.check_database') }}">Database setup / reset</a>{% endif %}
         {% endif %}
       </div>

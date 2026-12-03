@@ -33,7 +33,7 @@
     'duck-b': {x: 620, y: 1050, scale: .16, brightness: .90, contrast: 1.01},
   };
   const layer = document.createElement('div');
-  if (room.querySelector('.wish-juice')) {
+  if (room.dataset.live === 'true' || room.querySelector('.wish-juice')) {
     poses['juice-reach'] = {x: 675, y: 1010, scale: .16};
     poses['juice-drink'] = {x: 627, y: 1010, scale: .16};
   }
@@ -115,7 +115,7 @@
     motion.getAnimations().forEach(animation => animation.cancel());
     motion.animate(frames, {duration, easing: 'ease-in-out', fill: 'forwards'});
   }
-  function play(action, side) {
+  function play(action, side, onComplete) {
     if (!ready) return;
     reset();
     if (!images.size) return;
@@ -139,7 +139,11 @@
       return;
     }
     if (action === 'sold') {
-      if (reduced.matches) { show('sold-b'); return; }
+      if (reduced.matches) {
+        show('sold-b');
+        later(3000, () => { idle(); onComplete?.(); });
+        return true;
+      }
       show('sold-a');
       later(450, () => {
         show('sold-b');
@@ -152,7 +156,8 @@
         move([{transform: hiddenTransform}, {transform: peekTransform}], 420);
       });
       later(2550, () => move([{transform: peekTransform}, {transform: 'translateY(0)'}], 400));
-      later(3000, idle);
+      later(3000, () => { idle(); onComplete?.(); });
+      return true;
     }
   }
   window.auctionGruk = {play, ready: loaded, hasPose: id => images.has(id)};

@@ -1,0 +1,782 @@
+(() => {
+  'use strict';
+  const configNode = document.querySelector('#auction-live-config');
+  if (!configNode) return;
+  const config = JSON.parse(configNode.textContent);
+  const room = document.querySelector('#auction-room');
+  const $ = selector => document.querySelector(selector);
+  let state, lastReceived = 0, clockOffset = 0, pollTimer, heartbeatTimer;
+  let polling = false, stopped = false, failures = 0, retryAt = 0, pendingBid = null;
+  let currentLot = '', resultShown = '', rosterSignature = '', settingsLoaded = false;
+  let lastLeader = '', connected = false, cueTimers = [], sound, pendingAdmin = null;
+  let bidNotice = '', bidNoticeUntil = 0;
+  const orbFlights = [];
+  const activeSounds = new Set();
+  let magicContext, magicBuffers, magicSources = [], magicRun = 0;
+  const seenCues = new Set();
+  const announcedCues = new Set();
+  let speechTimers = [], speechPlan = '', lastImportantSpeech = 0, itemFacingFront = false;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const adminControls = '[data-auction-action], .auction-live-admin form button, .auction-live-admin form input, .auction-live-admin form select, #auction-settlement-fault';
+  if (config.is_admin) {
+    document.querySelectorAll(adminControls).forEach(button => { button.disabled = true; });
+    const status = $('#auction-admin-status');
+    if (status) status.textContent = 'Connecting to the rehearsal room...';
+  }
+  let muted = false;
+  try { muted = localStorage.getItem('gruk-auction-muted') === 'true'; } catch (_) { /* Optional preference. */ }
+  // Duplicated tabs inherit sessionStorage. A fresh document ID prevents one
+  // tab's departure from removing another tab's lease; reload leases expire.
+  const tabId = crypto.randomUUID();
+  let cueRun = 0;
+
+  function message(selector, value) {
+    const element = $(selector);
+    if (element && element.textContent !== value) element.textContent = value;
+  }
+  function now() { return Date.now() + clockOffset; }
+  function cancelCues() {
+    cueRun++;
+    cueTimers.forEach(clearTimeout); cueTimers = [];
+    stopItemSpeech();
+    stopSounds(); clearOrbFlights();
+  }
+  function stopItemSpeech() {
+    speechTimers.forEach(clearTimeout); speechTimers = []; speechPlan = '';
+    const itemBubble = $('#auction-item-speech');
+    if (itemBubble) itemBubble.hidden = true;
+    $('.auction-item')?.classList.remove('is-speaking', 'is-facing-front');
+  }
+  function stopSounds() {
+    for (const audio of activeSounds) audio.pause();
+    activeSounds.clear(); sound = null;
+    magicRun++;
+    magicSources.forEach(source => { try { source.stop(); } catch (_) { /* Already ended. */ } });
+    magicSources = [];
+  }
+  function clearOrbFlights() {
+    orbFlights.splice(0).forEach(animation => animation.cancel());
+    room?.querySelector('.wish-scatter-layer')?.replaceChildren();
+  }
+  function resetEffects() {
+    cancelCues();
+    room?.classList.remove('is-staff-charged', 'is-staff-puff', 'is-gruk-sheep', 'is-sheep-speaking',
+      'is-wish-charged', 'is-wish-pulse', 'is-wish-dragon', 'has-wish-juice', 'is-wish-juice-puff',
+      'is-wish-released', 'is-wish-scattered', 'is-wish-dissolving', 'is-holding-juice', 'has-sipped-juice');
+    window.auctionGruk?.play('waiting');
+    const bubble = $('#auction-speech');
+    if (bubble) bubble.style.visibility = '';
+  }
+  function playSound(file) {
+    if (muted || document.hidden || reduced.matches) return;
+    sound = new Audio(`/static/audio/${file}`);
+    sound.volume = file === 'wish-juice-puff.wav' ? .35 : .45;
+    if (file === 'wish-solar-scatter.wav') sound.playbackRate = 2.8 / 2.75;
+    activeSounds.add(sound);
+    sound.addEventListener('ended', event => activeSounds.delete(event.currentTarget), {once: true});
+    sound.play().catch(() => {});
+  }
+  async function playMagicSequence() {
+    if (muted || document.hidden || reduced.matches || !window.AudioContext) return;
+    const run = magicRun;
+    try {
+      if (!magicContext) {
+        magicContext = new AudioContext();
+        magicBuffers = Promise.all(['wabbajack-void-hiccup.wav', 'wabbajack-void-return.wav'].map(async file => {
+          const response = await fetch(`/static/audio/${file}`);
+          if (!response.ok) throw new Error('Magic sound unavailable');
+          return magicContext.decodeAudioData(await response.arrayBuffer());
+        })).catch(() => null);
+      }
+      const started = magicContext.currentTime;
+      const [, buffers] = await Promise.all([magicContext.resume(), magicBuffers]);
+      if (!buffers || run !== magicRun || muted || document.hidden) return;
+      // Authored preview timing, including each clip's internal impact offset.
+      const cues = [[.4, 0], [5.78, 0]];
+      buffers.forEach((buffer, index) => {
+        const [delay, offset] = cues[index];
+        const late = Math.max(0, magicContext.currentTime - started - delay);
+        if (offset + late >= buffer.duration) return;
+        const source = magicContext.createBufferSource();
+        const gain = magicContext.createGain(); gain.gain.value = .65;
+        source.buffer = buffer; source.connect(gain).connect(magicContext.destination);
+        source.start(Math.max(magicContext.currentTime, started + delay), offset + late);
+        source.onended = () => { source.disconnect(); gain.disconnect(); };
+        magicSources.push(source);
+      });
+    } catch (_) { /* Blocked or missing audio leaves the authored visuals usable. */ }
+  }
+  function schedule(delay, fn) {
+    cueTimers.push(setTimeout(() => { if (!document.hidden && !stopped) fn(); }, delay));
+  }
+  function speak(line) {
+    if (!line) return;
+    $('#auction-item-speech')?.setAttribute('hidden', '');
+    const bubble = $('#auction-speech');
+    if (bubble) bubble.hidden = false;
+    message('.auction-speech-text', line);
+    positionSpeech();
+  }
+  function emitCue(id, type, extra = {}) {
+    if (!connected || document.hidden || stopped || announcedCues.has(id)) return;
+    announcedCues.add(id);
+    if (announcedCues.size > 200) announcedCues.delete(announcedCues.values().next().value);
+    room.dispatchEvent(new CustomEvent('auction-cue', {bubbles: true, detail: {
+      id, type, generation: state.generation, round_id: state.round?.id,
+      item_slug: state.round?.item?.slug, muted, reduced_motion: reduced.matches, ...extra,
+    }}));
+  }
+  function itemSays(line, index = 0) {
+    const item = state.round?.item, itemBubble = $('#auction-item-speech');
+    if (!item || !line) return;
+    if (!itemBubble || !item.speaker || item.speaker === 'Gruk') { speak(line); return; }
+    const art = $('.auction-item');
+    itemBubble.dataset.itemSlug = item.slug;
+    itemBubble.dataset.lines = JSON.stringify(item.lines || []);
+    itemBubble.querySelector('.sr-only').textContent = `${item.speaker} says: `;
+    message('.auction-item-speech-text', line);
+    $('#auction-speech').hidden = true; itemBubble.hidden = false;
+    if (item.slug === 'ronni-the-witch') {
+      itemFacingFront = index % 2 === 0;
+      const head = art?.querySelector('.auction-item-head');
+      art?.classList.toggle('is-facing-front', itemFacingFront && !reduced.matches && Boolean(head?.complete && head.naturalWidth));
+    }
+    if (item.slug === 'necronomicon') {
+      art?.classList.remove('is-speaking');
+      void room.offsetWidth; art?.classList.add('is-speaking');
+    }
+    positionSpeech();
+  }
+  function planItemSpeech() {
+    const round = state.round;
+    if (!round || state.phase !== 'bidding' || now() >= round.bid_deadline) { stopItemSpeech(); return; }
+    const key = `${state.generation}:${round.id}:${round.bid_deadline}`;
+    if (speechPlan === key) return;
+    stopItemSpeech(); speechPlan = key;
+    const lines = (round.item.lines || []).filter(line => line.cue === 'reply' || line.cue === 'idle');
+    if (!lines.length) return;
+    const start = round.bid_deadline - round.settings.bid_seconds * 1000;
+    // Keep the prepared first reply delay and 11-second spacing, anchored to
+    // shared bidding time. Reconnect schedules future lines and skips past ones.
+    for (let index = 0, at = start + 6500; at < round.bid_deadline; index++, at += 11000) {
+      const delay = at - now();
+      if (delay <= 0) continue;
+      const lineIndex = index;
+      speechTimers.push(setTimeout(() => {
+        if (stopped || document.hidden || !connected || failures || Date.now() - lastReceived > 4000 ||
+            speechPlan !== key || state.phase !== 'bidding' || now() >= round.bid_deadline || now() - lastImportantSpeech < 2000) return;
+        itemSays(lines[lineIndex % lines.length].text, lineIndex);
+      }, delay));
+    }
+  }
+  function positionSpeech() {
+    if (!room || !state) return;
+    const scene = room.querySelector('.room-scene');
+    const bubble = room.querySelector('#auction-speech');
+    const itemBubble = room.querySelector('#auction-item-speech');
+    const itemArt = room.querySelector('.auction-item');
+    const itemMouth = {'ronni-the-witch': {x: -.013, y: .235}, 'necronomicon': {x: .05, y: .64}}[state.round?.item?.slug];
+    if (!bubble || !scene) return;
+    // Match Gruk's registered head in the background's coordinates, even when
+    // narrow windows crop the scene. Like the shop, leave air between the
+    // short side pointer and Gruk's face rather than drawing a line into it.
+    const frame = room.getBoundingClientRect();
+    const stage = scene.getBoundingClientRect();
+    const scale = stage.width / 1672;
+    const mouthX = stage.left - frame.left + (room.classList.contains('is-gruk-sheep') ? 761 : 774) * scale;
+    const mouthY = stage.top - frame.top + 242 * scale;
+    // Let text wrap sooner in cropped views so the tail stays beside his head.
+    bubble.style.width = `${Math.max(160, Math.min(360, mouthX - 50))}px`;
+    const left = Math.max(12, mouthX - bubble.offsetWidth - 38);
+    // Lift the bubble off the left flame, but keep it below the overhead beam.
+    const beamClearance = stage.top - frame.top + 104 * scale + 6;
+    const top = Math.max(beamClearance, mouthY - bubble.offsetHeight - 28);
+    bubble.style.left = `${left}px`;
+    bubble.style.top = `${top}px`;
+    if (itemBubble && itemArt && itemMouth) {
+      const art = itemArt.getBoundingClientRect();
+      const itemMouthX = art.left - frame.left + art.width / 2 + art.height * itemMouth.x;
+      const itemMouthY = art.top - frame.top + art.height * itemMouth.y;
+      const itemLeft = itemMouthX + 32 * scale;
+      itemBubble.style.width = `${Math.max(160, Math.min(300, frame.width - itemLeft - 14))}px`;
+      itemBubble.style.left = `${itemLeft}px`;
+      // The mirrored tail ends at the bubble's lower-left corner. Keep that
+      // corner beside the mouth; longer replies grow upward from the same tip.
+      itemBubble.style.top = `${itemMouthY - 20 * scale - itemBubble.offsetHeight}px`;
+    }
+  }
+  function presentResultCue(result) {
+    const cue = result.cue_id || `${state.generation}:${result.round_id}`;
+    const slug = result.item?.slug || state.round?.item?.slug;
+    const restoreSettled = () => {
+      if (result.outcome === 'vanished') $('.auction-item')?.classList.add('is-vanished');
+      if (result.outcome === 'sold' && slug === 'seven-wish-orbs') room.classList.add('has-wish-juice', 'has-sipped-juice', 'is-wish-scattered');
+    };
+    if (seenCues.has(cue)) {
+      if (!connected || reduced.matches || state.phase === 'results') restoreSettled();
+      return;
+    }
+    seenCues.add(cue);
+    if (seenCues.size > 200) seenCues.delete(seenCues.values().next().value);
+    if (state.phase === 'celebration') emitCue(cue, 'settled_result', {outcome: result.outcome});
+    lastImportantSpeech = now();
+    // Reconnect and reduced motion restore the settled appearance, without
+    // replaying old speech, sound, or a partially elapsed celebration.
+    if (!connected || document.hidden || reduced.matches || state.phase !== 'celebration') {
+      restoreSettled();
+      return;
+    }
+    if (result.outcome === 'unsold') { window.auctionGruk?.play('waiting'); return; }
+    const run = cueRun;
+    const afterSale = () => {
+      if (run !== cueRun || stopped || !connected || document.hidden || reduced.matches ||
+          state.phase !== 'celebration' || state.round?.id !== result.round_id) return;
+      // The financial result is already committed. Item reactions get their own
+      // cue only after Gruk has ducked, peeked, and returned to his waiting pose.
+      emitCue(`${cue}:post-sale`, 'post_sale', {outcome: result.outcome});
+      if (result.outcome === 'vanished') {
+        $('.auction-item')?.classList.add('is-vanished');
+        window.auctionGruk?.play('shocked');
+        speak('Ah. Name makes sense now. Vanished, not charged.');
+        playSound('unobtainium-vanish.wav');
+      } else if (slug === 'wabbajack') {
+        playStaffCelebration(result.item || state.round.item);
+      } else if (slug === 'seven-wish-orbs') {
+        playDragonCelebration(result.item || state.round.item);
+      }
+    };
+    const completed = () => schedule(Math.max(0, (result.post_sale_at || 0) - now()), afterSale);
+    // The controller cancels completion when interrupted by reset/visibility.
+    // Missing optional pose artwork still observes the shared sale interval.
+    if (window.auctionGruk?.play('sold', undefined, completed) !== true) schedule(3000, completed);
+  }
+  function artworkReady(selector) {
+    const images = [...room.querySelectorAll(selector)];
+    return images.length && images.every(image => image.complete && image.naturalWidth);
+  }
+  function soldLines(item) {
+    return (item.lines || []).filter(line => line.cue === 'sold');
+  }
+  function playStaffCelebration(item) {
+    const lines = soldLines(item), bubble = $('#auction-speech');
+    if (lines.length !== 2 || !artworkReady('.gruk-sheep img, .staff-magic-sheet, .staff-blast-sheet')) {
+      speak(lines.map(line => line.text).join(' ')); return;
+    }
+    playMagicSequence(); window.auctionGruk?.play('waiting');
+    const puff = () => {
+      bubble.style.visibility = 'hidden';
+      room.classList.remove('is-staff-puff', 'is-sheep-speaking');
+      void room.offsetWidth; room.classList.add('is-staff-puff');
+    };
+    const sheepSays = index => {
+      speak(lines[index].text); bubble.style.visibility = '';
+      room.classList.remove('is-sheep-speaking');
+      void room.offsetWidth; room.classList.add('is-sheep-speaking');
+    };
+    // Absolute times are the cumulative delays in the approved preview.
+    room.classList.add('is-staff-charged');
+    schedule(450, puff);
+    schedule(850, () => { room.classList.add('is-gruk-sheep'); bubble.style.visibility = 'hidden'; });
+    schedule(1800, () => sheepSays(0));
+    schedule(3600, () => sheepSays(1));
+    schedule(5500, puff);
+    schedule(5900, () => room.classList.remove('is-gruk-sheep'));
+    schedule(6750, () => { resetEffects(); speak(item.introduction); });
+  }
+  function playDragonCelebration(item) {
+    const lines = soldLines(item), bubble = $('#auction-speech');
+    if (lines.length !== 2 || !artworkReady('.wish-dragon-art, .wish-juice img') ||
+        !window.auctionGruk?.hasPose('juice-reach') || !window.auctionGruk?.hasPose('juice-drink')) {
+      room.classList.add('has-wish-juice', 'has-sipped-juice', 'is-wish-scattered');
+      speak(lines.map(line => line.text).join(' ')); return;
+    }
+    bubble.style.visibility = 'hidden'; room.classList.add('is-wish-charged'); playSound('wish-charge.wav');
+    schedule(1000, () => room.classList.add('is-wish-pulse'));
+    schedule(2000, () => { room.classList.add('is-wish-dragon'); window.auctionGruk?.play('shocked'); playSound('wish-arrival-rumble.wav'); });
+    schedule(4000, () => { window.auctionGruk?.play('waiting'); speak(lines[0].text); bubble.style.visibility = ''; });
+    schedule(6000, () => {
+      bubble.style.visibility = 'hidden'; room.classList.remove('is-wish-dragon', 'is-wish-pulse');
+      room.classList.add('is-wish-dissolving', 'has-wish-juice', 'is-wish-juice-puff', 'is-wish-released'); playSound('wish-juice-puff.wav');
+    });
+    schedule(6500, () => { scatterOrbs(); playSound('wish-solar-scatter.wav'); });
+    schedule(7000, () => window.auctionGruk?.play('juice-reach'));
+    schedule(7450, () => { room.classList.add('is-holding-juice'); window.auctionGruk?.play('juice-drink'); });
+    schedule(8900, () => { room.classList.remove('is-wish-dissolving', 'is-wish-juice-puff'); window.auctionGruk?.play('juice-reach'); });
+    // Keep the prepared 100ms handoff between reach and glass-on-desk artwork.
+    schedule(9000, () => { room.classList.add('has-sipped-juice'); room.classList.remove('is-holding-juice'); });
+    schedule(9250, () => {
+      window.auctionGruk?.play('waiting'); clearOrbFlights(); stopSounds();
+      room.classList.remove('is-wish-charged', 'is-wish-juice-puff', 'is-wish-released', 'is-wish-dissolving');
+      speak(lines[1].text); bubble.style.visibility = '';
+    });
+    schedule(12250, stopSounds);
+  }
+  function scatterOrbs() {
+    const scene = room.querySelector('.room-scene');
+    const itemArt = room.querySelector('.auction-item');
+    const scatterLayer = room.querySelector('.wish-scatter-layer');
+    if (!itemArt || !scatterLayer) return;
+    clearOrbFlights();
+    if (!reduced.matches) {
+      const stage = scene.getBoundingClientRect();
+      const scale = stage.width / 1672;
+      const frame = room.getBoundingClientRect();
+      const angles = [2.7, -2.4, 1.9, -1.1, -.45, .65, .2];
+      // Capture the seven current positions before hiding the orbiting set.
+      // Clones use the same atlas crops, now outside their rotating parents.
+      itemArt.querySelectorAll('.wish-orb').forEach((orb, index) => {
+        const bounds = orb.getBoundingClientRect();
+        const source = getComputedStyle(orb.querySelector('.wish-orb-art'));
+        const flight = document.createElement('span');
+        flight.className = 'wish-scatter-orb';
+        // Rotated parent bounds are wider than the upright sphere; use its real diameter.
+        const diameter = orb.offsetWidth * .7;
+        const minX = Math.max(0, frame.left - stage.left) + 20 * scale;
+        const maxX = Math.min(stage.width, frame.right - stage.left) - diameter - 20 * scale;
+        const minY = stage.height * .14;
+        const maxY = Math.min(stage.height * .91, frame.bottom - stage.top - diameter);
+        let x = Math.max(minX, Math.min(maxX, bounds.left - stage.left + (bounds.width - diameter) / 2));
+        let y = Math.max(minY, Math.min(maxY, bounds.top - stage.top + (bounds.height - diameter) / 2));
+        flight.style.cssText = `left:0;top:0;width:${diameter}px`;
+        const art = document.createElement('span');
+        art.className = 'wish-orb-art';
+        art.style.backgroundImage = source.backgroundImage;
+        art.style.backgroundPosition = source.backgroundPosition;
+        flight.append(art);
+        scatterLayer.append(flight);
+        // Precompute constant-speed wall rebounds. No frame loop or physics
+        // dependency; the browser animates this bounded set of keyframes.
+        const duration = 2500 + index * 30;
+        let elapsed = 0;
+        let vx = Math.cos(angles[index]) * 1.65 * scale;
+        let vy = Math.sin(angles[index]) * 1.65 * scale;
+        const at = () => ({transform: `translate(${x}px, ${y}px)`, opacity: 1, offset: elapsed / duration});
+        const frames = [at()];
+        while (elapsed < duration - 350) {
+          const tx = ((vx > 0 ? maxX : minX) - x) / vx;
+          const ty = ((vy > 0 ? maxY : minY) - y) / vy;
+          const travel = Math.min(tx, ty, duration - 350 - elapsed);
+          x += vx * travel; y += vy * travel; elapsed += travel;
+          frames.push(at());
+          if (elapsed >= duration - 350) break;
+          const spark = document.createElement('i');
+          spark.className = 'wish-impact';
+          spark.style.cssText = `left:${x + diameter / 2 - 10}px;top:${y + diameter / 2 - 10}px`;
+          scatterLayer.append(spark);
+          orbFlights.push(spark.animate([
+            {opacity: 0, transform: 'scale(.3)'},
+            {opacity: .7, transform: 'scale(1)', offset: .15},
+            {opacity: 0, transform: 'scale(1.8)'}
+          ], {duration: 180, delay: elapsed, fill: 'both'}));
+          if (tx <= ty) vx = -vx;
+          if (ty <= tx) vy = -vy;
+        }
+        x += vx * 350; y += vy * 350; elapsed = duration;
+        frames.push({...at(), opacity: 0});
+        // Delayed, fading light copies follow the very same corners, making
+        // short gold trails rather than straight lines cutting through walls.
+        for (let tail = 8; tail >= 1; tail--) {
+          const trail = document.createElement('span');
+          trail.className = 'wish-scatter-trail';
+          trail.style.cssText = `left:0;top:0;width:${diameter}px`;
+          scatterLayer.insertBefore(trail, flight);
+          const strength = .5 * (1 - tail / 9);
+          const trailFrames = frames.map((f, i) => ({...f, opacity: i === 0 || i === frames.length - 1 ? 0 : strength}));
+          orbFlights.push(trail.animate(trailFrames, {duration, delay: tail * 8, easing: 'linear', fill: 'both'}));
+        }
+        orbFlights.push(flight.animate(frames, {duration, easing: 'linear', fill: 'both'}));
+      });
+    }
+    room.classList.add('is-wish-scattered');
+  }
+  async function request(url, body, keepalive = false) {
+    const abort = new AbortController();
+    const timeout = setTimeout(() => abort.abort(), 8000);
+    let response;
+    try { response = await fetch(url, {
+      method: body ? 'POST' : 'GET', credentials: 'same-origin', cache: 'no-store', keepalive,
+      signal: abort.signal,
+      headers: body ? {'Content-Type': 'application/json', 'X-CSRF-Token': config.csrf} : {},
+      ...(body ? {body: JSON.stringify(body)} : {}),
+    }); } finally { clearTimeout(timeout); }
+    let data;
+    try { data = await response.json(); } catch (_) { throw new Error('Connection interrupted. Reconnecting...'); }
+    if (!response.ok) {
+      const delay = Number(response.headers.get('Retry-After') || data.retry_after || 0);
+      if (delay) retryAt = Date.now() + Math.min(60000, delay * 1000);
+      if (data.state) acceptState(data.state);
+      if (response.status === 401 || response.status === 403 && data.code === 'identity_changed') stopIdentity();
+      const error = new Error(data.error || 'The request could not be completed.');
+      // A throttled retry says nothing about an earlier uncertain submission.
+      // Keep its request identity until the action endpoint returns a receipt.
+      error.definite = response.status < 500 && response.status !== 429; error.code = data.code; throw error;
+    }
+    return data;
+  }
+  function stopIdentity() {
+    stopped = true; pendingBid = null; pendingAdmin = null; state = null;
+    clearTimeout(pollTimer); clearTimeout(heartbeatTimer); cancelCues();
+    message('.hud-balance strong', '—');
+    $('.hud-balance strong')?.removeAttribute('aria-label');
+    message('.hud-secondary button span', '');
+    for (const selector of ['#auction-winnings-list', '#auction-result-download', '#auction-result-copy', '#auction-result-next', '#auction-admin-queue', '#auction-settings-current', '#auction-adjustment-preview']) {
+      $(selector)?.replaceChildren();
+    }
+    document.querySelectorAll('dialog[id^="auction-"][open]').forEach(dialog => dialog.close());
+    message('#auction-result-title', 'Round result');
+    document.querySelectorAll('.auction-live-admin form').forEach(form => form.reset());
+    document.querySelectorAll('.hud-secondary button, #auction-offer, #auction-retry-control, .auction-live-admin input, .auction-live-admin select, .auction-live-admin button, [data-auction-action]').forEach(control => { control.disabled = true; });
+    message('#auction-admin-status', 'Your signed-in account changed. Reload the page to continue.');
+    message('#auction-live-status', 'Your signed-in account changed. Reload the page to continue.');
+    if ($('.hud-bid')) $('.hud-bid').disabled = true;
+  }
+  function acceptState(next) {
+    if (!next || stopped) return false;
+    if (next.me?.id !== config.actor_id) { stopIdentity(); return false; }
+    if (state && (next.generation < state.generation || next.generation === state.generation && next.revision < state.revision)) return false;
+    const previous = state;
+    state = next; lastReceived = Date.now(); clockOffset = next.server_time - Date.now(); failures = 0;
+    if (previous && previous.generation !== next.generation) { resetEffects(); currentLot = ''; resultShown = ''; }
+    if (room) render(previous);
+    renderAdmin(); connected = true;
+    if (config.is_admin && !pendingAdmin) {
+      document.querySelectorAll(adminControls).forEach(button => { button.disabled = false; });
+      if (!previous) message('#auction-admin-status', 'Auction controls are ready.');
+    }
+    return true;
+  }
+  function render(previous) {
+    const round = state.round;
+    const key = round ? `${state.generation}:${round.id}` : 'waiting';
+    if (key !== currentLot) {
+      resetEffects(); currentLot = key;
+      const template = round && document.getElementById(`auction-lot-${round.item.slug}`);
+      $('#auction-stage').replaceChildren(...(template ? [template.content.cloneNode(true)] : []));
+      $('#auction-stage').querySelectorAll('img').forEach(image => image.addEventListener('error', () => image.hidden = true, {once: true}));
+      if (round) {
+        itemFacingFront = false;
+        const itemBubble = $('#auction-item-speech');
+        if (itemBubble) {
+          itemBubble.dataset.itemSlug = round.item.slug;
+          itemBubble.dataset.lines = JSON.stringify(round.item.lines || []);
+          itemBubble.querySelector('.sr-only').textContent = `${round.item.speaker || 'Gruk'} says: `;
+        }
+        message('.hud-item-group strong', round.item.name);
+        message('.hud-item-group small', `${round.item.kind || 'Item'} on the block`);
+        speak(round.item.introduction || round.item.name);
+        if (connected) window.auctionGruk?.play('presenting');
+        if (connected && state.phase === 'introduction') {
+          emitCue(`${state.generation}:${round.id}:introduction`, 'introduction');
+          const roundId = round.id;
+          schedule(3000, () => { if (state.round?.id === roundId && state.phase === 'introduction') speak(round.item.sales_pitch); });
+        }
+        if (round.item.slug === 'necronomicon') {
+          const mouth = $('.necronomicon-mouth');
+          mouth?.addEventListener('load', () => $('.auction-item')?.classList.add('has-speaking-art'), {once: true});
+          if (mouth?.complete && mouth.naturalWidth) $('.auction-item').classList.add('has-speaking-art');
+        }
+      } else {
+        message('.hud-item-group strong', 'Awaiting auction');
+        message('.hud-item-group small', 'On the block');
+      }
+      if ($('#auction-result').open) $('#auction-result').close();
+    }
+    const leader = round?.leader;
+    const roster = (state.roster || []).map(person => ({...person,
+      latest_bid: [...(state.bids || [])].reverse().find(bid => bid.actor_id === person.id && bid.round_id === round?.id)?.amount}));
+    window.auctionAudience?.update(roster, leader?.id, state.me.id);
+    if (connected && previous?.round?.id === round?.id && leader?.id && leader.id !== lastLeader && state.phase === 'bidding') {
+      window.auctionAudience?.bounce(leader.id);
+      const accepted = [...(state.bids || [])].reverse().find(bid => bid.round_id === round.id);
+      if (accepted) emitCue(`${state.generation}:${round.id}:bid:${accepted.id}`, 'accepted_bid', {bid_id: accepted.id, actor_id: accepted.actor_id, amount: accepted.amount});
+      lastImportantSpeech = now();
+      const lines = (round.item.lines || []).filter(line => line.cue === 'bid');
+      const speech = lines[0]?.text;
+      if (speech) itemSays(speech);
+    }
+    lastLeader = leader?.id || '';
+    message('.hud-current', leader ? `Highest bid: ${round.amount} ears · ${leader.name}` : `Opening bid: ${round?.opening || state.settings.opening} ears`);
+    message('.hud-balance strong', `${state.me.balance} ears`);
+    $('.hud-balance strong')?.removeAttribute('aria-label');
+    const result = round?.result || state.result;
+    if (state.phase === 'results' && previous?.phase !== 'results') cancelCues();
+    if (result) presentResultCue(result);
+    room.classList.toggle('is-result', state.phase === 'results');
+    if (state.phase === 'results' && result) showResult(result);
+    else if ($('#auction-result').open) $('#auction-result').close();
+    planItemSpeech(); positionSpeech();
+    renderJuice(); renderBidders(); renderBid(); renderClock();
+  }
+  function renderJuice() {
+    let prop = room.querySelector('.auction-live-juice');
+    if (!state.juice?.available || state.round?.item?.slug === 'seven-wish-orbs') {
+      prop?.remove();
+      return;
+    }
+    const level = String(state.juice.level);
+    if (prop?.dataset.level === level) return;
+    const files = ['gruk-orange-juice.png', 'gruk-orange-juice-75.png', 'gruk-orange-juice-50.png', 'gruk-orange-juice-25.png'];
+    if (!prop) {
+      prop = document.createElement('div'); prop.className = 'wish-juice auction-live-juice';
+      const image = document.createElement('img'); image.alt = '';
+      image.addEventListener('error', () => prop.hidden = true);
+      prop.append(image); $('.room-scene').append(prop);
+    }
+    prop.dataset.level = level; prop.hidden = false;
+    prop.querySelector('img').src = `/static/images/auction/items/${files[state.juice.level] || files[0]}`;
+  }
+  function renderClock() {
+    if (!room || !state) return;
+    const seconds = state.deadline ? Math.max(0, Math.ceil((state.deadline - now()) / 1000)) : null;
+    message('.hud-timer strong', seconds === null ? '—' : `${seconds}s`);
+    message('#auction-result-next', seconds === null ? 'Waiting for the host' : `Next item in ${seconds}s`);
+    if (state.phase === 'bidding' && now() >= state.round?.bid_deadline) stopItemSpeech();
+    if (failures || Date.now() - lastReceived > 4000) stopItemSpeech();
+    renderBid();
+  }
+  function renderBid() {
+    const button = $('.hud-bid');
+    if (!button || !state || stopped) return;
+    const round = state.round;
+    const minimum = round?.leader ? Number(round.amount) + Number(round.increment) : Number(round?.opening || state.settings.opening);
+    const raw = $('#auction-offer').value;
+    const amount = raw === '' ? minimum : Number(raw);
+    $('#auction-offer').min = minimum;
+    let label = `Bid ${amount} ears`, hint = `Minimum raise: ${round?.increment || state.settings.increment} ears`, disabled = false;
+    if (pendingBid) { label = pendingBid.uncertain ? 'Checking bid...' : 'Sending...'; hint = `Checking your ${pendingBid.amount}-ear offer`; disabled = true; }
+    else if (!connected || Date.now() - lastReceived > 4000 || failures) { label = 'Reconnecting...'; hint = 'Bidding resumes when connected.'; disabled = true; }
+    else if (Date.now() < retryAt) { label = `Wait ${Math.ceil((retryAt - Date.now()) / 1000)}s`; hint = 'Please wait before bidding again.'; disabled = true; }
+    else if (!state.me.eligible) { label = 'Bidding unavailable'; hint = 'The host has disabled bidding for your account.'; disabled = true; }
+    else if (state.phase !== 'bidding' || !round || now() >= (round.bid_deadline || state.deadline)) { label = state.paused ? 'Auction paused' : 'Bidding closed'; hint = state.phase === 'settlement_pending' ? 'Confirming the result...' : 'Waiting for the next bidding round'; disabled = true; }
+    else if (round.leader?.id === state.me.id) { label = "You're leading"; hint = `Your bid: ${round.amount} ears`; disabled = true; }
+    else if (!Number.isSafeInteger(amount) || amount < minimum) { label = 'Check offer'; hint = `Enter a whole-ear offer of at least ${minimum}.`; disabled = true; }
+    else if (amount > Number(state.me.balance)) { label = 'Not enough ears'; hint = `Next offer: ${amount}. Your balance: ${state.me.balance}.`; disabled = true; }
+    if (!disabled && Date.now() < bidNoticeUntil) hint = bidNotice;
+    button.disabled = disabled; button.textContent = label; button.dataset.amount = amount;
+    message('#bid-status', hint);
+    const phases = {waiting: 'Waiting for the host', gathering: 'Gathering bidders', introduction: 'Introducing the next item', bidding: 'Bidding is open', settlement_pending: 'Confirming settlement. Bidding is closed.', celebration: 'Round settled', results: 'Round result', sleeping: 'Auction sleeping'};
+    const locallyClosed = state.phase === 'bidding' && now() >= (round?.bid_deadline || state.deadline);
+    message('#auction-live-status', failures || Date.now() - lastReceived > 4000 ? 'Connection interrupted. Reconnecting...' : locallyClosed ? 'Bidding closed. Confirming the result...' : phases[state.phase] || state.phase);
+  }
+  async function sendBid() {
+    if (!pendingBid || stopped) return;
+    const saved = pendingBid;
+    try {
+      const response = await request(config.action_url, saved.payload);
+      if (pendingBid !== saved) return;
+      if (response.state) acceptState(response.state);
+      pendingBid = null;
+      bidNotice = 'Your offer was accepted.'; bidNoticeUntil = Date.now() + 3000;
+    } catch (error) {
+      if (pendingBid !== saved || stopped) return;
+      if (error.definite) { pendingBid = null; bidNotice = error.message; bidNoticeUntil = Date.now() + 5000; }
+      else { saved.uncertain = true; message('#bid-status', 'Connection interrupted. Confirming your last offer.'); }
+    }
+    renderBid();
+  }
+  async function poll() {
+    clearTimeout(pollTimer);
+    if (stopped || document.hidden || polling) return;
+    if (Date.now() < retryAt) { pollTimer = setTimeout(poll, retryAt - Date.now()); return; }
+    polling = true;
+    try {
+      acceptState(await request(config.state_url));
+      if (pendingBid?.uncertain && Date.now() >= retryAt) await sendBid();
+    } catch (error) { failures++; connected = false; stopItemSpeech(); message(room ? '#auction-live-status' : '#auction-admin-status', error.message); renderBid(); }
+    finally {
+      polling = false;
+      if (!stopped && !document.hidden && room) pollTimer = setTimeout(poll, Math.max(retryAt - Date.now(), failures ? Math.min(10000, 1000 * 2 ** Math.min(failures, 4)) : 1000) + Math.random() * 150);
+    }
+  }
+  async function presence(visible, keepalive = false) {
+    clearTimeout(heartbeatTimer);
+    if (!state || stopped || !room) return;
+    if (visible && Date.now() < retryAt) { heartbeatTimer = setTimeout(() => presence(true), retryAt - Date.now()); return; }
+    try { const next = await request(config.presence_url, {tab_id: tabId, visible, generation: state.generation}, keepalive); if (visible) acceptState(next.state || next); }
+    catch (_) { /* Lease expiry covers lost departure notifications. */ }
+    if (visible && !stopped && !document.hidden) heartbeatTimer = setTimeout(() => presence(true), 5000);
+  }
+  function renderBidders() {
+    const signature = JSON.stringify([state.roster, state.bids]);
+    if (signature === rosterSignature) return;
+    rosterSignature = signature;
+    const list = $('#auction-bidders-list'); list.replaceChildren();
+    for (const person of state.roster || []) {
+      const row = document.createElement('li');
+      row.textContent = `${person.name}${person.id === state.me.id ? ' (you)' : ''} · ${person.kind === 'npc' ? 'NPC' : person.kind === 'admin' ? 'Host' : 'Customer'} · ${person.present ? 'present' : 'away'}${person.leading ? ' · leading' : ''}`;
+      list.append(row);
+    }
+    const recent = $('#auction-recent-bids'); recent.replaceChildren();
+    for (const bid of [...(state.bids || [])].reverse()) {
+      const row = document.createElement('li');
+      const person = (state.roster || []).find(person => person.id === bid.actor_id);
+      row.textContent = `${person?.name || 'Bidder'}: ${bid.amount} ears · round ${bid.round_id}`; recent.append(row);
+    }
+  }
+  function safeDownload(value) {
+    if (!value) return null;
+    try { const url = new URL(value, location.href); return url.origin === location.origin && /^https?:$/.test(url.protocol) ? url.href : null; } catch (_) { return null; }
+  }
+  function appendDownload(parent, url) {
+    const href = safeDownload(url); if (!href) return;
+    const link = document.createElement('a'); link.href = href; link.textContent = 'Download image'; parent.append(link);
+  }
+  async function winnings(target, roundId) {
+    target.textContent = 'Loading your winnings...';
+    try {
+      const data = await request(config.winnings_url);
+      if (stopped) return;
+      message('.hud-secondary button span', String((data.winnings || []).filter(win => win.outcome === 'sold').length));
+      target.replaceChildren();
+      const entries = (data.winnings || []).filter(win => !roundId || win.round_id === roundId);
+      for (const win of entries) {
+        const row = document.createElement('p'); row.textContent = `${win.item.name} · ${win.outcome === 'vanished' ? 'Vanished, not charged' : `${win.charge} ears`} `;
+        if (win.outcome === 'sold') appendDownload(row, win.download_url);
+        target.append(row);
+      }
+      if (!entries.length) target.textContent = roundId ? 'Your award will remain available in Winnings.' : 'No rehearsal winnings yet.';
+    } catch (error) { target.textContent = error.message; }
+  }
+  function showResult(result) {
+    const key = `${state.generation}:${result.round_id}`;
+    if (resultShown === key) return;
+    resultShown = key;
+    const own = result.winner_id === state.me.id;
+    const item = result.item || state.round.item;
+    message('#auction-result-title', result.outcome === 'unsold' ? 'No bids — item unsold' : result.outcome === 'vanished' ? 'Vanished, not charged' : own ? `You won ${item.name}!` : `${result.winner_name} won ${item.name}`);
+    message('#auction-result-copy', result.outcome === 'vanished' ? `${result.winner_name} offered ${result.offer} ears. No charge or collectible.` : result.outcome === 'sold' ? `${own ? 'You paid' : 'Final price:'} ${result.charge} ears.` : 'No charge or collectible.');
+    const art = $('#auction-result-art'); art.hidden = !item.image;
+    if (item.image) art.src = `/static/${item.image}`;
+    art.onerror = () => { art.hidden = true; };
+    $('#auction-result-download').replaceChildren();
+    if (own && result.outcome === 'sold') winnings($('#auction-result-download'), result.round_id);
+    if (![...document.querySelectorAll('dialog[open]')].length) $('#auction-result').showModal();
+  }
+  function renderAdmin() {
+    if (!config.is_admin || !state) return;
+    const form = $('#auction-settings-form');
+    if (form && !settingsLoaded) {
+      for (const [key, value] of Object.entries(state.settings)) {
+        const input = form.elements.namedItem(key); if (!input) continue;
+        if (input.type === 'checkbox') input.checked = value; else input.value = value;
+      }
+      form.dataset.revision = state.settings_revision; settingsLoaded = true;
+    }
+    function describeSettings(settings) {
+      return `opening ${settings.opening} ears, raise ${settings.increment} ears, bidding ${settings.bid_seconds}s, NPCs ${settings.difficulty}`;
+    }
+    message('#auction-settings-current', `Current round: ${describeSettings(state.round?.settings || state.settings)}. Next round: ${describeSettings(state.settings)}. Changes apply to an unstarted round; empty-room timing applies to the next empty period.`);
+    const queue = $('#auction-admin-queue');
+    if (queue) {
+      queue.replaceChildren();
+      const heading = document.createElement('h3'); heading.textContent = 'Recent host actions'; queue.append(heading);
+      const entries = state.admin?.pending_actions || [];
+      if (!entries.length) { const empty = document.createElement('p'); empty.textContent = 'No queued actions.'; queue.append(empty); }
+      for (const entry of entries) {
+        const row = document.createElement('p');
+        const labels = {reset_room: 'Room reset', adjust_balances: 'Balance adjustment'};
+        row.textContent = `${labels[entry.action] || 'Host control'}: ${entry.status}${entry.recipients ? ` · ${entry.recipients.length} recipients` : ''}${entry.error ? ` · ${entry.error}` : ''}`; queue.append(row);
+      }
+    }
+    const fault = $('#auction-settlement-fault');
+    if (fault && !pendingAdmin) fault.checked = Boolean(state.admin?.settlement_fault);
+    const select = $('#auction-restrict-form select');
+    if (select) {
+      const chosen = select.value;
+      select.replaceChildren();
+      for (const person of state.roster || []) if (person.kind === 'customer') {
+        const option = document.createElement('option'); option.value = person.id; option.textContent = person.name; select.append(option);
+      }
+      if ([...select.options].some(option => option.value === chosen)) select.value = chosen;
+    }
+    updateAdjustmentPreview();
+  }
+  function updateAdjustmentPreview() {
+    const form = $('#auction-balances-form'); if (!form || !state) return;
+    const scope = form.elements.scope.value;
+    const recipients = (state.roster || []).filter(person => person.kind === 'admin' ? form.elements.include_admin.checked : scope === 'all' || scope === 'customers' && person.kind === 'customer' || scope === 'npcs' && person.kind === 'npc');
+    message('#auction-adjustment-preview', `${recipients.length} existing participants: ${recipients.map(person => person.name).join(', ')}. Identities are captured when confirmed; future arrivals are excluded.`);
+  }
+  async function adminAction(action, fields = {}, retry = false) {
+    if (!state || stopped || pendingAdmin && !retry) return;
+    const payload = retry ? pendingAdmin : {action, request_id: crypto.randomUUID(), generation: state.generation, ...fields};
+    pendingAdmin = payload;
+    document.querySelectorAll(adminControls).forEach(button => { button.disabled = true; });
+    const retryButton = $('#auction-retry-control');
+    if (retryButton) retryButton.hidden = true;
+    message('#auction-admin-status', 'Sending control...');
+    try {
+      const response = await request(config.action_url, payload);
+      if (response.state) acceptState(response.state);
+      if (action === 'settings') { settingsLoaded = false; renderAdmin(); }
+      message('#auction-admin-status', `Control ${response.status || 'applied'}.`);
+      pendingAdmin = null;
+    } catch (error) {
+      if (error.definite) {
+        pendingAdmin = null;
+        if (error.code === 'stale_settings') { settingsLoaded = false; renderAdmin(); }
+      }
+      message('#auction-admin-status', error.definite ? error.message : 'Connection interrupted. Retry this same control to confirm its outcome.');
+      if (!error.definite && !stopped) {
+        let button = retryButton;
+        if (!button) {
+          button = document.createElement('button'); button.id = 'auction-retry-control'; button.type = 'button'; button.textContent = 'Retry last control';
+          button.addEventListener('click', () => adminAction(pendingAdmin.action, {}, true));
+          $('#auction-admin-status').after(button);
+        }
+        button.hidden = false;
+      }
+    }
+    if (!pendingAdmin && state && !stopped) document.querySelectorAll(adminControls).forEach(button => { button.disabled = false; });
+  }
+  document.querySelectorAll('[data-auction-action]').forEach(button => button.addEventListener('click', async () => {
+    if (!state || !room) await poll();
+    if (button.dataset.auctionAction === 'reset_room' && !confirm('Restart the auction lineup after the current result? Balances and winnings will be preserved.')) return;
+    adminAction(button.dataset.auctionAction);
+  }));
+  $('#auction-settings-form')?.addEventListener('submit', event => {
+    event.preventDefault(); const form = event.currentTarget, settings = {};
+    for (const input of form.elements) if (input.name) settings[input.name] = input.type === 'checkbox' ? input.checked : input.type === 'number' ? Number(input.value) : input.value;
+    adminAction('settings', {settings, settings_revision: Number(form.dataset.revision)});
+  });
+  $('#auction-item-form')?.addEventListener('submit', event => { event.preventDefault(); adminAction('select_item', {slug: event.currentTarget.elements.slug.value}); });
+  $('#auction-balances-form')?.addEventListener('change', updateAdjustmentPreview);
+  $('#auction-balances-form')?.addEventListener('submit', event => {
+    event.preventDefault(); const form = event.currentTarget;
+    if (!confirm(`${$('#auction-adjustment-preview').textContent}\n${form.elements.mode.selectedOptions[0].textContent}. ${form.elements.mode.value === 'grant' ? `${form.elements.amount.value} ears per recipient.` : ''}\nConfirm this one-time adjustment?`)) return;
+    adminAction('adjust_balances', {mode: form.elements.mode.value, scope: form.elements.scope.value, include_admin: form.elements.include_admin.checked, amount: Number(form.elements.amount.value), reason: form.elements.reason.value});
+  });
+  $('#auction-restrict-form')?.addEventListener('submit', event => { event.preventDefault(); const form = event.currentTarget; adminAction('restrict', {actor_id: form.elements.actor_id.value, restricted: form.elements.restricted.checked}); });
+  $('#auction-settlement-fault')?.addEventListener('change', event => adminAction('fault', {enabled: event.target.checked}));
+  if (!room) { poll(); return; }
+  const speechLayout = new ResizeObserver(positionSpeech);
+  speechLayout.observe(room);
+  for (const selector of ['#auction-speech', '#auction-item-speech']) if ($(selector)) speechLayout.observe($(selector));
+  $('.hud-bid').addEventListener('click', () => {
+    if ($('.hud-bid').disabled || pendingBid) return;
+    const amount = Number($('.hud-bid').dataset.amount);
+    pendingBid = {amount, payload: {action: 'bid', request_id: crypto.randomUUID(), generation: state.generation, round_id: state.round.id, amount}};
+    renderBid(); sendBid();
+  });
+  $('#auction-offer').addEventListener('input', renderBid);
+  const secondary = [...document.querySelectorAll('.hud-secondary button')];
+  secondary.forEach(button => { button.disabled = false; });
+  message('.hud-secondary button span', '');
+  secondary[0]?.addEventListener('click', () => { $('#auction-winnings').showModal(); winnings($('#auction-winnings-list')); });
+  secondary[1]?.addEventListener('click', () => $('#auction-bidders').showModal());
+  const soundButton = $('#auction-live-sound');
+  function syncSound() { soundButton.textContent = muted ? 'Enable sound' : 'Mute sound'; soundButton.setAttribute('aria-pressed', String(muted)); }
+  soundButton.addEventListener('click', () => { muted = !muted; if (muted) stopSounds(); try { localStorage.setItem('gruk-auction-muted', String(muted)); } catch (_) { /* Optional preference. */ } syncSound(); });
+  syncSound();
+  window.addEventListener('storage', event => {
+    if (event.key === 'gruk-auction-muted') { muted = event.newValue === 'true'; if (muted) stopSounds(); syncSound(); }
+  });
+  reduced.addEventListener('change', () => { resetEffects(); if (state?.round?.result) presentResultCue(state.round.result); });
+  document.addEventListener('visibilitychange', async () => {
+    if (document.hidden) { clearTimeout(pollTimer); clearTimeout(heartbeatTimer); resetEffects(); presence(false, true); connected = false; }
+    else { await poll(); presence(true); }
+  });
+  window.addEventListener('pagehide', () => { presence(false, true); cancelCues(); });
+  setInterval(renderClock, 250);
+  poll().then(() => presence(true));
+})();

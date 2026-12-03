@@ -2,7 +2,7 @@
   'use strict';
   const room = document.querySelector('#auction-room');
   const bubble = document.querySelector('#auction-speech');
-  if (!room || !bubble) return;
+  if (!room || !bubble || room.dataset.live === 'true') return;
   const text = bubble.querySelector('.auction-speech-text');
   const scene = room.querySelector('.room-scene');
   const itemBubble = room.querySelector('#auction-item-speech');

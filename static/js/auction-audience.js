@@ -200,6 +200,14 @@
   const guestsBySeat = new Map(guests.map(person => [person.seat.id, person]));
   const arrivingGuests = orderGuestSeats(guestSeats, 1.4)
     .map(seat => guestsBySeat.get(seat.id));
+  // Shared seat numbers map to one fixed arrival order on every browser.
+  // Fill the stage-side rows first so the first visitors remain visible on a
+  // short laptop. Each seat retains its existing artwork and protected aisle.
+  const liveGuests = [
+    ...arrivingGuests.filter(person => person.seat.row < 2),
+    ...arrivingGuests.filter(person => person.seat.row >= 2 && person.seat.row < 5),
+    ...arrivingGuests.filter(person => person.seat.row >= 5),
+  ];
   function appearanceKey(person) {
     return person.replacementArt || guestStyleOverrides[person.seat.id] || person.asset?.id;
   }
@@ -278,7 +286,8 @@
     });
     syncBounceMotion();
   }
-  let attendees = [], selected = '', layoutFrame = null;
+  let attendees = [], selected = '', visitor = '', layoutFrame = null;
+  let sharedRoster = room.dataset.live === 'true' ? [] : null;
 
   function render() {
     stopBounces();
@@ -287,7 +296,15 @@
     // This affects presentation only; SQL identity and funds remain unchanged.
     const visitors = room.dataset.auctionHost === 'true' ? [] : [
       {...chooseVisitor(), id: room.dataset.guestId, name: room.dataset.guestName}];
-    attendees = [...npcs, ...visitors].map(person => {
+    const people = sharedRoster === null ? [...npcs, ...visitors] : sharedRoster
+      .filter(person => person.present && person.kind !== 'admin')
+      .map(person => {
+        const appearance = person.kind === 'npc'
+          ? npcs.find(npc => npc.name === person.name) || npcs[person.seat]
+          : liveGuests[person.seat - 7];
+        return appearance ? {...appearance, id: person.id, name: person.name, latestBid: person.latest_bid} : null;
+      }).filter(Boolean);
+    attendees = people.map(person => {
       const key = person.npc ? person.name.toLowerCase()
         : appearanceKey(person);
       const asset = characterArt[key];
@@ -382,11 +399,12 @@
     labels.replaceChildren();
     // Reserve the selected name first, then NPCs; hide colliding idle labels.
     // The current visitor and NPC names are also listed for assistive technology.
-    visible.sort((a, b) => Number(b.person.id === selected) - Number(a.person.id === selected) || Number(b.person.npc) - Number(a.person.npc));
+    const priority = person => person.id === selected ? 3 : person.id === visitor ? 2 : Number(person.npc);
+    visible.sort((a, b) => priority(b.person) - priority(a.person));
     for (const {person, x, top} of visible) {
       const label = document.createElement('span');
       label.className = `audience-name${person.npc ? ' audience-name--npc' : ''}${person.id === selected ? ' is-selected' : ''}`;
-      label.textContent = person.name;
+      label.textContent = person.latestBid ? `${person.name} · ${person.latestBid}` : person.name;
       label.style.setProperty('--race-color', races[person.race].color);
       label.dataset.race = person.race;
       label.dataset.seat = person.seat.id;
@@ -413,14 +431,27 @@
   // Presentation hooks for future accepted server events; no bidding logic here.
   window.auctionAudience = {
     bounce,
+    update(roster, leader, visitorId) {
+      const changed = JSON.stringify(sharedRoster) !== JSON.stringify(roster);
+      sharedRoster = roster;
+      selected = leader || '';
+      visitor = visitorId || '';
+      if (changed) render();
+      else scheduleLayout();
+      updateRosterText();
+    },
     members: () => attendees.map(({id, name, race, seat}) => ({id, name, race, seat: seat.id})),
   };
   new ResizeObserver(scheduleLayout).observe(room);
   render();
   const roster = document.createElement('p');
   roster.className = 'sr-only';
-  roster.textContent = (room.dataset.auctionHost === 'true'
-    ? 'You are hosting as Gruk at the podium. In the audience: ' : 'In the room: ') + attendees.map(person =>
-    `${person.name} (${races[person.race].name})`).join(', ') + '.';
+  function updateRosterText() {
+    const names = sharedRoster === null
+      ? attendees.map(person => `${person.name} (${races[person.race].name})`)
+      : sharedRoster.filter(person => person.present).map(person => `${person.name}${person.kind === 'npc' ? ' (NPC)' : person.kind === 'admin' ? ' (host)' : ''}`);
+    roster.textContent = names.length ? `In the room: ${names.join(', ')}.` : 'Waiting for participants to arrive.';
+  }
+  updateRosterText();
   room.append(roster);
 })();

@@ -1,55 +1,4 @@
-  <section class="auction-room is-loading" id="auction-room" data-guest-id="{{ auction_guest.id }}" data-guest-name="{{ auction_guest.name }}" data-auction-host="{{ 'true' if auction_host else 'false' }}" aria-labelledby="room-title">
-    <h1 class="sr-only" id="room-title">Gruk’s Auction House</h1>
-    <p class="sr-only">Your auction name: {{ auction_guest.name }}. The room is open to explore. Live bidding is not available yet.</p>
-    {% if auction_item %}
-    <p class="sr-only">On display: {{ auction_item.name }}. {{ auction_item.description }}</p>
-    {% endif %}
-    {% if auction_admin and auction_items %}
-    <details class="auction-admin-controls" open>
-      <summary>Auction controls</summary>
-      <form class="item-preview-form" action="{{ url_for('auction.auction_page') }}" method="get">
-        <label for="item-preview">Preview item</label>
-        <select id="item-preview" name="item">
-          {% for item in auction_items %}
-          <option value="{{ item.slug }}" {% if auction_item.id == item.id %}selected{% endif %}>{{ item.name }}</option>
-          {% endfor %}
-        </select>
-        <button type="submit">Show</button>
-      </form>
-      {% if auction_item.slug == 'wabbajack' %}
-      <button type="button" id="preview-wabbajack" data-lines='{{ auction_item.lines|tojson }}' disabled>Preview transformation</button>
-      <p id="wabbajack-preview-status" role="status" aria-live="polite">Visual preview only; no sale, charge or winnings.</p>
-      {% endif %}
-      {% if auction_item.slug == 'unobtainium' %}
-      <button type="button" id="preview-unobtainium" data-reaction="Ah. Name makes sense now.">Preview disappearance</button>
-      <p id="unobtainium-preview-status" role="status" aria-live="polite">Visual preview only; no bid, charge or winnings.</p>
-      {% endif %}
-      {% if auction_item.slug == 'seven-wish-orbs' %}
-      <button type="button" id="preview-wish-dragon" data-lines='{{ auction_item.lines|tojson }}' disabled>Preview dragon summon</button>
-      <p id="wish-dragon-preview-status" role="status" aria-live="polite">Visual preview only; no sale, charge or winnings.</p>
-      {% endif %}
-      {% if auction_item.slug in ['unobtainium', 'wabbajack', 'seven-wish-orbs'] %}
-      <button type="button" id="auction-sound-toggle" aria-pressed="false" hidden>Mute sound</button>
-      {% endif %}
-            {% if auction_item.slug == 'holy-grail' %}
-            <div class="grail-motes">
-              {% for x in [31, 45, 60, 70] %}
-              <i class="grail-mote" style="left: {{ x }}%; animation-delay: -{{ loop.index * 1.4 }}s"></i>
-              {% endfor %}
-            </div>
-            {% endif %}
-            {% if auction_item.slug == 'ronni-the-witch' %}
-      <label for="item-pose">Head pose</label>
-      <select id="item-pose">
-        <option value="auto">Automatic</option>
-        <option value="left">Toward Gruk</option>
-        <option value="front">Toward crowd</option>
-      </select>
-      {% endif %}
-    </details>
-    {% endif %}
-    <div class="room-scene" aria-hidden="true">
-      <img class="room-background" src="{{ url_for('static', filename='images/auction/backgrounds/auction-room.png') }}" width="1672" height="941" alt="" fetchpriority="high">
+{% macro lot_art(auction_item) %}
       {% if auction_item and auction_item.slug == 'seven-wish-orbs' %}
       <div class="wish-summon-backdrop">
         <div class="wish-dragon">
@@ -60,9 +9,6 @@
         </div>
         <span class="wish-summon-pulse"></span>
       </div>
-      {% endif %}
-      {% if auction_host %}
-      <span class="audience-name auction-host-name">Gruk</span>
       {% endif %}
       {% if auction_item and auction_item.image %}
       <div class="auction-item" data-item-slug="{{ auction_item.slug }}" data-effect="{{ auction_item.effect }}" data-presentation="{{ auction_item.presentation }}" style="--item-height: {{ auction_item.height / 941 * 100 }}%">
@@ -119,6 +65,9 @@
             <img class="item-lightning-sheet" src="{{ url_for('static', filename='images/auction/items/lightning-orb-sheet.png') }}" width="1254" height="1254" alt="" draggable="false">
           </div>
           {% endif %}
+          {% if auction_live and auction_item.slug == 'holy-grail' %}
+          <div class="grail-motes">{% for x in [31,45,60,70] %}<i class="grail-mote" style="left:{{ x }}%;animation-delay:-{{ loop.index * 1.4 }}s"></i>{% endfor %}</div>
+          {% endif %}
         </div>
       </div>
       {% endif %}
@@ -141,6 +90,63 @@
       </div>
       <div class="wish-scatter-layer"></div>
       {% endif %}
+{% endmacro %}
+  <section class="auction-room is-loading" id="auction-room" data-live="{{ 'true' if auction_live else 'false' }}" data-guest-id="{{ auction_guest.id }}" data-guest-name="{{ auction_guest.name }}" data-auction-host="{{ 'true' if auction_host else 'false' }}" aria-labelledby="room-title">
+    <h1 class="sr-only" id="room-title">Gruk’s Auction House</h1>
+    <p class="sr-only">Your auction name: {{ auction_guest.name }}. {% if auction_live %}Development rehearsal &mdash; simulated bids and balances.{% else %}The room is open to explore. Live bidding is not available yet.{% endif %}</p>
+    {% if auction_item %}
+    <p class="sr-only">On display: {{ auction_item.name }}. {{ auction_item.description }}</p>
+    {% endif %}
+    {% if auction_admin and auction_items and not auction_live %}
+    <details class="auction-admin-controls" open>
+      <summary>Auction controls</summary>
+      <form class="item-preview-form" action="{{ url_for('auction.auction_page') }}" method="get">
+        <label for="item-preview">Preview item</label>
+        <select id="item-preview" name="item">
+          {% for item in auction_items %}
+          <option value="{{ item.slug }}" {% if auction_item.id == item.id %}selected{% endif %}>{{ item.name }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit">Show</button>
+      </form>
+      {% if auction_item.slug == 'wabbajack' %}
+      <button type="button" id="preview-wabbajack" data-lines='{{ auction_item.lines|tojson }}' disabled>Preview transformation</button>
+      <p id="wabbajack-preview-status" role="status" aria-live="polite">Visual preview only; no sale, charge or winnings.</p>
+      {% endif %}
+      {% if auction_item.slug == 'unobtainium' %}
+      <button type="button" id="preview-unobtainium" data-reaction="Ah. Name makes sense now.">Preview disappearance</button>
+      <p id="unobtainium-preview-status" role="status" aria-live="polite">Visual preview only; no bid, charge or winnings.</p>
+      {% endif %}
+      {% if auction_item.slug == 'seven-wish-orbs' %}
+      <button type="button" id="preview-wish-dragon" data-lines='{{ auction_item.lines|tojson }}' disabled>Preview dragon summon</button>
+      <p id="wish-dragon-preview-status" role="status" aria-live="polite">Visual preview only; no sale, charge or winnings.</p>
+      {% endif %}
+      {% if auction_item.slug in ['unobtainium', 'wabbajack', 'seven-wish-orbs'] %}
+      <button type="button" id="auction-sound-toggle" aria-pressed="false" hidden>Mute sound</button>
+      {% endif %}
+            {% if auction_item.slug == 'holy-grail' %}
+            <div class="grail-motes">
+              {% for x in [31, 45, 60, 70] %}
+              <i class="grail-mote" style="left: {{ x }}%; animation-delay: -{{ loop.index * 1.4 }}s"></i>
+              {% endfor %}
+            </div>
+            {% endif %}
+            {% if auction_item.slug == 'ronni-the-witch' %}
+      <label for="item-pose">Head pose</label>
+      <select id="item-pose">
+        <option value="auto">Automatic</option>
+        <option value="left">Toward Gruk</option>
+        <option value="front">Toward crowd</option>
+      </select>
+      {% endif %}
+    </details>
+    {% endif %}
+    <div class="room-scene" aria-hidden="true">
+      <img class="room-background" src="{{ url_for('static', filename='images/auction/backgrounds/auction-room.png') }}" width="1672" height="941" alt="" fetchpriority="high">
+      {% if auction_host %}
+      <span class="audience-name auction-host-name">Gruk</span>
+      {% endif %}
+      <div id="auction-stage" class="auction-stage">{{ lot_art(auction_item) }}</div>
       {% for depth in ['near', 'far'] %}
       <div class="lantern-layer lantern-layer--{{ depth }}">
         {% for side in ['left', 'right'] %}
@@ -162,8 +168,8 @@
          data-lines='{{ (auction_item.lines if auction_item.speaker == "Gruk" else [])|tojson }}'>
       <span class="sr-only">Gruk says: </span><span class="auction-speech-text">{{ auction_item.introduction }}</span>
     </div>
-    {% if auction_item.speaker and auction_item.speaker != 'Gruk' and auction_item.lines %}
-    <div class="auction-speech auction-item-speech" id="auction-item-speech" hidden
+    {% if auction_live or (auction_item.speaker and auction_item.speaker != 'Gruk' and auction_item.lines) %}
+    <div class="auction-speech auction-item-speech" id="auction-item-speech" hidden role="status" aria-live="polite"
          data-item-slug="{{ auction_item.slug }}"
          data-lines='{{ auction_item.lines|tojson }}'>
       <span class="sr-only">{{ auction_item.speaker }} says: </span><span class="auction-item-speech-text"></span>
@@ -196,3 +202,9 @@
       <button type="button" disabled>Bidders</button>
     </div>
   </section>
+
+{% if auction_live %}
+{% include "auction-controls.html" %}
+<script type="application/json" id="auction-live-config">{{ auction_live_config|tojson }}</script>
+{% for item in auction_items %}<template id="auction-lot-{{ item.slug }}">{{ lot_art(item) }}</template>{% endfor %}
+{% endif %}
