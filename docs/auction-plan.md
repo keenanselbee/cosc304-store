@@ -136,7 +136,7 @@ The floating **Tools** button is available to everyone, including guests, on the
 - The shutter is a rigid sliding timber panel: plain, square-ended iron bands reinforce it, and the top retracts behind the header. Build the bands and bolts in CSS using the same top origin and 64 px pitch as the board seams, with one bolt centered on each board. Use dark metal, subdued highlights and tight contact shadows. The bands extend beneath the thick timber bottom rail; the forged pull handle sits above it. Both pivot hinges and pointed strap artwork are superseded. Visible side guide rails were removed to keep the open storefront clear; the wooden posts frame the opening. The header slot stays fixed while the panel moves.
 - Include keyboard-accessible dialogs and controls, a transition skip/reduced-motion path, captions and mute controls. Audio and animation must not decide access or delay committed auction state. Handle navigation/loading failures with a usable retry or return path.
 
-Both shutter paths and the lock-board reveal are implemented. The entrance ends at the atmospheric `/auction` room, with shared navigation back to the shop. The account username appears in the accessible page description and crowd. Footsteps are synthesized with Web Audio, with mute preference saved locally; Gruk voice lines remain future work.
+Both shutter paths and the lock-board reveal are implemented. The entrance ends at the atmospheric `/auction` room, with shared navigation back to the shop. The account username appears in the accessible page description and crowd. Footsteps are synthesized with Web Audio, with mute preference saved locally; shop and entrance replies now use the same local Delay Orc Gruk bank as the live rehearsal. Welcome/rejection reading pauses include the planned voice duration before closing the shutter.
 
 Shutter closure uses Keenan's combined Pixabay sound effect, credited separately in [Provenance](PROVENANCE.md). Preload the sound and unlock Web Audio within a user gesture. Use one closure routine for rejection and entry: descend for 1.915 seconds to meet the measured impact onset, then let the recording decay. Preserve the 1.7-second reading pause before a rejection closure. Auction entry holds the closed shutter briefly before fading to black; footsteps start after the shutter recording ends. A persistent sound control is available before closure and during rejection, with the same mute preference as the transition control. Reduced motion closes instantly and plays only the impact and tail. Missing or blocked audio never prevents closure or navigation; skipping stops the remaining sound.
 
@@ -207,8 +207,10 @@ selection is not yet a shared multiplayer seat allocation. The seven NPCs remain
   from allocation coordinates, so alignment edits do not change assigned seats.
   Hips overlap the hidden side of the rail by one source pixel. Sprite-specific
   `seatedScale` adjusts size around that anchor and moves the name with the head;
-  the bronze-lamellar orc uses 1.15. Everyone in the two stage-side rows also gets
-  a 1.15 multiplier, stacking with individual adjustments (1.3225 for that orc).
+  the bronze-lamellar orc uses 1.15. A tapered size increase across the stage-side
+  rows uses displayed adult heights of 62, 69, 77, 85, 101,
+  122, 160 and 212 source pixels from stage to camera, before race and individual
+  adjustments. Allocation footprints stay fixed; NPCs receive the same row scaling.
   Row clips allow room for the adjusted height; race proportions stay intact.
 - Names sit over heads and use race colours. Colliding idle labels are hidden,
   while an active bidder takes priority. A screen-reader roster includes every
@@ -221,6 +223,13 @@ selection is not yet a shared multiplayer seat allocation. The seven NPCs remain
   called. Hidden tabs pause paired motion; reduced motion retains a static
   highlight. Resize cancels motion before rebuilding labels. Missing artwork
   retains a seated silhouette.
+- Seated customers and NPCs make an occasional subtle 1.1-second wiggle, with
+  independently staggered 4-8-second cycles. The body rises 1-3 source pixels
+  and rocks less than one degree; names follow vertically and stay level.
+  Idle timelines survive polling and label rebuilds. Bid reactions take priority,
+  sold-result sequences and result fades suppress idle movement, and hidden tabs
+  or reduced motion cancel it. These are decorative browser animations, with no
+  bidding events, speech or server timers.
 - Short laptop windows still crop foreground rows because the scene fills its
   frame. Do not squeeze or reassign seats on resize. Resolve this before final
   multiplayer interaction and its bidder list.
@@ -275,15 +284,27 @@ settlement or balance mutations are introduced by this presentation layer.
 - After server-confirmed settlement and the bounded celebration/item gag, fade the auction room to black and show a centered result popup over it. Keep the popup outside the fading scene so its artwork, text and controls remain readable. All visitors see the result: **[Username] won [item]** with artwork and final price; the winning customer sees **You won [item]!** and the amount paid instead.
 - For every winning item, finish Gruk's full three-second sale/duck/peek/return animation before starting any item-specific post-sale reaction, dialogue, or sound. This includes Unobtainium's disappearance/shock, the staff transformation, and the dragon wish. Reserve that sale interval in addition to the item-effect window on the shared server schedule; a browser's animation completion never delays settlement or advances the room. Hidden, disconnected, and reduced-motion views restore the current outcome without replaying the sequence.
 - The winner sees **Download PNG deed** when the awarded item has a deed. Other items keep a small image preview without a raw-image download control. Reuse ownership-checked award routes; do not automatically download anything. Other visitors get no ownership-protected download control. Downloading a deed or closing the popup must never charge again or change settlement.
-- Use this blackout to replace the item, reset its effects and update desk props before fading the next round in. Start with a proposed six-second shared result interval and a short smooth fade; the server owns the next round's start time. Show **Next item in…**. A slow download or a visitor leaving the popup open must not stall the room. Close the result overlay when the next round begins; keep every awarded image available in Loot afterward.
+- Use this blackout to replace the item, reset its effects and update desk props before fading the next round in. The default shared result interval is six seconds; the server owns the next round's start time. Observer popups show **Next item in…** and close when the next round begins. An owned-deed popup stays open until its recipient closes it, without a countdown. Downloads and open popups never stall the room; saved awards remain available in Loot.
 - Keep the dialog keyboard accessible, labeled and dismissible, with focus moved into it and restored to a sensible control when it closes. Dismissing it does not advance the shared round. Reduced motion uses a brief fade or immediate change; captions and results do not rely on animation or audio. Reconnect renders the current server phase/result without replaying old celebrations, charges or downloads.
-- No bids means **No bids — item unsold**, with no winner/download. Unobtainium uses its saved **vanished, not charged** outcome, not a normal win or download. A settlement failure shows no success popup; retain a recoverable waiting/error state until the server confirms an outcome.
+- No bids means **No bids - item unsold**, with no winner/download. Unobtainium uses its saved vanished outcome, explains that no ears were taken and provides no deed. A settlement failure shows no success popup; retain a recoverable waiting/error state until the server confirms an outcome.
 
 ### Agreed bidding feedback
 
+For an unsold item, finish the unclaimed sound, then let Gruk deliver the catalogue's
+item-specific `unsold_comment` before the normal result popup. The shared server
+schedule reserves the recorded voice duration and reading time (currently about
+six seconds including the sound and polling slack). No sale pose, winner glow or
+item-specific winning effect plays. Captions remain when muted or using reduced
+motion; reconnect skips old remarks. The existing result/stranger interval follows
+unchanged. At winning post-sale handoffs, stop scheduling cheers but let active
+short crowd calls finish while the cheering background fades.
+
 Connected in the development rehearsal; persistent SQL integration remains pending.
 Use the existing Bid button and its adjacent hint as one stable feedback area;
-reserve enough height for two short lines without shifting the bar. Keep the item,
+reserve enough height for two short lines without shifting the bar. Keep the
+desktop Bid button at 58px and center the button/hint group vertically, retaining
+the compact timber bar. Reserve two title lines on wide screens and three at
+narrower desktop widths; mobile controls stack without clipping messages. Keep the item,
 leader/price, round timer, and balance in their existing positions. Explain a disabled
 action in visible text, not only through colour, hover, or Gruk's dialogue.
 
@@ -314,11 +335,14 @@ repeat submission while pending and self-bidding while leading; enforce genuine
 request limits on the server and explain their bounded wait using `Retry-After`.
 Submit the amount the visitor actually chose; a price change requires another
 deliberate action, never a silent higher offer. Keep routine feedback inline without
-popups, stacked notifications, or repeated sounds. A compact keyboard-accessible
-Options dialog holds the higher-offer field, sound toggle, Rules disclosure and
-recent offers beside Winnings and Bidders; there is no separate bottom utility
-strip. Keep the compact rehearsal label in the main bidding panel. Rules explain
-bidding and NPC participation when wanted. Identify NPCs
+popups, stacked notifications, or repeated sounds. Minus and plus beside Bid adjust
+the displayed offer in five-ear steps, bounded by the minimum and available balance.
+A manually chosen offer stays fixed when other bids arrive; prompt the visitor to
+raise it if it falls below the new minimum. Reset the choice after an accepted bid
+or when the round changes. Auction controls is admin-only and holds room management,
+gifts, timing, balances and diagnostics. The bottom bar contains Winnings, Bidders
+and Mute sound / Enable sound. Remove the higher-offer field and rules/recent-offers
+disclosure. Keep the compact rehearsal label in the main bidding panel. Identify NPCs
 in Bidders; detailed difficulty and crowd scaling stay in admin controls.
 
 Use restrained visual emphasis: leading is positive, temporary waits are neutral,
@@ -333,14 +357,20 @@ Keep critical text literal and readable; Gruk's jokes and later speech supplemen
 
 All nine collectible items have connected rehearsal deeds. The winner sees
 the lightweight WebP deed preview and **Download PNG deed** in the shared between-round result interval,
-after Gruk's sale animation and item effects finish. The next lot closes that popup;
+after Gruk's sale animation and item effects finish. The winner's popup stays open
+until they close it, while the shared auction continues. Keep the saved deed and
+download intact across rounds, without a background-continuation message.
+Other viewers' result popups still close with the intermission.
+The winning browser starts loading its small WebP one second before the results
+deadline and reuses the decoded image at opening. Popup timing is unchanged;
+late/failed images retain the normal loading message and deed links.
 Loot puts auction winnings above purchases as linked WebP deeds, without captions,
 in rows of up to four. Awards without deeds remain readable below the gallery.
 The Winnings popup retains **View deed**. The full deed page has a Loot back arrow
 and centered Download PNG action on one row, with screen-reader text and no extra
 visible heading or text disclosure. The full view opens in a
 new tab from the popup without navigating away in the auction tab. Loot's attention
-pulse waits until the won-deed popup closes manually or automatically. A host-only sample preview
+pulse waits until the winner closes the won-deed popup. A host-only sample preview
 creates no sale. Remaining items retain small image previews with no raw-image
 download controls. The reusable royal parchment has the crossed-axes wax
 seal from Gruk's banner, "Gruk did fancy bits." in the margin, and the NO REFUNDS
@@ -533,7 +563,7 @@ preview is complete. The partly filled glass and final line stay, with the orbs
 gone, until **Reset preview** restores the display.
 Charging, non-vocal arrival rumble, juice puff and Solar torrent with crashes
 come from delay-orc. Effects follow the saved mute preference and stop before
-the closing line. Gruk and dragon voice effects remain deferred.
+the closing line. Live rehearsal now adds Gruk and the approved Elder dragon arrival voice; the ordinary showcase retains its earlier effects.
 Reset, leaving the page, hiding the tab or changing motion preferences cancels
 the sequence and removes the drink and scattered copies. Reduced motion uses
 stationary fades without the pulse, rise, puff particles or scattering.
@@ -657,7 +687,7 @@ animated open-mouth pose for both lines. A second explosion restores Gruk.
 restore him. Reduced motion uses static swaps and a fixed talking pose without
 the explosions. Both the staff magic and explosion use transparent sprite atlases.
 Void hiccup's isolated misfire and quieter return sound accompany the swaps,
-using the shared mute preference. Sheep dialogue remains text, without a voice.
+using the shared mute preference. The live rehearsal adds the approved indignant sheep performances; captions remain the fallback.
 
 One existing SQL catalogue item owns the staff and its two `sold` lines, with
 Gruk as speaker. The sheep is a presentation sprite, not a separate collectible.
@@ -714,7 +744,7 @@ log. Its metadata, Gruk dialogue and event-lineup entry come from SQL.
   of the brazier, Gruk and ceiling beams. Bold contours keep it readable at room scale.
 - **Effect:** a restrained, slow green pulse localized to the muzzle and side
   strips. No firing, beam, explosion or screen flash in the item preview. Pause
-  hover and glow with the room; reduced motion makes both static. No item audio.
+  hover and glow with the room; reduced motion makes both static. The live rehearsal adds the approved Grail ambience at 15%.
 - **Gruk introduction:** "Big Friendly Greeting Device. For when knocking fails."
 - **Gruk pitch:** "Previous owner said it clears rooms. Gruk thought he meant cleaning."
 - **Future reaction draft:** "One greeting. Whole room says goodbye." Reserve
@@ -748,8 +778,8 @@ and an original synthesized electrical crack timed to the .60-second collapse,
 followed by a short crackling tail. A sound button
 shares the shop's saved mute preference. Gruk's bubble stays visible during the
 buildup, then hides as the ore vanishes at .60 seconds. His shocked pose appears,
-holds for 2.6 seconds, then returns to waiting and says **Ah. Name makes sense
-now.** Reduced motion shows the static shocked
+holds for 2.6 seconds, then returns to waiting and says **Oh, so that's why it's called
+that. Keep your ears.** Reduced motion shows the static shocked
 pose immediately. Restore cancels a pending reaction and returns him to waiting.
 The control becomes **Restore item**, returning the ore and restarting
 its introduction/pitch. These are local visual controls, explicitly labelled as
@@ -787,7 +817,7 @@ planned until live bidding is built; the preview does not validate that backend.
 | Accepted bid | The bidder bounces slightly; their name and accepted amount become prominent. Gruk acknowledges the bid. Rejected or merely pending bids do not trigger this reaction. |
 | Accepted administrator bid | Reuse the same SQL bid/settlement rules as customers. Bounce Gruk and his podium label gently together and show the accepted amount there; do not create an audience avatar. Reduced motion uses a static highlight. The reaction works in rehearsal; SQL bidding remains pending. |
 | Announcements | Gruk introduces the item, reacts to offers and announces the closing countdown and result through suitable poses and readable text. |
-| Sale confirmed | Give the winner a gold glow immediately, clearing it next round. All seated audience members jump and rock vigorously while Gruk completes his sale animation. These reactions work in rehearsal; faster lantern swings and doubled brazier flames remain planned. |
+| Sale confirmed | Give the winner a gold glow immediately, clearing it next round (or when Unobtainium disappears). All seated audience members jump and rock vigorously while Gruk completes his sale animation. These reactions work in rehearsal; faster lantern swings and doubled brazier flames remain planned. |
 | Celebration ends | Return crowd, lanterns and flames to normal, fade the room to black and show the confirmed result popup. Replace the item and update juice while black, then fade in the next introduction on the shared schedule. |
 
 Reserve three seconds for Gruk's complete sale animation, followed by the bounded
@@ -800,22 +830,21 @@ Bench and desk foreground masks must still hide the lower parts of moving charac
 Use CSS transforms and a small number of Gruk poses before considering longer sprite
 sequences. Stagger crowd motion slightly so the room does not move as one rigid block.
 Reduced-motion mode shows the result and winner highlight without vigorous
-motion. Reconnects show the current state without replaying old celebrations. Add new
-auction sound effects and speech from Keenan's `delay-orc` project after the visual
-timing and bidding behavior work. Prepare the connection points while building
-the flow: use stable dialogue cue IDs with optional local speech-clip mappings,
+motion. Reconnects show the current state without replaying old celebrations.
+The rehearsal adapter connects Keenan's `delay-orc` speech and effects through
+stable dialogue cue IDs and optional local speech-clip mappings,
 and pass round/bid identifiers to confirmed-event presentation so repeated polls
 and reconnects do not replay speech. Keep readable dialogue as the fallback.
 Closing calls and results take priority over idle speech; cancel stale queued
 clips on phase changes, navigation or tab hiding. Reuse the persistent mute
 preference and user-gesture audio unlock. Missing or blocked clips must never
-delay bidding, settlement or the shared next-round deadline. Fit later clips
+delay bidding, settlement or the shared next-round deadline. Fit clips
 within the agreed presentation intervals; browser playback never controls them.
 Keep audio masters in `assets/audio/masters/` and runtime clips in `static/`,
 with source credits recorded when imported. Speech integration needs no separate
 SQL task or artwork/audio migration.
 
-For the planned voice mix, Gruk must sound louder than any individual crowd member
+For the implemented rehearsal voice mix, Gruk must sound louder than any individual crowd member
 and remain clearly distinguishable over normal crowd chatter, even in a full room.
 Bound the combined crowd volume and simultaneous voices as attendance increases;
 gently lower normal crowd chatter during Gruk's lines if needed. A full crowd
@@ -824,6 +853,34 @@ overpower Gruk without lowering the uproar to protect his voice. Restore the nor
 balance smoothly afterward and keep his speech bubble readable throughout.
 Verify this balance at 7, 25, 50 and 100 attendees on laptop speakers, including
 the transition into and out of an uproar.
+
+The rehearsal connects 51 caption-matched performances, including ten unsold
+comments, the approved deeper Elder
+dragon arrival, sheep, cube landings, Grail ambience and bounded roster-driven
+crowd. Five new Ronni performances await listening review. Ripple of disbelief is
+selected for the dragon reveal, Unobtainium disappearance, and the book's first
+spoken line per round, paired with a single sub-second crowd recoil. Collective
+gasp remains audition-only. Admin Voice review plays locally without changing
+the shared room. Measured clips extend reading budgets where needed, never bidding
+deadlines. See [audio behavior and review](architecture.md#rehearsal-voices-and-crowd)
+for preload limits, cancellation, source mapping and Keenan's SQL timing handoff.
+
+The selected notification sounds are distinct: Friendly Success Notification Ding
+at confirmed sale, Badge Coin Win when the recipient's item/deed popup opens
+(including admin gifts), its supplied Copy variant for another customer's or NPC's
+win popup, and Copy (2) for an unsold popup. UI Drop Success marks an unclaimed
+settlement, followed by three seconds for the cue and polling slack, then Gruk's
+item-specific unsold comment before the popup. No sale pose or crowd
+celebration plays. Keep that server timing even when muted. Preserve the shared
+mute preference and suppress duplicates/reconnect replay. Vanished items use
+Copy (2) on their "It got away." popup, with no received-item cue. A winning
+Unobtainium offer first gets the usual sale ding and gold winner glow. Its crowd
+outburst starts at Gruk's desk impact and ends after his complete sale animation.
+Then the ore flickers away; at the 600ms disappearance, clear the glow, cue the
+surprised crowd, and show shocked Gruk with the restored naming joke and
+"Keep your ears." The financial outcome remains zero charged and no ownership.
+The selected Door Knock accompanies Gruk's actual desk contact, including a
+winning offer that later vanishes. Sources are credited in [Provenance](PROVENANCE.md).
 
 ## Occasional Gruk bids — approved future behavior
 
@@ -1077,7 +1134,7 @@ deadlines, and server UTC. Render countdowns against those timestamps, resynchro
 on each response. Ignore stale responses and requests from a previous room reset.
 Shared truth does not imply frame-perfect delivery: use the classroom two-second
 visibility target below, and disable bidding when state is stale. Reconnect restores
-the current phase without replaying old effects or speech; later `delay-orc` audio
+the current phase without replaying old effects or speech; the `delay-orc` audio adapter
 follows shared cue IDs and never delays settlement or waking the room.
 
 ### Classroom traffic and acceptance

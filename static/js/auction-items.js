@@ -214,7 +214,8 @@
     if (!soundControl) return;
     soundControl.hidden = false;
     soundControl.setAttribute('aria-pressed', String(muted));
-    soundControl.textContent = muted ? 'Enable sound' : 'Mute sound';
+    soundControl.title = muted ? 'Enable sound' : 'Mute sound';
+    soundControl.setAttribute('aria-label', soundControl.title);
     if (vanishSound) vanishSound.muted = muted;
     Object.values(dragonSounds).forEach(sound => { sound.muted = muted; });
     if (muted) { stopVanishSound(); stopMagicSound(); stopDragonSound(); }

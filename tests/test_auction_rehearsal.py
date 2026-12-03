@@ -344,6 +344,24 @@ class RehearsalTests(unittest.TestCase):
                 result = self.room.results[0]
                 self.assertEqual(self.room.deadline, result['post_sale_at'] + expected * 1000)
 
+    def test_unsold_comment_reserves_complete_voice_before_results_without_charging(self):
+        line = 'Nobody? Fine. Gruk keeps mystery stick.'
+        self.room.items[0]['unsold_comment'] = line
+        self.open_round()
+        with patch('gruk.auction.audio.voice_durations', return_value={line: 8250}):
+            self.advance()
+        result = self.room.round['result']
+        self.assertEqual(result['unsold_comment_at'], result['settled_at'] + 3000)
+        self.assertGreaterEqual(self.room.deadline - result['unsold_comment_at'], 8250)
+        self.assertEqual((result['outcome'], result['charge']), ('unsold', 0))
+        self.assertEqual(self.room.people[self.alice['id']]['balance'], self.alice['balance'])
+        self.now = self.room.deadline - 1
+        self.room.tick()
+        self.assertEqual(self.room.phase, 'celebration')
+        self.advance()
+        self.assertEqual(self.room.phase, 'results')
+        self.assertEqual(len(self.room.results), 1)
+
     def test_unsold_and_vanished_have_no_charge_or_download(self):
         for slug, bid, outcome in [('test-sword', False, 'unsold'),
                                    ('unobtainium', True, 'vanished')]:
@@ -360,7 +378,12 @@ class RehearsalTests(unittest.TestCase):
                 self.assertEqual(result['outcome'], outcome)
                 if not bid:
                     self.assertIsNone(result['post_sale_at'])
-                    self.assertEqual(self.room.deadline, result['settled_at'])
+                    self.assertEqual(self.room.deadline, result['settled_at'] + 3000)
+                    self.now = self.room.deadline - 1
+                    self.room.tick()
+                    self.assertEqual(self.room.phase, 'celebration')
+                    self.advance()
+                    self.assertEqual(self.room.phase, 'results')
                 self.assertEqual(result['charge'], 0)
                 self.assertEqual(self.room.people[self.alice['id']]['balance'], 100)
                 self.assertEqual(len(self.room.get_winnings(self.alice)), int(bid))

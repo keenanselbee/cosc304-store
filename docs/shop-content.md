@@ -33,6 +33,11 @@ registered poses with the same character identity; see the [auction plan](auctio
 
 ### Gruk's voice
 
+The storefront voices its chatter, product pitches, deliberate replies and auction
+entrance conversation using the same approved Delay Orc bank as auction Gruk.
+This is caption-matched expressive gibberish, including dynamically supplied public
+names, synthesized locally with no speech API. The existing sound button mutes it.
+
 - Short sentences and occasional missing words, while remaining easy to read.
 - Refers to himself as Gruk rather than using I.
 - Confident about equipment, less certain about potion ingredients.

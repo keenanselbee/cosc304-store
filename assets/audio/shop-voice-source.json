@@ -1,0 +1,91 @@
+{
+  "source": "Keenan's Delay Orc workshop",
+  "selection": "A little lower; same Gruk bank as the auction; intentions at 60%",
+  "assets": [
+    {
+      "file": "static/audio/shop/gruk-base.wav",
+      "source": "delay-orc/dist/audio/speech/gruk-base.wav",
+      "sha256": "7bf811d7f62be5d9238b666b5e0327e3c785371a054fdc7ccb6f2f346d5038c7"
+    },
+    {
+      "file": "static/audio/shop/gruk-short.wav",
+      "source": "delay-orc/dist/audio/speech/gruk-short.wav",
+      "sha256": "0dbdb68edd0bb834dddf51351e28a31d1db20564487215cc501a34e710f93831"
+    },
+    {
+      "file": "static/audio/shop/gruk-soft.wav",
+      "source": "delay-orc/dist/audio/speech/gruk-soft.wav",
+      "sha256": "bc603f3523a05129aff1e0ae4e14a46d3806acd199d236658743417868a49e0e"
+    },
+    {
+      "file": "static/audio/shop/gruk-low.wav",
+      "source": "delay-orc/dist/audio/speech/gruk-low.wav",
+      "sha256": "007b4d229b0237ec354f8a5314ead905a0c5771873c59219fa82d2179e824d4d"
+    },
+    {
+      "file": "static/audio/shop/gruk-lift.wav",
+      "source": "delay-orc/dist/audio/speech/gruk-lift.wav",
+      "sha256": "15d404850859384e19c884f6e5b05fee9c27ccb388d9cb1ffd6ef7a8e11df360"
+    },
+    {
+      "file": "static/audio/shop/gruk-long.wav",
+      "source": "delay-orc/dist/audio/speech/gruk-long.wav",
+      "sha256": "fed6b5d28de5dabe75ad5d0df27b660a90d06ee98de570b52f1ab6cd8fffd434"
+    },
+    {
+      "file": "static/audio/shop/gruk-rough.wav",
+      "source": "delay-orc/dist/audio/speech/gruk-rough.wav",
+      "sha256": "4ab177f2461ccee2f15b6a280ca5e302779098b1c899361458bb846fd1ceb826"
+    },
+    {
+      "file": "static/audio/shop/gruk-fall.wav",
+      "source": "delay-orc/dist/audio/speech/gruk-fall.wav",
+      "sha256": "e5ef64820db344b08afd837f692922c3749096002719fa074e85638b0e8c8ce7"
+    },
+    {
+      "file": "static/audio/shop/elf-base.wav",
+      "source": "delay-orc/dist/audio/speech/elf-base.wav",
+      "sha256": "35f7e6768a6eea49894f1a6df179cc1d44249b373cf7c0c08f4a43fcad19ad41"
+    },
+    {
+      "file": "static/audio/shop/elf-short.wav",
+      "source": "delay-orc/dist/audio/speech/elf-short.wav",
+      "sha256": "fc398c995e5a5638d004ad02374d2d01f9c4331fbcc491aff6af2e626051fec8"
+    },
+    {
+      "file": "static/audio/shop/elf-soft.wav",
+      "source": "delay-orc/dist/audio/speech/elf-soft.wav",
+      "sha256": "e99ef42a18859fc922ce5989112fc0ba464494b98a507c13fac3e62bdc620456"
+    },
+    {
+      "file": "static/audio/shop/elf-low.wav",
+      "source": "delay-orc/dist/audio/speech/elf-low.wav",
+      "sha256": "fdf936195750bb83d25cc908d1aa02e831e4b88ba07709f04c68781152430dad"
+    },
+    {
+      "file": "static/audio/shop/elf-lift.wav",
+      "source": "delay-orc/dist/audio/speech/elf-lift.wav",
+      "sha256": "54de1023867ca10331690bee9085db7b80a58ff8039a830777ec100bec987a8d"
+    },
+    {
+      "file": "static/audio/shop/elf-long.wav",
+      "source": "delay-orc/dist/audio/speech/elf-long.wav",
+      "sha256": "de6059dcf78dc8aebefdbdd4f2af1beba48e177f6e86886bb0e62a69eadbe4aa"
+    },
+    {
+      "file": "static/audio/shop/elf-rough.wav",
+      "source": "delay-orc/dist/audio/speech/elf-rough.wav",
+      "sha256": "030b6d9105712d952469accde283e205c8a2ee5d22c56da0c92909e6bd4be15e"
+    },
+    {
+      "file": "static/audio/shop/elf-fall.wav",
+      "source": "delay-orc/dist/audio/speech/elf-fall.wav",
+      "sha256": "5dedd3cc7d46157aa542af17b41b2cce0a5ca5aa755b17c3defa8fa6f15a0fa1"
+    },
+    {
+      "file": "static/js/shop-speech-plan.js",
+      "source": "delay-orc/dist/speech-plan.js",
+      "sha256": "ab2f91d64775d10204fc8096a5c15e34916bada63d2334e46ec3aa77e6dc8040"
+    }
+  ]
+}

@@ -11,6 +11,7 @@ from werkzeug.exceptions import HTTPException
 
 from gruk.auction.contracts import AuctionError
 from gruk.auction.deeds import deed_details, render_deed
+from gruk.auction.audio import voice_durations
 from gruk.database.auction import HOST_STARTING_EARS, participant
 from gruk.database.auction_catalogue import STATIC, load_catalogue
 from gruk.presentation import html_page
@@ -69,6 +70,7 @@ def live_context():
         csrf=csrf_token() if live else '', state_url=url_for('auction_live.state'),
         action_url=url_for('auction_live.action'), presence_url=url_for('auction_live.presence'),
         winnings_url=url_for('auction_live.winnings'),
+        voice_durations=voice_durations() if live else {},
         actor_id=f'customer:{user["id"]}' if user else None,
         is_admin=bool(user and user['is_admin'])))
 

@@ -17,7 +17,8 @@
     "effect": "lightning",
     "display_height": 155,
     "introduction": "DID SOMEONE SAY THUNDERGRUMBLE, BLESSED BLADE OF THE WINDED?",
-    "sales_pitch": "Gruk did. Very loud. Sword comes with thunder. Indoor use costs extra."
+    "sales_pitch": "Gruk did. Very loud. Sword comes with thunder. Indoor use costs extra.",
+    "unsold_comment": "No takers? Gruk keeps the indoor thunder."
   },
   {
     "slug": "affectionate-cube",
@@ -38,7 +39,8 @@
       "origin": "Previous owner said never abandon it. Then sold it to Gruk. Gruk has questions.",
       "contents": "One sturdy cube. Glowing hearts. Friendship with excellent load-bearing capacity.",
       "care": "Keep company. Do not put in furnace. This apparently important."
-    }
+    },
+    "unsold_comment": "Nobody wants friend? Gruk keeps cube."
   },
   {
     "slug": "seven-wish-orbs",
@@ -75,7 +77,8 @@
         "arrangement": "Orbs departed shortly after sale. Gruk will find them and arrange delivery. Ownership remains yours. Delivery date remains a mystery.",
         "note": "Gruk already looking. Very big sky. You first on list."
       }
-    }
+    },
+    "unsold_comment": "Nobody? Gruk wishes for richer customers."
   },
   {
     "slug": "holy-grail",
@@ -96,7 +99,8 @@
       "origin": "Bought from a very old knight. Said cup grants eternal life. Would not explain missing handle.",
       "contents": "One golden cup. Holy glow. No saucer.",
       "care": "Hand wash. Do not test eternal life by doing something stupid."
-    }
+    },
+    "unsold_comment": "Eternal life. Still not worth five ears?"
   },
   {
     "slug": "ronni-the-witch",
@@ -152,7 +156,8 @@
       "origin": "Found sitting on a moonlit ruin. Said she awaiting a consort. Gruk heard consignment.",
       "contents": "One doll. Four hands. Enormous hat. Cooperation not included.",
       "care": "Do not touch hat. This deed covers doll, not witch's obedience."
-    }
+    },
+    "unsold_comment": "Fine. Doll stays. Gruk sleeps outside."
   },
   {
     "slug": "unobtainium",
@@ -164,7 +169,8 @@
     "display_height": 120,
     "presentation": "floating",
     "introduction": "Unobtainium. Gruk obtained some. Already suspicious.",
-    "sales_pitch": "Rarest material in existence. Ownership apparently negotiable."
+    "sales_pitch": "Rarest material in existence. Ownership apparently negotiable.",
+    "unsold_comment": "Nobody bid. Somehow, still not yours."
   },
   {
     "slug": "devil-fruit",
@@ -196,7 +202,8 @@
       "origin": "Bought from a pirate before his final swimming lesson. Gruk recommends different instructor.",
       "contents": "One mysterious fruit. Powers unspecified. Terrible taste included.",
       "care": "One bite. Stay out of fountain. Gruk means all fountains."
-    }
+    },
+    "unsold_comment": "Back in lunch bag. Carefully."
   },
   {
     "slug": "necronomicon",
@@ -240,7 +247,8 @@
       "origin": "Collected from a wizard's estate. Wizard still somewhere in book. Estate easier to negotiate with.",
       "contents": "One extensively cursed book. Forbidden knowledge. Unsolicited criticism.",
       "care": "Do not fold corners. Do not read aloud. Especially names."
-    }
+    },
+    "unsold_comment": "Good. Book was learning your names."
   },
   {
     "slug": "big-friendly-greeting-device",
@@ -261,7 +269,8 @@
       "origin": "Bought from a diplomat who said it clears rooms. Gruk thought he meant cleaning.",
       "contents": "One green-powered greeting device. Enough hello for everyone.",
       "care": "Point away from shop. Start negotiations with waving."
-    }
+    },
+    "unsold_comment": "Fine. Gruk will greet neighbours himself."
   },
   {
     "slug": "wabbajack",
@@ -293,6 +302,7 @@
       "origin": "Won from a magician who became a chicken before explaining rules. Gruk counted that as concession.",
       "contents": "One staff. Three faces. Results may include livestock.",
       "care": "Point strange end away from self. If sheep, wait before complaining."
-    }
+    },
+    "unsold_comment": "Nobody? Fine. Gruk keeps mystery stick."
   }
 ]

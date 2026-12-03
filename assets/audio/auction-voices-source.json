@@ -1,0 +1,799 @@
+{
+  "source": "Keenan's Delay Orc workshop",
+  "date": "2026-12-03",
+  "selections": {
+    "gruk": "A little lower; six intentions at 60%",
+    "ronni": "feminine-v2 spectral",
+    "book": "Unbound legion",
+    "sheep": "Indignant bleat",
+    "dragon": "Storm of the elder dragon (approved December 3)",
+    "cube": "Pocket companion",
+    "crowd": "Approved creature mix; current auction celebration duration",
+    "grail": "15%, no speech ducking"
+  },
+  "assets": [
+    {
+      "file": "static/audio/auction/thundergrumble-introduction.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "42686b9fb7dd297c8c430e5da52892a12aadc2036cfb3cf3806519694902b11f",
+      "seconds": 2.3156666666666665
+    },
+    {
+      "file": "static/audio/auction/thundergrumble-pitch.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "857a33358edd2c3fd51eabcb4ecca1a606933537e6fd2939973db68b13305a13",
+      "seconds": 4.570166666666666
+    },
+    {
+      "file": "static/audio/auction/affectionate-cube-introduction.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "8bf7d614fa3fb3209968aa50e379e67597b7727054a9242edba05ec878102f1e",
+      "seconds": 3.55225
+    },
+    {
+      "file": "static/audio/auction/affectionate-cube-pitch.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "9affbe8d30a1de8e0a1923c3627624a5fa6d22865b262bed3c355562c4a94011",
+      "seconds": 5.327625
+    },
+    {
+      "file": "static/audio/auction/seven-wish-orbs-introduction.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "45a152f3902857d64fa8a70959c8d543247bfb234ade70893dd0b0b0a6ed584d",
+      "seconds": 3.9182916666666667
+    },
+    {
+      "file": "static/audio/auction/seven-wish-orbs-pitch.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "19159b55be22008e9f77a3c6a5f99d32c243ac08aaf1c82d9394de57bceb02f1",
+      "seconds": 3.562
+    },
+    {
+      "file": "static/audio/auction/seven-wish-orbs-line-0.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "7780a9e35928cc850d00a58767024690c3c983c07dfdb588f57de7d77e4e89eb",
+      "seconds": 1.4828333333333332
+    },
+    {
+      "file": "static/audio/auction/seven-wish-orbs-line-1.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "348cac398780d7e32be46162f4050520922e906bc50ad878ddd7160198e6c6cf",
+      "seconds": 3.434375
+    },
+    {
+      "file": "static/audio/auction/holy-grail-introduction.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "d9048553ce810ac587cad87bdf83445523ad7d796817abaf10e9a1bd87650855",
+      "seconds": 2.442625
+    },
+    {
+      "file": "static/audio/auction/holy-grail-pitch.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "9f75ccffb6c0a51a57c976b16c1cabf0dcc47da15581b72db9f1a6179b379f9e",
+      "seconds": 5.693041666666667
+    },
+    {
+      "file": "static/audio/auction/ronni-the-witch-introduction.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "b8457589a4a02cd8ec7b8a7a6f2c3cab36de2613d69c69bb581b1b586200806a",
+      "seconds": 4.01425
+    },
+    {
+      "file": "static/audio/auction/ronni-the-witch-pitch.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "c9b9edbe52a971562e257e7e2fed34cb54c93eee47184ee0ea87327fadc45591",
+      "seconds": 4.817833333333334
+    },
+    {
+      "file": "static/audio/auction/unobtainium-introduction.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "1ba7b59529d4595023f2924221cf37dac69c15297f90ee58b8c3096eb846e956",
+      "seconds": 2.7271666666666667
+    },
+    {
+      "file": "static/audio/auction/unobtainium-pitch.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "1ccfd0371f3f296898d2abbb88ec4c3e55ed6918480092695a7620c1319d2563",
+      "seconds": 3.6471666666666667
+    },
+    {
+      "file": "static/audio/auction/devil-fruit-introduction.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "47d6b4e1cfb152f86e8c399ec0445ec30f7f741d8d2126ba92dc4add6308ee38",
+      "seconds": 4.496875
+    },
+    {
+      "file": "static/audio/auction/devil-fruit-pitch.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "4c33abe99fab1b7aa0831e2f3d29e66eeaad3d0d152bad1d1bc63bbb0539dc79",
+      "seconds": 4.802833333333333
+    },
+    {
+      "file": "static/audio/auction/devil-fruit-line-0.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "68f182f156bbedc3a7c8d36b16496500b0ecba5ee1db6e563d46a4c36e51fdca",
+      "seconds": 2.77025
+    },
+    {
+      "file": "static/audio/auction/devil-fruit-line-1.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "d3fb53fe51fe5cd4b6aa710c1b5972226d3b81d76a3e4c904b8cc29ffaa73c4e",
+      "seconds": 2.409666666666667
+    },
+    {
+      "file": "static/audio/auction/necronomicon-introduction.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "71eb0ac48e632a09a85d1dc0dafb915715f230ec4a7fd0278db8e73933d86a4a",
+      "seconds": 2.8417083333333335
+    },
+    {
+      "file": "static/audio/auction/necronomicon-pitch.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "7fe61f4cc0b078675a1dc51704bd5f1074d5669b307f5b28aa296c27e8bbbc93",
+      "seconds": 3.9022916666666667
+    },
+    {
+      "file": "static/audio/auction/big-friendly-greeting-device-introduction.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "cd38b78fdaf6355e7fe0e0bc1912ec5dfb3d770afb55ea2880306a0972b9a22c",
+      "seconds": 3.07775
+    },
+    {
+      "file": "static/audio/auction/big-friendly-greeting-device-pitch.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "19fda408bbe86da096e2838322e9d96ae1533b4a6e4d0e0ad861f0040db6c1b3",
+      "seconds": 4.22475
+    },
+    {
+      "file": "static/audio/auction/wabbajack-introduction.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "e32ad61732cdedab394e21a580c578d0f01f42c409c5573e0c3845e6b5757ce7",
+      "seconds": 2.7750416666666666
+    },
+    {
+      "file": "static/audio/auction/wabbajack-pitch.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "4948cfe41aa2c0afe1bc391f1e3342e07cfce191bd8517a77bcf6f894e6c2a58",
+      "seconds": 3.9790833333333335
+    },
+    {
+      "file": "static/audio/auction/gruk-sold.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "4efae6dd2fcf2b9be8424119975f239b3ee7a8fc0518a695aeb52ae4b11e5f71",
+      "seconds": 1.9030833333333332
+    },
+    {
+      "file": "static/audio/auction/gruk-vanished.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "e796293cbcbacb931800cd8a733687638327e5bd67436efdb5a5a982bb1d2038",
+      "seconds": 4.184125
+    },
+    {
+      "file": "static/audio/auction/ronni-line-0.wav",
+      "source": "delay-orc/dist/audio/ronni/spectral-correction.wav",
+      "sha256": "0b44714305cff6ce454b0410d27344467d9354f1030d84992b82c92904000830"
+    },
+    {
+      "file": "static/audio/auction/ronni-line-1.wav",
+      "source": "Approved Ronni spectral bank; new restrained performance",
+      "sha256": "9fcd7006a89ede4723185a8ca22b3c378fada0fba3a222f7cf34efbfd226d885",
+      "seconds": 2.745416666666667
+    },
+    {
+      "file": "static/audio/auction/ronni-line-2.wav",
+      "source": "Approved Ronni spectral bank; new restrained performance",
+      "sha256": "7006f2618fa3f66585a5aa02529ba3fb164a0297c52d3483ea86ba8b871c365f",
+      "seconds": 3.8054166666666664
+    },
+    {
+      "file": "static/audio/auction/ronni-line-3.wav",
+      "source": "delay-orc/dist/audio/ronni/spectral-warning.wav",
+      "sha256": "4ac0b31d092b3b23291c43e7662d2f9e11917e13cfa3b0b4251de8d646f56246"
+    },
+    {
+      "file": "static/audio/auction/ronni-line-4.wav",
+      "source": "Approved Ronni spectral bank; new restrained performance",
+      "sha256": "f90dd869dafb2d0436193104ad7d57d485ced927ffd3ef53eca9817f862e4083",
+      "seconds": 2.745416666666667
+    },
+    {
+      "file": "static/audio/auction/ronni-line-5.wav",
+      "source": "delay-orc/dist/audio/ronni/spectral-voyage.wav",
+      "sha256": "ffdb7144c646bf01fd4c8d0cc6691aeabfce908f9ce1db2eca5e59d2ce2333fd"
+    },
+    {
+      "file": "static/audio/auction/ronni-line-6.wav",
+      "source": "Approved Ronni spectral bank; new restrained performance",
+      "sha256": "6999db4b2cab73efc349f1fb07b8318325fa1b9620278b91a61bc913723db063",
+      "seconds": 4.565416666666667
+    },
+    {
+      "file": "static/audio/auction/ronni-line-7.wav",
+      "source": "Approved Ronni spectral bank; new restrained performance",
+      "sha256": "a37712f93b73da3348846e4b329bb5642754577d5dd4c3194a07278432d1918d",
+      "seconds": 4.125416666666666
+    },
+    {
+      "file": "static/audio/auction/book-reply.wav",
+      "source": "delay-orc/dist/audio/necronomicon/legion-reply.wav",
+      "sha256": "e63ebe916e9d06966537e367465545fb4bb80f915dec8f3cb6ab43a38213fe2a"
+    },
+    {
+      "file": "static/audio/auction/book-cursed.wav",
+      "source": "delay-orc/dist/audio/necronomicon/legion-cursed.wav",
+      "sha256": "68dd226479e61d10da76fac2a1eda4b2dc17aa96e434a21ab50aa66347093f14"
+    },
+    {
+      "file": "static/audio/auction/book-corners.wav",
+      "source": "delay-orc/dist/audio/necronomicon/legion-corners.wav",
+      "sha256": "4e0abc2f932878655a753d9e8a8f8bf3b43797eece07b77cd7a147a24a2c2465"
+    },
+    {
+      "file": "static/audio/auction/book-clearance.wav",
+      "source": "delay-orc/dist/audio/necronomicon/legion-clearance.wav",
+      "sha256": "b2211f8ba06c8f877599fbecebe806747c470448be567963783ed77083d0c3b9"
+    },
+    {
+      "file": "static/audio/auction/book-low-bid.wav",
+      "source": "delay-orc/dist/audio/necronomicon/legion-low-bid.wav",
+      "sha256": "3271f7beb27585772e52e4311fc2cc88958f502bf4a453d5a1c0562b81009189"
+    },
+    {
+      "file": "static/audio/auction/sheep-indignant-baa.wav",
+      "source": "delay-orc/dist/audio/sheep/indignant-baa.wav",
+      "sha256": "91c283690ddec9ee5ab0a54a13121c89c9ed8d81f71b0862f4910bd8d9eef8ac"
+    },
+    {
+      "file": "static/audio/auction/sheep-indignant-sale-final.wav",
+      "source": "delay-orc/dist/audio/sheep/indignant-sale-final.wav",
+      "sha256": "88f04050b1f55f8c5007c9de6f4db15eb3308663040e12809d36a278864284b5"
+    },
+    {
+      "file": "static/audio/auction/elder-storm.wav",
+      "source": "delay-orc/dist/audio/dragon-balls/elder-storm-call.wav",
+      "sha256": "c5ecc7ef8241c63a19c6dd244cab152fa67ac7ef97522ed0460e53c7848cf54c"
+    },
+    {
+      "file": "static/audio/auction/elder-arrival.wav",
+      "source": "delay-orc/dist/audio/dragon-balls/juice-arrival.wav",
+      "sha256": "ec6ebf2c83d18b45fea30eea29075bcdd8d6a8267a320c0df249f6f80728a118"
+    },
+    {
+      "file": "static/audio/auction/grail-loop.wav",
+      "source": "delay-orc/dist/audio/grail/holy-ahh-loop.wav",
+      "sha256": "fd832afbd95639ad1c1c726d45aec3a7701caa85c011317e6c2a636126813d87"
+    },
+    {
+      "file": "static/audio/auction/cube-soft-hop.wav",
+      "source": "delay-orc/dist/audio/cube/soft-hop.wav",
+      "sha256": "0f0b2dcff0984dd8772172f551cac33a248bce9f2350e5d9d83dc0a9c26d6289"
+    },
+    {
+      "file": "static/audio/auction/cube-soft-bounce.wav",
+      "source": "delay-orc/dist/audio/cube/soft-bounce.wav",
+      "sha256": "72b0f40b5f4b6a0d64b98f702a82669a5308d9ca065f648531ffc011fcacd4e4"
+    },
+    {
+      "file": "static/audio/auction/cube-soft-curious.wav",
+      "source": "delay-orc/dist/audio/cube/soft-curious.wav",
+      "sha256": "746095231a99695dc6fabad60b717b38405be883518d45b573bbe28689edc596"
+    },
+    {
+      "file": "static/audio/auction/cube-soft-settle.wav",
+      "source": "delay-orc/dist/audio/cube/soft-settle.wav",
+      "sha256": "b146d62c94770237a07dcf4f8ee312c1a4035e41c2d0d9ec5a7b4e4d05c1ed72"
+    },
+    {
+      "file": "static/audio/auction/crowd-orc-masculine-murmur.wav",
+      "source": "delay-orc/dist/audio/audience/orc-masculine-murmur.wav",
+      "sha256": "8fc7ab6579df0800c9e15abd3ac635dd1f262958af9d91c5d00b0c387697d55c"
+    },
+    {
+      "file": "static/audio/auction/crowd-orc-masculine-chuckle.wav",
+      "source": "delay-orc/dist/audio/audience/orc-masculine-chuckle.wav",
+      "sha256": "46e48d24d9e8204019d3e0e14db331869ddaf5eda8191131dbb9e5a8d287b37a"
+    },
+    {
+      "file": "static/audio/auction/crowd-orc-masculine-gasp.wav",
+      "source": "delay-orc/dist/audio/audience/orc-masculine-gasp.wav",
+      "sha256": "2c31a33fc07bd6095c5eb85975fa584c835ed6fc1a5b71122727ad21ee1c4ae7"
+    },
+    {
+      "file": "static/audio/auction/crowd-orc-masculine-shout.wav",
+      "source": "delay-orc/dist/audio/audience/orc-masculine-shout.wav",
+      "sha256": "11b7def9d388e4031a7bb9ed417e978c20551b886ee65feaee5be9669cbd17dc"
+    },
+    {
+      "file": "static/audio/auction/crowd-orc-feminine-murmur.wav",
+      "source": "delay-orc/dist/audio/audience/orc-feminine-murmur.wav",
+      "sha256": "3c6daaef5ec3a45ac9a1c637c2a46744bc2467933a53963151012c612a3ee19b"
+    },
+    {
+      "file": "static/audio/auction/crowd-orc-feminine-chuckle.wav",
+      "source": "delay-orc/dist/audio/audience/orc-feminine-chuckle.wav",
+      "sha256": "670f49566950a3c29cd28b6f174ccb502f76070733487411716e8a6810752db1"
+    },
+    {
+      "file": "static/audio/auction/crowd-orc-feminine-gasp.wav",
+      "source": "delay-orc/dist/audio/audience/orc-feminine-gasp.wav",
+      "sha256": "e17be1c33faefa83b2b4d5a3b74cc49fa5f2393da7b01b1d4685c2e0929f1e6e"
+    },
+    {
+      "file": "static/audio/auction/crowd-orc-feminine-shout.wav",
+      "source": "delay-orc/dist/audio/audience/orc-feminine-shout.wav",
+      "sha256": "067e8b3a3847212d698c4befec33534da52a80e150d434bd46af4122a37b16af"
+    },
+    {
+      "file": "static/audio/auction/crowd-ogre-masculine-murmur.wav",
+      "source": "delay-orc/dist/audio/audience/ogre-masculine-murmur.wav",
+      "sha256": "0006cd9a0c862ef7c3d771e345fb2bcaca48d0b498637ab900d3a48a0d91d0c3"
+    },
+    {
+      "file": "static/audio/auction/crowd-ogre-masculine-chuckle.wav",
+      "source": "delay-orc/dist/audio/audience/ogre-masculine-chuckle.wav",
+      "sha256": "1b09e0b88d281423f365b944f9e9324fb895c7c066eb7d5cd78b62bc73dab69b"
+    },
+    {
+      "file": "static/audio/auction/crowd-ogre-masculine-gasp.wav",
+      "source": "delay-orc/dist/audio/audience/ogre-masculine-gasp.wav",
+      "sha256": "d3405325c1c1700a47be0d9e2f1823f1d167aa17aea76b4c595c1e39b755d7cb"
+    },
+    {
+      "file": "static/audio/auction/crowd-ogre-masculine-shout.wav",
+      "source": "delay-orc/dist/audio/audience/ogre-masculine-shout.wav",
+      "sha256": "77b9a277fe8357dd97c4db7a8850561bdaabfca07c472fab8971f43df1fba76a"
+    },
+    {
+      "file": "static/audio/auction/crowd-ogre-feminine-murmur.wav",
+      "source": "delay-orc/dist/audio/audience/ogre-feminine-murmur.wav",
+      "sha256": "1bf26337ad22725f1060838ad06ffed6562a634d4563a13302b3532aa58170cb"
+    },
+    {
+      "file": "static/audio/auction/crowd-ogre-feminine-chuckle.wav",
+      "source": "delay-orc/dist/audio/audience/ogre-feminine-chuckle.wav",
+      "sha256": "deedc4db303c5a4350a1fc4e7e92dcfbc0bd57e572a9d64bf5cdd14051f9ebe3"
+    },
+    {
+      "file": "static/audio/auction/crowd-ogre-feminine-gasp.wav",
+      "source": "delay-orc/dist/audio/audience/ogre-feminine-gasp.wav",
+      "sha256": "eff705649b0602a1c188dccfef8cb9d3bc79df78a5fedd6aa08cfce90df89598"
+    },
+    {
+      "file": "static/audio/auction/crowd-ogre-feminine-shout.wav",
+      "source": "delay-orc/dist/audio/audience/ogre-feminine-shout.wav",
+      "sha256": "f4628e5f67fde51a175dfcb36522b263df9c9a97719ef83a9de8f49b06b874d2"
+    },
+    {
+      "file": "static/audio/auction/crowd-goblin-masculine-murmur.wav",
+      "source": "delay-orc/dist/audio/audience/goblin-masculine-murmur.wav",
+      "sha256": "ae0e6d26a2f6795e58f29fe8c81790019f1af421f869a189c07853a47ce1d3a0"
+    },
+    {
+      "file": "static/audio/auction/crowd-goblin-masculine-chuckle.wav",
+      "source": "delay-orc/dist/audio/audience/goblin-masculine-chuckle.wav",
+      "sha256": "52c872436e767abe72ccd3a28dddfdf89cffe2308759668c14ea13c774af75aa"
+    },
+    {
+      "file": "static/audio/auction/crowd-goblin-masculine-gasp.wav",
+      "source": "delay-orc/dist/audio/audience/goblin-masculine-gasp.wav",
+      "sha256": "a4d967593f3be8875188dea80681a9773c16683a2c3070d6480b00be932413a0"
+    },
+    {
+      "file": "static/audio/auction/crowd-goblin-masculine-shout.wav",
+      "source": "delay-orc/dist/audio/audience/goblin-masculine-shout.wav",
+      "sha256": "f8ea26a53cacbb9e253c380acb4b260a9bf0976bbd4abd6146377a5d6b41a6c7"
+    },
+    {
+      "file": "static/audio/auction/crowd-goblin-feminine-murmur.wav",
+      "source": "delay-orc/dist/audio/audience/goblin-feminine-murmur.wav",
+      "sha256": "836ecd97bf29396130b77cc147cc54b042bf87de0fdd896880b570b8a99279b3"
+    },
+    {
+      "file": "static/audio/auction/crowd-goblin-feminine-chuckle.wav",
+      "source": "delay-orc/dist/audio/audience/goblin-feminine-chuckle.wav",
+      "sha256": "e520a58472f21f0c65178597ee0ad878f0b69a43856d848a8b28b483c7a719af"
+    },
+    {
+      "file": "static/audio/auction/crowd-goblin-feminine-gasp.wav",
+      "source": "delay-orc/dist/audio/audience/goblin-feminine-gasp.wav",
+      "sha256": "79cba9b1a34cc26874cc2326f9f5586654d138f0075adb48f1b6f10c7287740a"
+    },
+    {
+      "file": "static/audio/auction/crowd-goblin-feminine-shout.wav",
+      "source": "delay-orc/dist/audio/audience/goblin-feminine-shout.wav",
+      "sha256": "07fc8b77be7bdcdf8828cccbf958e2ab568fcc3c0de46d20b9ff42986c67777d"
+    },
+    {
+      "file": "static/audio/auction/crowd-troll-masculine-murmur.wav",
+      "source": "delay-orc/dist/audio/audience/troll-masculine-murmur.wav",
+      "sha256": "8b3836b23bd4a7e18a355e7fa5d2c48a76cca601cad54049a97449059ea5cd85"
+    },
+    {
+      "file": "static/audio/auction/crowd-troll-masculine-chuckle.wav",
+      "source": "delay-orc/dist/audio/audience/troll-masculine-chuckle.wav",
+      "sha256": "efc0043716d5cf0a0d4e179aba27e5d3ebc68046c8a27eaf8b3bfcf876cbfea9"
+    },
+    {
+      "file": "static/audio/auction/crowd-troll-masculine-gasp.wav",
+      "source": "delay-orc/dist/audio/audience/troll-masculine-gasp.wav",
+      "sha256": "1184e423e17033fefdd84d377ea1123fcac19b33676be53b50d71dd1e80efbca"
+    },
+    {
+      "file": "static/audio/auction/crowd-troll-masculine-shout.wav",
+      "source": "delay-orc/dist/audio/audience/troll-masculine-shout.wav",
+      "sha256": "73aafbc71b0ce0fd7adb747439baeba6ffd7d53fa8f09e6df3541ac7fd96c55e"
+    },
+    {
+      "file": "static/audio/auction/crowd-troll-feminine-murmur.wav",
+      "source": "delay-orc/dist/audio/audience/troll-feminine-murmur.wav",
+      "sha256": "01aa5be82bc495925349897a7c7725b17a4365294253d5ccd76db228e1e737c1"
+    },
+    {
+      "file": "static/audio/auction/crowd-troll-feminine-chuckle.wav",
+      "source": "delay-orc/dist/audio/audience/troll-feminine-chuckle.wav",
+      "sha256": "162ba09caee53b05d6f8aa76d05ca43a99f30f3081bc2e26fb85d2222fe848e5"
+    },
+    {
+      "file": "static/audio/auction/crowd-troll-feminine-gasp.wav",
+      "source": "delay-orc/dist/audio/audience/troll-feminine-gasp.wav",
+      "sha256": "9492ee1e01f09210169a10c1ff12bb4ef478143f61d22288a2961d728f9c599e"
+    },
+    {
+      "file": "static/audio/auction/crowd-troll-feminine-shout.wav",
+      "source": "delay-orc/dist/audio/audience/troll-feminine-shout.wav",
+      "sha256": "8c513996bc262b3a785c1339f9d74647ce306cc32760bd9dfad389e80890acda"
+    },
+    {
+      "file": "static/audio/auction/crowd-dragonborn-masculine-murmur.wav",
+      "source": "delay-orc/dist/audio/audience/dragonborn-masculine-murmur.wav",
+      "sha256": "745d029d7ad486501988fe237c24cc77b4448a3a8960a032590c7f6b427a77e5"
+    },
+    {
+      "file": "static/audio/auction/crowd-dragonborn-masculine-chuckle.wav",
+      "source": "delay-orc/dist/audio/audience/dragonborn-masculine-chuckle.wav",
+      "sha256": "b2cbd35fadf27b8674478792b5d8b8eb12d5863102ce3c3b36bb5051d4169ddd"
+    },
+    {
+      "file": "static/audio/auction/crowd-dragonborn-masculine-gasp.wav",
+      "source": "delay-orc/dist/audio/audience/dragonborn-masculine-gasp.wav",
+      "sha256": "f5cfbc82ea88dee3582b6877844ebe7e0c33b6b97eccdba28d3bc9b6febf074f"
+    },
+    {
+      "file": "static/audio/auction/crowd-dragonborn-masculine-shout.wav",
+      "source": "delay-orc/dist/audio/audience/dragonborn-masculine-shout.wav",
+      "sha256": "b91f96648aacef828bf748b0ddc4fbb65d00cfb0ec68470ad5234ddb303a7946"
+    },
+    {
+      "file": "static/audio/auction/crowd-dragonborn-feminine-murmur.wav",
+      "source": "delay-orc/dist/audio/audience/dragonborn-feminine-murmur.wav",
+      "sha256": "247912ff15e096d928c28296f8730fb8f726a8db24c7a2741af2f76ca3969a47"
+    },
+    {
+      "file": "static/audio/auction/crowd-dragonborn-feminine-chuckle.wav",
+      "source": "delay-orc/dist/audio/audience/dragonborn-feminine-chuckle.wav",
+      "sha256": "1b5b3f220de2d244ecf3deffd0967b83da8932423874c294cc05ddede3da9c6b"
+    },
+    {
+      "file": "static/audio/auction/crowd-dragonborn-feminine-gasp.wav",
+      "source": "delay-orc/dist/audio/audience/dragonborn-feminine-gasp.wav",
+      "sha256": "f3b1f61d272912d99c24d09aa0f349954701c6d1594448db12b1c2ffa1ec26dd"
+    },
+    {
+      "file": "static/audio/auction/crowd-dragonborn-feminine-shout.wav",
+      "source": "delay-orc/dist/audio/audience/dragonborn-feminine-shout.wav",
+      "sha256": "6ae4909d99be517cb5cea305301d0f0006ee550b3ee1f38cf199de80c01bf6be"
+    },
+    {
+      "file": "static/audio/auction/crowd-tiefling-masculine-murmur.wav",
+      "source": "delay-orc/dist/audio/audience/tiefling-masculine-murmur.wav",
+      "sha256": "dbb59616eb965dc863e079b86f4a7eed9b8fd7982048488e47b2d19909d4cebf"
+    },
+    {
+      "file": "static/audio/auction/crowd-tiefling-masculine-chuckle.wav",
+      "source": "delay-orc/dist/audio/audience/tiefling-masculine-chuckle.wav",
+      "sha256": "75869f7541a853dc6828cd446e31a5d03a7f17f11b1f05520c7039368d9c473a"
+    },
+    {
+      "file": "static/audio/auction/crowd-tiefling-masculine-gasp.wav",
+      "source": "delay-orc/dist/audio/audience/tiefling-masculine-gasp.wav",
+      "sha256": "98115abc76bc6242988470014818eb36bccd10af2526e27eb055d9f7a94d350e"
+    },
+    {
+      "file": "static/audio/auction/crowd-tiefling-masculine-shout.wav",
+      "source": "delay-orc/dist/audio/audience/tiefling-masculine-shout.wav",
+      "sha256": "bac393101bfc6c30f21e7b86a1a212068ad5703ae842f9013dcd75a80bbd32a5"
+    },
+    {
+      "file": "static/audio/auction/crowd-tiefling-feminine-murmur.wav",
+      "source": "delay-orc/dist/audio/audience/tiefling-feminine-murmur.wav",
+      "sha256": "27d08ff971e465144fbf5f496bd49dbb84c6e64f22a57ce4674634e40b359486"
+    },
+    {
+      "file": "static/audio/auction/crowd-tiefling-feminine-chuckle.wav",
+      "source": "delay-orc/dist/audio/audience/tiefling-feminine-chuckle.wav",
+      "sha256": "22d5448fab100fa7465d0de9ffd1e29edd8046d0041f9320f36df278dd0c85a4"
+    },
+    {
+      "file": "static/audio/auction/crowd-tiefling-feminine-gasp.wav",
+      "source": "delay-orc/dist/audio/audience/tiefling-feminine-gasp.wav",
+      "sha256": "693d2eaa9db5f516310fc93f710fd7164acece920dbc21d57162957465bd6efd"
+    },
+    {
+      "file": "static/audio/auction/crowd-tiefling-feminine-shout.wav",
+      "source": "delay-orc/dist/audio/audience/tiefling-feminine-shout.wav",
+      "sha256": "ba70fc90d81d8cbe10b475550d72071f263a8bb5f1c55851779fccdc86a29397"
+    },
+    {
+      "file": "static/audio/auction/crowd-elf-masculine-murmur.wav",
+      "source": "delay-orc/dist/audio/audience/elf-masculine-murmur.wav",
+      "sha256": "f0e676d64b0137eb9a438a13e4f5da660fdc9a52cf26de9845f71ebbea7bd0d8"
+    },
+    {
+      "file": "static/audio/auction/crowd-elf-masculine-chuckle.wav",
+      "source": "delay-orc/dist/audio/audience/elf-masculine-chuckle.wav",
+      "sha256": "1def738ccd3defb001b081700cb3a2113d9adc6a1155e4ddd64a6e5b557b5f88"
+    },
+    {
+      "file": "static/audio/auction/crowd-elf-masculine-gasp.wav",
+      "source": "delay-orc/dist/audio/audience/elf-masculine-gasp.wav",
+      "sha256": "0d2e21f7c7b6f5af7e24adf3765801c57ae75322ff32518732c22e27be41812a"
+    },
+    {
+      "file": "static/audio/auction/crowd-elf-masculine-shout.wav",
+      "source": "delay-orc/dist/audio/audience/elf-masculine-shout.wav",
+      "sha256": "7e6a4a05cc088299556d966d13b66d7409edb2102275e97e1a02fc67edc33a8d"
+    },
+    {
+      "file": "static/audio/auction/crowd-elf-feminine-murmur.wav",
+      "source": "delay-orc/dist/audio/audience/elf-feminine-murmur.wav",
+      "sha256": "0f46b8dd7ac8f093d709b4f0d4699b605d70f3969823173945ff609d5b02e633"
+    },
+    {
+      "file": "static/audio/auction/crowd-elf-feminine-chuckle.wav",
+      "source": "delay-orc/dist/audio/audience/elf-feminine-chuckle.wav",
+      "sha256": "e82a93242224858a8845950bb52abbdf13b515d992896d5a5f395788790d1635"
+    },
+    {
+      "file": "static/audio/auction/crowd-elf-feminine-gasp.wav",
+      "source": "delay-orc/dist/audio/audience/elf-feminine-gasp.wav",
+      "sha256": "153c5af80fde4e259597821ded573b4b9b772d163342bd49c1558815ede605ec"
+    },
+    {
+      "file": "static/audio/auction/crowd-elf-feminine-shout.wav",
+      "source": "delay-orc/dist/audio/audience/elf-feminine-shout.wav",
+      "sha256": "1d09f77c959a0800f65ed9a440d5c4423238a1ca04e93f7b3126702ece4fd62d"
+    },
+    {
+      "file": "static/audio/auction/crowd-bed-deep-idle.wav",
+      "source": "delay-orc/dist/audio/audience/bed-deep-idle.wav",
+      "sha256": "1ae5b1dcee0468b89f8fa0863fd93b56e981c41c4c02f0a094deb9872a16e774"
+    },
+    {
+      "file": "static/audio/auction/crowd-bed-deep-sale.wav",
+      "source": "delay-orc/dist/audio/audience/bed-deep-sale.wav",
+      "sha256": "312491f9ba42964dd0fae9bff92cd20aae280eb9d216c35bb11ffc7603efc702"
+    },
+    {
+      "file": "static/audio/auction/crowd-bed-rasp-idle.wav",
+      "source": "delay-orc/dist/audio/audience/bed-rasp-idle.wav",
+      "sha256": "f9d33e158670a723d650ad3a45057aad0a01135df95e84c8e643ae7282bc67ff"
+    },
+    {
+      "file": "static/audio/auction/crowd-bed-rasp-sale.wav",
+      "source": "delay-orc/dist/audio/audience/bed-rasp-sale.wav",
+      "sha256": "e5ee83436140a984129dedfe84105fb6ce0767458120bf18a1cdee9f21ea3143"
+    },
+    {
+      "file": "static/audio/auction/crowd-bed-light-idle.wav",
+      "source": "delay-orc/dist/audio/audience/bed-light-idle.wav",
+      "sha256": "ac276ca97f15a4e06806e181a30085ecf1903b67a23007f0eb0451a5eb313c79"
+    },
+    {
+      "file": "static/audio/auction/crowd-bed-light-sale.wav",
+      "source": "delay-orc/dist/audio/audience/bed-light-sale.wav",
+      "sha256": "14b47da5e36eb4270d5fdbeca5e18cd14248785ffc236c60998359772f2699d8"
+    },
+    {
+      "file": "static/audio/auction/shock-shock-collective-deep.wav",
+      "source": "delay-orc/dist/audio/shock/shock-collective-deep.wav",
+      "sha256": "fcac0b8374ed6fb9c9cb1960b5b8ebf0817cfdc5674535b51035b1d5b7a2d9f2"
+    },
+    {
+      "file": "static/audio/auction/shock-shock-collective-rasp.wav",
+      "source": "delay-orc/dist/audio/shock/shock-collective-rasp.wav",
+      "sha256": "24ff57d38902995ac7d257e57e3bd25c86515f68f8847925ca0216f8f5cb0464"
+    },
+    {
+      "file": "static/audio/auction/shock-shock-collective-light.wav",
+      "source": "delay-orc/dist/audio/shock/shock-collective-light.wav",
+      "sha256": "48940d3d3224f82c30c15f02e329a739b51a18b683c3e7d4f8e196209f0ee8d5"
+    },
+    {
+      "file": "static/audio/auction/shock-shock-ripple-deep.wav",
+      "source": "delay-orc/dist/audio/shock/shock-ripple-deep.wav",
+      "sha256": "c16918bbdd68b9e16ec41cb3c4b18493157ce7d1656bf402dc0887d39acabf7a"
+    },
+    {
+      "file": "static/audio/auction/shock-shock-ripple-rasp.wav",
+      "source": "delay-orc/dist/audio/shock/shock-ripple-rasp.wav",
+      "sha256": "6aad4eae540766f5f452f2fe5873a3ae06865d07e9433f3a7b7d4bebd3384479"
+    },
+    {
+      "file": "static/audio/auction/shock-shock-ripple-light.wav",
+      "source": "delay-orc/dist/audio/shock/shock-ripple-light.wav",
+      "sha256": "248b69652b52160e0aeae05a6f81e22678aa26ce66a174ecac92fc459ace4d78"
+    },
+    {
+      "file": "static/js/auction-crowd-plan.js",
+      "source": "delay-orc/dist/audience-plan.js",
+      "source_sha256": "d4d009d848b50df537cfd6af01b62f8cca758e703c3e1c5f8a8e7681aebdc0c9",
+      "note": "Imported baseline; integration may adapt cancellation and duration controls."
+    },
+    {
+      "file": "static/js/auction-crowd-engine.js",
+      "source": "delay-orc/dist/audience-engine.js",
+      "source_sha256": "ec99593c7eb1e51f53bd12e4ddb80f5ce9c5c921318a4a57a8040c45ae4cf723",
+      "note": "Imported baseline; integration may adapt cancellation and duration controls."
+    },
+    {
+      "file": "static/audio/auction/thundergrumble-unsold.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "3e780667c80788ad42ff087d45462e2542e177553f40ce05b935f7fe7cb80402",
+      "seconds": 2.253458333333333
+    },
+    {
+      "file": "static/audio/auction/affectionate-cube-unsold.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "929335981ac274879cd456f336f0ee0c94c2a1f124dd6012a86ea7c8371430c1",
+      "seconds": 1.9500833333333334
+    },
+    {
+      "file": "static/audio/auction/seven-wish-orbs-unsold.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "5c544114f041f2f78d501d7723538161ff1501eee2550ee2bb77f4d3aab456f8",
+      "seconds": 2.0195416666666666
+    },
+    {
+      "file": "static/audio/auction/holy-grail-unsold.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "a0e6c6cac87d7f9bf63b425486d3dd89bd56b46cea17709e12bf707263b25bac",
+      "seconds": 2.065125
+    },
+    {
+      "file": "static/audio/auction/ronni-the-witch-unsold.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "003b23249d8767e50cfed453ba65463c8cdf14a89d999b1bfbec1dbabba96f0d",
+      "seconds": 2.1729166666666666
+    },
+    {
+      "file": "static/audio/auction/unobtainium-unsold.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "8f63aa1c385732a13c0dd6101b86a2b89aa34f14121f5e3e6029a423539f5edf",
+      "seconds": 1.991625
+    },
+    {
+      "file": "static/audio/auction/devil-fruit-unsold.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "1254b10d962796952c5177710b4f1238056b826021a4f54e596780afbc08abf2",
+      "seconds": 1.584875
+    },
+    {
+      "file": "static/audio/auction/necronomicon-unsold.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "b4f327b4e62360417002721f34aa5f5eba9d4c7f87cd2e473077753f1007300b",
+      "seconds": 1.8404583333333333
+    },
+    {
+      "file": "static/audio/auction/big-friendly-greeting-device-unsold.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "22e7c34cd43561c0f0d2a71f3de424dd9a3e02112a95b5eed46eecebb2f1c81f",
+      "seconds": 1.997625
+    },
+    {
+      "file": "static/audio/auction/wabbajack-unsold.wav",
+      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
+      "sha256": "3b08a93bd1a37c723448da14042bf8838b53ec33e805fc171a15ed5b9b2d6a22",
+      "seconds": 2.2469166666666665
+    }
+  ],
+  "grukSources": [
+    {
+      "file": "audio/speech/gruk-base.wav",
+      "sha256": "7bf811d7f62be5d9238b666b5e0327e3c785371a054fdc7ccb6f2f346d5038c7"
+    },
+    {
+      "file": "audio/speech/gruk-short.wav",
+      "sha256": "0dbdb68edd0bb834dddf51351e28a31d1db20564487215cc501a34e710f93831"
+    },
+    {
+      "file": "audio/speech/gruk-soft.wav",
+      "sha256": "bc603f3523a05129aff1e0ae4e14a46d3806acd199d236658743417868a49e0e"
+    },
+    {
+      "file": "audio/speech/gruk-low.wav",
+      "sha256": "007b4d229b0237ec354f8a5314ead905a0c5771873c59219fa82d2179e824d4d"
+    },
+    {
+      "file": "audio/speech/gruk-lift.wav",
+      "sha256": "15d404850859384e19c884f6e5b05fee9c27ccb388d9cb1ffd6ef7a8e11df360"
+    },
+    {
+      "file": "audio/speech/gruk-long.wav",
+      "sha256": "fed6b5d28de5dabe75ad5d0df27b660a90d06ee98de570b52f1ab6cd8fffd434"
+    },
+    {
+      "file": "audio/speech/gruk-rough.wav",
+      "sha256": "4ab177f2461ccee2f15b6a280ca5e302779098b1c899361458bb846fd1ceb826"
+    },
+    {
+      "file": "audio/speech/gruk-fall.wav",
+      "sha256": "e5ef64820db344b08afd837f692922c3749096002719fa074e85638b0e8c8ce7"
+    },
+    {
+      "file": "audio/speech/elf-base.wav",
+      "sha256": "35f7e6768a6eea49894f1a6df179cc1d44249b373cf7c0c08f4a43fcad19ad41"
+    },
+    {
+      "file": "audio/speech/elf-short.wav",
+      "sha256": "fc398c995e5a5638d004ad02374d2d01f9c4331fbcc491aff6af2e626051fec8"
+    },
+    {
+      "file": "audio/speech/elf-soft.wav",
+      "sha256": "e99ef42a18859fc922ce5989112fc0ba464494b98a507c13fac3e62bdc620456"
+    },
+    {
+      "file": "audio/speech/elf-low.wav",
+      "sha256": "fdf936195750bb83d25cc908d1aa02e831e4b88ba07709f04c68781152430dad"
+    },
+    {
+      "file": "audio/speech/elf-lift.wav",
+      "sha256": "54de1023867ca10331690bee9085db7b80a58ff8039a830777ec100bec987a8d"
+    },
+    {
+      "file": "audio/speech/elf-long.wav",
+      "sha256": "de6059dcf78dc8aebefdbdd4f2af1beba48e177f6e86886bb0e62a69eadbe4aa"
+    },
+    {
+      "file": "audio/speech/elf-rough.wav",
+      "sha256": "030b6d9105712d952469accde283e205c8a2ee5d22c56da0c92909e6bd4be15e"
+    },
+    {
+      "file": "audio/speech/elf-fall.wav",
+      "sha256": "5dedd3cc7d46157aa542af17b41b2cce0a5ca5aa755b17c3defa8fa6f15a0fa1"
+    }
+  ],
+  "ronniSources": [
+    {
+      "file": "audio/ronni/spectral-sound-eh.wav",
+      "sha256": "4485062580ea78cbb8d77bb05fb1f0250a4f95056bb458461765630bda39ca75"
+    },
+    {
+      "file": "audio/ronni/spectral-sound-ah.wav",
+      "sha256": "e7800fbc4aff91280fbc157ff68598ae96c93153680c72fbcc803d13776208a5"
+    },
+    {
+      "file": "audio/ronni/spectral-sound-oo.wav",
+      "sha256": "40e32e3d77d6f7cddab5b28417223b1c0d367bb9a75525efc17bd02e9e8cd94d"
+    },
+    {
+      "file": "audio/ronni/spectral-sound-hum.wav",
+      "sha256": "7da6ee7b9a9d72e27d8a63d619fce920e2ce8ac5bb2e9257599127573ca6dce1"
+    },
+    {
+      "file": "audio/ronni/spectral-sound-held.wav",
+      "sha256": "14be4be9cb66c7e6092021aae06bd125bd4a5dc4ca5ad8d6b2b6358b462c9d16"
+    },
+    {
+      "file": "audio/ronni/spectral-sound-fall.wav",
+      "sha256": "f23717e9110edeb5517f2e06da6a65d4191bb1b3accf3416901973121403e575"
+    },
+    {
+      "file": "audio/ronni/spectral-sound-warning.wav",
+      "sha256": "ba3b62b9317df36c86b467441d9ca2a51c475e3bb5886b9acbf6a74205a916a6"
+    },
+    {
+      "file": "audio/ronni/spectral-sound-breath.wav",
+      "sha256": "8ba733882d9bd3006703de3310246dbac575e76a92050364bec3f886bc263c7e"
+    }
+  ]
+}

@@ -11,12 +11,61 @@
   ],
   "assets": [
     {
+      "file": "assets/design/mockups/auction-patron/intermission-patron-v1.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "status": "Concept for review; not connected to runtime",
+      "reference": "Existing auction screenshot showing room, timber HUD and elf-ear currency",
+      "prompt": "Create a polished UI CONCEPT MOCKUP for a fictional fantasy auction game's private intermission event, using the attached existing Gruk's Glorious Gear screenshot as the style and layout reference, not an exact pixel edit. Keep its richly textured dark timber frame, warm gold serif lettering, medieval auction hall, small seated fantasy crowd, Gruk at his desk and the wooden bidding bar. Wide desktop screenshot aspect ratio, about 16:10. During this quiet intermission REMOVE the dragon, floating wish orbs and Gruk speech bubble; room is dim and softly vignetted, Gruk is behind desk resting. Foreground private event centered in the room ABOVE the bidding bar: a cloaked shadowy patron approaches from the left side of a small parchment note, chest-up at player's eye level, richly painted semi-realistic fantasy art consistent with reference, deep dark hood conceals face, subtle warm candlelit silhouette, one leather-gloved hand offers a small heavy leather purse with a purple elf-ear token peeking out. Not horror, playful shady merchant. On the right a restrained parchment dialogue card with fine burgundy and gold trim, generous breathing space, these EXACT legible texts only: heading 'An Interested Party'; quote 'Psst. Bid up the next lot.'; beneath, large gold-green '+55' followed by a small purple elf-ear currency icon; below smaller 'Added to your purse'. No accept button: this is a timed automatic gift notification. No extra warnings, rules or long paragraphs. Existing wooden bottom bar remains visible with 'Next lot soon' above disabled button 'Bidding closed', small 'Intermission' under it, time '3s', and balance '60' plus purple ear icon. Do not add a new navigation page. The patron and parchment card must feel integrated into the game's illustrated world, not a plain modern dialog. Draw the patron/coin pouch with detailed texture and expressive gesture. Keep foreground footprint modest enough that the room is recognizable. This is a concept for review, not production assets.",
+      "validation": "Visually reviewed concept composition: hooded private patron, purse, parchment with short request and ear grant, unobstructed bottom bar. Illustrated UI is a concept, not exact runtime typography or state."
+    },
+    {
       "file": "static/images/auction/deeds/royal-parchment-compact-v1.png",
       "date": "2026-12-03",
       "tool": "OpenAI built-in image_gen",
       "source": "static/images/auction/deeds/royal-parchment-v1.png",
       "prompt": "Use case: precise-object-edit. Edit target: the supplied 1024x1536 portrait royal parchment deed stationery. Create a sibling compact-item stationery template, same aspect ratio and fine paper texture. Change ONLY two areas: (1) remove the handwritten 'Gruk did fancy bits' note at upper left, filling with matching detailed parchment; (2) translate the empty ornate rectangular ownership frame LEFT by 148 pixels at the reference size, retaining its exact size and vertical position. Its target bounds are x220 to804, y510 to746, centered on page x512. Remove the old frame completely from its previous location and repair exposed paper with matching aged fiber, creases and mottling. Keep the frame interior blank. Everything else must remain as close as possible to the source: exact top GRUK'S GLORIOUS GEAR lettering, DEED OF OWNERSHIP ribbon, crown, border filigree, corner ornaments, folds, bottom dark embossed crossed-axes red wax seal, signature Gruk Bargaintusk, fingerprint, ink marks, NO REFUNDS stamp, all at identical positions. Do not add item art, titles, owner text, new ornaments or section headings. No smoothing or blurring; preserve crisp intricate parchment detail, saturated burgundy and gold. Output a full portrait PNG stationery background, 1024x1536 or higher same 2:3 aspect ratio.",
       "validation": "1024 x 1536 lossless PNG sibling template. Visually checked paper texture, border, crown, seal, signature and centred ownership frame. Removed margin note. Six compact collectible renders reviewed with visible art centred beside WHAT YOU GET; original Thundergrumble, Wabbajack and wish-orb PNG hashes remain identical. Generated variant, not a claim of pixel-identical decoration."
+    },
+    {
+      "file": "static/images/auction/reactions/winner-crown-v1.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Generated from the deed parchment style reference; user approved the five previews.",
+      "prompt": "Use case: stylized-concept. Asset type: a tiny fantasy auction UI reaction icon floating above a bidder nameplate. The supplied parchment is a STYLE REFERENCE only: warm hand-painted storybook fantasy, strong dark umber outlines, softly painted highlights. Create ONE isolated icon, front-facing, centered, generous clear transparent margin, genuinely transparent background. It must read clearly at 28-36 pixels: simple silhouette, bold expression, restrained details. No text, letters, labels, scene, parchment rectangle, nameplate, drop shadow outside the icon, watermark, or other icons. Do not reproduce the deed. Primary request: extract and reinterpret the small golden royal crown at the very TOP CENTER of the reference as a standalone winner icon. Preserve its tall central pointed finial, shorter side points, curved gold band and hand-inked silhouette. Bright warm aged gold with dark brown edge, modest bevel-like painted shading. Crown only, no branches, rays, jewels, or face. Wide crown proportion about 1.7:1, no tilt.",
+      "validation": "Inspected generated crown and four expressions. PNG alpha retained; displayed above outcome nameplates."
+    },
+    {
+      "file": "static/images/auction/reactions/loser-sad-v1.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Generated from the deed parchment style reference; user approved the five previews.",
+      "prompt": "Use case: stylized-concept. Asset type: a tiny fantasy auction UI reaction icon floating above a bidder nameplate. The supplied parchment is a STYLE REFERENCE only: warm hand-painted storybook fantasy, strong dark umber outlines, softly painted highlights. Create ONE isolated icon, front-facing, centered, generous clear transparent margin, genuinely transparent background. It must read clearly at 28-36 pixels: simple silhouette, bold expression, restrained details. No text, letters, labels, scene, parchment rectangle, nameplate, drop shadow outside the icon, watermark, or other icons. Do not reproduce the deed. Primary request: a round sad-face emoji for a bidder who narrowly lost. A simple warm ochre round face, eyebrows raised inward, small dark eyes, clearly downturned closed mouth. Disappointed and endearing, not distressed. Painted amber/cream highlights, dark umber facial marks. No tears, hands, ears, hair, tusks, or accessories. Nearly circular silhouette.",
+      "validation": "Inspected generated crown and four expressions. PNG alpha retained; displayed above outcome nameplates."
+    },
+    {
+      "file": "static/images/auction/reactions/loser-teary-v1.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Generated from the deed parchment style reference; user approved the five previews.",
+      "prompt": "Use case: stylized-concept. Asset type: a tiny fantasy auction UI reaction icon floating above a bidder nameplate. The supplied parchment is a STYLE REFERENCE only: warm hand-painted storybook fantasy, strong dark umber outlines, softly painted highlights. Create ONE isolated icon, front-facing, centered, generous clear transparent margin, genuinely transparent background. It must read clearly at 28-36 pixels: simple silhouette, bold expression, restrained details. No text, letters, labels, scene, parchment rectangle, nameplate, drop shadow outside the icon, watermark, or other icons. Do not reproduce the deed. Primary request: a round disappointed teary-face emoji for a bidder who lost. Simple warm ochre round face, eyebrows raised inward, drooping eyes, small downturned mouth, exactly ONE large pale-blue tear on one cheek. Mild comic disappointment, not extreme suffering. Painted amber/cream highlights, dark umber facial marks. No hands, ears, hair, tusks, or accessories. Nearly circular silhouette.",
+      "validation": "Inspected generated crown and four expressions. PNG alpha retained; displayed above outcome nameplates."
+    },
+    {
+      "file": "static/images/auction/reactions/loser-angry-v1.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Generated from the deed parchment style reference; user approved the five previews.",
+      "prompt": "Use case: stylized-concept. Asset type: a tiny fantasy auction UI reaction icon floating above a bidder nameplate. The supplied parchment is a STYLE REFERENCE only: warm hand-painted storybook fantasy, strong dark umber outlines, softly painted highlights. Create ONE isolated icon, front-facing, centered, generous clear transparent margin, genuinely transparent background. It must read clearly at 28-36 pixels: simple silhouette, bold expression, restrained details. No text, letters, labels, scene, parchment rectangle, nameplate, drop shadow outside the icon, watermark, or other icons. Do not reproduce the deed. Primary request: a round grumpy angry-face emoji for a bidder who was outbid. Muted burnt-orange round face, strongly angled dark brows, narrowed eyes, pronounced downward-curved closed mouth. Comically annoyed, not frightening. Painted warm highlights and dark umber facial marks. No horns, ears, hair, teeth, accessories, flames, or speech marks. Nearly circular silhouette.",
+      "validation": "Inspected generated crown and four expressions. PNG alpha retained; displayed above outcome nameplates."
+    },
+    {
+      "file": "static/images/auction/reactions/loser-furious-v1.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "source": "Generated from the deed parchment style reference; user approved the five previews.",
+      "prompt": "Use case: stylized-concept. Asset type: a tiny fantasy auction UI reaction icon floating above a bidder nameplate. The supplied parchment is a STYLE REFERENCE only: warm hand-painted storybook fantasy, strong dark umber outlines, softly painted highlights. Create ONE isolated icon, front-facing, centered, generous clear transparent margin, genuinely transparent background. It must read clearly at 28-36 pixels: simple silhouette, bold expression, restrained details. No text, letters, labels, scene, parchment rectangle, nameplate, drop shadow outside the icon, watermark, or other icons. Do not reproduce the deed. Primary request: a round huffy angry-face emoji for a bidder who lost. Muted brick-red/orange round face with cream highlights, strong inward-slanting eyebrows, small eyes, and a simple horizontal clenched-teeth mouth with a SINGLE ivory tooth bar outlined in dark brown, not individually drawn teeth. Exaggerated comic frustration, not threatening. No horns, ears, hair, accessories, steam clouds, flames, or text. Nearly circular silhouette.",
+      "validation": "Inspected generated crown and four expressions. PNG alpha retained; displayed above outcome nameplates."
     },
     {
       "file": "static/images/auction/deeds/royal-parchment-v1.png",

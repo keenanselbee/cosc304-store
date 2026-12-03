@@ -3,6 +3,7 @@
     <h1>Gruk's<br>Glorious Gear</h1>
     <p class="tagline">Sharp axes. Strong potions. No refunds.</p>
   </div>
+  <noscript><style>.shop-scene .speech-bubble { visibility: visible; }</style></noscript>
   <div class="speech-bubble">
     <p id="gruk-quote" data-default-quote="Gruk is all ears, financially speaking.">{{ 'Not sure Gruk trust you yet.' if request.args.get('gruk') == 'auction' and not auction_unlocked else 'Gruk is all ears, financially speaking.' }}</p>
   </div>

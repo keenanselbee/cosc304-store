@@ -166,6 +166,8 @@
     }
     // Held until the item sequence explicitly returns the glass or resets.
     if (action === 'juice-reach' || action === 'juice-drink') { show(action); return; }
+    // A directed line holds the pointing pose until its sequence releases it.
+    if (action === 'point') { show(side === 'left' ? 'bid-left' : 'bid-right'); return; }
     if (action === 'shocked') {
       show('shocked');
       later(2600, idle);

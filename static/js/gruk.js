@@ -40,6 +40,37 @@
   let nextPitchAt = 0;
   let conversationOpen = false;
   let holdingReply = false;
+  let greeted = false;
+  let greetingUntil = 0;
+  let greetingTimer = null;
+
+  function cancelGreeting() { clearTimeout(greetingTimer); greetingTimer = null; }
+
+  function reveal() {
+    cancelGreeting();
+    greeted = true;
+    bubble.classList.add('has-interacted');
+    document.removeEventListener('pointerdown', greet, true);
+    document.removeEventListener('keydown', greetingKey, true);
+  }
+  function greet(event) {
+    if (greeted || greetingTimer !== null || document.hidden) return;
+    // Navigation/search should not begin a greeting on the page being left.
+    const target = event?.target;
+    if (target instanceof Element && target.closest('a[href], .shop-filters') &&
+        !target.closest('#talk-to-gruk')) return;
+    greetingTimer = setTimeout(() => {
+      greetingTimer = null;
+      if (greeted || document.hidden) return;
+      reveal();
+      // Protect the actual opening, excluding its half-second startup delay.
+      greetingUntil = Date.now() + Math.max(5000, (window.shopVoice?.duration(initialQuote) || 0) + 1000);
+      show(initialQuote);
+    }, 500);
+  }
+  function greetingKey(event) {
+    if (['Enter', ' '].includes(event.key)) greet(event);
+  }
 
   function stop() {
     clearTimeout(timer);
@@ -60,13 +91,14 @@
     show(pool.shift());
   }
   function schedule() {
-    if (!conversationOpen && !reducedMotion.matches && !document.hidden) {
+    if (greeted && !conversationOpen && !reducedMotion.matches && !document.hidden) {
       bubble.classList.remove('paused');
       timer = setTimeout(nextQuote, 10000);
     }
   }
   function show(text) {
     clearTimeout(timer);
+    window.shopVoice?.speak(text);
     typing = true;
     current = text;
     quote.replaceChildren();
@@ -108,8 +140,9 @@
   }
   function motionChanged() {
     stop();
+    if (!greeted) return;
     // Changing motion preferences must never replace an answer with idle chatter.
-    const text = conversationOpen || holdingReply ? current : defaultQuote;
+    const text = current;
     if (reducedMotion.matches) {
       current = text;
       quote.textContent = text;
@@ -118,8 +151,9 @@
     }
   }
   function pitch(card) {
-    if (conversationOpen || holdingReply || typing || reducedMotion.matches || document.hidden || Date.now() < nextPitchAt) return;
-    const text = pitches[card.dataset.productId];
+    if (!greeted || Date.now() < greetingUntil || window.shopVoice?.snapshot().speaking ||
+        conversationOpen || holdingReply || typing || reducedMotion.matches || document.hidden || Date.now() < nextPitchAt) return;
+    const text = card.dataset.grukPitch || pitches[card.dataset.productId];
     if (!text || text === current) return;
     nextPitchAt = Date.now() + pitchCooldown;
     show(text);
@@ -131,6 +165,8 @@
     });
   });
   function reply(text, instant = false) {
+    // Deliberate conversation/entry responses retain priority over decoration.
+    reveal();
     holdingReply = true;
     // Only deliberate conversation is announced, never the decorative idle quotes.
     announcement.textContent = text;
@@ -138,6 +174,7 @@
     if (nameAnnouncement) nameAnnouncement.textContent = text;
     if (instant) {
       stop();
+      window.shopVoice?.speak(text, 'dismissive');
       current = text;
       quote.textContent = text;
       schedule();
@@ -197,9 +234,11 @@
     }
   });
   document.addEventListener('gruk:reply', event => reply(event.detail.text, event.detail.instant));
-  document.addEventListener('visibilitychange', () => { stop(); if (!document.hidden) schedule(); });
+  document.addEventListener('visibilitychange', () => { cancelGreeting(); stop(); if (!document.hidden) schedule(); });
+  document.addEventListener('submit', cancelGreeting, true);
+  window.addEventListener('pagehide', () => { cancelGreeting(); stop(); });
   reducedMotion.addEventListener('change', motionChanged);
-  motionChanged();
-  // Links from cart/account/detail pages return to the shop with this hint.
-  if (new URLSearchParams(location.search).get('gruk') === 'auction') reply(initialQuote);
+  // shop-voice's capture listener unlocks audio before this first caption starts.
+  document.addEventListener('pointerdown', greet, {capture: true, passive: true});
+  document.addEventListener('keydown', greetingKey, true);
 })();

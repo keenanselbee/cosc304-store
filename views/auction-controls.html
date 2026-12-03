@@ -1,14 +1,3 @@
-<p id="auction-live-status" class="auction-live-status" role="status">Connecting to the rehearsal room...</p>
-<dialog id="auction-options" aria-labelledby="auction-options-title">
-  <h2 id="auction-options-title">Auction options</h2>
-  <label for="auction-offer">Higher offer (ears)</label>
-  <input id="auction-offer" type="number" min="5" step="1" inputmode="numeric" placeholder="Use minimum" aria-describedby="auction-offer-help">
-  <p id="auction-offer-help">Leave blank to bid the minimum. Return to the room to place your bid.</p>
-  <button id="auction-live-sound" type="button" aria-pressed="false">Mute sound</button>
-  <details><summary>Rules</summary><p>Offers use fictional ears. The displayed amount is the amount you submit. The first accepted offer wins a tie. Accepted human bids can extend the countdown up to the room's maximum bidding time. At the final cutoff no more time is added. NPC bids never extend it. The leader cannot bid against themselves. Unobtainium vanishes without a charge or collectible.</p></details>
-  <details><summary>Recent offers</summary><ol id="auction-recent-bids"></ol></details>
-  <form method="dialog"><button>Return to room</button></form>
-</dialog>
 <dialog id="auction-bidders" aria-labelledby="auction-bidders-title">
   <h2 id="auction-bidders-title">Bidders</h2>
   <p>Seats stay assigned when a participant leaves. NPCs are fictional bidders.</p>
@@ -28,16 +17,16 @@
   <p id="auction-result-copy"></p>
   <div id="auction-result-download"></div>
   <p id="auction-result-next"></p>
-  <form method="dialog"><button>Return to room</button></form>
+  <form method="dialog"><button>Return to auction</button></form>
 </dialog>
 {% if auction_admin %}
 <dialog id="auction-grant-result" aria-labelledby="auction-grant-title">
   <h2 id="auction-grant-title">Your rehearsal gift</h2>
   <p>Host gift - no ears charged. The live auction continues.</p>
   <div id="auction-grant-download"></div>
-  <form method="dialog"><button autofocus>Return to room</button></form>
+  <form method="dialog"><button autofocus>Return to auction</button></form>
 </dialog>
-<details class="auction-live-admin">
+<details class="auction-live-admin" id="auction-controls">
   <summary>Auction controls</summary>
   <div class="auction-admin-buttons">
     <button type="button" data-auction-action="pause">Pause after round</button>
@@ -98,6 +87,14 @@
     <form id="auction-restrict-form"><label>Participant <select name="actor_id"></select></label><label class="auction-control-check"><input name="restricted" type="checkbox"> Restrict bidding</label><button>Apply restriction</button></form>
     <label class="auction-control-check"><input id="auction-settlement-fault" type="checkbox"> Hold settlement for testing</label>
     <details><summary>Recent host actions</summary><div id="auction-admin-queue"></div></details>
+  </details>
+  <details class="auction-control-group">
+    <summary>Voice review</summary>
+    <p class="auction-control-note">Audition on this browser. The shared auction continues.</p>
+    <label>Performance <select id="auction-voice-choice"></select></label>
+    <div class="auction-control-row"><button type="button" id="auction-voice-play">Play voice</button><button type="button" id="auction-voice-stop">Stop</button></div>
+    <p id="auction-voice-caption" role="status"></p>
+    <p id="auction-audio-status" class="auction-control-note">Click in the room to enable sound.</p>
   </details>
 </details>
 {% endif %}

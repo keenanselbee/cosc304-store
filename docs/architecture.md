@@ -198,8 +198,8 @@ Reduced motion keeps short static fades without scattering or puff particles.
 Four isolated effects from `delay-orc` play at their visual cues: charging at
 0s, a non-vocal arrival rumble at 2s, juice puff at 6s, and Solar torrent with
 crashes at 6.5s. The 2.8s scatter recording plays at 2.8/2.75 speed to fit the
-shorter flights; all effects stop before the closing line. No Gruk or dragon
-voice layers are included. The four effects share mute and cancellation, and a
+shorter flights; all effects stop before the closing line. This ordinary showcase
+has no Gruk or dragon voice layers; the live rehearsal adds them as described below. The four effects share mute and cancellation, and a
 missing or blocked clip leaves the visuals running. Source hashes and settings
 are in `assets/audio/wish-dragon-source.json`.
 Missing dragon, glass or drinking-pose artwork, or missing
@@ -252,7 +252,8 @@ gain through Web Audio, unlocked by the preview click. Their .45s/.12s impact
 offsets align to the swaps at .85s/5.9s. Reduced motion skips the suction and
 plays the impact at each static swap. The existing persistent mute control,
 cancel and hidden-tab handling stop both playing and scheduled sounds. Missing
-or blocked audio leaves the visual preview usable. No sheep voice is included.
+or blocked audio leaves the visual preview usable. This ordinary preview has no
+sheep voice; the live rehearsal adds the approved performances.
 Missing required artwork disables the preview. No mutation requests are sent.
 Future confirmed sale playback must deduplicate by round and leave normal staff
 ownership/charges unchanged; the preview does not implement settlement.
@@ -262,6 +263,11 @@ catalogue image also supplies seven CSS sprite crops: the four-star orb stays in
 the centre while six wrappers orbit, counter-rotating the artwork to keep the
 stars upright. This slug-specific presentation needs no additional SQL columns.
 Orbiting and sparkles pause with the room and stop for reduced-motion preferences.
+In a live wish-orb sale, Gruk points toward the winner's seated side during
+"Gruk get those to you. Eventually." The pointing pose starts one second into
+the closing line, after "Mmmm, tasty", and lasts through its reading budget.
+Host wins or winners without a present seat keep his waiting pose. These timers
+cancel with the surrounding sequence; reconnect and reduced motion do not replay it.
 
 The Holy Grail reuses seated presentation to stay stationary on the table. A shallow
 view into the bowl reveals the inner back rim, matching the tabletop angle. Its
@@ -340,9 +346,51 @@ and the following ordinary function/dictionary boundary. No ORM, migration
 framework, or queue service is needed. Enabling SQL routing and a durable scheduler
 is a later integration change, after these bodies and their acceptance checks work.
 
-### Dynamic ownership deeds: first rehearsal item
+### Storefront Gruk speech
 
-Thundergrumble has an optional `deed` object in `gruk/database/auction-catalogue.json`:
+`scripts/import-shop-voice.cjs` copies the sixteen approved Delay Orc samples and
+its shared planner, verifying their hashes against the selected auction Gruk bank.
+The workshop is not needed at runtime. `shop-voice.js` preloads samples through
+four bounded requests, unlocks Web Audio on user interaction, and assembles one
+24 kHz mono buffer for the current caption using the same 60% intention settings,
+interpolation and peak bound as the auction exporter. Public names stay local;
+the planner bounds text to 240 characters. All idle lines, product pitches,
+conversation and server-provided entrance replies use this path without separate
+audio exports for every possible name.
+
+The storefront bubble stays hidden until 500 ms after a pointer press or Enter/Space activation;
+hover, focus and idle timers cannot start it. Navigation/search/category actions
+skip the opening; submitting, hiding or leaving the page cancels pending startup.
+Talk to Gruk and other deliberate replies cancel the delay and respond immediately.
+An ordinary gesture then reveals and voices the
+initial greeting (or the return-to-auction hint). Reserve at least five seconds,
+or the planned greeting duration plus one second, before product pitches may
+replace it. Product pitches also wait while any current voice is playing.
+Deliberate conversation and entrance replies retain priority. Without JavaScript,
+the initial caption remains visible through a noscript fallback.
+
+New dialogue replaces the previous voice. Mute, a hidden page, navigation and
+shutter closure cancel it. Unmuting does not replay an old line. A first gesture
+waits for its AudioContext unlock, but a load more than 700 ms late is skipped.
+Shop and live-auction speaker buttons show a red slash until audio unlocks or
+while explicitly muted. Only explicit mute/unmute choices are saved; an ordinary
+gesture never clears a saved mute. Clicking a slashed button enables sound, and
+context-state events keep the icon, tooltip and accessible label synchronized.
+Successful audio unlock is remembered in sessionStorage for this tab. Shop and
+auction pages try to resume it on subsequent navigation or reload, while honoring
+the saved mute preference. The browser may still require a new gesture; a pending
+or blocked resume keeps the slashed icon until the context is running.
+Legacy `#gruk-quote` links return to the top of the shop, including same-page links;
+ordinary Back/Forward navigation retains the browser's scroll restoration.
+Missing audio preserves captions and controls. Reduced motion keeps deliberate
+speech while suppressing decorative quote cycling. The existing entrance reading
+pause includes the planned welcome/rejection duration plus 300 ms, capped at
+12 seconds, before the shutter closes. This changes no server identity, allowance,
+rate limits or auction bidding deadlines. SQL integration remains Keenan's work.
+
+### Dynamic ownership deeds
+
+All nine collectible items have a `deed` object in `gruk/database/auction-catalogue.json`:
 `template`, preserved `artwork`, `title`, `subtitle`, `origin`, `contents`, and `care`.
 The catalogue loader validates bounded text and local assets. The rehearsal copies
 it into the round's existing item snapshot and issues one `REH-<run>-<round>` deed ID
@@ -439,8 +487,23 @@ ownership deeds. PDF export remains optional future work.
 
 The winner's result popup displays the private WebP during the existing shared
 result interval, with a PNG download and an Open full deed link opening a new tab.
-The next lot closes the popup without waiting for an image. Loot's attention pulse
-waits for manual or automatic popup closure, including host gifts. The first lasting
+During the preceding celebration, the winner's browser schedules that WebP request
+for one second before the server's results deadline, after ownership is settled.
+It decodes a detached image and moves that same element into the popup, avoiding
+a second request despite `no-store`. The popup still opens on its normal state
+update; slow or failed rendering retains the loading/failure message and deed links.
+Only the winner preloads, with at most two page-local previews (result and host
+gift), a ten-second image timeout, and cleanup on popup close, identity
+change and navigation. Generation changes and hidden pages discard detached preloads
+while preserving an attached award preview. Immediate host
+gifts and arrivals already in results retain the ordinary loading fallback.
+An owned sold-item popup stays open until its recipient closes it, including across
+round changes. The auction keeps its shared schedule behind the dialog; the
+countdown is omitted from the owned popup. Its download and full-deed links share
+one row, and all auction dialog buttons use the brown-and-gold control theme. Later
+result dialogs cannot replace the open award. Observer, unsold, and vanished
+popups still close when their result interval ends. Loot's attention pulse
+waits for popup closure, including host gifts. The first lasting
 glow clears on a Loot visit; subsequent awards only pulse. Failed previews retain
 the deed/download links and saved ownership.
 Observers see the ordinary item result. Account-change handling clears private
@@ -576,16 +639,49 @@ leader `{id, name}`, amount, nullable result, `intro_started_at`, fixed
 `dialogue` cue (nullable), and the disclosed
 NPC ceiling/budget/policy. Result keys are `round_id`, `item`, `outcome`
 (`sold`, `vanished`, `unsold`), nullable `winner_id`/`winner_name`, `offer`, `charge`,
-`settled_at`, nullable `post_sale_at`, and stable `cue_id`. Winning outcomes reserve
+`settled_at`, nullable `post_sale_at`, stable `cue_id`, and unique `bidder_ids` for
+all accepted bidders in that round (not just the ten recent receipts). Winning outcomes reserve
 three seconds for Gruk's complete sale animation before `post_sale_at`; add this
 interval to the item's effect/celebration budget before the shared result deadline.
 The browser starts item effects only after the pose controller signals completion,
 and never before that shared timestamp. Cancellation suppresses delayed reactions.
-Unsold has no winner and zero charge; vanished
+Unsold has no winner and zero charge. Reserve three seconds for the 1.83-second
+unclaimed cue plus polling slack, then the saved item's optional `unsold_comment`.
+The result publishes `unsold_comment_at` and `unsold_comment_ms`; the shared deadline
+includes the measured voice/caption budget rounded up to a second (currently six
+seconds total). The browser waits at least two seconds after observing settlement
+and skips a comment that cannot finish before the deadline. Gruk stays waiting,
+with no sale animation or crowd celebration. Reduced motion retains the comment;
+reconnect does not replay it. The SQL handoff must snapshot this presentation field
+and publish the same timing regardless of mute; no SQL column or migration was added.
+Items without a comment retain the three-second fallback. Vanished
 keeps the offer/winner with zero charge and no downloadable ownership.
 All external times are UTC epoch **milliseconds**, including `server_time`, bid
 `time`, settlement time, and deadlines; inactive deadlines are null. Use SQL
 `datetime2`/`SYSUTCDATETIME()` internally and convert once at serialization.
+
+The bottom control bar reserves consistent text space for item names and bid
+guidance, with a fixed-height wrapping bid button. The highest-bid summary stays
+on one line with an ellipsis and full-text tooltip; its complete text remains in
+the accessibility tree. Responsive grid changes occur at viewport breakpoints,
+not when a bid message changes. Small screens place the bid button below the
+timer and balance so text remains readable without horizontal overflow.
+The balance shows its numeric value beside the elf-ear icon; the accessible label
+retains the full amount and currency, including the unavailable state on logout.
+The room's Auction controls disclosure is rendered only for the administrator;
+host actions remain authorized on the server. The bottom bar has Winnings,
+Bidders and the sound toggle. Minus/plus beside Bid adjust offers by five ears.
+Round/connection status sits above Bid, styled like the hint below it. Matching
+two-line text slots centre the button and its complete group vertically without
+shifting as normal messages change; the previous floating room badge is removed.
+An explicit choice stays fixed as the minimum rises; the client disables submission
+until the visitor raises it. Steps obey the current minimum, balance and bid cap,
+and are disabled while bidding is unavailable or a request is pending. An accepted
+bid or new round returns to following the minimum. Requests still submit the exact
+displayed amount and the server validates it. The neighboring Delay Orc workshop
+retains the synthesized bid-cue candidates (`bids.html`) and character auditions
+(`bid-voices.html`). Live bids use the character calls; the separately credited
+Pixabay "place" clip is the fallback when a voice is unavailable.
 
 `contracts.py` is the shared validation source. Defaults and inclusive bounds:
 
@@ -801,7 +897,7 @@ and grant only the extra job-column writes they actually require.
 Verify bid, settlement, scheduler and recovery using
 the restricted application SQL login in the built image, not just local privileged
 SQL. Schema upgrades preserve existing shop records, allowances and wins. Catalogue
-artwork/dialogue and later `delay-orc` speech use asset imports/mappings, not migrations.
+artwork/dialogue and `delay-orc` speech use asset imports/mappings, not migrations.
 Any scheduler startup changes require built-image and release/recovery checks.
 
 ### Rehearsal verification and limits
@@ -824,6 +920,19 @@ shared bidding/outbid state, one charge, private download enforcement, grants,
 restriction feedback, room reset preserving awards, uncertain-response retry,
 keyboard dialogs, reduced motion/mute, and account-change clearing were checked.
 Initial live seats were moved into visible stage rows for short laptop viewports.
+Nameplates and text receive a further 15% enlargement. Outcome labels show the
+deed-inspired crown for the winner and one of four painted sad/angry faces for
+actual losing bidders, including NPCs and the host. A hash of the shared result
+cue and actor ID chooses the face once, consistently across clients and polls.
+Icons participate in label collision bounds and clear with the next round;
+Unobtainium's apparent crown disappears with the item. During the wish-orb scene,
+a non-host winner's crown is replaced by a centred annoyed face when Gruk speaks his
+orange-juice wish. Their continuous 450ms rocking/bouncing cycle follows the
+remaining scene deadline; results, cancellation, hiding, or reduced motion stop
+the movement. Reduced motion and reconnects can restore the static annoyed face.
+Karr's artwork alone has a 1.10 seated-scale multiplier; Dragonborn names use warm
+red, with the winner's gold style taking precedence. The wish-orb deed's left-column
+stamp and both delivery paragraphs sit 40 template pixels higher beneath its art.
 
 Gruk's live entrance follows the server phases: hidden during waiting/gathering,
 with Thundergrumble already on the table, then a 700ms rise from below the desk
@@ -853,19 +962,162 @@ tests and 17 account/Loot tests. Two browser sessions verified the hidden gather
 period, entrance and introduction text, shared host highlight, customer outbid
 clearing, late arrival without replay, and reduced-motion entrance/bid poses.
 
+### Rehearsal voices and crowd
+
+The live rehearsal loads `auction-audio.js` after the audience renderer. Its
+[manifest](../static/audio/auction/manifest.json) maps 51 exact caption lines to
+rendered WAV performances: 36 Gruk, eight Ronni, five Necronomicon and two sheep.
+Gruk uses the approved lower bank with six intentions at 60%. Ronni uses feminine-v2
+spectral; three original performances are unchanged and five have been completed
+from that bank for review. Book and sheep recordings are unchanged. The approved
+deeper Elder dragon supplies the authored arrival excerpt; its full performance
+is also available in admin Voice review. Wish-orb closing copy matches the current
+caption. The existing Solar torrent remains selected.
+
+`node scripts/import-auction-audio.cjs [path-to-delay-orc]` reproduces the imports
+and new rendered lines without modifying the workshop or its plugin takes. Runtime
+clips live in `static/audio/auction/`, newly rendered masters in
+`assets/audio/masters/auction/`, and sources/hashes in
+[auction-voices-source.json](../assets/audio/auction-voices-source.json).
+The workshop is needed only to regenerate assets, not to run the shop. No speech
+API, plugin or new service runs in the application.
+Use `node scripts/import-auction-audio.cjs --unsold-only` to refresh just the ten
+Gruk unsold comments, preserving existing performances and effects. Catalogue
+`unsold_comment` is always Gruk's line, even when the item has its own speaker.
+At the post-sale handoff the crowd stops scheduling cheers but lets active voices
+finish while its cheering bed fades into idle. Result transitions fade the crowd
+over 350ms; mute, hiding and reset retain prompt cancellation.
+
+Audio unlocks on a pointer/keyboard gesture and shares the saved mute preference
+and AudioContext with existing effects. One dialogue source plays at a time.
+Accepted bids use character calls outside speech/crowd ducking and the shared
+item-effect source. Eight named profiles cover Gruk and the seven NPCs. Customer
+profiles cover masculine and feminine presentations of all seven races, using
+stable fictional ID-based voice/pitch assignment, never a guess about the user.
+The 45 short WAVs include three takes for each of 15 profiles. Per-participant
+shuffled bags use every take and avoid consecutive repeats across bag boundaries;
+small bounded playback-rate variations preserve each character's identity.
+At most two calls overlap on a separate compressor bus at 0.8 gain. The oldest
+fades in 12ms before a replacement starts. The unchanged 0.21-second "place" clip
+at gain 1.5 is fallback only for an unavailable voice or unassigned appearance.
+Character-call gain scales with the percentage increase over the immediately
+preceding accepted bid: 0.8 times base gain for an opening bid, rising linearly to 1.35 times
+base at a 100% increase, then capped. This uses the same adjacent receipt as the
+large-bid reaction, without sharing its cooldown; the fallback tap stays at 1.5.
+Preload the present cast's calls, wait at most 220ms for a missing call, skip
+sounds over 250ms late, and cancel on mute, reset,
+lot change, hidden tabs or navigation. Duplicate cues and reconnect state stay silent.
+Each live poll cues the newest accepted receipt, including a leader A -> B -> A
+change between polls; multiple bids within that poll produce one accent, not a backlog.
+Current-item and fallback lines preload through four concurrent requests, ten-second
+request timeouts and a 96-buffer LRU cache. This accommodates all bidder profiles,
+Ronni's lines and shared cues without repeatedly evicting the current lot's audio
+on state polls. Failed URLs back off for fifteen seconds;
+intentional cancellation is not treated as a failed asset.
+A live line fetched more than 700ms late is skipped. Duplicated or restored cues
+never replay speech. New lots, fades, reset, hidden tabs, stale connections, identity
+changes and navigation cancel the relevant sources. Missing manifest/clip or blocked
+audio preserves captions and all server bidding/settlement deadlines.
+
+Five separately credited MP3 notifications preload through that same bounded
+loader. A confirmed `sold` result plays the sale ding for connected viewers.
+An `unsold` settlement plays UI Drop Success during its shared pre-popup interval.
+`item_received` plays only when the recipient's result or admin-gift popup opens;
+`item_other_winner` uses the user's Badge Coin Win Copy variant when another
+customer or NPC wins; `item_unsold` uses Copy (2) when a no-bids or vanished popup opens.
+Unobtainium displays "It got away." and "Unobtainium vanished before delivery.
+No ears were spent." Gruk's matched voice says "Oh, so that's why it's called that.
+Keep your ears." A winning Unobtainium offer begins with the normal sale ding,
+winner glow, desk animation, and hand-impact crowd outburst. After the complete
+sale animation, its disappearance effect begins. At the 600ms collapse the glow
+clears, the crowd reacts with surprise, and Gruk's shocked pose and line follow.
+This is presentation only: the committed outcome remains vanished, with zero
+charge and no deed or received-item cue.
+The separately credited Door Knock MP3 preloads with notifications and plays on
+`desk_impact`, at actual hand contact, through the independent effect source at
+85% gain. The hand-impact cue and short crowd celebration include winning offers
+that subsequently vanish. No knock replays on reconnect or without the impact animation.
+One notification source can play
+alongside speech/effects, without interrupting their sequences. Cue IDs deduplicate
+polls and grant retries; initial/reconnected state skips past sounds. Closing a
+popup manually, mute, reset, hiding or navigation cancels its notification and pending load.
+The stranger's automatic popup handoff lets the active result notification finish
+alongside the quieter purse ticks; the close exception is consumed once.
+Late/missing clips never delay the popup or shared auction.
+
+`gruk.auction.audio.reading_ms` shares measured durations with the server dialogue
+scheduler and browser reading budgets. It falls back to ordinary reading time if
+the optional manifest is unavailable. Keenan's SQL dialogue scheduler must use the
+same measured budget when testing whether a line fits before the deadline. Speech
+completion never extends bidding or advances a phase. Normal sales reserve their
+complete line; the authored special-item sequences keep their existing budgets.
+
+Crowd assignment follows the visible roster's creature, seating position and depth.
+A stable fictional voice selection uses about 20% feminine voices without inferring
+anything about a user's identity. Sixty-two clips load with four workers; decoded
+crowd audio is about 39 MiB. The mixer limits foreground voices to four, with three
+steady ambience beds and up to three retiring beds during a crossfade (ten sources
+maximum). Logarithmic density and a compressor bound growth at large attendance.
+Default volume is 65%; normal crowd ducks to 35% during speech. Sale uproar is the
+brief exception: it begins at hand impact, lasts at most 2.45 seconds/remaining
+sale time, and stops scheduling new cheers before the special event. Existing
+short calls finish naturally while the background cheering fades. Unobtainium follows that initial
+outburst with the selected ripple of disbelief. That ripple also accompanies the
+dragon's reveal and the Necronomicon's first spoken line per round. Accepted bids
+also trigger it when the increase over the immediately preceding receipt is at
+least 50% and at least 20 ears, with a four-second cooldown measured from accepted
+bid timestamps. Opening bids, reconnects and ordinary raises bundled into one poll
+do not trigger it. The bid cooldown resets each round and does not suppress story
+events. It uses at most
+three prerecorded layers, weighted by the actual crowd's voice groups and bounded
+attendance gain. A separate source group lets it overlap dialogue and item effects.
+All seated characters make one exaggerated recoil/rocking motion, staggered across
+the room and complete within 950ms. It never grants a winner glow. Repeated cues,
+reconnects, and later book lines do not replay it; reduced motion suppresses the
+movement. Mute, phase cancellation, and tab hiding cancel the sound. Collective
+gasp remains an admin audition.
+
+The Grail loops at 15%, without speech ducking, fading in over two seconds and out
+over 1.25 seconds. Cube landing sounds follow the actual CSS hop with a cooldown;
+tiny rocking and reduced-motion hops are silent. Every fourth landing uses the
+soft settle, while an accepted bid can trigger a curious response. Both cube
+effects can play alongside Gruk's voice on their separate effect source; the
+existing cooldown, mute and visibility rules still apply. Accepted bids also cue
+bounded crowd interest. Reduced motion retains captions and voiced static
+closing lines without replaying vigorous crowd motion.
+
+**Verification scope:** automated checks cover catalogue imports, checkout and
+ownership, audio source hashes, caption timing and missing-audio fallback. The
+JavaScript cache check exercises every bidder voice profile across lot changes.
+Browser review covers desktop/390px shop layouts, storefront artwork, sheep and
+wish-orb cues, mute without replay, delayed audition cancellation and crowd source
+limits at 7/25/50/100 synthetic attendees. These are local presentation checks,
+not verification of future SQL bidding or public deployment. Packaging changes
+also require checking artwork and voice timings in a built image without mounts.
+
+**Review checklist:** use admin **Auction controls > Voice review** for Ronni's five
+new lines, the Elder dragon and gasp alternatives. Listen on the demo laptop at
+7, 25, 50 and 100 attendees to approve the normal/uproar balance; automated source
+limits do not establish subjective loudness. Then run a normal win, Wabbajack,
+Unobtainium and wish-orb sale, followed by mute, tab hiding and reconnect. The current
+technical checks cover timing, cancellation and fallback; the final performance
+and mix choices remain Keenan's listening review. Live auction SQL remains a stub.
+
 The browser creates a fresh presence ID for each document, so duplicating a tab
 cannot copy another tab's lease identity. Live presentation emits bubbling
 `auction-cue` events for `introduction`, `accepted_bid`, `settled_result`, `sale_impact`, `post_sale`, and `dialogue`, with
-stable cue ID, generation, round ID, and item slug. Later `delay-orc` clips can
-subscribe without deciding timing or ownership. Restoring a page skips past cues;
+stable cue ID, generation, round ID, and item slug. The rehearsal voice adapter
+subscribes without deciding timing or ownership. Restoring a page skips past cues;
 mute, hidden tabs, stale connections, and reduced motion cancel relevant effects.
 Live dialogue has one active line with a stable per-round cue ID, priority and
 reading deadline. Reading starts after the room fade and entrance, with 4-6 seconds
-based on word count. The pitch waits for the introduction, even after bidding opens.
+based on word count, extended to the measured voice duration plus 250ms when longer. The pitch waits for the introduction, even after bidding opens.
+The browser also consults its loaded audio manifest for local closing lines, so
+a refreshed voice file cannot be cut short by an older server duration cache.
 The server publishes the opening reply first, then an idle line, followed by an
 eligible bid reaction before more idle lines. Turns yield to the introduction and
-pitch, are at least five seconds apart, and reserve 4-6 seconds plus one polling
-second. They never start in the last five seconds or overrun the current deadline.
+pitch, are at least five seconds apart, and reserve the larger of the reading
+budget or measured voice duration, plus one polling second. They never start in the last five seconds or overrun the current deadline.
 Idle lines use a shared shuffled pool per item; unused lines carry into later
 appearances. Public `dialogue` has `id`, `kind`, `line_index`, `text`, `speaker`,
 `starts_at`, `ends_at` and `duration_ms`. Private pool/scheduler fields are omitted.
@@ -874,13 +1126,16 @@ clock or replay a cue. Hiding a bubble
 does not restart its fade. Authored gag beats can interrupt at their animation
 cues; cleanup never restores the item introduction. Ordinary sales use the item's
 first sold line, or Gruk's fallback; reduced motion shows a static closing line.
-Dialogue events include text, speaker and `duration_ms` for the later voice adapter.
+Dialogue events include text, speaker and `duration_ms` consumed by the voice adapter.
 The sold-pose controller signals hand impact 550ms into its sequence. Only that
-callback starts the crowd's outburst for a sold result; state polling sets the
+callback starts the crowd's outburst for a winning offer, including Unobtainium;
+state polling sets the
 winner glow without starting motion. The outburst ends at server `post_sale_at`,
 independent of the item's gag duration or admin celebration setting. Repeated
 updates retain the same animation timeline; reconnects, hidden tabs and reduced
-motion do not replay it. Unsold and vanished outcomes have no victory outburst.
+motion do not replay it. Unsold outcomes have no victory outburst. Vanished outcomes
+use the same initial outburst, clearing the apparent winner at the disappearance;
+reconnect restores the current appearance without replaying the celebration.
 The server reserves the complete three-second sale plus the closing reading time
 (rounded up, with two seconds for poll/pose handoff), or six/eight/15 seconds for
 Unobtainium/Wabbajack/orbs, respectively. Admin celebration settings can extend
@@ -973,7 +1228,7 @@ later awards pulse briefly without a lasting glow. Vanished outcomes do not noti
 `loot-notice.js` stores only the latest award sequence and first-visit preference in
 localStorage, keyed by account ID and the disposable rehearsal namespace. Page
 rendering supplies the latest owned sold award. In the live room, the Loot pulse
-waits until the owned result or gift popup closes, manually or automatically;
+waits until the recipient closes the owned result or gift popup;
 refreshing an active result also waits for its popup. If a round advances before
 a popup can open, announce its saved award at that boundary. Repeated results do
 not replay, and storage events synchronize

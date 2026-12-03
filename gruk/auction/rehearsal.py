@@ -9,6 +9,7 @@ from random import shuffle
 from threading import RLock
 from time import time
 from uuid import uuid4
+from gruk.auction.audio import reading_ms, unsold_reading_ms
 
 from gruk.auction.contracts import (AuctionError, DEFAULT_SETTINGS, MAX_BALANCE,
                                     PRESETS, integer, request_identity, validate_settings)
@@ -17,10 +18,8 @@ NPC_NAMES = ('Morg', 'Thrak', 'Vesh', 'Durn', 'Nix', 'Karr', 'Zug')
 # Authored effect plus closing-line reading time, after Gruk's complete sale.
 EFFECT_SECONDS = {'seven-wish-orbs': 15, 'wabbajack': 8, 'unobtainium': 6}
 SALE_SECONDS = 3
-
-
-def reading_ms(text):
-    return min(6000, max(4000, 1000 + len(text.split()) * 300)) if text else 0
+# Let the unclaimed cue finish (1.83s), including one state-poll interval.
+UNSOLD_SECONDS = 3
 
 
 class RehearsalRoom:
@@ -253,11 +252,15 @@ class RehearsalRoom:
         if leader and self.people[leader['id']]['balance'] < charge:
             return  # Hold recovery, never silently select a different winner.
         result = dict(round_id=round_['id'], item=deepcopy(round_['item']), outcome=outcome,
+                      bidder_ids=sorted({bid['actor_id'] for bid in self.bids if bid['round_id'] == round_['id']}),
                       winner_id=leader['id'] if leader else None,
                       winner_name=leader['name'] if leader else None,
                       offer=round_['amount'], charge=charge, settled_at=now,
                       post_sale_at=now + SALE_SECONDS * 1000 if leader else None,
                       cue_id=f'{self.generation}:{round_["id"]}:settled')
+        if outcome == 'unsold' and round_['item'].get('unsold_comment'):
+            result['unsold_comment_at'] = now + UNSOLD_SECONDS * 1000
+            result['unsold_comment_ms'] = unsold_reading_ms(round_['item']['unsold_comment'])
         if outcome == 'sold' and round_['item'].get('deed'):
             result['deed_id'] = f'REH-{self.deed_namespace}-{round_["id"]:04d}'
         if leader:
@@ -267,10 +270,10 @@ class RehearsalRoom:
         closing_line = next((line['text'] for line in round_['item'].get('lines', [])
                              if line['cue'] == 'sold'), 'Sold. Good purchase. No refunds.')
         # Allow one state-poll interval and pose completion before reading starts.
-        reading_seconds = ceil(min(6, max(4, 1 + len(closing_line.split()) * .3))) + 2
+        reading_seconds = ceil(reading_ms(closing_line) / 1000) + 2
         duration = (SALE_SECONDS + max(round_['settings']['celebration_seconds'],
                                       EFFECT_SECONDS.get(round_['item']['slug'], reading_seconds))
-                    if leader else 0)
+                    if leader else UNSOLD_SECONDS + ceil(result.get('unsold_comment_ms', 0) / 1000))
         self.phase, self.deadline = 'celebration', now + duration * 1000
         round_['effect_deadline'] = self.deadline
         if outcome == 'sold' and round_['item']['slug'] == 'seven-wish-orbs':

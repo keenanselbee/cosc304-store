@@ -142,7 +142,7 @@ def auction_page():
     if 'item' in request.args and not admin:
         abort(403, description='Item previews require administrator access.')
     if not participant():
-        return redirect(url_for("listprod.list_products", gruk="auction", _anchor="gruk-quote"))
+        return redirect(url_for("listprod.list_products", gruk="auction"))
     items = showcase_items()
     selected = next((item for item in items if item['slug'] == request.args.get('item')),
                     items[0] if items else None)

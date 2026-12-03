@@ -104,7 +104,7 @@
     document.querySelector('#entry-announcement').textContent = speech;
     frame.inert = true;
     window.scrollTo({top: 0, behavior: 'instant'});
-    await wait(1700); // Let the visitor read Gruk before the shutter hides his bubble.
+    await wait(Math.max(1700, Math.min(12000, (window.shopVoice?.duration(speech) || 0) + 300)));
     await closeShutter();
     document.querySelector('#shop-closed').hidden = false;
     document.querySelector('#reload-shop').focus();
@@ -145,7 +145,8 @@
         if (data.enter) {
           entryScheduled = true;
           // Read the welcome for two seconds; allow another 850 ms only if the board falls.
-          autoEntryTimer = setTimeout(enterAuction, reducedMotion.matches || !boardWasLocked ? 2000 : 2850);
+          autoEntryTimer = setTimeout(enterAuction, Math.max(reducedMotion.matches || !boardWasLocked ? 2000 : 2850,
+            Math.min(12000, (window.shopVoice?.duration(data.speech) || 0) + 300)));
         }
       } else if (data.stage === 'elf' || data.stage === 'count') {
         step(data.stage, false);
@@ -167,11 +168,17 @@
     }
   }
 
-  function updateMute() {
+  function renderSound() {
+    const silent = muted || !window.shopVoice?.snapshot().running;
     muteButtons.forEach(button => {
-      button.setAttribute('aria-pressed', String(muted));
-      button.textContent = muted ? 'Enable sound' : 'Mute sound';
+      button.setAttribute('aria-pressed', String(silent));
+      button.title = silent ? 'Enable sound' : 'Mute sound';
+      button.setAttribute('aria-label', button.title);
     });
+  }
+  function updateMute() {
+    window.shopVoice?.setMuted(muted);
+    renderSound();
     if (masterGain && audioContext) masterGain.gain.setValueAtTime(muted ? 0 : .6, audioContext.currentTime);
   }
   function stopAudio() {
@@ -200,6 +207,7 @@
     } catch (_) { stopAudio(); }
   }
   async function closeShutter() {
+    window.shopVoice?.stop();
     // A slow/missing sound file must never trap a visitor in the entrance.
     if (decodingShutter && !shutterBuffer) await Promise.race([decodingShutter, wait(200)]);
     const instant = reducedMotion.matches;
@@ -340,19 +348,24 @@
     event.preventDefault();
     if (pending || terminal) return;
     if (nav.dataset.unlocked === 'true') enterAuction();
-    else { say('Not sure Gruk trust you yet.'); bubble.scrollIntoView({block: 'nearest'}); }
+    else { say('Not sure Gruk trust you yet.'); window.scrollTo({top: 0, behavior: 'instant'}); }
   });
   document.querySelector('#reload-shop').addEventListener('click', () => location.reload());
   document.querySelector('#skip-auction-transition').addEventListener('click', navigateToAuction);
   document.querySelector('#retry-auction-entry').addEventListener('click', navigateToAuction);
   document.querySelector('#return-from-transition').addEventListener('click', () => location.reload());
   muteButtons.forEach(button => button.addEventListener('click', () => {
-    muted = !muted;
+    muted = !muted && Boolean(window.shopVoice?.snapshot().running);
     prepareAudio();
     updateMute();
+    if (!muted) window.shopVoice?.unlock();
     try { localStorage.setItem('gruk-auction-muted', String(muted)); } catch (_) { /* Optional preference. */ }
   }));
   document.querySelector('#shop-sound-toggle').hidden = false;
+  document.addEventListener('shop-voice-state', renderSound);
+  window.addEventListener('storage', event => {
+    if (event.key === 'gruk-auction-muted') { muted = event.newValue === 'true'; updateMute(); }
+  });
   updateMute();
   window.addEventListener('pagehide', () => { clearTimeout(autoEntryTimer); stopAudio(); });
   window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });

@@ -86,12 +86,12 @@ stationery; those dynamic text and ribbon elements are code-rendered.
 synthesizes and auditions character voices and sound effects with Codex assistance.
 Its voice experiments use AudioNerdz's freeware **Delay Lama** synthesizer
 ([original download](http://www.audionerdz.nl/download/Delay%20Lama.zip)), alongside
-custom procedural synthesis and audio processing. The workshop effects currently imported below use
-procedural synthesis; Delay Lama character voices remain separate auditions.
+custom procedural synthesis and audio processing. The live rehearsal imports
+rendered character performances alongside the procedural effects.
 
 Our use of Delay Lama to synthesize audio for this noncommercial educational
 project is consistent with our understanding of the AudioNerdz manual bundled
-with the original download. Only rendered audio will be used in the website;
+with the original download. Only rendered audio is used in the website;
 the plugin itself is not distributed with this project.
 
 **Shutter:** Keenan edited and mixed these external recordings into
@@ -118,16 +118,62 @@ source: [`generate-unobtainium-audio.cjs`](../scripts/generate-unobtainium-audio
 **Wabbajack:** unchanged copies of the selected **Void hiccup** effects from
 the workshop. Its Codex-assisted renderer uses original procedural
 synthesis with reversed suction and nonlinear processing; no external recordings
-or sheep voice are included. The [source manifest](../assets/audio/wabbajack-void-source.json)
+are included in those effects. The rehearsal sheep voice is credited below. The [source manifest](../assets/audio/wabbajack-void-source.json)
 records filenames, renderers, processing and hashes.
 
 **Dragon wish:** effects from the workshop, created with Codex using
 original procedural synthesis, without soundtrack or game recordings. Charging,
 juice puff and **Solar torrent** with crashes are copied unchanged; playback timing
 is adjusted in the browser. Arrival recreates only the source's non-vocal rumble.
-No Gruk or dragon voice clips are imported. The
+The ordinary showcase retains that mix; rehearsal adds the approved Elder dragon
+arrival and Gruk performances described below. The
 [source manifest](../assets/audio/wish-dragon-source.json) records sources and
 processing; [`import-wish-audio.cjs`](../scripts/import-wish-audio.cjs) reproduces the import.
+
+**Auction bid, result and desk-impact sounds:** the seven selected MP3s are copied unchanged
+from Keenan's downloads, including two user-supplied Badge Coin Win variants
+named Copy and Copy (2). Notification gain is 0.65; the desk knock uses 0.85;
+the fallback bid accent uses the selected 1.5 gain on its independent source.
+Source pages and their Pixabay
+Content License labels were verified on 2026-12-03; file hashes and original
+filenames are in [the source record](../assets/audio/auction-notifications-source.json).
+
+**Patron purse transfer:** original Codex-assisted Web Audio synthesis in
+`static/js/auction-audio.js`. Short triangle-wave ticks accompany the ear transfer;
+no downloaded recording or additional audio asset is used.
+
+| Use | Sound | Creator / source | License |
+| --- | --- | --- | --- |
+| Bid voice fallback | place | [89o (Freesound), uploaded by freesound_community](https://pixabay.com/sound-effects/place-100513/) | [Pixabay Content License](https://pixabay.com/service/license-summary/) |
+| Item received popup | Badge Coin Win | [steaq (Freesound), uploaded by freesound_community](https://pixabay.com/sound-effects/film-special-effects-badge-coin-win-14675/) | [Pixabay Content License](https://pixabay.com/service/license-summary/) |
+| Confirmed sale | Friendly Success Notification Ding | [Turning_Pages](https://pixabay.com/sound-effects/film-special-effects-friendly-success-notification-ding-606325/); source labels this AI-generated | [Pixabay Content License](https://pixabay.com/service/license-summary/) |
+| Other-player/NPC win popup; unsold/vanished popup | Badge Coin Win, supplied Copy and Copy (2) variants respectively | [steaq (Freesound), uploaded by freesound_community](https://pixabay.com/sound-effects/film-special-effects-badge-coin-win-14675/) | [Pixabay Content License](https://pixabay.com/service/license-summary/) |
+| Gruk's desk impact | Door Knock | [Natty23 (Freesound), uploaded by freesound_community](https://pixabay.com/sound-effects/household-door-knock-47175/) | [Pixabay Content License](https://pixabay.com/service/license-summary/) |
+| Confirmed unclaimed result, before popup | UI Drop Success | [SoundShelfStudio](https://pixabay.com/sound-effects/film-special-effects-ui-drop-success-521938/) | [Pixabay Content License](https://pixabay.com/service/license-summary/) |
+
+**Rehearsal voices and crowd:** selected rendered performances from Delay Orc,
+using the approved Gruk bank, Ronni feminine-v2 spectral bank, Necronomicon Unbound
+legion, indignant sheep and deeper Elder dragon. Codex completed five Ronni lines
+from the approved bank and assembled Gruk's caption-matched expressive gibberish;
+these are synthesized character performances, not recordings of a person's voice.
+Cube, Grail and creature crowd sounds reuse the selected workshop assets. Ripple
+of disbelief is selected for live surprise reactions; collective gasp is an admin
+audition. The 24 approved character bid takes are copied unchanged from Delay Orc;
+21 matching alternate creature takes use the selected Gruk and nonspectral Ronni
+source banks. Sources, processing, and hashes are in
+[the bid voice record](../assets/audio/auction-bids-source.json) and
+[its importer](../scripts/import-bid-voices.cjs). Other sources, hashes and selections
+are recorded in [the voice manifest](../assets/audio/auction-voices-source.json);
+[the importer](../scripts/import-auction-audio.cjs) reproduces the runtime assets.
+New render masters are kept outside deployment. The Delay Lama plugin is not bundled.
+
+**Storefront Gruk speech:** the same approved "A little lower" Delay Orc bank and
+speech planner used for auction Gruk, assembled locally into one voice buffer per
+caption at 60% intention intensity. No recordings of new speakers or external
+speech service are used. Sources and unchanged input hashes are recorded in
+[the shop voice manifest](../assets/audio/shop-voice-source.json); regenerate with
+[the shop voice importer](../scripts/import-shop-voice.cjs). The sixteen bank
+masters are retained in `assets/audio/masters/shop/`.
 
 ## Starter code and external resources
 

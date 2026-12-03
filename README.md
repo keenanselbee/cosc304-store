@@ -112,6 +112,12 @@ seconds to respond, up to a hard cutoff 40 seconds after bidding opens. Bids nea
 that cutoff can leave less than five seconds. NPCs never extend the timer.
 Talking items share shuffled idle lines across viewers, using each line before
 repeating the pool and carrying unused lines into later appearances.
+Accepted bids use distinct character calls with three shuffled takes; the old tap
+is fallback only. The dragon reveal, Unobtainium disappearance, and the book's first
+line trigger a brief ripple of disbelief and crowd recoil. Raises of at least
+50% and 20 ears also trigger disbelief, at most once every four seconds.
+Won-item deed popups
+stay open until you close them while the shared auction continues.
 Try bidding from both customers, reconnecting, and opening
 Winnings or Loot after a sale. Gruk's **Auction controls** can pause/resume, change
 next-round settings, select an item while paused, grant/reset balances, restrict
@@ -119,6 +125,18 @@ bidding, and rehearse a settlement failure. Turn NPC difficulty Off for an unsol
 round, or try Easy/Normal/Hard with crowd scaling. NPC refills are explicit balance
 actions. Room reset is also in Gruk's store-page **Tools** and preserves rehearsal
 balances/winnings. It is separate from database reset and personal dialogue reset.
+
+Rehearsal voices are connected before auction SQL: Gruk, Ronni, the Necronomicon,
+sheep and the approved deeper Elder dragon, with cube, Grail and roster-based crowd
+sounds. Click in the room to enable audio; the speaker button beside **Bidders**
+controls mute. Admin **Auction controls > Voice review** auditions all performances and
+two review-only gasp alternatives locally. Captions remain available if audio fails.
+The five newly completed Ronni lines and the overall mix still need Keenan's listening
+review. See [audio behavior and review](docs/architecture.md#rehearsal-voices-and-crowd).
+
+Shop dialogue uses the same Delay Orc Gruk voice, including product pitches,
+conversation and personalized auction-entry replies. Interact with the shop to
+enable sound; its existing mute button also mutes speech. No speech service is required.
 
 All nine collectible auction items show a private deed popup during the between-round result,
 with a small WebP preview and **Download PNG deed** at full resolution.
@@ -179,9 +197,11 @@ Do not use `docker compose down -v` unless you intend to delete the local databa
 
 ```powershell
 docker compose exec -T app python scripts/test.py
+node --test tests/test-auction-bid-plan.cjs tests/test-auction-audio-cache.cjs
 ```
 
-Tests use a disposable database and leave the working store untouched.
+Python tests use a disposable database and leave the working store untouched.
+The JavaScript checks require local Node.js and exercise bid voices and audio caching.
 
 **Project structure:**
 

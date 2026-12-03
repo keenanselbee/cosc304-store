@@ -28,7 +28,7 @@ window.auctionCharacterArt = {
   "goblin-armored": {"id":"goblin-armored","file":"stylized/goblin-armored-v2.png","width":1254,"height":1254,"bounds":[195,10,862,1232],"headX":600,"hipY":1100},
   "orc-armored": {"id":"orc-armored","file":"stylized/orc-armored.png","width":1254,"height":1254,"bounds":[156,16,935,1222],"headX":620,"hipY":1140},
   "durn": {"id":"durn","file":"stylized/durn.png","width":1254,"height":1254,"bounds":[74,8,1114,1232],"headX":620,"hipY":1060,"exposure":0.84},
-  "karr": {"id":"karr","file":"stylized/karr-crimson-armor.png","width":1254,"height":1254,"bounds":[80,38,1095,1192],"headX":640,"hipY":1060,"exposure":0.78},
+  "karr": {"id":"karr","file":"stylized/karr-crimson-armor.png","width":1254,"height":1254,"bounds":[80,38,1095,1192],"headX":640,"hipY":1060,"exposure":0.78,"seatedScale":1.1},
   "nix": {"id":"nix","file":"stylized/nix.png","width":1254,"height":1254,"bounds":[127,36,1000,1204],"headX":530,"hipY":1060,"exposure":0.82},
   "vesh": {"id":"vesh","file":"stylized/vesh-v2.png","width":1254,"height":1254,"bounds":[111,19,1032,1222],"headX":550,"hipY":1060,"exposure":0.65},
   "goblin-cowl": {"id":"goblin-cowl","file":"stylized/goblin-cowl.png","width":1254,"height":1254,"bounds":[205,27,844,1209],"headX":612,"hipY":1100},

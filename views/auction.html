@@ -112,7 +112,7 @@
       <p id="wabbajack-preview-status" role="status" aria-live="polite">Visual preview only; no sale, charge or winnings.</p>
       {% endif %}
       {% if auction_item.slug == 'unobtainium' %}
-      <button type="button" id="preview-unobtainium" data-reaction="Ah. Name makes sense now.">Preview disappearance</button>
+      <button type="button" id="preview-unobtainium" data-reaction="Oh, so that's why it's called that. Keep your ears.">Preview disappearance</button>
       <p id="unobtainium-preview-status" role="status" aria-live="polite">Visual preview only; no bid, charge or winnings.</p>
       {% endif %}
       {% if auction_item.slug == 'seven-wish-orbs' %}
@@ -120,7 +120,7 @@
       <p id="wish-dragon-preview-status" role="status" aria-live="polite">Visual preview only; no sale, charge or winnings.</p>
       {% endif %}
       {% if auction_item.slug in ['unobtainium', 'wabbajack', 'seven-wish-orbs'] %}
-      <button type="button" id="auction-sound-toggle" aria-pressed="false" hidden>Mute sound</button>
+      <button type="button" id="auction-sound-toggle" class="sound-icon-button" aria-pressed="false" aria-label="Mute sound" title="Mute sound" hidden>{% include 'sound-icon.html' %}</button>
       {% endif %}
             {% if auction_item.slug == 'holy-grail' %}
             <div class="grail-motes">
@@ -185,8 +185,13 @@
     </div>
     <div class="hud-action-group">
       <div class="hud-timer"><small>Time left</small><strong>-</strong></div>
-      <div>
-        <button class="hud-bid" type="button" disabled aria-describedby="bid-status">Bid</button>
+      <div class="hud-bidding">
+        {% if auction_live %}<span class="hud-hint hud-round-status" id="auction-live-status" role="status">Connecting to the rehearsal room...</span>{% endif %}
+        <div class="hud-bid-controls">
+          <button class="hud-bid-step" type="button" data-bid-step="-5" aria-label="Decrease offer by 5 ears" disabled>−</button>
+          <button class="hud-bid" type="button" disabled aria-describedby="{% if auction_live %}auction-live-status {% endif %}bid-status">Bid</button>
+          <button class="hud-bid-step" type="button" data-bid-step="5" aria-label="Increase offer by 5 ears" disabled>+</button>
+        </div>
         <span class="hud-hint" id="bid-status">Bidding is not open yet</span>
       </div>
       <div class="hud-balance">
@@ -199,8 +204,8 @@
     <div class="hud-secondary">
       <button type="button" disabled>Winnings <span>0</span></button>
       <button type="button" disabled>Bidders</button>
+      {% if auction_live %}<button id="auction-live-sound" class="sound-icon-button" type="button" aria-pressed="true" aria-label="Enable sound" title="Enable sound" disabled>{% include 'sound-icon.html' %}</button>{% endif %}
       {% if auction_live %}
-      <button type="button" id="auction-options-open" aria-haspopup="dialog" aria-controls="auction-options" disabled>Options</button>
       <small class="auction-rehearsal-note">Rehearsal - simulated bids and balances</small>
       {% endif %}
     </div>
