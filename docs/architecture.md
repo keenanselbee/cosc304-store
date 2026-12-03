@@ -145,10 +145,13 @@ Hidden tabs suspend this timer; returning resumes it. Bid/sold lines do not play
 in the idle cycle; the explicit Wabbajack and dragon previews use their sold lines
 without creating a sale. SQL remains the source of dialogue; browser code
 uses textContent and does not interpret lines as HTML or grant funds.
-Ronni's two head poses are presentation assets: the lower 70% always comes from
-the same base sprite so hands, dress and legs never jump. Automatic pose changes
-follow her lines and respect reduced motion; administrators can compare either
-pose manually. Her stable SQL slug remains `ronni-the-witch` despite the display
+Ronni's three head poses share the lower 70% of the left sprite, keeping her hands,
+dress, porcelain feet and tabletop-fitting fur stationary. `auction-ronni.js`
+turns through the angled middle pose in two 140ms steps in both showcase and live
+rooms. New requests cancel unfinished turns; missing images retain a loaded pose.
+Reduced motion keeps automatic poses still and manual selections immediate.
+Administrators can compare all three poses. Her stable SQL slug remains
+`ronni-the-witch` despite the display
 name **Ronni, Talking Doll**.
 
 The seven-orb summon is an administrator-only local presentation preview using

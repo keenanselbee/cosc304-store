@@ -138,7 +138,7 @@
 #wabbajack-preview-status { max-width: 280px; margin: 6px 0 0; font-size: 12px; }
 #preview-wabbajack { padding: 2px 8px; font: inherit; color: #f7e2b4; background: #30200f; border: 1px solid #a17a38; border-radius: 3px; cursor: pointer; }
 #preview-wabbajack:disabled { opacity: .5; cursor: default; }
-/* Ronni's hips register to the tabletop; the skirt and boots hang in front. */
+/* Ronni's fur spreads over the tabletop; skirt and porcelain feet hang in front. */
 .auction-item[data-item-slug="ronni-the-witch"] { left: calc(56.45% + 1px); top: calc(33.5% - var(--item-height) * .60); }
 /* Shrink the Grail 15%; register its foot to the centre of the tabletop oval. */
 .auction-item[data-item-slug="holy-grail"] { left: 56.55%; height: calc(var(--item-height) * .85); top: calc(33.8% - var(--item-height) * .85 * .96); }
@@ -149,9 +149,10 @@
 .grail-mote { position: absolute; top: 12%; width: 2px; height: 2px; border-radius: 50%; background: #fff1b8; box-shadow: 0 0 4px #ffd980; opacity: 0; animation: grail-mote-rise 6s ease-out infinite; }
 @keyframes grail-mote-rise { 0%, 80%, 100% { opacity: 0; transform: translateY(4px); } 20% { opacity: .7; } 70% { opacity: 0; transform: translateY(-18px); } }
 .auction-item-head { display: none; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; clip-path: inset(0 0 70% 0); }
-/* Both poses use the same lower 70% of the base sprite, including all four hands. */
-.auction-item.is-facing-front .auction-item-art { clip-path: inset(30% 0 0 0); }
-.auction-item.is-facing-front .auction-item-head { display: block; }
+/* All three poses share the lower 70%, fixing the hands and tabletop-fitting fur. */
+.auction-item:is(.is-facing-middle, .is-facing-front) .auction-item-art { clip-path: inset(30% 0 0 0); }
+.auction-item.is-facing-middle [data-ronni-pose="middle"],
+.auction-item.is-facing-front [data-ronni-pose="front"] { display: block; }
 .item-lightning { position: absolute; left: 50%; top: 34%; height: 43%; aspect-ratio: 1; transform: translateX(-50%); opacity: .7; overflow: hidden; contain: layout paint; pointer-events: none; }
 /* Same sixteen-cell playback as the fire, with square frames centered on the
    storm orb. The arcs move with the sword without hiding its blade tips. */
@@ -185,6 +186,7 @@
 /* Reuse Gruk's exact tail geometry, mirrored. Bottom anchoring keeps short
    replies from exposing a longer pointer than taller speech bubbles. */
 .auction-item-speech::after { left: -2px; transform: scaleX(-1); }
+.auction-item-speech[data-item-slug="ronni-the-witch"] { --item-bubble-tint: #d8c7dcdd; color: #3e2948; }
 .auction-item-speech[data-item-slug="necronomicon"] { --item-bubble-tint: #b65c60dd; color: #400b14; padding: 14px 30px; text-wrap: balance; }
 .auction-admin-controls { position: absolute; z-index: 5; left: 12px; top: 12px; max-width: calc(100% - 24px); padding: 8px 12px; color: #f7e2b4; background: #191106ed; border: 1px solid #94703b; border-radius: 4px; font: 13px/1.4 Georgia, serif; }
 .auction-admin-controls summary { cursor: pointer; font-weight: bold; }

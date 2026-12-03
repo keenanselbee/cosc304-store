@@ -452,20 +452,22 @@
     {
       "file": "static/images/auction/items/seven-wish-orbs.png",
       "tool": "OpenAI built-in image_gen",
-      "date": "2026-12-02",
-      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-1af2290a-0029-4659-bc5c-68d0c10bcefd.png",
+      "date": "2026-12-03",
+      "source": "C:/Users/Keenan/Desktop/rework/seven-wish-orbs-constellations-red-v1.png",
       "reference": [
         "User-supplied wish-orb reference; attribution is recorded under the wish-orbs inspiration ID.",
         "assets/design/auction-items/wish-orb-material.png"
       ],
-      "prompt_summary": "Generated a wish-orb set of seven amber glass spheres carrying one through seven red stars. Used the supplied franchise reference and generated material study, arranging separated orbs for browser sprite cropping and animation.",
+      "prompt_summary": "Edited the existing seven-orb atlas to red-orange glass with one through seven eight-pointed stars. Linked each multi-star group with glowing constellation lines; retained the original seven sphere positions and transparent surround for existing orbit/scatter crops.",
       "transparent_background": true,
       "size_px": [
         1254,
         1254
       ],
-      "validation": "Visually verified exactly seven spheres with one through seven red stars; central four-star orb. Transparent corners checked. Browser uses seven circular 420px sprite crops from this same image, with six orbit wrappers and inverse artwork rotation. Verified keyboard preview, motion, pause, reduced motion, beam clearance at 1536, 1366 and 800px widths, SQL dialogue and unchanged funds. One SQL item and event-lineup entry; no bidding or award implementation.",
-      "inspiration_id": "wish-orbs"
+      "validation": "User-selected final revision copied byte-for-byte from rework; SHA-256 matched. Dimensions and transparent outer samples checked. Inspected in the actual room templates at 1366x768 and 800x900. Verified seven eight-pointed-star groups numbered one through seven and connected lines within each multi-star orb, unchanged atlas crop centres and orbit/scatter asset paths.",
+      "inspiration_id": "wish-orbs",
+      "initial_prompt_summary": "Generated a wish-orb set of seven amber glass spheres carrying one through seven red stars. Used the supplied franchise reference and generated material study, arranging separated orbs for browser sprite cropping and animation.",
+      "sha256": "a5f3134752f89a9bdbd31a27bbfdbd1e4867fd2f7de89e70efe6cc4c946ffcf9"
     },
     {
       "file": "assets/design/auction-items/wish-orb-material.png",
@@ -481,38 +483,61 @@
     {
       "file": "static/images/auction/items/ronni-talking-doll-left.png",
       "tool": "OpenAI built-in image_gen",
-      "date": "2026-12-02",
-      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-a400a397-3518-42f1-ba48-195729cacf7b.png",
+      "date": "2026-12-03",
+      "source": "C:/Users/Keenan/Desktop/rework/ronni-shaggy-pale-porcelain-platinum-left-v2.png",
       "reference": [
         "User-supplied in-game character reference; attribution is recorded under the ronni inspiration ID.",
         "Z:/backup/grukdemo/2026-12-03-auction-items-cleanup/assets/design/auction-items/ronni-seated-v1.png",
         "static/images/auction/backgrounds/auction-room.png"
       ],
-      "prompt_summary": "Adapted the generated talking doll using supplied in-game character references for a seated pose with legs over the table edge. Retained the blue skin, four hands, hat, braids and cloak, omitted the spectral second face, and matched the auction-room lighting.",
+      "prompt_summary": "Edited the approved platinum-haired porcelain doll to look about 25 degrees toward viewer left. Preserved the subdued purple hat, silver trim, white dress and white-on-white front skirt embroidery, dark mauve shaggy fur mantle draped over the circular table, four articulated porcelain hands and bare doll feet. Kept pale cracked porcelain skin, pale lips, short platinum hair distinct from fur, and source lighting.",
       "transparent_background": true,
       "size_px": [
         1024,
         1536
       ],
-      "validation": "Single face, four hands, hanging skirt/boots; alpha corner and sampled outer area 0. Browser-registered hips to the purple tabletop with warm right-brazier and softer left fill. Original pose supplies the unchanged lower body in both displayed versions.",
-      "inspiration_id": "ronni"
+      "validation": "User-selected final revision copied byte-for-byte from rework; SHA-256 matched. Dimensions and transparent outer samples checked. Inspected in the actual room templates at 1366x768 and 800x900. All three head states share the left sprite lower 70%, keeping the circular-table drape, hands, skirt and feet stationary. Preview/live browser checks cover the 280ms middle-frame turn, reversal, interruption, stage replacement, keyboard selection, reduced motion, hidden tabs and missing-image fallbacks.",
+      "inspiration_id": "ronni",
+      "initial_prompt_summary": "Adapted the generated talking doll using supplied in-game character references for a seated pose with legs over the table edge. Retained the blue skin, four hands, hat, braids and cloak, omitted the spectral second face, and matched the auction-room lighting.",
+      "sha256": "cc29771e62954e4de9753b463e2095bfc1376f967977b8e079cf5dcbc352f8eb"
     },
     {
       "file": "static/images/auction/items/ronni-talking-doll-front.png",
       "tool": "OpenAI built-in image_gen",
-      "date": "2026-12-02",
-      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-416ad625-a712-497c-b672-61db49358e75.png",
+      "date": "2026-12-03",
+      "source": "C:/Users/Keenan/Desktop/rework/ronni-shaggy-pale-porcelain-platinum-hair-v2.png",
       "reference": [
         "static/images/auction/items/ronni-talking-doll-left.png"
       ],
-      "prompt_summary": "Edited the generated talking doll to face more toward the viewer with a restrained unimpressed expression. Preserved its seated body, costume, lighting and registration for the alternate talking pose.",
+      "prompt_summary": "Refined the straight-on platinum-haired porcelain doll with paler porcelain skin and lips, fine visible facial cracks, white-on-white lower-front dress embroidery and silver trim elsewhere. Retained the subdued purple hat, dark mauve shaggy fur mantle spreading over the circular tabletop, white clothing, four articulated hands and smooth bare porcelain feet. Kept platinum hair separate from the darker cloak fur.",
       "transparent_background": true,
       "size_px": [
         1024,
         1536
       ],
-      "validation": "Subtle forward-facing head variation. Runtime clips this asset to its upper 30% and retains the base sprite's lower 70%, enforcing identical hands, skirt and legs rather than relying on generated pixel consistency. Browser checked manual/automatic poses and raised bubble at laptop/narrow sizes.",
-      "inspiration_id": "ronni"
+      "validation": "User-selected final revision copied byte-for-byte from rework; SHA-256 matched. Dimensions and transparent outer samples checked. Inspected in the actual room templates at 1366x768 and 800x900. All three head states share the left sprite lower 70%, keeping the circular-table drape, hands, skirt and feet stationary. Preview/live browser checks cover the 280ms middle-frame turn, reversal, interruption, stage replacement, keyboard selection, reduced motion, hidden tabs and missing-image fallbacks.",
+      "inspiration_id": "ronni",
+      "initial_prompt_summary": "Edited the generated talking doll to face more toward the viewer with a restrained unimpressed expression. Preserved its seated body, costume, lighting and registration for the alternate talking pose.",
+      "sha256": "6c88b4a220bade624af2051e9ab8512f2789027a0db0a56392a07b8ee0b29e8b"
+    },
+    {
+      "file": "static/images/auction/items/ronni-talking-doll-middle.png",
+      "tool": "OpenAI built-in image_gen",
+      "reference": [
+        "static/images/auction/items/ronni-talking-doll-front.png"
+      ],
+      "inspiration_id": "ronni",
+      "date": "2026-12-03",
+      "source": "C:/Users/Keenan/Desktop/rework/ronni-shaggy-pale-porcelain-platinum-audience-angled-v2.png",
+      "prompt_summary": "Edited the approved straight-on porcelain doll to a subtle approximately ten-degree viewer-left head angle with eyes toward the audience. Preserved the same costume, tabletop-fitting mantle, pale cracked porcelain, platinum hair, silver trim and lighting. This audience-angled pose is the intermediate frame between the left and forward states.",
+      "transparent_background": true,
+      "size_px": [
+        1024,
+        1536
+      ],
+      "sha256": "8214b3921f9492728e0f75fe6d89d7a25881d5d7f2a5607c1598f5c832346e69",
+      "validation": "User-selected final revision copied byte-for-byte from rework; SHA-256 matched. Dimensions and transparent outer samples checked. Inspected in the actual room templates at 1366x768 and 800x900. All three head states share the left sprite lower 70%, keeping the circular-table drape, hands, skirt and feet stationary. Preview/live browser checks cover the 280ms middle-frame turn, reversal, interruption, stage replacement, keyboard selection, reduced motion, hidden tabs and missing-image fallbacks.",
+      "initial_prompt_summary": "Edited the approved straight-on porcelain doll to a subtle approximately ten-degree viewer-left head angle with eyes toward the audience. Preserved the same costume, tabletop-fitting mantle, pale cracked porcelain, platinum hair, silver trim and lighting. This audience-angled pose is the intermediate frame between the left and forward states."
     },
     {
       "file": "Z:/backup/grukdemo/2026-12-03-auction-items-cleanup/assets/design/auction-items/ronni-seated-v1.png",
@@ -581,15 +606,15 @@
     {
       "file": "static/images/auction/items/thundergrumble.png",
       "tool": "OpenAI built-in image_gen",
-      "date": "2026-12-02",
-      "source": "C:/Users/Keenan/.codex/generated_images/01a22edc-cadf-73c2-9e95-99870ae19389/exec-bc7ae79b-9ce8-49f7-a46b-e80a8c96789b.png",
+      "date": "2026-12-03",
+      "source": "C:/Users/Keenan/Desktop/rework/thundergrumble-orcish/b-scrap-forged-v1.png",
       "reference": [
         "User-supplied Thunderfury weapon reference images (World of Warcraft, Blizzard Entertainment); original image URLs not supplied.",
         "assets/design/auction-items/thundergrumble-user-adjusted.png",
         "Auction-room browser screenshot showing the sword on the purple table between two braziers."
       ],
       "manual_contribution": "Keenan adjusted the generated sword proportions/transparency in the supplied Copy.png. That exact input is preserved as thundergrumble-user-adjusted.png before lighting edits.",
-      "prompt_summary": "Generated an upright Thunderfury-inspired storm sword using the supplied World of Warcraft references. Iterated its forked blade, glowing round orb, grip proportions and orc-forged details; incorporated Keenan's manual adjustment and relit the result for the two auction braziers.",
+      "prompt_summary": "Redesigned the existing, user-adjusted storm sword as an orc scrap-forged weapon: jagged mismatched iron plates, visible rivets and forge seams, restrained bronze brackets, worn leather grip and a blue storm orb. Preserved upright registration and brazier lighting.",
       "revision_prompt_summaries": [
         "Moved the sword design closer to the supplied Thunderfury references, emphasizing two separated silver-blue blade prongs, an open channel and a round storm orb.",
         "Balanced that reference-derived silhouette with heavier orc-forged details, dark steel and restrained bronze accents.",
@@ -603,7 +628,13 @@
         "Z:/backup/grukdemo/2026-12-03-auction-items-cleanup/assets/design/auction-items/thundergrumble-v3.png"
       ],
       "transparent_background": true,
-      "validation": "1024x1536 PNG with alpha; visually checked upright on the purple table in the browser at 1536x864, 1366x768 and 800x900. Separate animated lightning sprite and reduced-motion fallback. User-adjusted source is retained; final lighting is an illustrated approximation of both braziers, not physical light simulation. No voice recording. Generated homage is not represented as official or licensed Blizzard artwork."
+      "validation": "User-selected final revision copied byte-for-byte from rework; SHA-256 matched. Dimensions and transparent outer samples checked. Inspected in the actual room templates at 1366x768 and 800x900. Verified split jagged blade, retained blue orb registration and separate lightning overlay.",
+      "initial_prompt_summary": "Generated an upright Thunderfury-inspired storm sword using the supplied World of Warcraft references. Iterated its forked blade, glowing round orb, grip proportions and orc-forged details; incorporated Keenan's manual adjustment and relit the result for the two auction braziers.",
+      "size_px": [
+        1024,
+        1536
+      ],
+      "sha256": "c21ff975605ddd1913cbfffe23b48bf4bde29d7736bce94f2d79747a04589963"
     },
     {
       "file": "static/images/auction/gruk/bid-left-broad.png",

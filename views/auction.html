@@ -58,7 +58,8 @@
           <span class="unobtainium-flash"></span>
           {% endif %}
           {% if auction_item.slug == 'ronni-the-witch' %}
-          <img class="auction-item-head" src="{{ url_for('static', filename='images/auction/items/ronni-talking-doll-front.png') }}" alt="" draggable="false">
+          <img class="auction-item-head" data-ronni-pose="middle" src="{{ url_for('static', filename='images/auction/items/ronni-talking-doll-middle.png') }}" alt="" draggable="false">
+          <img class="auction-item-head" data-ronni-pose="front" src="{{ url_for('static', filename='images/auction/items/ronni-talking-doll-front.png') }}" alt="" draggable="false">
           {% endif %}
           {% if auction_item.effect == 'lightning' %}
           <div class="item-lightning">
@@ -136,6 +137,7 @@
       <select id="item-pose">
         <option value="auto">Automatic</option>
         <option value="left">Toward Gruk</option>
+        <option value="middle">Partway toward crowd</option>
         <option value="front">Toward crowd</option>
       </select>
       {% endif %}

@@ -7,7 +7,6 @@
   const scene = room.querySelector('.room-scene');
   const itemBubble = room.querySelector('#auction-item-speech');
   const itemArt = room.querySelector('.auction-item');
-  const alternateHead = itemArt?.querySelector('.auction-item-head');
   const speakingMouth = itemArt?.querySelector('.necronomicon-mouth');
   // Mouth positions in sprite-height units: x is measured from its centre.
   // Use the resting artwork box so tiny hover/head motions do not jitter the text.
@@ -26,9 +25,8 @@
   function positionHead() {
     const pose = poseControl?.value || 'auto';
     const front = pose === 'front' || (pose === 'auto' && automaticFront && !reducedMotion.matches);
-    itemArt?.classList.toggle('is-facing-front', Boolean(front && alternateHead?.complete && alternateHead.naturalWidth));
+    window.auctionRonni?.face(pose === 'middle' ? 'middle' : front ? 'front' : 'left', {automatic: pose === 'auto'});
   }
-  alternateHead?.addEventListener('load', positionHead);
   poseControl?.addEventListener('change', positionHead);
   reducedMotion.addEventListener('change', positionHead);
   const lines = JSON.parse((itemBubble || bubble).dataset.lines || '[]');

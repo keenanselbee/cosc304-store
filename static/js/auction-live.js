@@ -15,7 +15,7 @@
   let magicContext, magicBuffers, magicSources = [], magicRun = 0;
   const seenCues = new Set();
   const announcedCues = new Set();
-  let speechTimers = [], speechPlan = '', lastImportantSpeech = 0, itemFacingFront = false;
+  let speechTimers = [], speechPlan = '', lastImportantSpeech = 0;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const adminControls = '[data-auction-action], .auction-live-admin form button, .auction-live-admin form input, .auction-live-admin form select, #auction-settlement-fault';
   if (config.is_admin) {
@@ -45,7 +45,8 @@
     speechTimers.forEach(clearTimeout); speechTimers = []; speechPlan = '';
     const itemBubble = $('#auction-item-speech');
     if (itemBubble) itemBubble.hidden = true;
-    $('.auction-item')?.classList.remove('is-speaking', 'is-facing-front');
+    $('.auction-item')?.classList.remove('is-speaking');
+    window.auctionRonni?.reset();
   }
   function stopSounds() {
     for (const audio of activeSounds) audio.pause();
@@ -137,9 +138,7 @@
     message('.auction-item-speech-text', line);
     $('#auction-speech').hidden = true; itemBubble.hidden = false;
     if (item.slug === 'ronni-the-witch') {
-      itemFacingFront = index % 2 === 0;
-      const head = art?.querySelector('.auction-item-head');
-      art?.classList.toggle('is-facing-front', itemFacingFront && !reduced.matches && Boolean(head?.complete && head.naturalWidth));
+      window.auctionRonni?.face(index % 2 === 0 ? 'front' : 'left', {automatic: true});
     }
     if (item.slug === 'necronomicon') {
       art?.classList.remove('is-speaking');
@@ -452,9 +451,9 @@
       resetEffects(); currentLot = key;
       const template = round && document.getElementById(`auction-lot-${round.item.slug}`);
       $('#auction-stage').replaceChildren(...(template ? [template.content.cloneNode(true)] : []));
+      window.auctionRonni?.mount();
       $('#auction-stage').querySelectorAll('img').forEach(image => image.addEventListener('error', () => image.hidden = true, {once: true}));
       if (round) {
-        itemFacingFront = false;
         const itemBubble = $('#auction-item-speech');
         if (itemBubble) {
           itemBubble.dataset.itemSlug = round.item.slug;
