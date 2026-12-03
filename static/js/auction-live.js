@@ -367,8 +367,10 @@
       window.auctionAudience?.celebrate(result.cue_id || result.round_id,
         result.post_sale_at || result.settled_at + 3000, now());
       emitCue(`${cue}:impact`, 'sale_impact', {duration_ms: Math.max(0, (result.post_sale_at || result.settled_at + 3000) - now())});
+      // The local 3s pose has 2450ms left at its desk impact, even after a late poll.
+      // Keep flights within that pose and the shared result deadline.
       window.auctionThrows?.play(result.crowd_throws || [], cue,
-        (result.post_sale_at || result.settled_at + 3000) - now());
+        Math.min(2450, state.deadline - now()));
     };
     // The controller cancels completion when interrupted by reset/visibility.
     // Missing optional pose artwork still observes the shared sale interval.

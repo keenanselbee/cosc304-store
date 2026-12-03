@@ -664,8 +664,10 @@ furious weights are 1/1/4/7, matching the browser's cue-and-actor icon hash.
 current position, and keeps trajectories in the scene's coordinate system.
 Its foreground layer does not change the existing dragon/Gruk/desk ordering.
 All animations and pending launch/impact cues are cancelled on reset, navigation,
-hidden tabs or reduced motion. A late flight is skipped if it cannot finish before
-the shared post-sale cutoff. Each throw's independent short sound source respects
+hidden tabs or reduced motion. Flights use the 2450ms remaining in Gruk's local
+sale pose after its desk impact, bounded by the shared result deadline. A late
+state poll therefore does not discard a volley merely because the server's
+post-sale timestamp is approaching. Each throw's independent short sound source respects
 mute and cancellation; it cannot stop speech, result sounds or crowd voices.
 Larger volleys reduce each sound's gain, with a fourteen-source ceiling. Floor
 targets use measured stage patches at 38-38.5% height or the central aisle
@@ -687,8 +689,9 @@ New rounds rotate the two lists even after unsold rounds; reset empties both.
 Free host gifts never add clutter. Future SQL settlement must preserve these
 cosmetic fields with the result; no artwork migration is needed.
 The browser reconciles static nodes by ID rather than rebuilding them per poll.
-Live impacts reveal their residue on landing; a missed effect restores it by the
-post-sale cutoff. Reconnect/reduced-motion views restore by shared time. There
+Live impacts reveal their residue on landing; missed or cancelled flights restore
+their residue under the result fade rather than appearing during the item gag.
+Reconnect/reduced-motion views restore by shared time. There
 is at most one pending visibility timer, no resting animation loop and no physics
 simulation. Separate wall and floor layers preserve character and item ordering.
 The six props/stain WebPs plus the mind-blown reaction total about 86 KiB.

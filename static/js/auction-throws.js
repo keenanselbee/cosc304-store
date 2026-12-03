@@ -18,7 +18,7 @@
     image.decode().catch(() => {}); art.set(prop, image);
   }
   let run = 0, timers = [], motions = [];
-  let clutter = [], clutterCue = '', clutterUntil = 0, clutterClock = 0, clutterTimer, clutterDue = 0;
+  let clutter = [], clutterCue = '', clutterClock = 0, clutterTimer, clutterDue = 0;
   const remnants = new Map(), landed = new Set();
   function validRemnant(item) {
     return item && typeof item.id === 'string' && art.has(item.prop) &&
@@ -35,8 +35,10 @@
     for (const id of landed) if (!candidates.has(id)) landed.delete(id);
     const visible = [];
     for (const item of clutter) {
-      const due = landed.has(item.id) ? 0 : item.cue_id === clutterCue
-        ? Math.max(item.visible_at, clutterUntil) : item.visible_at;
+      // A live viewer sees this volley's residue only after its local impact.
+      // Missing/skipped flights catch up under the result fade, never mid-gag.
+      if (item.cue_id === clutterCue && !landed.has(item.id)) continue;
+      const due = landed.has(item.id) ? 0 : item.visible_at;
       if (due > now) { clutterDue = clutterDue ? Math.min(clutterDue, due) : due; continue; }
       visible.push(item);
     }
@@ -62,7 +64,6 @@
     clutter = (state.stage_clutter || []).slice(-28).filter(validRemnant);
     clutterClock = state.server_time - Date.now();
     clutterCue = !restore && !reduced.matches && state.phase === 'celebration' ? state.result?.cue_id : '';
-    clutterUntil = state.result?.post_sale_at || 0;
     reconcileClutter();
   }
   function land(item) {
