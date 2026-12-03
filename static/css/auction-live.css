@@ -88,7 +88,7 @@
 .auction-view dialog[id^=auction-] a { color: #f5d383; }
 #auction-result { text-align: center; }
 .auction-result-amount { white-space: nowrap; }
-.auction-result-amount .ear-icon { width: 1.5em; height: 1.5em; }
+.auction-result-amount .ear-icon { width: 1.5em; height: 1.5em; transform: translateY(-2px); }
 #auction-result-art { max-height: 180px; max-width: 100%; object-fit: contain; }
 #auction-grant-result { text-align: center; }
 .auction-award-preview { display: block; width: 100%; max-height: 57dvh; object-fit: contain; margin: 12px auto; }
