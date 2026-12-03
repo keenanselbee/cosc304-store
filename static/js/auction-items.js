@@ -496,9 +496,11 @@
           room.classList.remove('is-wish-dissolving', 'is-wish-juice-puff');
           window.auctionGruk?.play('juice-reach');
         }],
-        [350, () => {
+        [100, () => {
           room.classList.add('has-sipped-juice');
           room.classList.remove('is-holding-juice');
+        }],
+        [250, () => {
           window.auctionGruk?.play('waiting');
           clearOrbFlights();
           stopDragonSound();

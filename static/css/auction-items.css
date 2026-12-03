@@ -72,6 +72,8 @@
 .wish-juice img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .25s; }
 .has-wish-juice:not(.has-sipped-juice) .wish-juice-full,
 .has-wish-juice.has-sipped-juice .wish-juice-sipped { opacity: 1; }
+/* A returned glass lands immediately; only its magical arrival fades in. */
+.has-sipped-juice .wish-juice-sipped { transition: none; }
 .is-holding-juice .wish-juice img { opacity: 0 !important; transition: none; }
 .wish-juice::before { content: ''; position: absolute; left: 50%; top: 97.5%; width: 65%; height: 7%; border-radius: 50%; background: #190c04a6; filter: blur(1px); transform: translate(-50%, -50%); opacity: 0; }
 .has-wish-juice .wish-juice::before { opacity: 1; }
