@@ -62,6 +62,90 @@ The storefront shows the eight products above. Fresh sample data also includes p
 
 Fresh sample orders use whole-number elf-ear prices and matching totals. On fresh data, order 1 demonstrates successful shipping and order 3 demonstrates insufficient stock. Existing purchases retain their saved prices; startup never reprices history.
 
+### Proposed return of historical stock
+
+The current database and seed catalogue agree: IDs 9–29 are 21 products with no
+file or database artwork. Return these existing records to the shop after their
+artwork and copy are ready, giving 29 shop products. This is a plan, not an applied
+catalogue change. Keep the eight existing products and their artwork intact.
+
+Use five categories: **Weapons**, **Armour**, **Potions**, **Adventuring Gear**, and
+**Magic & Curios**. The last two are new. Past Stock remains an internal retirement
+category, not a customer-facing shelf. Category labels describe the products;
+"historical" describes their order history, not a separate kind of merchandise.
+
+| ID | Returning item | Ears | Proposed category | Artwork direction |
+|---|---|---|---|---|
+| 9 | Goblin Pocket Hammer | 18 | Adventuring Gear | Stubby battered hammer, chunky iron head, short wrapped grip |
+| 10 | Rusty Throwing Knife | 15 | Weapons | Nicked rusty blade, leather grip, complete silhouette |
+| 11 | Apprentice's Bent Wand | 22 | Magic & Curios | Crooked wooden wand, patched handle, tiny errant spark |
+| 12 | Moth-Eaten Mage Robe | 24 | Armour | Empty purple robe with visible moth holes and rough patches |
+| 13 | Secondhand Chainmail | 28 | Armour | Sagging iron mail shirt, mismatched repair rings |
+| 14 | Goblin Lockpick Set | 9 | Adventuring Gear | A few bent picks in an open rolled leather pouch |
+| 15 | Dragonproof Mittens | 16 | Armour | Oversized padded leather mittens, scorch marks, heavy stitching |
+| 16 | Wobbly Spear | 25 | Weapons | Slightly bowed shaft, crooked metal point, full shaft visible |
+| 17 | Spare Troll Tooth | 7 | Magic & Curios | One oversized chipped tooth with greenish root |
+| 18 | Cracked Crystal Ball | 30 | Magic & Curios | Fractured violet crystal ball in a squat brass stand |
+| 19 | Gruk's Sharpening Stone | 6 | Adventuring Gear | Grooved whetstone in a battered wooden cradle |
+| 20 | Suspiciously Strong Rope | 12 | Adventuring Gear | Thick coiled rope, oversized knot, clearly visible fibres |
+| 21 | Dungeon Bedroll | 14 | Adventuring Gear | Rolled patched blanket, two broad leather straps |
+| 22 | Potion of Loud Snoring | 8 | Potions | Squat lavender bottle, cork and sleeping-face symbol |
+| 23 | Ogre-Sized Mug | 10 | Adventuring Gear | Huge dented tankard with an oversized handle |
+| 24 | Slightly Cursed Compass | 19 | Magic & Curios | Crooked brass compass, odd green needle, subtle ominous glow |
+| 25 | Goblin Lantern | 17 | Adventuring Gear | Dented iron lantern, warm flame, mismatched glass panes |
+| 26 | Emergency Smoke Flask | 11 | Potions | Stoppered grey flask, smoke-swirl symbol, restrained smoke wisp |
+| 27 | Rusty Bear Trap | 21 | Adventuring Gear | Cartoon rusty trap, blunt exaggerated teeth and coiled chain |
+| 28 | Lucky Bone Charm | 4 | Magic & Curios | Small carved bone pendant on frayed cord |
+| 29 | Almost Eternal Torch | 8 | Adventuring Gear | Rag-wrapped torch with a stubborn small amber flame |
+
+**Artwork sequence:** start with the knife, robe, and crystal ball as a pilot for
+metal, cloth, and magic. Use the existing shop axe, boots, potion, and Gruk images
+as visual references: warm painted highlights, bold readable outlines, worn
+materials, transparent backgrounds, complete silhouettes, consistent object scale,
+and no generated labels or surrounding scene. Match the shop rather than the
+auction's dramatic stage lighting. Review those three together before producing
+the remaining 18 standalone PNGs in small batches. Record prompts and visual
+checks in the lab asset log; inspect at card and 84-pixel Loot sizes.
+
+Preserve the product page's two-image presentation: each returning item ultimately
+gets a matching Gruk demonstration image as well (21 item PNGs plus 21 Gruk views).
+Reuse each item's approved PNG as the reference when generating its demonstration
+so shape, colour, and wear agree. Keep the existing URL/BLOB image examples for the
+course; individual new pairs can be reviewed before their records are activated.
+Do not require generated text inside artwork: names, descriptions, prices, and
+Gruk's one-line pitches remain editable HTML/data.
+
+**Content preparation:** retain the current names and proposed prices above;
+replace the generic retired-stock description with a short description and one
+Gruk line per item. Prepare a small shop-specific manifest with stable product ID,
+expected existing name, category, description, price proposal, item path, and Gruk
+image path. The existing importer is auction-specific: extend that simple explicit
+import pattern for shop content, rather than mixing product and auction tables.
+
+**SQL handoff for Keenan:** resolve/create the two category records, validate the
+manifest and all files, then update the existing product rows by ID with expected
+name checks in a short transaction. Update category, descriptions, image URL, and
+image BLOB; preserve IDs, order lines, saved order prices, shipments, and existing
+inventory. Do not reset or reseed the database, recreate products, or change
+historical totals. Preserve current prices unless an explicit price update is
+selected. Plan a separate explicit stock allocation for newly offered items;
+many historical products have no inventory row, and artwork imports must never
+silently replenish stock. Keep fresh seed data consistent after the import works.
+This is content DML, not a schema migration or a new migration framework.
+
+**Shop integration:** define the five sellable categories once and use them in
+search validation, category buttons, add-to-cart eligibility, and checkout's SQL
+revalidation. All four currently assume only three categories. Update product-page
+retirement messaging, allow category buttons to wrap, and use bounded pagination
+(12 cards per page) with search/category preserved across pages. Recheck old-order
+totals and thumbnails, all five filters, purchase eligibility, both image sources,
+and the existing successful/failed-shipment demo cases in a disposable database.
+Keep the exceptional auction catalogue separate; this expansion covers shop
+products 1–29 and does not make auction prizes ordinary shop purchases.
+
+Loot retains small item previews without raw-image download controls. Ownership
+deeds remain downloadable for supported auction awards.
+
 ### Draft category introductions
 
 | Category | Short introduction |
@@ -145,6 +229,7 @@ Placeholders represent values supplied by the application. Only display success 
 - Use `Price`, `Quantity` and `Total` as the standard shopping labels.
 - Keep `Shop`, `Auction`, `Cart`, `Loot`, `Checkout`, `My Account`, `Admin`, `Login` and `Logout` easy to identify. Sales Report is an administrator feature.
 - Use `Add to Cart` and `Continue Shopping` on product pages.
+- Use plain hyphens (`-`), not em or en dashes, in popup labels and status copy.
 - Shop prices use fictional elf ears without a shop wallet. Auction participation
   has a separate SQL event balance; combat and item statistics remain flavour text.
 
