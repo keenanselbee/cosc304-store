@@ -111,6 +111,10 @@ audio with reduced gain and integrated playback with the shutter animation.
 **Footsteps:** synthesized in the browser using Web Audio with Codex assistance;
 no external recordings.
 
+**Thrown crowd props:** short whooshes, boot thuds and tomato splats are synthesized
+in the browser in `static/js/auction-audio.js` with Codex assistance, using noise
+and oscillator waveforms without external recordings.
+
 **Unobtainium disappearance:** original oscillator/noise synthesis created with
 Codex, without sampled recordings or an audio-generation service. Reproducible
 source: [`generate-unobtainium-audio.cjs`](../scripts/generate-unobtainium-audio.cjs).

@@ -50,6 +50,7 @@
       <label>NPC difficulty <select name="difficulty"><option value="off">Off</option><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label>
       <label class="auction-control-check"><input name="crowd_scaling" type="checkbox"> Crowd scaling</label>
       <label class="auction-control-check"><input name="npc_round_funding" type="checkbox"> Fund NPCs each round</label>
+      <label class="auction-control-check"><input name="crowd_throws" type="checkbox"> Losing bidders throw props</label>
       <label class="auction-control-check"><input name="auto_start" type="checkbox"> Auto-start</label>
     </fieldset>
     <details class="auction-control-timing"><summary>More timing</summary>
@@ -100,6 +101,8 @@
     <summary>Participants &amp; diagnostics</summary>
     <form id="auction-restrict-form"><label>Participant <select name="actor_id"></select></label><label class="auction-control-check"><input name="restricted" type="checkbox"> Restrict bidding</label><button>Apply restriction</button></form>
     <label class="auction-control-check"><input id="auction-settlement-fault" type="checkbox"> Hold settlement for testing</label>
+    <button type="button" id="auction-throws-preview">Preview crowd throws</button>
+    <p id="auction-throws-status" class="auction-control-note">Pause the room to preview Gruk's duck and up to fourteen throws on this browser.</p>
     <details><summary>Recent host actions</summary><div id="auction-admin-queue"></div></details>
   </details>
   <details class="auction-control-group">

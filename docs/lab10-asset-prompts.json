@@ -11,6 +11,94 @@
   ],
   "assets": [
     {
+      "file": "static/images/auction/reactions/winner-mindblown-v1.webp",
+      "source": "assets/design/auction/reactions/winner-mindblown-v1.png",
+      "prompt": "Use case: stylized-concept. Transparent reaction emoji for a hand-painted medieval fantasy auction game. One warm GOLDEN YELLOW face, NOT red or orange or angry. Mind-blown amazement: wide cream eyes with dark round pupils, eyebrows raised in bewilderment, large open O mouth. The top of the head opens in an exaggerated cartoon zigzag rim, with a SMALL pale cream smoke puff rising like a miniature mushroom cloud and three tiny golden fragments. Whimsical nonviolent cartoon symbol, no injury, no anatomical interior. Painterly brush texture, dark brown outlines, clear expressive silhouette readable at 40px, vertically compact so cloud and face fit a square icon. Front view, centered, complete object within 8% margin, no text or question marks, no surface, no watermark, no large glow halo. True transparent background. Match the auction's richly painted fantasy style.",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen; Chromium Canvas WebP export",
+      "export": "Longest edge 192px, high-quality canvas downsampling, image/webp quality 0.9, alpha preserved. Full-resolution generated PNG master preserved.",
+      "validation": "Visually checked in the auction. Static floor and wall decals preserve layering. Mind-blown reaction replaces the crown after disappearance, including Gruk. Browser checks confirm no static animations or repeated DOM replacement.",
+      "sha256": "d97f8bceed8055790caa75a0c8464d67adae6e4acd4f8af414af6548c78ffd8e"
+    },
+    {
+      "file": "static/images/auction/throws/tomato-stain-v1.webp",
+      "source": "assets/design/auction/throws/tomato-stain-v1.png",
+      "prompt": "Use case: stylized-concept. Transparent fantasy game environment decal. One irregular flattened smashed TOMATO splatter, hand-painted warm dark crimson and burnt-red pulp with a few tiny pale tomato seeds, short uneven drips and a few close detached droplets. Matte thin smear with no round intact tomato, no green leaves, no background or surface or shadow, no text. Not blood: obvious tomato pulp and seeds. Readable at 25-45px. Centered fully visible with transparent margins. Rich painterly medieval shop inventory style. True transparent alpha.",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen; Chromium Canvas WebP export",
+      "export": "Longest edge 192px, high-quality canvas downsampling, image/webp quality 0.9, alpha preserved. Full-resolution generated PNG master preserved.",
+      "validation": "Visually checked in the auction. Static floor and wall decals preserve layering. Mind-blown reaction replaces the crown after disappearance, including Gruk. Browser checks confirm no static animations or repeated DOM replacement.",
+      "sha256": "2302af67ef6468fb838510168bdf54c0f1b7c0e63042abe908b19622e9aafdfa"
+    },
+    {
+      "file": "static/images/auction/throws/cabbage-v1.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "prompt": "Use case: stylized-concept. Asset type: transparent fantasy auction game projectile sprite. Generate ONE object only, centered and fully visible with 10% transparent margin, slight three-quarter view. Richly hand-painted medieval fantasy shop inventory art, warm amber upper-left highlights, detailed worn natural textures, bold readable silhouette at 24-45px. True transparent alpha, no background, no ground plane or cast shadow, no text, no face or limbs, no motion trail, no extra objects. Subject: a slightly battered round green cabbage, layered curled sage-green leaves with pronounced veins, one floppy loose outer leaf, muted olive shadows. Comic inexpensive vegetable a disappointed bidder can toss.",
+      "validation": "Transparent generated PNG copied unchanged. Visually checked subject, painted fantasy style and silhouette.",
+      "sha256": "47b481250a3411b8d70b113d4d12f70bd65820ab0d98748558399402214868b1",
+      "runtime": {
+        "file": "static/images/auction/throws/cabbage-v1.webp",
+        "export": "Chromium Canvas, longest edge 192px, image/webp quality 0.9, high-quality downsampling and alpha preserved",
+        "validation": "Viewed at scene projectile and resting-clutter sizes; PNG source preserved."
+      }
+    },
+    {
+      "file": "static/images/auction/throws/parchment-v1.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "prompt": "Use case: stylized-concept. Asset type: transparent fantasy auction game projectile sprite. Generate ONE object only, centered and fully visible with 10% transparent margin, slight three-quarter view. Richly hand-painted medieval fantasy shop inventory art, warm amber upper-left highlights, detailed worn natural textures, bold readable silhouette at 24-45px. True transparent alpha, no background, no ground plane or cast shadow, no text, no face or limbs, no motion trail, no extra objects. Subject: a loosely crumpled ball of old cream parchment, jagged folded corners, angular paper creases, ochre edges and ink-brown shadows. No writing. Recognizably crushed paper rather than stone.",
+      "validation": "Transparent generated PNG copied unchanged. Visually checked subject, painted fantasy style and silhouette.",
+      "sha256": "bef64fd5cd0111a2b7a42afd9b667a41840abe2f34a049fcc0ce8c820d4cbabd",
+      "runtime": {
+        "file": "static/images/auction/throws/parchment-v1.webp",
+        "export": "Chromium Canvas, longest edge 192px, image/webp quality 0.9, high-quality downsampling and alpha preserved",
+        "validation": "Viewed at scene projectile and resting-clutter sizes; PNG source preserved."
+      }
+    },
+    {
+      "file": "static/images/auction/throws/mug-v1.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "prompt": "Use case: stylized-concept. Asset type: transparent fantasy auction game projectile sprite. Generate ONE object only, centered and fully visible with 10% transparent margin, slight three-quarter view. Richly hand-painted medieval fantasy shop inventory art, warm amber upper-left highlights, detailed worn natural textures, bold readable silhouette at 24-45px. True transparent alpha, no background, no ground plane or cast shadow, no text, no face or limbs, no motion trail, no extra objects. Subject: a squat empty medieval wooden drinking mug, thick curved wooden handle on right, dark iron bands, scratched brown timber staves, no liquid, no lid. Not glass. Cheap battered tavern cup.",
+      "validation": "Transparent generated PNG copied unchanged. Visually checked subject, painted fantasy style and silhouette.",
+      "sha256": "f0172b1151c1025cf873c0bb0748d2ce88f0145d86004643f01c3f90250c2945",
+      "runtime": {
+        "file": "static/images/auction/throws/mug-v1.webp",
+        "export": "Chromium Canvas, longest edge 192px, image/webp quality 0.9, high-quality downsampling and alpha preserved",
+        "validation": "Viewed at scene projectile and resting-clutter sizes; PNG source preserved."
+      }
+    },
+    {
+      "file": "static/images/auction/throws/boot-v1.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "prompt": "Use case: stylized-concept. Asset type: transparent fantasy auction game projectile sprite. Generate ONE battered medieval brown leather ankle boot, three-quarter side view with toe pointing left, centered and fully visible with 10% transparent margin. Match the supplied existing shop boots as STYLE REFERENCE only: richly painted game art, warm amber highlights, worn leather grain, thick dark sole, a small dull brass buckle, bold readable silhouette. Make this a single inexpensive scuffed boot, no pair, no leg, no person, no background, no ground shadow, no text, no motion trails. True transparent alpha. Intended to spin while being thrown by a disgruntled bidder, readable at 32-50px.",
+      "references": [
+        "static/images/products/boots-of-strategic-retreat.png"
+      ],
+      "validation": "Generated transparent PNG copied unchanged. Visually checked silhouette and painted shop style; browser checked at the room's seat-dependent projectile sizes.",
+      "sha256": "3448f02377e7e8f9978b2e96e4384185f9063588f732772eca53058b383081ff",
+      "runtime": {
+        "file": "static/images/auction/throws/boot-v1.webp",
+        "export": "Chromium Canvas, longest edge 192px, image/webp quality 0.9, high-quality downsampling and alpha preserved",
+        "validation": "Viewed at scene projectile and resting-clutter sizes; PNG source preserved."
+      }
+    },
+    {
+      "file": "static/images/auction/throws/tomato-v1.png",
+      "date": "2026-12-03",
+      "tool": "OpenAI built-in image_gen",
+      "prompt": "Use case: stylized-concept. Asset type: transparent fantasy auction game projectile sprite. Generate ONE overripe red tomato, centered and fully visible with 12% transparent margin, slight three-quarter view. Richly hand-painted fantasy shop inventory art, warm amber upper-left highlights, shaded crimson underside, matte irregular skin, one small bruised brown patch and a curled dull green star-shaped leafy stem. Sturdy slightly exaggerated silhouette, detailed natural surface, readable at 24-40px. No face, limbs, other objects, background, ground plane, cast shadow, splatter, text or motion trails. True transparent alpha. This is a comic rotten tomato tossed by a disappointed auction bidder, matching warm medieval fantasy artwork.",
+      "validation": "Generated transparent PNG copied unchanged. Visually checked silhouette and painted shop style; browser checked at the room's seat-dependent projectile sizes.",
+      "sha256": "42095cad015f1eb6b8e973b47de3ec16bf784918d7368e55956e0a4eee99f64b",
+      "runtime": {
+        "file": "static/images/auction/throws/tomato-v1.webp",
+        "export": "Chromium Canvas, longest edge 192px, image/webp quality 0.9, high-quality downsampling and alpha preserved",
+        "validation": "Viewed at scene projectile and resting-clutter sizes; PNG source preserved."
+      }
+    },
+    {
       "file": "static/images/auction/patron/shadow-patron-v2.png",
       "date": "2026-12-03",
       "tool": "OpenAI built-in image_gen",

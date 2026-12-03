@@ -13,6 +13,7 @@ from uuid import uuid4
 from gruk.auction.audio import reading_ms, unsold_reading_ms
 from gruk.auction import npc_policy
 from gruk.auction.patron import gift_amount, PITY_BALANCE
+from gruk.auction.crowd_throws import plan_throws
 
 from gruk.auction.contracts import (AuctionError, DEFAULT_SETTINGS, MAX_BALANCE,
                                     NPC_RESET_ALLOWANCES, integer, request_identity, validate_settings, patron_probability)
@@ -37,6 +38,7 @@ class RehearsalRoom:
         self.lock = RLock()
         self.items = deepcopy(items)
         self.deed_namespace = uuid4().hex[:12].upper()
+        self.appearance_seed = uuid4().hex
         self.settings = DEFAULT_SETTINGS.copy()
         self.settings_revision = 1
         self.generation, self.revision = 1, 1
@@ -50,6 +52,7 @@ class RehearsalRoom:
         self.juice = dict(level=0, available=False)
         self.dialogue_pools = {}  # Preserve unused idle lines across lineup cycles/resets.
         self.karr_ready_at = 0
+        self.clutter_previous, self.clutter_current = [], []
         self.completed_rounds = 0
         self.patron_history = {}  # Survives room/dialogue resets, never tied to tabs.
         for index, name in enumerate(NPC_NAMES):
@@ -119,6 +122,7 @@ class RehearsalRoom:
             self._changed()
 
     def _new_round(self, now):
+        self.clutter_previous, self.clutter_current = self.clutter_current, []
         self.has_started = True
         self.sequence += 1
         item = deepcopy(self.items[self.position])
@@ -357,6 +361,12 @@ class RehearsalRoom:
                       offer=round_['amount'], charge=charge, settled_at=now,
                       post_sale_at=now + SALE_SECONDS * 1000 if leader else None,
                       cue_id=f'{self.generation}:{round_["id"]}:settled')
+        result['crowd_throws'] = plan_throws(self.people, self._present(now),
+                                           result['bidder_ids'], result['winner_id'],
+                                           round_['settings']['crowd_throws'], result['cue_id'])
+        self.clutter_current = [dict(deepcopy(entry['residue']),
+                                     visible_at=now + 550 + entry['delay_ms'] + entry['flight_ms'] + 300)
+                                for entry in result['crowd_throws']]
         if outcome == 'unsold' and round_['item'].get('unsold_comment'):
             result['unsold_comment_at'] = now + UNSOLD_SECONDS * 1000
             result['unsold_comment_ms'] = unsold_reading_ms(round_['item']['unsold_comment'])
@@ -432,6 +442,7 @@ class RehearsalRoom:
             self._changed()
 
     def _reset_room(self, now):
+        self.clutter_previous, self.clutter_current = [], []
         self.generation += 1
         self.position, self.round = 0, None
         self.has_started = False
@@ -671,7 +682,9 @@ class RehearsalRoom:
                          result=deepcopy(self.round['result']) if self.round else None,
                          settings=self.settings.copy(), settings_revision=self.settings_revision,
                          me={k: me[k] for k in ('id', 'name', 'balance', 'eligible', 'is_admin')},
-                         roster=[], juice=self.juice.copy(), bids=deepcopy(self.bids[-10:]))
+                         roster=[], juice=self.juice.copy(), bids=deepcopy(self.bids[-10:]),
+                         stage_clutter=deepcopy(self.clutter_previous + self.clutter_current),
+                         appearance_seed=self.appearance_seed)
             state['patron'] = deepcopy(self.round.get('patron_events', {}).get(actor['id'])) if self.round else None
             for person in self.people.values():
                 row = {k: person[k] for k in ('id', 'name', 'kind', 'seat')}

@@ -1,4 +1,14 @@
 .auction-stage { display: contents; }
+.crowd-throw-layer { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.stage-clutter { position: absolute; inset: 0; pointer-events: none; contain: layout style; }
+.stage-clutter--wall { z-index: -1; }
+.stage-remnant { position: absolute; transform: translate(-50%, -50%); opacity: .9; }
+.stage-remnant img { display: block; width: 100%; height: auto; max-width: none; }
+.stage-remnant--floor:not(.is-stain)::before { content: ''; position: absolute; inset: 54% 10% 14%; border-radius: 50%; background: radial-gradient(ellipse, #160a0799, transparent 70%); }
+.stage-remnant.is-stain { opacity: .72; }
+.crowd-projectile { position: absolute; height: auto; max-width: none; filter: drop-shadow(1px 2px 2px #130a0799); }
+.crowd-tomato-splat { position: absolute; width: 1.3%; aspect-ratio: 1.3; border-radius: 43% 59% 38% 61%; background: #9d2c16; box-shadow: -.5em -.15em 0 -.15em #b3401d, .4em .25em 0 -.12em #842515, .1em -.4em 0 -.2em #b3401d; }
+@media (prefers-reduced-motion: reduce) { .crowd-throw-layer { display: none; } }
 #auction-patron { position: fixed; z-index: 40; width: min(236px, calc(100vw - 24px)); display: flex; align-items: center; gap: 0; pointer-events: none; color: #f8e5bd; font: 16px/1.3 Georgia, serif; }
 #auction-patron[hidden], #auction-patron [hidden] { display: none; }
 .patron-figure { position: absolute; top: -155px; z-index: -2; width: 120px; height: auto; pointer-events: none; filter: drop-shadow(0 3px 5px #0008); }
@@ -30,7 +40,7 @@
 /* Equal text slots centre the button and prevent normal status changes shifting it. */
 .auction-hud .hud-bidding .hud-hint { display: flex; align-items: center; justify-content: center; margin: 0; }
 .hud-bid-controls { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 6px; align-items: center; }
-.auction-hud .hud-bid-step { min-height: 44px; padding: 4px; font-size: 26px; }
+.auction-hud .hud-bid-step { min-height: 44px; padding: 4px; font-size: 26px; touch-action: none; user-select: none; }
 .auction-hud button:focus-visible { outline: 2px solid #f5d383; outline-offset: 3px; }
 #auction-live-sound { min-width: 44px; }
 .auction-hud .hud-bid { height: 58px; min-height: 58px; padding: 6px 12px; font-size: clamp(18px, 1.4vw, 24px); line-height: 1.15; white-space: normal; overflow-wrap: anywhere; }

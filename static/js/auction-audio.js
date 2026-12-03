@@ -10,6 +10,7 @@
     sold: '/static/audio/auction/item-sold.mp3', unsold: '/static/audio/auction/item-unsold.mp3'};
   let notice = null, noticeRun = 0;
   let patronNodes = [];
+  let throwSounds = [];
   const bidUrl = '/static/audio/auction/bid-accepted.mp3';
   let bidSounds = [], bidRun = 0, bidBus, shockNodes = [], shockRun = 0;
   const pickBid = window.AuctionBidPlan.picker();
@@ -111,6 +112,26 @@
   function stopBidSound() { bidRun++; bidSounds.forEach(kill); bidSounds = []; }
   function stopShock() { shockRun++; shockNodes.forEach(kill); shockNodes = []; }
   function stopPatron() { patronNodes.forEach(kill); patronNodes = []; }
+  function throwSound(prop, beat, count = 1) {
+    if (!permitted() || reduced.matches || audition) return;
+    const launch = beat === 'launch', solid = ['boot', 'mug', 'cabbage'].includes(prop);
+    const seconds = launch ? .17 : .19, rate = ctx.sampleRate;
+    const buffer = ctx.createBuffer(1, Math.ceil(rate * seconds), rate);
+    const samples = buffer.getChannelData(0);
+    let smooth = 0;
+    for (let i = 0; i < samples.length; i++) {
+      const t = i / samples.length, noise = Math.random() * 2 - 1;
+      smooth = smooth * .7 + noise * .3;
+      const pitch = prop === 'mug' ? 190 : prop === 'cabbage' ? 75 : 105;
+      const body = solid ? Math.sin(2 * Math.PI * (pitch - 28*t) * i / rate) * .6 : smooth * 1.4;
+      samples[i] = launch ? smooth * Math.sin(Math.PI*t) :
+        (body + noise * .12) * Math.min(1, t * 35) * Math.pow(1-t, 2);
+    }
+    const density = 3 / Math.max(3, Math.min(14, Number(count) || 1));
+    const node = play(buffer, (launch ? .24 : prop === 'parchment' ? .12 : .35) * density, ambienceBus); throwSounds.push(node);
+    if (throwSounds.length > 14) kill(throwSounds.shift());
+    node.source.addEventListener('ended', () => { throwSounds = throwSounds.filter(sound => sound !== node); });
+  }
   function patronTrickle(milliseconds) {
     if (!permitted() || audition) return;
     stopPatron();
@@ -246,6 +267,7 @@
     preload(); updateAmbience(); startCrowd();
   }
   function pause({fade = false} = {}) {
+    throwSounds.forEach(kill); throwSounds = [];
     stopPatron();
     stopShock();
     stopBidSound();
@@ -293,6 +315,7 @@
     else if (cue.type === 'item_other_winner') notifySound('otherWinner', cue.popup);
     else if (cue.type === 'item_unsold') notifySound('unsold', cue.popup);
     else if (cue.type === 'patron_transfer') patronTrickle(cue.duration_ms);
+    else if (cue.type === 'crowd_throw') throwSound(cue.prop, cue.beat, cue.count);
   });
   // Follow the actual CSS landing, not a separate repeating timer. Tiny rocking
   // movements stay silent; reduced motion suppresses landing sounds.
@@ -347,7 +370,7 @@
       return clip ? Math.ceil(clip.seconds * 1000) + 250 : 0;
     },
     stop() { stopped = true; pause(); crowd?.destroy(); },
-    snapshot: () => ({unlocked, running: unlocked && ctx?.state === 'running', muted, activeSlug, voice: Boolean(voice), voiceId: voice?.id, bid: bidSounds.length > 0, bidIds: bidSounds.map(n => n.id), shock: shockNodes.length, patron: patronNodes.length, notification: notice?.id, decoded: buffers.size, fetching: activeFetches, queued: queue.length, crowd: crowd?.snapshot()})};
+    snapshot: () => ({unlocked, running: unlocked && ctx?.state === 'running', muted, activeSlug, voice: Boolean(voice), voiceId: voice?.id, bid: bidSounds.length > 0, bidIds: bidSounds.map(n => n.id), shock: shockNodes.length, patron: patronNodes.length, throws: throwSounds.length, notification: notice?.id, decoded: buffers.size, fetching: activeFetches, queued: queue.length, crowd: crowd?.snapshot()})};
   function gestureUnlock(event) {
     if (event.target instanceof Element && event.target.closest('#auction-live-sound')) return;
     unlock();

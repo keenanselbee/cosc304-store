@@ -353,6 +353,7 @@
     window.addEventListener('pagehide', () => { if (sheepPreview) resetTransformation(false); });
   }
   function resetDragon(resume = true) {
+    window.auctionAudience?.stopDuck();
     clearTimeout(timer);
     stopDragonSound();
     dragonPreview = false;
@@ -375,6 +376,7 @@
   }
   function scatterOrbs() {
     clearOrbFlights();
+    if (!reducedMotion.matches) window.auctionAudience?.duck(2750);
     if (!reducedMotion.matches) {
       const stage = scene.getBoundingClientRect();
       const scale = stage.width / 1672;

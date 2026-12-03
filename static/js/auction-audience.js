@@ -203,7 +203,7 @@
   const guestsBySeat = new Map(guests.map(person => [person.seat.id, person]));
   const arrivingGuests = orderGuestSeats(guestSeats, 1.4)
     .map(seat => guestsBySeat.get(seat.id));
-  // Shared seat numbers map to one fixed arrival order on every browser.
+  // Shared seat numbers map to one seeded arrival order on every browser.
   // Fill the stage-side rows first so the first visitors remain visible on a
   // short laptop. Each seat retains its existing artwork and protected aisle.
   const liveGuests = [
@@ -211,6 +211,20 @@
     ...arrivingGuests.filter(person => person.seat.row >= 2 && person.seat.row < 5),
     ...arrivingGuests.filter(person => person.seat.row >= 5),
   ];
+  let liveSeatSeed = '', liveSeatOrder = liveGuests;
+  function shuffleLiveSeats(seed) {
+    if (seed === liveSeatSeed) return false;
+    liveSeatSeed = seed;
+    function score(person) {
+      let hash = 2166136261;
+      for (const char of `${seed}:${person.seat.id}`) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
+      hash = Math.imul(hash ^ (hash >>> 16), 0x45d9f3b);
+      return (hash ^ (hash >>> 16)) >>> 0;
+    }
+    const band = person => person.seat.row < 2 ? 0 : person.seat.row < 5 ? 1 : 2;
+    liveSeatOrder = seed ? [...liveGuests].sort((a, b) => band(a)-band(b) || score(a)-score(b) || a.seat.id.localeCompare(b.seat.id)) : liveGuests;
+    return true;
+  }
   function appearanceKey(person) {
     return person.replacementArt || guestStyleOverrides[person.seat.id] || person.asset?.id;
   }
@@ -245,6 +259,12 @@
   room.append(labels);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const activeBounces = new Map();
+  let ducking = null, duckTimer;
+  const throwMotions = new Map();
+  function stopThrows() {
+    for (const motion of throwMotions.values()) motion.cancel();
+    throwMotions.clear();
+  }
   const idleMotions = new Map(), idleBlockedUntil = new Map();
   const idleEpoch = document.timeline.currentTime || 0;
   function stopIdleMotion() {
@@ -253,7 +273,7 @@
   }
   function idleMotion() {
     stopIdleMotion();
-    if (reducedMotion.matches || document.hidden || winner || celebration ||
+    if (reducedMotion.matches || document.hidden || winner || celebration || ducking ||
         !room.classList.contains('is-ready') || room.classList.contains('is-result')) return;
     const scale = scene.getBoundingClientRect().width / width;
     for (const person of attendees) {
@@ -291,6 +311,7 @@
   }
   function syncBounceMotion() {
     stopIdleMotion();
+    if (document.hidden || reducedMotion.matches) stopDuck();
     if (reducedMotion.matches) { stopBounces(); return; }
     for (const animations of activeBounces.values()) {
       animations.forEach(animation => document.hidden ? animation.pause() : animation.play());
@@ -306,7 +327,7 @@
       window.auctionGruk?.play('host-bid');
       return;
     }
-    if (!attendees.some(person => person.id === id)) return;
+    if (ducking || !attendees.some(person => person.id === id)) return;
     idleBlockedUntil.set(id, performance.now() + 1000);
     selected = id;
     layout(); // Ensure the selected name is visible before pairing its motion.
@@ -343,11 +364,11 @@
     syncBounceMotion();
   }
   let attendees = [], selected = '', visitor = '', winner = '', winningCue = '', celebration = null, layoutFrame = null;
-  let losingBidders = new Set(), annoyedId = '', annoyedMotion = null;
+  let losingBidders = new Set(), annoyedId = '', annoyedMotion = null, confusedId = '';
   const reactionFiles = ['loser-sad-v1', 'loser-teary-v1', 'loser-angry-v1', 'loser-furious-v1'];
   // Decode during the round so result icons can appear with the winner glow.
-  for (const file of ['winner-crown-v1', ...reactionFiles]) {
-    const image = new Image(); image.src = `/static/images/auction/reactions/${file}.png`;
+  for (const file of ['winner-mindblown-v1', 'winner-crown-v1', ...reactionFiles]) {
+    const image = new Image(); image.src = `/static/images/auction/reactions/${file}.${file === 'winner-mindblown-v1' ? 'webp' : 'png'}`;
     image.decode().catch(() => {});
   }
   function decorateName(label, id, text) {
@@ -357,12 +378,13 @@
     label.classList.toggle('is-annoyed', id === annoyedId);
     function icon(file, kind) {
       const image = document.createElement('img');
-      image.src = `/static/images/auction/reactions/${file}.png`;
+      image.src = `/static/images/auction/reactions/${file}.${file === 'winner-mindblown-v1' ? 'webp' : 'png'}`;
       image.className = `audience-reaction audience-reaction--${kind}`;
       image.alt = ''; image.setAttribute('aria-hidden', 'true');
       label.append(image);
     }
-    if (winner && id === winner) {
+    if (id === confusedId) icon('winner-mindblown-v1', 'confused');
+    else if (winner && id === winner) {
       if (id === annoyedId) icon('loser-angry-v1', 'annoyed');
       else icon('winner-crown-v1', 'crown');
     }
@@ -387,7 +409,7 @@
       .map(person => {
         const appearance = person.kind === 'npc'
           ? npcs.find(npc => npc.name === person.name) || npcs[person.seat]
-          : liveGuests[person.seat - 7];
+          : liveSeatOrder[person.seat - 7];
         return appearance ? {...appearance, id: person.id, name: person.name, latestBid: person.latest_bid} : null;
       }).filter(Boolean);
     attendees = people.map(person => {
@@ -497,7 +519,7 @@
     labels.replaceChildren();
     // Reserve the selected name first, then NPCs; hide colliding idle labels.
     // The current visitor and NPC names are also listed for assistive technology.
-    const priority = person => person.id === winner ? 4 : person.id === selected ? 3 : person.id === visitor ? 2 : Number(person.npc);
+    const priority = person => person.id === winner || person.id === confusedId ? 4 : person.id === selected ? 3 : person.id === visitor ? 2 : Number(person.npc);
     visible.sort((a, b) => priority(b.person) - priority(a.person));
     for (const {person, x, top} of visible) {
       const label = document.createElement('span');
@@ -530,10 +552,40 @@
     });
     celebrateCrowd();
     wiggleAnnoyedWinner();
+    duckCrowdMotion();
     idleMotion();
   }
+  function stopDuck() {
+    if (!ducking) return;
+    ducking = null; clearTimeout(duckTimer);
+    stopBounces(); scheduleLayout();
+  }
+  function duckCrowdMotion() {
+    if (!ducking || reducedMotion.matches || document.hidden) return;
+    if (document.timeline.currentTime >= ducking.start + ducking.duration) { stopDuck(); return; }
+    const scale = scene.getBoundingClientRect().width / width;
+    for (const person of attendees) {
+      const figure = audience.querySelector(`[data-person="${person.id}"]`);
+      const label = labels.querySelector(`[data-person="${person.id}"]`);
+      const drop = person.seat.body * .72 * scale;
+      const delay = (person.seat.row * 17 + person.seat.column * 11) % 80;
+      const frames = [
+        {translate: '0 0', offset: 0},
+        {translate: '0 0', offset: delay / ducking.duration},
+        {translate: `0 ${drop}px`, offset: (delay + 200) / ducking.duration},
+        {translate: `0 ${drop}px`, offset: (ducking.duration - 300) / ducking.duration},
+        {translate: '0 0', offset: 1},
+      ];
+      activeBounces.set(person.id, [figure, label].filter(Boolean).map(element => {
+        const motion = element === figure ? frames : frames.map((frame, index) => ({...frame, opacity: index === 2 || index === 3 ? 0 : 1}));
+        const animation = element.animate(motion, {duration: ducking.duration, easing: 'ease-in-out'});
+        animation.id = 'audience-duck'; animation.startTime = ducking.start;
+        return animation;
+      }));
+    }
+  }
   function wiggleAnnoyedWinner() {
-    if (!annoyedMotion || reducedMotion.matches || document.hidden || celebration) return;
+    if (!annoyedMotion || reducedMotion.matches || document.hidden || celebration || ducking) return;
     if (document.timeline.currentTime >= annoyedMotion.end) { annoyedMotion = null; return; }
     const person = attendees.find(person => person.id === annoyedId);
     if (!person) return;
@@ -553,7 +605,7 @@
     }));
   }
   function celebrateCrowd() {
-    if (!celebration || reducedMotion.matches || document.hidden) return;
+    if (!celebration || reducedMotion.matches || document.hidden || ducking) return;
     const elapsed = document.timeline.currentTime - celebration.start;
     if (elapsed >= celebration.duration) return;
     const scale = scene.getBoundingClientRect().width / width;
@@ -562,6 +614,7 @@
       const figure = audience.querySelector(`[data-person="${person.id}"]`);
       const label = labels.querySelector(`[data-person="${person.id}"]`);
       const rise = Math.max(9, Math.min(32, person.seat.body * (startled ? .23 : .18))) * scale;
+      if (throwMotions.has(person.id)) continue;
       const frames = startled ? [
         {translate: '0 0', rotate: '0deg', offset: 0},
         {translate: `0 ${-rise}px`, rotate: '-10deg', offset: .22},
@@ -607,7 +660,40 @@
     room.querySelector('.gruk-layer')?.classList.toggle('is-winner', Boolean(host && host.id === winner));
   }
   window.auctionAudience = {
+    duck(duration = 2750) {
+      if (reducedMotion.matches || document.hidden || !attendees.length) return;
+      stopDuck(); stopThrows(); stopIdleMotion(); stopBounces();
+      ducking = {start: document.timeline.currentTime, duration: Math.max(300, Math.min(4000, duration)) + 300};
+      duckTimer = setTimeout(stopDuck, ducking.duration);
+      scheduleLayout();
+    },
+    stopDuck,
     bounce,
+    stopThrows,
+    throwOrigin(id) {
+      const person = attendees.find(person => person.id === id);
+      const figure = [...audience.querySelectorAll('[data-person]')].find(node => node.dataset.person === id);
+      if (!person || !figure) return null;
+      const bounds = scene.getBoundingClientRect(), body = figure.getBoundingClientRect();
+      return {x: (body.left + body.width * (person.seat.side === 'left' ? .7 : .3) - bounds.left) / bounds.width * 100,
+        y: (body.top + body.height * .4 - bounds.top) / bounds.height * 100,
+        size: body.height / bounds.width * 26};
+    },
+    throwPose(id, duration) {
+      if (reducedMotion.matches || document.hidden) return;
+      const person = attendees.find(person => person.id === id);
+      const figure = [...audience.querySelectorAll('[data-person]')].find(node => node.dataset.person === id);
+      if (!person || !figure) return;
+      activeBounces.get(id)?.forEach(motion => motion.cancel()); activeBounces.delete(id);
+      throwMotions.get(id)?.cancel();
+      const direction = person.seat.side === 'left' ? 1 : -1;
+      const motion = figure.animate([{rotate: '0deg'}, {rotate: `${-12 * direction}deg`, offset: .4},
+        {rotate: `${10 * direction}deg`, offset: .7}, {rotate: '0deg'}], {duration, easing: 'ease-in-out'});
+      motion.id = 'audience-throw'; throwMotions.set(id, motion);
+      motion.finished.catch(() => {}).then(() => {
+        if (throwMotions.get(id) === motion) { throwMotions.delete(id); scheduleLayout(); }
+      });
+    },
     annoyWinner(id, duration = 0) {
       if (!id || id !== winner || sharedRoster?.find(person => person.id === id)?.kind === 'admin') return;
       annoyedId = id;
@@ -622,7 +708,7 @@
       scheduleLayout();
     },
     startle(cue) {
-      if (reducedMotion.matches || document.hidden || !attendees.length) return;
+      if (ducking || reducedMotion.matches || document.hidden || !attendees.length) return;
       stopIdleMotion(); stopBounces();
       const reaction = {cue, kind: 'shock', start: document.timeline.currentTime, duration: 950};
       celebration = reaction; scheduleLayout();
@@ -640,26 +726,37 @@
       scheduleLayout();
     },
     stopCelebration() {
+      stopDuck();
+      stopThrows();
       stopIdleMotion();
       celebration = null;
       annoyedMotion = null;
       stopBounces();
     },
     clearWinner() {
+      stopDuck();
+      confusedId = '';
       winner = ''; winningCue = ''; celebration = null;
       losingBidders.clear(); annoyedId = ''; annoyedMotion = null;
       stopBounces(); updateHost(); scheduleLayout();
     },
-    update(roster, leader, visitorId, result = null, celebrationEnd = null, serverTime = Date.now()) {
+    confuseWinner(id) {
+      this.clearWinner();
+      confusedId = id || '';
+      updateHost(); scheduleLayout();
+    },
+    update(roster, leader, visitorId, result = null, celebrationEnd = null, serverTime = Date.now(), appearanceSeed = '') {
       const layoutRoster = people => (people || []).filter(person => person.present && person.kind !== 'admin')
         .map(({id, kind, seat}) => [id, kind, seat]);
-      const changed = JSON.stringify(layoutRoster(sharedRoster)) !== JSON.stringify(layoutRoster(roster));
+      const shuffled = shuffleLiveSeats(appearanceSeed);
+      const changed = shuffled || JSON.stringify(layoutRoster(sharedRoster)) !== JSON.stringify(layoutRoster(roster));
       sharedRoster = roster;
       selected = leader || '';
       visitor = visitorId || '';
       const apparentWin = result?.outcome === 'vanished' &&
         !room.querySelector('.auction-item')?.classList.contains('has-vanished');
       winner = result?.outcome === 'sold' || apparentWin ? result.winner_id : '';
+      confusedId = result?.outcome === 'vanished' && !apparentWin ? result.winner_id : '';
       winningCue = winner ? result.cue_id || result.round_id : '';
       losingBidders = new Set(result?.bidder_ids || roster.filter(person => person.latest_bid).map(person => person.id));
       if (!winner || annoyedId && annoyedId !== winner) { annoyedId = ''; annoyedMotion = null; }
@@ -686,7 +783,7 @@
   };
   new ResizeObserver(scheduleLayout).observe(room);
   new MutationObserver(idleMotion).observe(room, {attributes: true, attributeFilter: ['class']});
-  window.addEventListener('pagehide', () => { stopIdleMotion(); stopBounces(); });
+  window.addEventListener('pagehide', () => { stopDuck(); stopIdleMotion(); stopBounces(); });
   render();
   const roster = document.createElement('p');
   roster.className = 'sr-only';

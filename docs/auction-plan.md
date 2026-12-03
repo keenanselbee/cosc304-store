@@ -234,9 +234,52 @@ selection is not yet a shared multiplayer seat allocation. The seven NPCs remain
   frame. Do not squeeze or reassign seats on resize. Resolve this before final
   multiplayer interaction and its bidder list.
 
+Losing bidders can throw cosmetic boots, tomatoes, cabbages, crumpled parchment
+or wooden mugs during Gruk's sale duck. The server rolls once per qualifying sale:
+35% chance, then a weighted volley capped by the available losers. One to seven
+eligible losers permits up to seven throwers; eight to fourteen permits up to ten;
+fifteen or more permits up to fourteen. Counts 1-14 have relative weights
+30/24/18/12/8/5/3/3/2/2/2/1/1/1, truncated at the applicable cap, keeping small
+reactions common. Only present,
+eligible, seated actual bidders qualify; exclude Gruk and the winner. Save the
+chosen throwers, props and trajectories in the result so viewers share the plan.
+Select distinct throwers with relative weights 1/1/4/7 for sad/teary/angry/furious,
+using the same cue-and-participant hash as the visible reaction icons. The annoyed
+wish-orb winner remains excluded. Targets spread across the stage front and desk.
+Unobtainium's apparent sale qualifies; unsold rounds and free host gifts do not.
+No inventory, balance, charge or round deadline changes.
+
+Windups start at Gruk's desk impact (550ms into the sale), followed by launches
+200-350ms later and 700ms flights toward the stage. Volleys above seven launch
+in pairs 25ms apart, fitting the same duck interval. Props reach the stage
+while Gruk is ducked, then become static floor litter or tomato stains before
+his return and the item gag. Tomatoes occasionally hit designated curtain/wall
+patches; other objects land on the floor. Keep the previous round's remnants
+through the next round, retiring older clutter as that next round starts under
+the existing transition. Room reset clears it. At most fourteen remnants exist:
+new landings replace the oldest previous-round remnants as needed. The bounded
+snapshot can describe fourteen older remnants and fourteen pending landings,
+but the browser prunes before inserting and never displays more than fourteen.
+Shared residue IDs,
+surface, coordinates, rotation, flip, size and visibility timestamps restore the
+same clutter on refresh, including reduced-motion views, without replaying throws.
+Small 192px WebPs reuse decoded images; settled nodes have no animations and are
+not recreated on unchanged polls. The original background remains untouched.
+Quiet synthesized whooshes, soft thuds and splats overlap crowd audio. Throwers
+briefly replace their cheer motion with a backward/forward tilt. Missing art,
+late delivery, hidden tabs and reduced motion skip the effect; reconnect never
+replays old throws. Admin **Bidding & timing > Losing bidders throw props** applies
+next round. **Participants & diagnostics > Preview crowd throws** auditions up to fourteen
+props locally while the room is paused, without settlement or an award.
+
 Edit `static/js/auction-character-art.js` for sprite files and measured anchors.
 `auction-audience.js` contains fixed seats, race proportions, lighting and name
 placement; its matching CSS handles row clipping and fallback silhouettes.
+Live customer arrival order is shuffled within the stage-side, middle and rear
+depth groups using one server-owned appearance seed. A fresh rehearsal gets a new
+seed; refresh, reconnect and room reset preserve assignments. Fixed NPC identities
+and protected seat silhouettes remain unchanged. SQL integration should persist
+the seed with the event alongside its seat assignments.
 `window.auctionAudience.bounce(id)` and `members()` are presentation hooks.
 The former also cues Gruk toward the bidder's bank; neither submits a bid.
 A future server participant list must replace the single local visitor before
@@ -307,6 +350,10 @@ the compact timber bar. Reserve two title lines on wide screens and three at
 narrower desktop widths; mobile controls stack without clipping messages. Keep the item,
 leader/price, round timer, and balance in their existing positions. Explain a disabled
 action in visible text, not only through colour, hover, or Gruk's dialogue.
+The adjacent +/- controls change the prepared offer by five ears. Holding changes
+it once immediately, then repeats every 100ms after a 400ms delay. Release, drag
+away, lost focus, hidden page, round change or disabled bidding stops repetition.
+Minimum-offer and balance limits still apply; holding never submits a bid.
 
 | State | Button | Hint example |
 | --- | --- | --- |
@@ -555,7 +602,10 @@ at two seconds. Gruk looks shocked, then returns to waiting at four seconds:
 tiny paper umbrella appears on the left side of his desk in a golden puff with
 the isolated juice-puff sound. The dragon dissipates into drifting smoke; the balls flare gold, then scatter in seven
 fast bouncing paths from 6.5 seconds, trailing gold and sparking at the room
-edges for about two and three-quarter seconds. Meanwhile Gruk reaches left, takes a
+edges for about two and three-quarter seconds. Seated customers and NPCs duck
+behind the benches while their nameplates fade, then rise over 300ms once the
+orbs have passed. This temporarily overrides the winner's annoyed wiggle, which
+resumes afterward; reduced motion skips ducking. Meanwhile Gruk reaches left, takes a
 calm sip, and returns the glass three-quarters full. At 9.25 seconds the
 balls have disappeared, normal lighting returns, and Gruk says **Mmmm, tasty.
 Gruk get those to you. Eventually. Congratulations.** At 12.25 seconds the
@@ -876,7 +926,10 @@ mute preference and suppress duplicates/reconnect replay. Vanished items use
 Copy (2) on their "It got away." popup, with no received-item cue. A winning
 Unobtainium offer first gets the usual sale ding and gold winner glow. Its crowd
 outburst starts at Gruk's desk impact and ends after his complete sale animation.
-Then the ore flickers away; at the 600ms disappearance, clear the glow, cue the
+Then the ore flickers away; at the 600ms disappearance, clear the glow and replace
+the apparent winner's crown with the yellow mind-blown face until the next round,
+including Gruk. Restore this static reaction after reconnect without restoring
+winner glow. Cue the
 surprised crowd, and show shocked Gruk with the restored naming joke and
 "Keep your ears." The financial outcome remains zero charged and no ownership.
 The selected Door Knock accompanies Gruk's actual desk contact, including a

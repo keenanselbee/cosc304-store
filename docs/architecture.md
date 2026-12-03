@@ -185,6 +185,12 @@ host and props, disappearing within 2.2 seconds. At 6.5s seven temporary atlas
 copies rebound rapidly within the visible room for about 2.75 seconds, leaving
 delayed golden light trails and brief impact sparks. Constant-speed paths are
 precomputed for Web Animations; no physics loop or dependency is needed.
+During scattering, seated NPCs and customers sink behind their bench fronts,
+with a short stagger and paired nameplate fade. One shared animation start time
+survives roster/label updates; it suppresses idle, cheer and annoyed-winner motion
+until the 2.75-second flight window ends, then restores everyone over 300ms.
+Gruk remains at his desk. Reset, hiding, navigation and reduced motion cancel
+the duck, and reconnect never replays it. Both live sales and the preview use it.
 At 7s Gruk reaches left, holds his drink at 7.45s, and returns it at 9.25s.
 Two registered poses and the three-quarters-full prop variant provide the sip;
 the desk glass and its shadow are hidden while he holds it. At 9.25s temporary
@@ -646,6 +652,50 @@ three seconds for Gruk's complete sale animation before `post_sale_at`; add this
 interval to the item's effect/celebration budget before the shared result deadline.
 The browser starts item effects only after the pose controller signals completion,
 and never before that shared timestamp. Cancellation suppresses delayed reactions.
+The result also snapshots a bounded `crowd_throws` list from `crowd_throws.py`:
+at most fourteen distinct losing `actor_id`s, allowlisted `prop`, launch `delay_ms`
+relative to the desk impact, `flight_ms`, percentage `target_x`/`target_y` and
+spin direction. Selection happens once under the existing room lock after funds
+validation. It has no economic effect. Future SQL settlement must preserve this
+cosmetic snapshot rather than rolling again on state reads or retries.
+Thrower selection uses weighted sampling without replacement: sad/teary/angry/
+furious weights are 1/1/4/7, matching the browser's cue-and-actor icon hash.
+`auction-throws.js` predecodes six 192px WebPs, launches from each seated figure's
+current position, and keeps trajectories in the scene's coordinate system.
+Its foreground layer does not change the existing dragon/Gruk/desk ordering.
+All animations and pending launch/impact cues are cancelled on reset, navigation,
+hidden tabs or reduced motion. A late flight is skipped if it cannot finish before
+the shared post-sale cutoff. Each throw's independent short sound source respects
+mute and cancellation; it cannot stop speech, result sounds or crowd voices.
+Larger volleys reduce each sound's gain, with a fourteen-source ceiling. Floor
+targets span 18-82% horizontally at 39-41% height. Tomato desk hits use 34-37%;
+wall/curtain hits use selected empty panels at 23-29%. Other props always land
+on the floor. Groups launch 25ms apart, with two throwers per group above seven,
+keeping fourteen throws inside the same sale window. The eligible-loser thresholds
+are 1-7: cap seven, 8-14: cap ten, 15+: cap fourteen. Quiet individual gains scale
+down through the full fourteen-person range; the audio source ceiling stays fourteen.
+Each throw snapshots a `residue` (stable ID, cue, prop, surface, position, rotation,
+width and flip). `stage_clutter` exposes only the previous and current round's
+residues, with shared `visible_at` timestamps: at most fourteen old entries and
+fourteen pending landings. The renderer takes the latest fourteen eligible
+remnants and removes evicted nodes before inserting new ones. Older clutter
+therefore survives until the replacement lands, and displayed clutter never
+exceeds fourteen even during a full-room volley.
+New rounds rotate the two lists even after unsold rounds; reset empties both.
+Free host gifts never add clutter. Future SQL settlement must preserve these
+cosmetic fields with the result; no artwork migration is needed.
+The browser reconciles static nodes by ID rather than rebuilding them per poll.
+Live impacts reveal their residue on landing; a missed effect restores it by the
+post-sale cutoff. Reconnect/reduced-motion views restore by shared time. There
+is at most one pending visibility timer, no resting animation loop and no physics
+simulation. Separate wall and floor layers preserve character and item ordering.
+The six props/stain WebPs plus the mind-blown reaction total about 86 KiB.
+
+`appearance_seed` is generated once per rehearsal and preserved on room reset.
+The audience hashes it with seat IDs to shuffle arrivals within three depth bands;
+this avoids repeating the same first-customer goblin across fresh rehearsals while
+preserving fixed NPCs, protected silhouettes and stable reconnect assignments.
+Persist this seed with the event when implementing SQL-backed participation.
 Unsold has no winner and zero charge. Reserve three seconds for the 1.83-second
 unclaimed cue plus polling slack, then the saved item's optional `unsold_comment`.
 The result publishes `unsold_comment_at` and `unsold_comment_ms`; the shared deadline
@@ -698,6 +748,7 @@ Pixabay "place" clip is the fallback when a voice is unavailable.
 | difficulty | hard | off, easy, normal, hard |
 | crowd_scaling / auto_start | true / true | actual Booleans |
 | npc_round_funding | true | actual Boolean; applies at next round creation |
+| crowd_throws | true | actual Boolean; cosmetic losing-bidder throws, next round |
 | patron_enabled / patron_chance | true / 95 | actual Boolean / integer 0-100, maximum chance at zero ears |
 | patron_threshold | 200 | integer 10-1000; no visits at or above this balance |
 | patron_min / patron_max | 40 / 400 | ordered multiples of five, each 5-500 |

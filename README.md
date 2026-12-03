@@ -118,6 +118,13 @@ line trigger a brief ripple of disbelief and crowd recoil. Raises of at least
 50% and 20 ears also trigger disbelief, at most once every four seconds.
 Won-item deed popups
 stay open until you close them while the shared auction continues.
+Losing bidders occasionally toss boots, vegetables, parchment or mugs across the stage as Gruk ducks.
+Their litter and tomato stains remain for the following round, capped at fourteen
+static remnants. Unobtainium's apparent winner gets a yellow mind-blown reaction
+when it disappears. Fresh rehearsals vary customer appearances; reconnects keep them.
+Pause the room, then use **Auction controls > Participants & diagnostics >
+Preview crowd throws** to try the effect locally; its next-round toggle is under
+**Bidding & timing**. Throws never spend ears or consume items.
 Try bidding from both customers, reconnecting, and opening
 Winnings or Loot after a sale. Gruk's **Auction controls** can pause/resume, change
 next-round settings, select an item while paused, grant/reset balances, restrict
