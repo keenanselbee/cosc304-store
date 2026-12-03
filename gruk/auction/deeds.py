@@ -48,19 +48,21 @@ def deed_details(result):
                 awarded=f'{awarded:%B} {awarded.day}, {awarded.year}')
 
 
-def render_deed(result, *, preview=False):
+def render_deed(result, *, variant='png'):
     """Bound rendering work; cached images are only served after route authorization."""
+    if variant not in ('png', 'preview', 'display'):
+        raise ValueError('Unsupported deed image variant')
     details = deed_details(result)
     if not RENDER_SLOTS.acquire(blocking=False):
         raise AuctionError('deed_busy', 'Gruk is signing other deeds. Try again shortly.', 503, 2)
     try:
-        return _render_image(json.dumps(details, sort_keys=True, ensure_ascii=False), preview)
+        return _render_image(json.dumps(details, sort_keys=True, ensure_ascii=False), variant)
     finally:
         RENDER_SLOTS.release()
 
 
 @lru_cache(maxsize=4)
-def _render_image(saved, preview):
+def _render_image(saved, variant):
     # Pillow is needed only for exports; normal showcase/account startup stays light.
     from PIL import Image, ImageDraw, ImageFont, ImageOps, PngImagePlugin
 
@@ -138,11 +140,13 @@ def _render_image(saved, preview):
     text_box('REHEARSAL - SIMULATED AWARD', (160, 1459, 864, 1480), 21, 18, weight=600)
     text_box('Deed ' + details['deed_id'], (160, 1483, 864, 1502), 17, 15)
     output = BytesIO()
-    if preview:
-        # Compose the same deed first, then shrink it without changing wrapping
-        # or award details. Never encode a full PNG just to create the preview.
-        canvas.convert('RGB').resize((1024, 1536), Image.Resampling.LANCZOS).save(
-            output, format='WEBP', quality=90, method=4)
+    if variant in ('preview', 'display'):
+        # Keep identical layout and award details across formats. Only popup/Loot
+        # previews shrink; the full-page WebP never needs an intermediate PNG.
+        image = canvas.convert('RGB')
+        if variant == 'preview':
+            image = image.resize((1024, 1536), Image.Resampling.LANCZOS)
+        image.save(output, format='WEBP', quality=90 if variant == 'preview' else 96, method=4)
         return output.getvalue()
     metadata = PngImagePlugin.PngInfo()
     metadata.add_itxt('Description', '\n'.join([

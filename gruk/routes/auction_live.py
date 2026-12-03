@@ -182,7 +182,7 @@ def deed(round_id):
     result = backend.owned_deed(actor, round_id)
     return html_page('Your auction deed', render_template('auction-deed.html',
         deed=deed_details(result), sample=False,
-        image_url=url_for('auction_live.deed_png', round_id=round_id),
+        image_url=url_for('auction_live.deed_display', round_id=round_id),
         download_url=url_for('auction_live.deed_png', round_id=round_id, download=1)))
 
 
@@ -201,10 +201,20 @@ def deed_preview(round_id):
     limit('deed')
     backend, actor = access()
     result = backend.owned_deed(actor, round_id)
-    return send_file(BytesIO(render_deed(result, preview=True)), mimetype='image/webp',
+    return send_file(BytesIO(render_deed(result, variant='preview')), mimetype='image/webp',
                      as_attachment=False, max_age=0)
 
 
+@bp.get('/winnings/<int:round_id>/deed-full.webp')
+def deed_display(round_id):
+    limit('deed')
+    backend, actor = access()
+    result = backend.owned_deed(actor, round_id)
+    return send_file(BytesIO(render_deed(result, variant='display')), mimetype='image/webp',
+                     as_attachment=False, max_age=0)
+
+
+@bp.get('/deeds/sample.webp')
 @bp.get('/deeds/sample.png')
 @bp.get('/deeds/sample')
 def sample_deed():
@@ -214,12 +224,14 @@ def sample_deed():
     item = next(item for item in load_catalogue() if item['slug'] == 'thundergrumble')
     result = dict(item=item, outcome='sold', winner_id=actor['id'], winner_name='Sample Collector',
                   round_id=1, charge=25, settled_at=1796256000000, deed_id='SAMPLE-THUNDERGRUMBLE')
-    if request.path.endswith('.png'):
+    if request.path.endswith(('.png', '.webp')):
         limit('deed')
-        return send_file(BytesIO(render_deed(result)), mimetype='image/png',
-                         as_attachment=request.args.get('download') == '1',
-                         download_name='sample-thundergrumble-deed.png', max_age=0)
-    image_url = url_for('auction_live.sample_deed').removesuffix('.png') + '.png'
+        webp = request.path.endswith('.webp')
+        return send_file(BytesIO(render_deed(result, variant='display' if webp else 'png')),
+                         mimetype='image/webp' if webp else 'image/png',
+                         as_attachment=not webp and request.args.get('download') == '1',
+                         download_name='sample-thundergrumble-deed.' + ('webp' if webp else 'png'), max_age=0)
+    base_url = url_for('auction_live.sample_deed')
     return html_page('Thundergrumble deed preview', render_template('auction-deed.html',
-        deed=deed_details(result), sample=True, image_url=image_url,
-        download_url=image_url + '?download=1'))
+        deed=deed_details(result), sample=True, image_url=base_url + '.webp',
+        download_url=base_url + '.png?download=1'))

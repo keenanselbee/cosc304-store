@@ -83,6 +83,9 @@ class AuctionDeedTests(unittest.TestCase):
             self.assertNotIn('Mallory', description)
         page = self.get('/auction/live/winnings/1/deed')
         self.assertIn('Download PNG', page.get_data(as_text=True))
+        self.assertIn('src="/auction/live/winnings/1/deed-full.webp"', page.get_data(as_text=True))
+        self.assertIn('href="/auction/live/winnings/1/deed.png?download=1"', page.get_data(as_text=True))
+        self.assertNotIn('src="/auction/live/winnings/1/deed.png"', page.get_data(as_text=True))
         self.assertNotIn('Read deed text', page.get_data(as_text=True))
         self.assertIn('<dd>Alice</dd>', page.get_data(as_text=True))
         self.assertEqual(self.room.results[0], before)
@@ -93,8 +96,9 @@ class AuctionDeedTests(unittest.TestCase):
         self.win()
         self.assertEqual(self.get('/auction/live/winnings/1/deed.png').status_code, 200)
         self.assertEqual(self.get('/auction/live/winnings/1/deed.webp').status_code, 200)
+        self.assertEqual(self.get('/auction/live/winnings/1/deed-full.webp').status_code, 200)
         for actor, status in [(self.bob, 404), ({}, 401)]:
-            for suffix in ('deed', 'deed.png', 'deed.webp'):
+            for suffix in ('deed', 'deed.png', 'deed.webp', 'deed-full.webp'):
                 with patch('gruk.routes.auction_live.render_deed') as render:
                     response = self.get('/auction/live/winnings/1/' + suffix, actor)
                     self.assertEqual(response.status_code, status)
@@ -127,7 +131,23 @@ class AuctionDeedTests(unittest.TestCase):
             self.assertEqual(image.size, (1024, 1536))
             self.assertEqual(image.format, 'WEBP')
         self.assertLess(len(response.get_data()), 1000000)
-        self.assertEqual(response.get_data(), deeds.render_deed(before, preview=True))
+        self.assertEqual(response.get_data(), deeds.render_deed(before, variant='preview'))
+        self.assertEqual(self.room.results[0], before)
+        self.assertEqual(self.room.people[self.alice['id']]['balance'], 75)
+
+    def test_full_webp_preserves_resolution_saved_award_and_download_separation(self):
+        before = deepcopy(self.win())
+        self.room.items[0]['deed']['origin'] = 'Changed catalogue copy'
+        response = self.get('/auction/live/winnings/1/deed-full.webp?name=Mallory&paid=0&download=1')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.mimetype, 'image/webp')
+        self.assertEqual(response.headers['Cache-Control'], 'no-store')
+        self.assertNotIn('attachment', response.headers.get('Content-Disposition', ''))
+        with Image.open(BytesIO(response.get_data())) as image:
+            self.assertEqual(image.size, (2048, 3072))
+            self.assertEqual(image.format, 'WEBP')
+        self.assertEqual(response.get_data(), deeds.render_deed(before, variant='display'))
+        self.assertLess(len(response.get_data()), len(deeds.render_deed(before)))
         self.assertEqual(self.room.results[0], before)
         self.assertEqual(self.room.people[self.alice['id']]['balance'], 75)
 
@@ -148,7 +168,7 @@ class AuctionDeedTests(unittest.TestCase):
                              dict(result, round_id=4)]
         self.room.results[-1].pop('deed_id')
         for number in (2, 3, 4):
-            for suffix in ('deed', 'deed.webp'):
+            for suffix in ('deed', 'deed.webp', 'deed-full.webp'):
                 self.assertEqual(self.get(f'/auction/live/winnings/{number}/{suffix}').status_code, 404)
         rows = self.get('/auction/live/winnings').json['winnings']
         self.assertTrue(all(row['deed_url'] is None for row in rows))
@@ -165,10 +185,16 @@ class AuctionDeedTests(unittest.TestCase):
     def test_sample_requires_admin_and_creates_no_award(self):
         self.assertEqual(self.get('/auction/live/deeds/sample').status_code, 403)
         self.assertEqual(self.get('/auction/live/deeds/sample.png').status_code, 403)
+        self.assertEqual(self.get('/auction/live/deeds/sample.webp').status_code, 403)
         page = self.get('/auction/live/deeds/sample', self.admin)
         self.assertEqual(page.status_code, 200)
         self.assertIn('Sample details only', page.get_data(as_text=True))
         self.assertIn('/auction/live/deeds/sample.png?download=1', page.get_data(as_text=True))
+        self.assertIn('src="/auction/live/deeds/sample.webp"', page.get_data(as_text=True))
+        response = self.get('/auction/live/deeds/sample.webp', self.admin)
+        self.assertEqual(response.mimetype, 'image/webp')
+        with Image.open(BytesIO(response.get_data())) as image:
+            self.assertEqual(image.size, (2048, 3072))
         self.assertEqual(self.room.results, [])
 
     def test_concurrent_admin_grant_is_one_free_owned_award_and_preserves_live_round(self):
@@ -250,7 +276,7 @@ class AuctionDeedTests(unittest.TestCase):
         deeds.RENDER_SLOTS.acquire()
         deeds.RENDER_SLOTS.acquire()
         try:
-            for suffix in ('deed.png', 'deed.webp'):
+            for suffix in ('deed.png', 'deed.webp', 'deed-full.webp'):
                 response = self.get('/auction/live/winnings/1/' + suffix)
                 self.assertEqual(response.status_code, 503)
                 self.assertEqual(response.headers['Retry-After'], '2')

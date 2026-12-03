@@ -109,7 +109,8 @@ balances/winnings. It is separate from database reset and personal dialogue rese
 
 Thundergrumble wins show a private deed popup during the between-round result,
 with a small WebP preview and **Download PNG deed** at full resolution.
-The full deed page has **Loot** navigation and a centered **Download PNG** button;
+The full deed page displays a full-resolution quality-96 WebP, with **Loot** navigation
+and a centered **Download PNG** button for the original lossless export;
 the deed text remains available to screen readers.
 Loot puts winnings above purchases, with clickable WebP deeds in rows of up to four.
 The Winnings popup keeps **View deed**.

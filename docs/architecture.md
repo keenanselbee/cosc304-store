@@ -335,9 +335,13 @@ result; later catalogue or account-name edits do not rewrite it. Dedicated artwo
 fonts, and template files must be retained unchanged once used by saved awards.
 
 `gruk/auction/deeds.py` uses Pillow and bundled OFL-licensed EB Garamond to render
-a 2048 x 3072 PNG download and a 1024 x 1536 quality-90 WebP popup preview.
-Both use the same composition and saved fields. The preview is resized before
-encoding, avoiding a full PNG encode just to display it. Keenan's supplied stationery is copied unchanged, with the
+a 2048 x 3072 PNG download, a full-resolution quality-96 WebP for the deed page,
+and a 1024 x 1536 quality-90 WebP popup/Loot preview. All three use the same
+composition and saved fields. Only the small preview is resized; neither WebP
+requires an intermediate PNG encode. Quality 96 is high-quality lossy compression,
+not WebP's lossless mode. A local sample encoding check measured roughly 2.1 MB
+for this full WebP versus 9 MB for PNG; rendering and transfer time still depend
+on the host and connection. Keenan's supplied stationery is copied unchanged, with the
 crossed-axes wax seal, "Gruk did fancy bits.", and "Gruk Bargaintusk" signature,
 without a proprietor tagline. Three ownership rows leave the unique deed reference
 in a small footer; the UTC date reads "December 3, 2026". The PNG and accessible
@@ -352,13 +356,13 @@ silently substituting boxes; the full Unicode HTML text remains available to ass
 showing the full image with screen-reader text. Its top row has a Loot back arrow
 and centered Download PNG action, without a visible title, simulation caption or
 text disclosure; the simulated-award marking stays on the deed itself.
-The corresponding `/deed.png` route serves the image;
+The `/deed-full.webp` route serves the full-page image; `/deed.png` supplies the export.
 `?download=1` changes its disposition, not its content or ownership. Input query
 parameters cannot override the name, price, copy, or file paths. The popup uses
 `/deed.webp`, with the same owner checks and rendering limits; it stays inline.
 Responses remain
 `no-store`; a four-entry process-local render cache, keyed by saved fields and
-preview/full output, never bypasses authentication.
+output variant (small WebP, full WebP, or PNG), never bypasses authentication.
 The current rehearsal renderer permits two simultaneous jobs **per process**.
 Its image-request counters are also process-local: 12 requests per browser and
 240 per shared network per minute. Busy rendering returns 503 with Retry-After.
@@ -435,11 +439,11 @@ coordinate multiple students or reserve request capacity for bids.
   settlement, refreshes, or workers must not create duplicate jobs or charges.
   An authorized first PNG request creates its job idempotently after ownership
   lookup. Do not store image blobs or browser-supplied file paths in this table.
-- **Application rendering:** produce one WebP promptly after a supported human
+- **Application rendering:** produce the small WebP promptly after a supported human
   award commits, including a host gift. Prepare no private copy for each spectator.
-  Generate the PNG on explicit download request. The full deed page should also
-  display WebP so merely opening it does not trigger PNG generation. Current full
-  deed HTML still references PNG; changing this remains implementation work.
+  Generate the full-resolution WebP when the deed page opens and the PNG on explicit
+  download request, caching each variant separately. The current rehearsal already
+  uses full WebP on its deed and sample pages; the production job queue remains planned.
 - **Private shared cache:** write completed files atomically to a dedicated private
   volume readable by both web workers and writable by the renderer. Key artifacts
   by immutable deed identity, saved template/content revision, and format. Preserve

@@ -354,7 +354,8 @@ number in the small footer, round/lot, actual charge, and settlement date format
 like "December 3, 2026" (UTC). Repeated wins get separate
 deeds. Later name/content edits or room resets must not rewrite earlier awards.
 Rehearsal exports remain visibly labelled simulated. Popups use 1024 x 1536 WebP
-previews; downloads retain the full 2048 x 3072 PNG. An optional
+previews; the deed and sample pages use full 2048 x 3072 quality-96 WebP images.
+Downloads retain the full lossless PNG. An optional
 matching PDF can follow. Keep rendering separate from settlement and preserve
 authorization on previews and downloads. The technical/SQL boundary is described
 in [architecture](architecture.md#dynamic-ownership-deeds-first-rehearsal-item).
@@ -368,11 +369,12 @@ unchanged; this browser queue does not coordinate the whole classroom.
 For the SQL-backed class demo, commit the award and a small preview-job record
 together, then render outside settlement. Recommend one supervised renderer for
 the deployment, with a private cache shared by the web workers. Generate each
-winner's WebP once, reuse it in the popup/gallery/full page, and create the PNG
-when requested. Rendering must not occupy all bid-serving threads, delay the room,
+winner's small WebP once and reuse it in the popup/gallery. Generate and cache the
+full WebP when the deed page opens, and the PNG when downloaded.
+Rendering must not occupy all bid-serving threads, delay the room,
 or depend on the winner keeping a tab open. Ownership checks apply to cache hits.
-The current full page still uses PNG, and production currently permits only the
-showcase; neither queued rendering nor live auction SQL is connected yet.
+Production currently permits only the showcase; neither queued rendering nor live
+auction SQL is connected yet.
 The [production queue/cache handoff](architecture.md#planned-production-deed-queue-and-cache)
 assigns SQL and application responsibilities, restart recovery, and bounded work.
 Choose the private cache quota, queue cap, and production request budgets from
