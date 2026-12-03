@@ -3,7 +3,8 @@ from copy import deepcopy
 import unittest
 from unittest.mock import patch
 
-from gruk.auction.crowd_throws import plan_throws, reaction_weight, choose_throwers
+from gruk.auction.crowd_throws import (plan_throws, reaction_weight, choose_throwers,
+                                       STAGE_ZONES, AISLE_ZONE, WALL_ZONES)
 from gruk.auction.contracts import AuctionError, DEFAULT_SETTINGS, validate_settings
 from gruk.auction.rehearsal import RehearsalRoom
 
@@ -47,7 +48,9 @@ class CrowdThrowTests(unittest.TestCase):
             self.assertEqual(plan_throws(*args[:3], None), [])
             self.assertEqual(plan_throws(*args[:2], ['customer:1'], 'customer:1'), [])
             roll.assert_not_called()
-        with patch('gruk.auction.crowd_throws.random', return_value=.35):
+        with patch('gruk.auction.crowd_throws.random', return_value=.4499):
+            self.assertEqual(len(plan_throws(*args)), 1)
+        with patch('gruk.auction.crowd_throws.random', return_value=.45):
             self.assertEqual(plan_throws(*args), [])
 
     @patch('gruk.auction.crowd_throws.random', return_value=0)
@@ -60,8 +63,30 @@ class CrowdThrowTests(unittest.TestCase):
                 self.assertEqual(len(plan), expected)
                 self.assertEqual(len({entry['actor_id'] for entry in plan}), expected)
                 self.assertTrue(all(200 <= entry['delay_ms'] <= 350 for entry in plan))
-                self.assertTrue(all(17 <= entry['target_x'] <= 82 and 23 <= entry['target_y'] <= 43 for entry in plan))
+                self.assertTrue(all(13 <= entry['target_x'] <= 86 and 21 <= entry['target_y'] <= 48 for entry in plan))
                 self.assertTrue(all(550 + entry['delay_ms'] + entry['flight_ms'] + 320 <= 2300 for entry in plan))
+
+    @patch('gruk.auction.crowd_throws.choices', return_value=[7])
+    def test_litter_avoids_benches_and_tomatoes_cover_distinct_wall_panels(self, _):
+        args = (self.room.people, set(), [f'npc:{i}' for i in range(1, 8)], self.admin['id'])
+
+        def inside(entry, zone):
+            left, right, top, bottom = zone
+            return left <= entry['target_x'] * 10 <= right and top <= entry['target_y'] * 10 <= bottom
+
+        for roll, zones in [(0, [AISLE_ZONE]), (.4, STAGE_ZONES)]:
+            with patch('gruk.auction.crowd_throws.random', return_value=roll), \
+                 patch('gruk.auction.crowd_throws.choice', side_effect=lambda pool: 'boot' if 'boot' in pool else pool[0]):
+                plan = plan_throws(*args)
+            self.assertEqual(len(plan), 7)
+            self.assertTrue(all(entry['residue']['surface'] == 'floor' and
+                                any(inside(entry, zone) for zone in zones) for entry in plan))
+        with patch('gruk.auction.crowd_throws.random', return_value=0), \
+             patch('gruk.auction.crowd_throws.choice', side_effect=lambda pool: 'tomato' if 'tomato' in pool else pool[0]):
+            plan = plan_throws(*args)
+        self.assertTrue(all(entry['residue']['surface'] == 'wall' for entry in plan))
+        self.assertEqual({next(i for i, zone in enumerate(WALL_ZONES) if inside(entry, zone))
+                          for entry in plan[:4]}, set(range(4)))
 
     @patch('gruk.auction.crowd_throws.random', return_value=0)
     def test_saved_once_shared_by_viewers_without_changing_charge_or_schedule(self, _):

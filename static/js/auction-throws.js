@@ -23,7 +23,7 @@
   function validRemnant(item) {
     return item && typeof item.id === 'string' && art.has(item.prop) &&
       ['floor', 'wall', 'desk'].includes(item.surface) && Number.isFinite(item.visible_at) &&
-      item.x >= 17 && item.x <= 82 && item.y >= 23 && item.y <= 43 &&
+      item.x >= 13 && item.x <= 86 && item.y >= 21 && item.y <= 48 &&
       item.width >= 1 && item.width <= 4 && Number.isFinite(item.rotation) && Math.abs(item.rotation) <= 180 &&
       [-1, 1].includes(item.flip);
   }
@@ -140,7 +140,7 @@
     for (const [index, item] of volley.entries()) {
       if (!item || !art.has(item.prop) || item.prop === 'tomato-stain' || !Number.isFinite(item.delay_ms) || item.delay_ms < 0 || item.delay_ms > 400 ||
           item.flight_ms !== 700 || ![1, -1].includes(item.spin) ||
-          !(item.target_x >= 17 && item.target_x <= 82 && item.target_y >= 23 && item.target_y <= 43) ||
+          !(item.target_x >= 13 && item.target_x <= 86 && item.target_y >= 21 && item.target_y <= 48) ||
           item.delay_ms + item.flight_ms + 320 > remaining) continue;
       window.auctionAudience?.throwPose(item.actor_id, item.delay_ms + 180);
       later(item.delay_ms, () => launch(item, index, cue, volley.length));

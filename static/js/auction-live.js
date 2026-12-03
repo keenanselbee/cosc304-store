@@ -1117,8 +1117,8 @@
     const props = ['boot', 'tomato', 'cabbage', 'parchment', 'mug'];
     const plan = people.map((person, index) => ({actor_id: person.id, prop: props[index % props.length],
       delay_ms: 200 + Math.floor(index / (people.length > 7 ? 2 : 1)) * 25,
-      flight_ms: 700, target_x: 20 + index * 60 / Math.max(1, people.length - 1),
-      target_y: 41, spin: index % 2 ? -1 : 1}));
+      flight_ms: 700, target_x: index % 3 === 0 ? 50 : index % 3 === 1 ? 33 : 66.5,
+      target_y: index % 3 === 0 ? 44 + (index % 5) : 38.25, spin: index % 2 ? -1 : 1}));
     room.classList.add('is-host-visible');
     message('#auction-throws-status', 'Local preview - no bid, charge or award.');
     window.auctionGruk?.play('sold', undefined, () => {

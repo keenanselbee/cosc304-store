@@ -668,9 +668,11 @@ hidden tabs or reduced motion. A late flight is skipped if it cannot finish befo
 the shared post-sale cutoff. Each throw's independent short sound source respects
 mute and cancellation; it cannot stop speech, result sounds or crowd voices.
 Larger volleys reduce each sound's gain, with a fourteen-source ceiling. Floor
-targets span 18-82% horizontally at 39-41% height. Tomato desk hits use 34-37%;
-wall/curtain hits use selected empty panels at 23-29%. Other props always land
-on the floor. Groups launch 25ms apart, with two throwers per group above seven,
+targets use measured stage patches at 38-38.5% height or the central aisle
+(49-51% across, 43.5-48% down), keeping complete rotated props off the first bench.
+Tomatoes have a 65% wall/curtain-hit chance, cycling through four clear panels
+before repeating one within a volley. Other hits use the floor patches; there
+are no new desk stains. Groups launch 25ms apart, with two throwers per group above seven,
 keeping fourteen throws inside the same sale window. The eligible-loser thresholds
 are 1-7: cap seven, 8-14: cap ten, 15+: cap fourteen. Quiet individual gains scale
 down through the full fourteen-person range; the audio source ceiling stays fourteen.

@@ -236,7 +236,7 @@ selection is not yet a shared multiplayer seat allocation. The seven NPCs remain
 
 Losing bidders can throw cosmetic boots, tomatoes, cabbages, crumpled parchment
 or wooden mugs during Gruk's sale duck. The server rolls once per qualifying sale:
-35% chance, then a weighted volley capped by the available losers. One to seven
+45% chance, then a weighted volley capped by the available losers. One to seven
 eligible losers permits up to seven throwers; eight to fourteen permits up to ten;
 fifteen or more permits up to fourteen. Counts 1-14 have relative weights
 30/24/18/12/8/5/3/3/2/2/2/1/1/1, truncated at the applicable cap, keeping small
@@ -245,7 +245,10 @@ eligible, seated actual bidders qualify; exclude Gruk and the winner. Save the
 chosen throwers, props and trajectories in the result so viewers share the plan.
 Select distinct throwers with relative weights 1/1/4/7 for sad/teary/angry/furious,
 using the same cue-and-participant hash as the visible reaction icons. The annoyed
-wish-orb winner remains excluded. Targets spread across the stage front and desk.
+wish-orb winner remains excluded. Targets use clear stage patches and the central
+aisle near Gruk, avoiding the stage-side benches, with 35% of floor targets in
+the aisle. Tomatoes hit clear wall/curtain panels 65% of the time; rotate among
+four panels before repeating a panel in the same volley.
 Unobtainium's apparent sale qualifies; unsold rounds and free host gifts do not.
 No inventory, balance, charge or round deadline changes.
 
