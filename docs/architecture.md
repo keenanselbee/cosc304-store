@@ -303,6 +303,108 @@ rolling back together on failure. Bid concurrency,
 NPC identity, item snapshots and round control must be implemented and tested
 before enabling bidding. These auction collectibles do not use shop shipment stock.
 
+## Planned auction implementation and SQL handoff
+
+This section describes future work. Existing auction entry/catalogue SQL stays in
+place. Keenan will primarily implement the new schema, parameterized queries and
+transaction bodies. Codex can prepare the Flask handlers, presentation integration,
+scheduler caller, request protection, Python function scaffolding and tests before
+those SQL bodies exist. Keep this boundary to ordinary functions and dictionaries;
+no ORM, generic repository framework, migration framework or new queue service.
+Agree the [round rules](auction-plan.md#round-rules-to-settle-before-sql-implementation)
+and result shapes first so the frontend and SQL do not evolve independently.
+
+### Proposed function contracts
+
+Names below are proposed interfaces, not existing callable functions. Derive the
+customer/administrator identity from server authentication, never submitted names
+or role flags. Keep all auction amounts as integer ears; preserve decimal arithmetic
+in the existing shop.
+
+| Operation | Inputs from trusted application code | Required result / SQL responsibility |
+| --- | --- | --- |
+| `get_room_state` | Event, authenticated customer, optional last revision | Database UTC, revision, current round/item, phase/deadlines, leader/latest accepted bids, bounded public roster and this customer's balance/eligibility. Read a consistent state; no settlement or bid side effects. |
+| `place_bid` | Event/round, authenticated customer, explicit amount, request ID | Accepted bid ID and authoritative updated state, or a specific rejection. Lock/recheck participation, round, deadline, increment and funds; persist accepted request identity atomically. |
+| `settle_round` | Round and internal scheduler operation identity | Saved outcome, final bidder/offer, actual charge and settlement time. Repeated calls return the same settled result; normal charge and saved ownership outcome commit or roll back together. |
+| `advance_round` | Event, expected current round/revision, internal operation identity | Exactly one next round with stored lineup position, item snapshot and fresh phase times, or no transition. Respect pause and unsettled results. |
+| `get_winnings` / owned-image lookup | Authenticated customer, bounded page or round ID | Customer-owned normal sold rounds joined to their saved item/artwork, plus separately labelled vanished receipts. No cross-customer downloads or ownership from vanished/unsold outcomes. |
+| Presence, NPC actions and host controls | Authenticated actor or internal scheduler action, expected round/revision, request ID | Stable seats, bounded presence updates, persisted NPC schedule/action identities, authorized control/moderation changes and safe retry results. Finalize NPC representation before implementing these SQL bodies. |
+
+Define field types, nullable values and errors alongside the stubs. At minimum,
+distinguish unauthenticated/forbidden, stale or closed round, insufficient funds,
+too-low offer, throttled and unavailable database. API endpoints must return usable
+JSON errors, including guard failures for GET polls; the current limiter uses
+`request.is_json`, which alone does not identify a GET JSON API. Include `Retry-After`
+when throttled. Clear private browser state on logout/account change; ignore older
+responses after a newer revision or a different authenticated session is displayed.
+
+A bid request ID belongs to the authenticated actor and submitted payload. A retry
+after a lost response returns the accepted result even if the round has since closed;
+reusing that ID with a different amount/round is a conflict. Check current authority
+before disclosing any saved result. The client disables repeat clicks while pending
+and resolves an ambiguous outcome with the same ID rather than inventing another bid.
+
+### Schema and transaction requirements for Keenan
+
+- Extend the current schema with round and bid records, keys/checks/indexes and only
+  the additional state required for seats, schedules and controls. Unique constraints
+  must prevent duplicate round sequence numbers, accepted request IDs and scheduled
+  actions. Ensure at most one active round per event with a constraint or transaction
+  locking that is exercised by tests.
+- Snapshot the item's name/artwork reference, opening/increment rules and settlement
+  behavior used by the round. Catalogue edits must not rewrite past receipts or
+  change an active round's charging behavior. Preserve referenced awarded artwork.
+- Lock a round and the affected participant/balance in a consistent order across
+  bidding and settlement. Read database time after obtaining the relevant locks.
+  No acceptance at/after close, no negative balances, and no duplicate charges.
+  The next round cannot open until the previous outcome is committed. With only
+  one live lot and no other auction spending, a separate reservation system is
+  unnecessary; recheck the actual balance during settlement.
+- A sold round records one collectible copy. Save final offer and actual charge
+  separately; normal charge equals the offer, vanished charge is zero, unsold has
+  no winner. Unobtainium never deducts then refunds. Round results plus starting
+  allocations must explain each balance; future adjustments would need their own
+  recorded reason rather than an unexplained balance overwrite.
+- NPCs need persistent identities that cannot log in, finite event balances and
+  the same bid/settlement invariants. Resolve their foreign-key representation and
+  receipts explicitly; do not invent an admin account or use a submitted display
+  name as identity. Automatic Gruk later reuses the existing private administrator.
+  Presence is separate from participation: tab closure never deletes a seat,
+  allowance or win. Throttle presence writes rather than updating on every poll.
+
+### Preparation and integration checks
+
+Before the SQL implementation, use a deliberately selected development/test backend
+behind the same small functions. It may provide scripted states and failures for
+routes and browser rehearsal, but must not write into the working store or be a
+fallback after a SQL error. Production must reject its configuration. Keep its
+scope small; it cannot validate SQL locking, durability or classroom capacity.
+Label simulated results in the rehearsal UI and keep them out of submission claims.
+
+Prepare acceptance tests against the contracts, then run the SQL versions on
+disposable databases as Keenan fills in each body. Use real concurrent connections
+for competing bids, deadline races, repeated settlement and duplicate scheduler
+actions. Inject failures after balance changes but before outcome commit and assert
+complete rollback. Test ownership, CSRF, forged identities, stale roles, logout,
+reconnect, vanished/unsold outcomes and previous-win preservation after rotation.
+
+Round/NPC scheduling is server-owned and recovers from persisted SQL state; it does
+not depend on GET polls, browser timers or one in-memory timer in each Gunicorn worker.
+Choose a small supervised scheduler entry point and verify no-viewer progression,
+restart recovery and duplicate execution before enabling automation. See the plan's
+[classroom acceptance](auction-plan.md#classroom-traffic-and-acceptance) for traffic
+settings and measured targets; leave the current limit descriptions below accurate
+until implementation changes them.
+
+Update migration ordering, known-table/reset lists, schema validation and production
+readiness together. Extend `grant_runtime_permissions` in `gruk/deployment.py` with
+only required table/column rights: runtime presently cannot update auction balances
+or write future rounds/bids. Verify bid, settlement, scheduler and recovery using
+the restricted application SQL login in the built image, not just local privileged
+SQL. Schema upgrades preserve existing shop records, allowances and wins. Catalogue
+artwork/dialogue and later `delay-orc` speech use asset imports/mappings, not migrations.
+Any scheduler startup changes require built-image and release/recovery checks.
+
 ## Local database maintenance
 
 To apply a changed private Gruk password without resetting store data, update

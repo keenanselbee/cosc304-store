@@ -23,6 +23,28 @@ Use [architecture](architecture.md) for code, database and security conventions.
 This plan records current and agreed future behavior; previous branch milestones
 and test chronology are preserved in Git.
 
+## Completion priorities and course scope
+
+Deliver a reliable account-backed auction alongside the existing shop. The Lab 10
+course mapping, conditional marks and submission checklist live in
+[Lab 10 TODO](lab10-todo.md); artwork alone does not demonstrate bidding or settlement.
+The implementation boundary for Keenan's SQL is in
+[architecture](architecture.md#planned-auction-implementation-and-sql-handoff).
+
+1. First complete one ordinary item from entry through a persisted win, Loot and
+   the next round. Reuse the existing presentation and account work.
+2. The classroom release should then support the ten prepared items, seven
+   lowball NPCs, multiple customers, host controls, reconnects, the shared result
+   interval and the prepared item exceptions. Verify 50-100 real customer sessions
+   in addition to the NPCs; seat artwork is not evidence of server capacity.
+3. The twenty-item target, occasional automatic Gruk bids and later `delay-orc`
+   speech remain planned follow-on work. They must not hold up the first complete
+   SQL flow or submission evidence. Manual Gruk bids use the ordinary bid rules.
+
+Proposed defaults below are implementation recommendations, not claims that the
+features exist. Resolve the listed rule choices with Keenan before implementing
+their SQL contracts. Full completion of the broader plan includes the follow-on work.
+
 ## Implemented conversation
 
 - Place a compact parchment speech-bubble button labelled **Talk to Gruk** at the far right of the search/category bar.
@@ -136,7 +158,7 @@ assisted rather than a self-service feature. These are class-demo limitations.
 - Keep labels as HTML text, separate from the artwork. Idle names are subdued. On an accepted bid, show the amount beside the bidder's name and make that label more opaque and place it above non-bidding labels. Highlight the leading bidder distinctly; a participant's older bid must not look like the current highest offer.
 - Proposed crowded-room behavior: stagger labels into nearby free space with short pointers, prioritizing the current visitor, leader and recent bidders. Avoid overlap between high-priority bid labels. A searchable or scrollable Bidders list gives access to everyone when all names cannot remain readable at once. Test with 7, 25, 50 and 100 guests before finalizing the rule.
 - Cycle through the approved SQL lineup in its stored order, then wrap to the first item. Ten collectibles are prepared, with a target of 20 as further items are approved. Keep this catalogue distinct from ordinary shop products. Show only the current item name, not a lot number, cycle counter or "3 of 20" indicator. Use the [approved rotation](#approved-rotation-and-administrator-preview-order) to space major effects; do not randomize the order independently in browsers.
-- Each appearance is a new lot with its own bids and result; repeating an item must not remove or overwrite a prior win. Define how repeatable copies are represented before implementing inventory settlement.
+- Each appearance is a new lot with its own round ID, bids and result. A normal sold round represents one awarded collectible copy; repeated appearances can produce separate wins of the same catalogue item. Keep those wins independently addressable in Loot, without deducting ordinary shop inventory or maintaining a second authoritative winnings copy.
 - Target laptops. A mobile layout is outside the agreed scope.
 
 ## Audience presentation
@@ -599,7 +621,19 @@ Use CSS transforms and a small number of Gruk poses before considering longer sp
 sequences. Stagger crowd motion slightly so the room does not move as one rigid block.
 Reduced-motion mode shows the result and winner highlight without vigorous
 motion. Reconnects show the current state without replaying old celebrations. Add new
-auction sound effects and voice only after the visual timing and bidding behavior work.
+auction sound effects and speech from Keenan's `delay-orc` project after the visual
+timing and bidding behavior work. Prepare the connection points while building
+the flow: use stable dialogue cue IDs with optional local speech-clip mappings,
+and pass round/bid identifiers to confirmed-event presentation so repeated polls
+and reconnects do not replay speech. Keep readable dialogue as the fallback.
+Closing calls and results take priority over idle speech; cancel stale queued
+clips on phase changes, navigation or tab hiding. Reuse the persistent mute
+preference and user-gesture audio unlock. Missing or blocked clips must never
+delay bidding, settlement or the shared next-round deadline. Fit later clips
+within the agreed presentation intervals; browser playback never controls them.
+Keep audio masters in `assets/audio/masters/` and runtime clips in `static/`,
+with source credits recorded when imported. Speech integration needs no separate
+SQL task or artwork/audio migration.
 
 ## Occasional Gruk bids — approved future behavior
 
@@ -694,14 +728,112 @@ settlement rollback, exactly one charge/win, private Loot ownership and no refil
 
 - Run **one lot at a time**, with a **15-second bidding duration**. Real classmates are the primary bidders; the seven lowball NPCs are part of the initial planned experience. The server schedules NPC offers once for the shared room, never independently in each browser. Use low per-item ceilings and staggered timing so a modest student offer can beat them. Tune NPC ceilings and bid increments so even a guest starting with 40 ears can participate.
 - The random answer-dependent allocation is the actual spendable starting balance, not a separate decorative stash: **Dozens 40-60**, **Hundreds 200-400**, **Lost count 400-1000**, inclusive. There is no additional fixed 100-ear budget. Its lifetime is the SQL auction event: registration, login and reconnect never refill it. Future normal wins deduct from it; new lots do not reset it.
-- Proposed timing rule: use a fixed server deadline with no extension on each bid. Keep the sale celebration outside the 15-second bidding window. Confirm this rule before implementing round scheduling.
+- Proposed timing rule: use a fixed server deadline with no extension on each bid. Keep the introduction, sale celebration and result interval outside the 15-second bidding window. Confirm the rule choices below before implementing round scheduling.
 - Extend the existing SQL event, participant and item tables with rounds, bids and saved results. Reuse customer identity and Loot presentation; keep collectible ownership separate from ordinary shop orders and shipment stock.
 - Validate the auction deadline using server time, the required bid increment, participant eligibility and available funds. Resolve simultaneous bids with transactions and appropriate locking; browsers display accepted server state.
 - Auction collectibles belong to a separate catalogue and are not shipped from shop inventory. Each appearance is a new round; settle it exactly once by applying its server-owned settlement behavior and saving bidder, final offer, actual charge and outcome together. Normal sales charge the winner and grant ownership; Unobtainium records a vanished outcome without charging or granting ownership. Repeated items can produce separate wins. Keep ordinary shop stock and shipment transactions unchanged.
 - Keep bid and balance history so results can be explained and checked. Duplicate requests, late bids, refreshes and reconnects must not create duplicate bids, charges or orders.
 - Start with automatic browser updates approximately every second; adopt server-pushed updates if justified by testing. Presentation timing must not determine the winner.
-- Extend the room's upper-left administrator-only **Auction controls** as each feature becomes available: event start/pause, lot controls, participant moderation and results are candidates. Do not show nonfunctional placeholders. Enforce administrator authorization and CSRF protection on server-side actions. Store-page Tools retains personal dialogue reset; that reset must never replenish SQL balances or erase settled results.
+- Extend the room's upper-left administrator-only **Auction controls** with working start, pause-after-current-round/resume, next-item selection while waiting, participant moderation and result inspection. Confirm moderation semantics below before enabling it. Do not offer live lot replacement or destructive event reset. Enforce administrator authorization and CSRF protection on every action. Store-page Tools retains personal dialogue reset; that reset must never replenish SQL balances or erase settled results.
 - Real payments and multiple simultaneous auctions are outside the initial scope.
+
+### Round rules to settle before SQL implementation
+
+| Decision | Recommended baseline |
+| --- | --- |
+| Bid amount | Whole ears; opening offer 1 ear and minimum increment 1 ear initially. Show the exact offer on the Bid button. Persist any per-item tuning used by a round. |
+| Stale offers | Submit the displayed amount and round ID. If another offer has overtaken it, reject with current state; never silently raise what the customer agreed to spend. A leader cannot bid against themselves. |
+| Deadline | Database UTC decides acceptance inside the locked transaction; an offer must validate before the deadline. Clicking before zero or arriving at the web server before zero does not reserve acceptance. Explain the final-second limitation in the walkthrough. |
+| Ties and retries | Serialize competing offers. At an equal amount, only the first eligible accepted offer succeeds. Retrying an accepted request returns its saved result, without creating another bid; a new offer needs a new request ID. |
+| Pause and next item | Pause finishes the current round and result, then waits. Resume creates a fresh full bidding window. Item selection affects only an unstarted round; no reopening or overwriting settled rounds. |
+| NPC policy | Seven persistent, non-login NPC identities with finite event balances, low per-item ceilings and bounded scheduled offers. Start with a ceiling no higher than 20 ears for ordinary demo lots, so a 40-ear customer can beat them. Allow the host to enable/disable NPC offers for future rounds, including an unsold rehearsal. Define their allowance and winning receipt rules before adding their schema; never give an NPC administrator rights. |
+| Moderation | Permit an administrator to replace an inappropriate display name and restrict future event participation without deleting history. Decide how an already-leading restricted bidder is handled before enabling removal; until defined, pause and recover rather than silently disqualifying them or promoting a runner-up. |
+| Presentation interval | Begin with roughly three seconds for ordinary celebration and six seconds for results. Measure the longer prepared gags and assign bounded per-item intervals before live playback; the server publishes the next start. Speech later fits those intervals. |
+
+Use the sequence waiting -> introduction -> bidding -> settlement pending ->
+celebration/result -> next introduction, with pause returning to waiting after
+the current result. Bidding closes at its stored deadline even if settlement is
+temporarily unavailable. A failed settlement stays pending, shows no winner or
+celebration and prevents the next round from opening. Retry the same settlement
+operation; no recharge, refund workaround or new winner selection on a browser retry.
+Unsold and vanished outcomes use their own messages and never imply ownership.
+
+The server must advance the room with no browsers connected. Implement one small
+server scheduler using persisted deadlines and action IDs, with SQL guarding each
+transition against duplicate workers. Browser polling must not create NPC offers
+or settle rounds. After a restart, recover the existing round; do not create a burst
+of missed bids or race through unseen rounds. Expired NPC opportunities are skipped,
+and any next bidding round gets a full window after recovery. Package and test the
+scheduler with the app; choose its exact launch arrangement before startup changes.
+
+### Classroom traffic and acceptance
+
+Plan for 100 customer browsers sharing one public IP, seven NPCs and the host.
+The current guard is 30 requests per browser and 600 per IP per ten seconds,
+**per worker**. These are current settings, not the proposed classroom capacity.
+Keep a bounded guard before authentication/database work; do not disable protection
+or whitelist the classroom IP. Preserve the existing trusted-tunnel handling.
+
+Candidate settings for rehearsal, not changes already applied:
+
+| Request class | Browser allowance | Shared-IP allowance |
+| --- | --- | --- |
+| Room-state polling only | 20 per 10 seconds per worker | 2,000 per 10 seconds per worker |
+| Other dynamic requests | Existing 30 per 10 seconds per worker | Test 1,200 per 10 seconds per worker |
+| Login | Existing 10 per minute across workers | Test 300 per minute across workers |
+| Registration | Existing 5 per minute across workers | Test 300 per minute across workers |
+
+Classify polling by the exact endpoint and method, not a browser-submitted flag;
+charge it to its own guarded budget rather than both general and polling budgets.
+Bound the combined counter memory when adding request classes. Check the browser
+allowance before consuming the network allowance, retain network limits despite
+cookie clearing and avoid account-wide login lockouts. Per-worker limits multiply
+with worker count and reset on restart; they are not deployment-wide guarantees.
+Retain SQL-backed action limits for mutations. Define and test a separate bid limit
+before enabling bids, including multiple tabs, repeat requests and cookie churn;
+polling must not use that allowance. Do not add SQL limiter writes on every poll.
+
+Use one bounded state response at about one-second intervals during bidding and
+slower updates while waiting/paused. Derive the visible countdown from server time
+and the deadline, with no extra countdown requests. Keep one poll in flight, stagger
+clients slightly, stop hidden-tab polling and refresh on return. Honour `Retry-After`,
+use bounded backoff on failures, and show when state is stale. A reconnect restores
+the current phase; it never replays old speech, awards or automatic downloads.
+Keep expensive history/download queries outside the polling path. A roster may use
+its own revision to avoid retransmitting unchanged names; private balances/Loot
+must never enter a shared response cache.
+
+At 100 browsers, one-second polling alone is about 100 requests per second.
+The higher ceiling does not establish that Flask, SQL or the tunnel can sustain it.
+Measure query count, latency, lock waits, errors and process/database load before
+choosing final settings. Do not rely on even distribution across Gunicorn workers.
+The seven NPCs run on the server and add no browser polling traffic.
+
+Release acceptance requires the existing 35-browser shared-IP identity/limit tests
+plus 50- and 100-customer scenarios with production limits enabled. Run a sustained
+session of at least ten minutes and one complete enabled-lineup cycle, including:
+
+- Registration/login arrivals, simultaneous offers, last-second rejection, duplicate
+  submissions, two tabs per selected customer and one noisy browser. Other customers
+  and the administrator must remain usable under the defined single-browser abuse
+  scenario; do not claim unlimited abuse resistance.
+- Reconnect, logout/account switch, stable seats and appearance, host pause/resume,
+  SQL failure during settlement, duplicate scheduler execution and worker restart.
+  Verify saved rows and balances, not just screenshots or HTTP success codes.
+- Customer and NPC wins, unsold and vanished results; private Loot/downloads; repeated copies;
+  full lineup wrap; sheep/dragon gags and deterministic juice progression.
+- At 100 customer sessions, proposed targets are p95 state/bid responses under one
+  second, accepted state visible in other active tabs within two seconds, and no
+  unexpected 429/5xx responses during normal traffic. Measure admission and deliberate
+  failure tests separately. If targets fail, tune queries/polling or document a lower
+  verified capacity; do not keep an unverified 100-person claim.
+- Real laptop browsers at short viewport heights, keyboard-only controls, reduced
+  motion, muted/blocked audio and missing optional art. Keep the visitor, leader and
+  bid controls usable, with the complete Bidders list available when seats are cropped.
+
+Use disposable databases for load, rollback and migration checks. Repeat selected
+HTTP/browser checks through normal DNS and the actual public tunnel from the intended
+network before claiming the deployed demo works. Local tests alone do not establish it.
 
 ## Room artwork and animation
 
@@ -770,13 +902,36 @@ share the stage coordinates and stay above the purple table, behind the audience
 
 ## Next work and submission
 
-1. Completed: trust questions, centered registration/sign-in popup, server-side moderation and SQL account/event participation, rejection shutter, falling lock board, and entry transition to the atmospheric room.
-2. The centered bottom bar, seven NPCs, current visitor and Gruk are displayed in the ordinary room. Only approved stylized artwork is served. Resolve foreground cropping on short laptops before finalizing interactive seats.
-3. Thundergrumble, Ronni, Seven Orbs of Questionable Wishes, The Holy Grail, Suspiciously Affectionate Cube, Big Friendly Greeting Device, Unobtainium, Necronomicon, Wabbajack and Demon Fruit are SQL-backed item previews. Finalize the remaining ten item concepts and artwork, then extend the catalogue with the documented import command. Implement Unobtainium's no-charge exception and Wabbajack's post-sale gag alongside live round settlement.
-4. Build one complete local presentation sequence with one item: introduction, 15-second countdown, low NPC offers, guest bid, confirmed result, celebration, blackout/result popup and next-round reveal. Include the winner's download control and the nonwinner/unsold outcomes. Use temporary development controls to preview states without pretending a sale occurred.
-5. Build on SQL account/event participation: add moderation controls, server-controlled rounds/NPCs, transactional bidding, settlement and admin controls. Then add [occasional Gruk bids](#occasional-gruk-bids--approved-future-behavior) using the same scheduler and account rules. Expand to the 20-item rotation without showing its size or position in the UI.
-6. Verify simultaneous and late bids, duplicate requests, rollback, stable seats, refresh/reconnect behavior and classroom-sized traffic. Verify the shared blackout/result interval, persistent winnings/download access, item-cycle wrap and juice-level progression/reset guard. Add remaining auction sound and voice afterward.
-7. Before a further public release, verify normal DNS/browser access and deploy the reviewed changes. Preserve the recorded shop endpoint and backup/recovery checks.
-8. Complete the feature marking checklist, one-page executive summary, screenshot walkthrough, setup instructions, sample data, demo credentials, source/AI documentation and submission ZIP. Include both students' email addresses for badge eligibility.
+1. Agree the round rules above and the small SQL function contracts in architecture.
+   Keenan writes the auction schema/queries/transaction bodies; Codex prepares routes,
+   presentation, scheduler integration, request protection and acceptance tests.
+2. Build one complete development rehearsal with a clearly labelled simulated
+   backend and the same function/response contracts as SQL. Exercise winner,
+   nonwinner, unsold, vanished, rejection and connection-error states. It must not
+   mutate working balances or silently replace a failed SQL backend. Simulation
+   validates the interface, not persistence, locking, capacity or course completion.
+3. Hand over function stubs, field definitions, example results and failing SQL
+   acceptance tests. Integrate Keenan's implementation in order: state reads,
+   round creation, bids, settlement, Loot/ownership, then NPC/presence operations.
+   Verify one ordinary item end to end with real disposable SQL before expanding.
+4. Connect the ten prepared items, shared seats/roster, seven NPCs, host controls,
+   settlement effects and results. Resolve crowded/short-laptop usability. Verify
+   the classroom acceptance scenarios, including future speech cue deduplication.
+5. Complete restricted-runtime SQL grants, migrations, setup/readiness updates and
+   scheduler packaging. Test the built production image and recovery rehearsal.
+   Prepare the exact release for review; public deployment still needs authorization.
+6. Finish the course evidence and a fresh-install/submission-ZIP rehearsal from
+   [Lab 10 TODO](lab10-todo.md). The TA must be able to start and demonstrate a real
+   auction using documented controls and sample data without editing code.
+7. For the class, open the waiting room first and let everyone register before
+   starting. Demonstrate a normal sale, another account's result, Loot/download and
+   reconnect, then the special items. Reserve time to explain the SQL transaction.
+   Rehearse unsold/vanished paths with controlled data separately. Stop between
+   rounds on failure; do not reset the database or refill balances during recovery.
+8. Keep a verified local demonstration and screenshots available if public access
+   fails; identify that fallback honestly and do not represent simulation as live
+   multiplayer. The local and hosted databases remain separate. Add the remaining
+   approved items, automatic Gruk bidding and `delay-orc` speech after the core is
+   verified, retaining their existing design and source-credit requirements.
 
 The other suggested store enhancements are optional and are not all part of this agreed scope. Confirm auction/custom-feature credit with the TA rather than assuming the same work earns several categories.
