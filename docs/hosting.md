@@ -6,16 +6,14 @@ without publishing app or database ports. The home computer can be switched off.
 The normal `docker compose up` setup remains local with a separate database volume.
 Workers, D1 and a separately managed database are not used.
 
-The last recorded deployment contains the shop and original auction entrance on
-DigitalOcean through the `gruk-demo` tunnel. Its route sends `gruk.bid` to `http://app:5000`;
-Always Use HTTPS redirects unencrypted requests. Recorded HTTPS endpoint checks
-passed on 2026-12-01 using the resolved Cloudflare address with hostname/TLS
-verification. Normal DNS access and the audiovisual browser flow need a separate
-check before the demonstration. The new atmospheric room is local and has not
-been released publicly. This guide records prior verification, not continuous
-monitoring of the live service.
-Do not combine the production
-file with `docker-compose.yml` or expose the local teaching stack to the Internet.
+The deployed version contains the shop and original auction entrance; the newer
+auction room remains local. The `gruk-demo` tunnel routes `gruk.bid` to
+`http://app:5000`, and Always Use HTTPS redirects unencrypted requests.
+Before the demonstration, verify normal browser access, marker logins and the
+deployed features.
+
+Do not combine the production file with `docker-compose.yml` or expose the local
+teaching stack to the Internet.
 
 ## Release an update
 

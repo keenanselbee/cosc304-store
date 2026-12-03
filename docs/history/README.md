@@ -17,13 +17,10 @@ and validation.
 - [Entrance storyboard](../../assets/design/mockups/lab10-entry-20261201/04-entry-transition.png),
   [centered dialogue](../../assets/design/mockups/lab10-entry-20261201/10-centered-dialogue-choices.png)
   and [toolbar concept](../../assets/design/mockups/lab10-entry-20261201/12-toolbar-chat-product-area.png).
-- [Name-entry browser screenshot](screenshots/auction-name-1366.png) and
-  [aligned shutter browser screenshot](screenshots/shutter-aligned-bands.png).
 - [Clean ear source](../../assets/design/references/elf-ear.png) and
   [crossed-axe emblem reference](../../assets/design/references/gruk-crossed-axes-reference.png).
 
-The screenshots show historical interface states. Concept art is not proof of
-implemented behavior. See [Lab 10](../auction-plan.md) for current scope
+Concept art is not proof of implemented behavior. See [Lab 10](../auction-plan.md) for current scope
 and validation, and the asset prompt logs for generation details.
 
 ## External archive

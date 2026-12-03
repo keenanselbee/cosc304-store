@@ -1,20 +1,24 @@
 # Gruk's Glorious Gear — COSC 304
 
-A fantasy shop built with Python 3.12, Flask and SQL Server by **Mathijs Deelen
-and Keenan Selbee**. Shopping, accounts and shipping are implemented. The auction
-entrance and animated cellar run locally; multiplayer bidding is still planned.
+Fantasy shop and auction house\
+Team: **Mathijs Deelen and Keenan Selbee**\
+Stack: Python 3.12, Flask, SQL Server and plain JavaScript/CSS\
+Local requirement: **Docker Desktop**
+
+Shopping, accounts and shipping are implemented. The auction entrance and
+animated cellar run locally; multiplayer bidding is still planned.
 
 The last recorded deployment at https://gruk.bid contains the shop and original
 entrance. The account-backed cellar awaits deployment; see
 [hosting](docs/hosting.md) for verification status.
 
-## Run locally
+**Set up from project root:**
 
 With **Docker Desktop** running, copy `.env.example` to `.env` and set
 `GRUK_PASSWORD` to the private password supplied in `login_credentials.md`.
 Keep both files private and use the same Gruk password locally and live.
 
-From the project root:
+**Start application from project root:**
 
 ```powershell
 docker compose up -d --build
@@ -24,7 +28,7 @@ Wait for startup, then open **http://localhost**. Initial setup creates the samp
 store automatically; restarting preserves existing data. If startup fails, check
 `docker compose logs app`.
 
-## Demo accounts
+**Demo accounts:**
 
 | Account | Username | Password |
 | --- | --- | --- |
@@ -36,7 +40,7 @@ to register. Shared Grog login is disabled; its existing orders remain available
 Regular customers see their own Loot. Gruk can review all orders, view sales
 reports and use shipping tools.
 
-## Demonstrate the project
+**Feature walkthrough:**
 
 1. **Browse:** search or filter the catalogue. Open a product to see its details
    and both file-based and database-stored images.
@@ -71,19 +75,67 @@ For deliberate database resets or password changes, see
 Registration is required for auction entry. Multiple accounts can obtain separate
 allowances; there is no self-service password recovery in this class demo.
 
-## Common commands
+**Common commands from project root:**
 
 ```powershell
-docker compose stop                               # Stop services
-docker compose up -d                              # Restart services
-docker compose logs -f app                        # Follow application logs
-docker compose exec -T app python scripts/test.py # Run tests with services running
+docker compose stop        # Stop services
+docker compose up -d       # Restart services
+docker compose logs -f app # Follow application logs
 ```
 
-Tests use a disposable database and leave the working store untouched. Do not use
-`docker compose down -v` unless you intend to delete the local database.
+Do not use `docker compose down -v` unless you intend to delete the local database.
 
-## Supporting guides
+**Run tests from project root with services running:**
+
+```powershell
+docker compose exec -T app python scripts/test.py
+```
+
+Tests use a disposable database and leave the working store untouched.
+
+**Project structure:**
+
+```text
+root/
+├── gruk/
+│   ├── routes/ (Shop, account, auction and credits endpoints)
+│   ├── database/ (SQL access, setup and migrations)
+│   │   ├── store-schema.sql (Database tables and constraints)
+│   │   └── auction-catalogue.json (Auction item data and dialogue)
+│   ├── security/ (Authentication, validation and request limits)
+│   ├── presentation.py (Shared page rendering and formatting)
+│   └── deployment.py (Deployment configuration checks)
+├── app.py (Flask application entry point)
+├── views/ (Jinja page templates)
+├── static/
+│   ├── css/ (Styles and animations)
+│   ├── js/ (Browser interactions and auction effects)
+│   ├── images/ (Shop and auction artwork)
+│   └── audio/ (Browser-ready sound effects)
+├── assets/
+│   ├── design/ (Artwork sources)
+│   └── audio/ (Source manifests and audio masters)
+├── docs/
+│   ├── architecture.md (Code, database and security guide)
+│   ├── auction-plan.md (Auction design and remaining work)
+│   ├── shop-content.md (Character copy and artwork guidance)
+│   ├── hosting.md (Deployment and recovery)
+│   ├── PROVENANCE.md (Sources, inspirations and AI credits)
+│   └── lab10-asset-prompts.json (Individual asset records)
+├── scripts/ (Test, release and asset utilities)
+├── tests/ (Automated checks)
+├── .env.example (Local configuration template)
+├── .env.production.example (Live configuration template)
+├── docker-compose.yml (Local application and SQL Server)
+├── compose.production.yaml (Live deployment services)
+├── Dockerfile (Application image)
+├── requirements.txt (Python dependencies)
+├── requirements.lock (Pinned dependency versions)
+├── AGENTS.md (Project working conventions)
+└── README.md
+```
+
+**Supporting guides:**
 
 - [Architecture](docs/architecture.md): code locations, data rules and focused tests.
 - [Auction plan](docs/auction-plan.md): current behavior, approved design and next work.
