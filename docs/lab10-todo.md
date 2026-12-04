@@ -1,16 +1,18 @@
 ﻿# Lab 10 TODO
 
-**Keenan owns the auction.** Suggested work for Mathijs: cart editing and submission
-documents. Agree ownership before starting. Keenan primarily writes the new auction
-SQL; Codex prepares application scaffolding, presentation and verification around
-the agreed [SQL handoff](architecture.md#planned-auction-implementation-and-sql-handoff).
+**Keenan owns the auction and will prepare the Lab 10 submission later.** Current
+engineering work is repository cleanup, robust/performance-verified auction delivery
+and a reviewed Git checkpoint. SQL features are implemented locally; the
+[auction delivery plan](auction-plan.md#live-sql-goal-and-completion-boundary) owns
+the remaining technical acceptance and release status. Keep student and AI
+contribution attribution accurate; Keenan reviews and understands the SQL.
 
 ## Course requirements and conditional marking plan
 
 Reviewed against the published [Lab 10 requirements](https://github.com/rlawrenc/cosc_304/blob/main/labs/lab10/README.md)
 and [development feature checklist](https://github.com/rlawrenc/cosc_304/blob/main/labs/lab10/develop/developProjectFeatureMarking.docx)
 on 2026-12-03. The course grades correct functionality, completeness and quality;
-it does not require an auction, twenty collectibles, voice acting or 100-person
+it does not require an auction, ten collectibles, voice acting or 100-person
 capacity. Those are our demo goals. AI assistance is allowed with disclosure,
 understanding and verification; code from other students is prohibited.
 
@@ -43,13 +45,14 @@ these specific auction features. The local simulation is development evidence on
 
 ## Remaining work
 
-- [ ] **Keenan:** confirm custom credit with the TA and agree the round rules/SQL contracts before implementing them.
-- [x] **Codex preparation:** labelled shared rehearsal, route/UI integration, future speech cue IDs, SQL function stubs, and acceptance tests prepared. New SQL bodies remain Keenan's work; SQL-only tests explicitly skip until implemented.
-- [ ] **Keenan + integration:** implement and verify one ordinary item through real SQL bidding, settlement and Loot, then complete the ten-item classroom release described in the [auction plan](auction-plan.md#completion-priorities-and-course-scope).
+- [ ] **Keenan:** confirm custom credit with the TA. This is a course-credit decision, not a reason to halt the agreed technical implementation.
+- [x] **Implementation:** human/NPC SQL bidding, funding/Karr, lifecycle, adjustments, gifts, patron recovery, durable presentation and background deed rendering are implemented with disposable SQL coverage.
+- [ ] **Engineering acceptance:** finish the browser/capacity and release gates in the auction plan. Do not duplicate their changing test status here.
+- [ ] **Keenan's consolidated review:** review the integrated candidate, explain its SQL transactions and inspect the prepared appearance/audio cases. Complete local technical work first; commit and deployment remain separately authorized actions.
 - [ ] Complete the shared-IP, concurrency, recovery, restricted-SQL and browser acceptance checks before claiming the demo ready.
 - [ ] Rehearse shared first arrival, 30-second empty grace, one-minute sleep, and return/reset behavior; demonstrate admin settings and room reset from both control locations. Verify separate balance reset/grant actions preserve winnings and apply only once, including to offline recipients.
 - [ ] **Recommended shop addition (+3):** cart quantity editing/removal, with validated quantities and correct totals.
-- [ ] Complete the submission documents below.
+- [ ] **Keenan, later:** prepare the submission documents below; outside the current engineering pass.
 - [ ] Deploy the finished auction to gruk.bid and verify the live flow and marker logins.
   Hosting already works; the public build is older than Keenan's local build.
 

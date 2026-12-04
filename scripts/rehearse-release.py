@@ -14,6 +14,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('bundle', type=Path)
     parser.add_argument('--smoke-only', action='store_true', help='Check startup/HTTP without failure and restore drills')
+    parser.add_argument('--auction', action='store_true', help='Include the SQL auction and restricted scheduler')
     args = parser.parse_args()
     manifest = json.loads((args.bundle / 'release.json').read_text())
     manifest.pop('rehearsed', None)
@@ -33,23 +34,24 @@ def main():
     root.mkdir(parents=True)
     root = root.resolve()
     shutil.copy2(args.bundle / 'compose.production.yaml', root / 'compose.production.yaml')
-    settings = dict(PUBLIC_HOST='localhost', TUNNEL_TOKEN='', **{
+    settings = dict(PUBLIC_HOST='localhost', TUNNEL_TOKEN='', AUCTION_BACKEND='sql' if args.auction else 'showcase', **{
         key: 'Rehearse!' + secrets.token_urlsafe(30)
-        for key in ('DB_ADMIN_PASSWORD', 'DB_APP_PASSWORD', 'GRUK_PASSWORD', 'FLASK_SECRET_KEY')})
+        for key in ('DB_ADMIN_PASSWORD', 'DB_APP_PASSWORD', 'DB_SCHEDULER_PASSWORD', 'DB_RENDERER_PASSWORD', 'GRUK_PASSWORD', 'FLASK_SECRET_KEY')})
     environment = {key: value for key, value in os.environ.items() if key not in settings}
     env_file = root / '.env.production'
     env_file.write_text(''.join(f'{key}={value}\n' for key, value in settings.items()))
     env_file.chmod(0o600)
     override = root / 'image.json'
-    release.write_json(override, {'services': {name: {'image': manifest['image']} for name in ('app', 'setup')}})
-    compose = ['docker', 'compose', '-p', project, '--env-file', str(env_file),
+    workers = ['scheduler', 'renderer'] if args.auction else []
+    release.write_json(override, {'services': {name: {'image': manifest['image']} for name in ('app', 'setup', *workers)}})
+    compose = ['docker', 'compose', '-p', project, *(['--profile', 'auction'] if args.auction else []), '--env-file', str(env_file),
                '-f', str(root / 'compose.production.yaml'), '-f', str(override)]
     bad_tag = project + ':broken'
     base_tag = project + ':base'
     try:
         release.run(*compose, 'up', '-d', '--wait', '--wait-timeout', '180', 'sqlserver', env=environment)
         release.run(*compose, 'run', '--rm', '--no-deps', '-T', 'setup', env=environment)
-        release.run(*compose, 'up', '-d', '--no-deps', '--no-build', '--wait', '--wait-timeout', '120', 'app', env=environment)
+        release.run(*compose, 'up', '-d', '--no-deps', '--no-build', '--wait', '--wait-timeout', '120', *workers, 'app', env=environment)
         server = release.Server(root, project, private=True)
         if args.smoke_only:
             server.check()
@@ -62,7 +64,7 @@ def main():
                 # Real running-image failure: login health is OK, but a required room asset is missing.
                 release.run('docker', 'tag', manifest['image'], base_tag)
                 release.run('docker', 'build', '-t', bad_tag, '-', input=
-                            f'FROM {base_tag}\nRUN rm -r /app/static/images/auction/fire\n')
+                            f'FROM {base_tag}\nRUN rm /app/static/css/auction-room.css\n')
                 broken = server.candidate(args.bundle)
                 broken['image'] = release.run('docker', 'image', 'inspect', bad_tag, '--format', '{{.Id}}', capture=True)
                 release.write_json(server.releases / broken['id'] / 'release.json', broken)

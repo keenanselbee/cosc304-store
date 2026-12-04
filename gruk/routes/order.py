@@ -4,7 +4,7 @@ import re
 from decimal import Decimal, InvalidOperation
 
 from flask import Blueprint, request, session, current_app, url_for, abort
-from gruk.database.connection import get_connection
+from gruk.database.connection import get_connection, close_connection
 from gruk.database.shop_catalogue import SELLABLE_CATEGORIES
 from gruk.presentation import escape_html, format_currency, html_page
 from gruk.security.auth import current_user, require_login
@@ -27,6 +27,7 @@ def place_order():
         abort(403, description='Orders must belong to your signed-in account.')
     require_limit('order')
     connection = None
+    cursor = None
     cart_link = f'<p><a href="{url_for("showcart.show_cart")}">Return to Shopping Cart</a></p>'
 
     try:
@@ -168,5 +169,4 @@ def place_order():
                          "<h1>Unable to process the order.</h1>"
                          "<p>Order failed your cart has been kept</p>" + cart_link), 500
     finally:
-        if connection is not None:
-            connection.close()
+        close_connection(connection, cursor)

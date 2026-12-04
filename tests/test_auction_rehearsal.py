@@ -968,13 +968,10 @@ class RehearsalTests(unittest.TestCase):
 
 
 class BackendBoundaryTests(unittest.TestCase):
-    def test_basic_sql_rejects_deferred_controls(self):
-        calls = [(sql_backend.adjust_auction_balances, (actor(), {}), 'unsupported_action'),
-                 (sql_backend.owned_deed, (actor(), 1), 'unavailable')]
-        for function, args, code in calls:
-            with self.subTest(operation=function.__name__), self.assertRaises(AuctionError) as caught:
-                function(*args)
-            self.assertEqual(caught.exception.code, code)
+    def test_sql_balance_adjustment_entry_point_rejects_wrong_action(self):
+        with self.assertRaises(AuctionError) as caught:
+            sql_backend.adjust_auction_balances(actor(), {})
+        self.assertEqual(caught.exception.code, 'invalid_input')
 
     def test_basic_sql_launcher_uses_the_sql_backend(self):
         app = Flask(__name__)

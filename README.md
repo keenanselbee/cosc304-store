@@ -7,7 +7,12 @@ Local requirement: **Docker Desktop**
 
 Shopping, accounts and shipping are implemented. The auction entrance and
 animated cellar run locally. An isolated development rehearsal now connects shared
-bidding, results, NPCs, and host controls; persistent auction SQL remains to be implemented.
+bidding, results, NPCs, and host controls. A separate local SQL mode now persists
+human and NPC bids, settlement, winnings, host gifts, audited balance grants/resets,
+NPC round funding and Karr counters, queued room resets, empty-room recovery,
+private patron gifts, shared dialogue and saved crowd/item effects.
+The complete production auction remains in
+progress. See the [live SQL delivery plan](docs/auction-plan.md#live-sql-goal-and-completion-boundary).
 
 The last recorded deployment at https://gruk.bid contains the shop and original
 entrance. The account-backed cellar awaits deployment; see
@@ -89,7 +94,7 @@ artwork, and preserves prices, orders and stock. Fresh setup already includes it
 The seven additions need a separate stock allocation before shipping them.
 See [shop content](docs/shop-content.md#catalogue-import-and-stock).
 
-**Rehearse the shared auction before implementing SQL:**
+**Rehearse the development auction simulation:**
 
 With the normal local services running, start the isolated rehearsal:
 
@@ -145,14 +150,15 @@ falls, with a three-round cooldown; larger gifts are rarer. The purse counts dow
 balance as it counts up, with a quiet transfer sound. **Auction controls >
 Bidding & timing > Patron visits** tunes the threshold, maximum chance, gift range and cooldown,
 and can queue a test visit for Gruk's next non-winning intermission. The test
-grants actual rehearsal ears and bypasses the ordinary balance/chance/cooldown
+grants ears in the active backend and bypasses the ordinary balance/chance/cooldown
 checks, but still requires a non-winning round. See
 [patron rules](docs/auction-plan.md#private-low-balance-patron) for probabilities
-and gift weights. Persistent SQL support remains part of the handoff.
+and gift weights. SQL saves each decision and credits it once through the scheduler;
+refreshing cannot replenish funds. Leaving before delivery cancels the visit.
 For repeatable NPC price tuning, run
 `docker compose exec -e PYTHONPATH=/app app python scripts/simulate-auction-npcs.py --runs 200`.
 
-Rehearsal voices are connected before auction SQL: Gruk, Ronni, the Necronomicon,
+Rehearsal and SQL presentation use the prepared voices: Gruk, Ronni, the Necronomicon,
 sheep and the approved deeper Elder dragon, with cube, Grail and roster-based crowd
 sounds. Click in the room to enable audio; the speaker button beside **Bidders**
 controls mute. Admin **Auction controls > Voice review** auditions all performances and
@@ -176,7 +182,7 @@ Compact items use centred titles/ownership boxes and lower-left artwork;
 Thundergrumble, Wabbajack and the wishing orbs keep their original layouts.
 Saved awards retain their selected template when the catalogue changes.
 To test immediately, open **Auction controls → Gift to yourself**, select
-any collectible, and click **Grant item**. This saves one free rehearsal
+any collectible, and click **Grant item**. In rehearsal or local SQL mode, this saves one free
 gift to the signed-in administrator and opens its deed without changing the live lot.
 **Sample deed** creates no award. Bidding/timing, next-item selection, balances,
 and participant/diagnostic controls expand separately; extra timers sit under
@@ -200,14 +206,18 @@ docker compose -f docker-compose.yml -f docker-compose.rehearsal.yml stop auctio
 The startup log names its generated `rehearsal_...` database; a forced kill can leave
 that disposable database behind. Do not reset the working `orders` database to
 recover it. Rehearsal history disappears on shutdown. Production rejects this
-backend, and selecting the unfinished SQL backend fails instead of simulating a sale.
-Keenan's [SQL handoff and acceptance checks](docs/architecture.md#planned-auction-implementation-and-sql-handoff)
-describe what must be implemented and verified before a real classroom release.
+backend. Development SQL uses its dedicated local launcher and never falls back
+to simulation. A disposable production stack now supports SQL with restricted
+web/scheduler/renderer roles; public release still requires complete acceptance.
+[SQL implementation and acceptance checks](docs/architecture.md#auction-implementation-and-sql-contracts)
+describe the implementation and remaining classroom-release checks. The
+[SQL demo walkthrough](docs/architecture.md#sql-demo-walkthrough) connects the
+visible behavior to keys, joins and transactions for the class explanation.
 The deed gallery loads up to two nearby previews at a time and retries temporary
 busy responses, retaining clickable deeds and manual retry on failure. The
-[production rendering handoff](docs/architecture.md#planned-production-deed-queue-and-cache)
+[production rendering handoff](docs/architecture.md#production-deed-queue-and-cache)
 covers background jobs, a private shared cache, and classroom-load verification;
-these are planned, not deployed features.
+background jobs and the cache are implemented locally; classroom capacity and live deployment remain unverified.
 
 **Common commands from project root:**
 
@@ -224,10 +234,95 @@ Do not use `docker compose down -v` unless you intend to delete the local databa
 ```powershell
 docker compose exec -T app python scripts/test.py
 node --test tests/test-auction-bid-plan.cjs tests/test-auction-audio-cache.cjs
+node --test tests/test-loot-notice.cjs
 ```
 
 Python tests use a disposable database and leave the working store untouched.
-The JavaScript checks require local Node.js and exercise bid voices and audio caching.
+The JavaScript checks require local Node.js and exercise bid voices, audio caching
+and account-scoped Loot notices.
+
+For an early SQL contention measurement, run
+`docker compose exec -T app python scripts/probe-auction-sql.py --customers 100 --seconds 30 --host --npcs`.
+Add `--history-batches 30` to include a full recent
+adjustment history. These short probes do not establish classroom capacity.
+It creates/removes its own database and measures state reads, presence, bids and
+scheduler work, including queue delay. It defaults to two threads in one process;
+use `--profile` for connection/query timings. Pooling settings come from the
+running image, so an older container will not test the new image configuration.
+This bypasses HTTP, production limits and browser graphics; it
+does not establish classroom capacity on the 4-CPU/8-GB Droplet.
+
+For disposable production integration, build the current image and start its
+isolated SQL/web/scheduler/renderer stack:
+
+```powershell
+docker build -t gruk-auction-production .
+node scripts/rehearse-auction-production.cjs start
+# Use the generated manifest path printed by start:
+node scripts/rehearse-auction-production.cjs check tmp/gruk-auction-check-ID/manifest.json
+node scripts/preview-auction-production.cjs tmp/gruk-auction-check-ID/manifest.json
+# In another terminal, for an HTTP diagnostic:
+node scripts/probe-auction-http.cjs tmp/gruk-auction-check-ID/manifest.json 20 30
+node scripts/rehearse-auction-production.cjs stop tmp/gruk-auction-check-ID/manifest.json
+```
+
+The harness creates private synthetic credentials, its own SQL volume and an
+automatically assigned loopback port. It verifies a per-stack endpoint marker
+before any HTTP account writes. The optional browser bridge serves
+`https://localhost:5443` with a temporary self-signed localhost certificate. Accept
+that local certificate only for this rehearsal. Use separate browser profiles for
+two customers and Gruk; find the generated private `GRUK_PASSWORD` in this run's
+`.env.production`. Ctrl+C stops the bridge while retaining its SQL data. Removing
+the rehearsal stack deletes that disposable data. This is also a local demo
+fallback while public hosting is unavailable; it does not provide remote class
+access or prove the public tunnel.
+After restarting its web container, run
+`node scripts/rehearse-auction-production.cjs refresh <manifest>` to verify and
+save Docker's possibly changed port before another probe.
+The probe uses production limits and restricted
+roles, but excludes browser graphics and the actual public tunnel. Its current
+resource limits total 6,528 MiB including the renderer and tunnel reservation,
+with all services sharing four CPUs. This is an integration check, not the complete
+classroom acceptance run. `stop` removes only that generated stack, its database
+and derived-image volumes, and temporary credentials.
+
+For the repeatable browser check (requires Microsoft Edge), install its pinned
+test dependency into ignored temporary storage, then use a fresh stack manifest:
+
+```powershell
+npm install --prefix tmp/browser-tools --no-save --package-lock=false playwright@1.58.2
+node scripts/auction-renderer-browser.cjs tmp/gruk-auction-check-ID/manifest.json
+```
+
+This check uses three isolated sessions, controlled short rounds, real customer
+bids, private deeds and worker restarts. It changes only that disposable room's
+settings. Stop the stack afterward; use fresh stacks for capacity measurement.
+
+For five-minute backend checkpoint checks, obtain the exact built image ID and run:
+
+```powershell
+docker image inspect gruk-auction-production --format '{{.Id}}'
+# Replace sha256:IMAGE with the complete ID printed above:
+$env:GRUK_CHECK_PREFIX = 'auction-capacity-4cpu'
+node scripts/run-auction-capacity-cycles.cjs sha256:IMAGE
+node scripts/summarize-auction-capacity.cjs auction-capacity-4cpu
+```
+
+The runner creates and removes a separate stack for each five-minute 50/100-customer
+run, verifies the approved rehearsal defaults without changing them, and retains
+HTTP/resource/SQL/scheduler evidence under `tmp/`. Helpers are
+`run-renderer-load.cjs`, `measure-auction-scheduler.py`,
+`observe-auction-capacity.py` and `finish-auction-capacity.py` in `scripts/`.
+The HTTP client reuses up to four connections per customer and retires idle
+connections before the web server does. Set `GRUK_PROBE_FRESH_CONNECTIONS=1` only
+for a separate connection-churn stress diagnostic; its results are labelled.
+Avoid concurrent load tests on this machine. A nonzero exit preserves the failed
+result; the report is backend evidence, not laptop graphics or public-network
+acceptance. Five minutes does not guarantee a complete ten-item cycle or prove
+long-duration stability. For an explicitly requested longer soak, run
+`run-renderer-load.cjs <manifest> <customers> <seconds>` on a fresh stack.
+Current results and remaining gates belong in the
+[auction plan](docs/auction-plan.md#current-verification-evidence).
 
 **Project structure:**
 

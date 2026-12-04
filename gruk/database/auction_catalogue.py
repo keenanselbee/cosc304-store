@@ -6,7 +6,7 @@ import re
 
 from gruk.auction.deeds import validate_content
 from gruk.auction.npc_policy import INTEREST
-from gruk.database.connection import get_connection
+from gruk.database.connection import get_connection, close_connection
 
 CATALOGUE = Path(__file__).with_name('auction-catalogue.json')
 STATIC = Path(__file__).resolve().parents[2] / 'static'
@@ -70,11 +70,13 @@ def load_catalogue(path=CATALOGUE):
 
 
 def import_catalogue(cursor, items, event_id):
-    """Caller owns commit/rollback. Deed SQL fields remain Keenan's handoff work."""
+    """Caller owns commit/rollback; preserve lineup choices and saved round content."""
     # Developer-only import: conflicting concurrent imports fail the unique
     # constraints and roll back. No background job or custom lock is needed.
     if not cursor.execute('SELECT eventId FROM auction_event WHERE eventId=?', event_id).fetchone():
         raise ValueError('Auction event does not exist')
+    # Migration 8 also invokes this importer before the later columns exist.
+    extended = cursor.execute("SELECT COL_LENGTH('auction_item','deedContent')").fetchone()[0] is not None
     for item in items:
         row = cursor.execute('SELECT itemId FROM auction_item WHERE slug=?', item['slug']).fetchone()
         values = [item[key] for key in FIELDS[1:]]
@@ -88,6 +90,18 @@ def import_catalogue(cursor, items, event_id):
                 OUTPUT INSERTED.itemId VALUES (?,?,?,?,?,?,?,?,?)''', *values, item['slug']).fetchone()[0]
         cursor.execute('UPDATE auction_item SET presentation=?,speakerName=? WHERE itemId=?',
                        item.get('presentation', 'floating'), item.get('speaker', ''), item_id)
+        if extended:
+            deed = item.get('deed')
+            if deed is not None:
+                validate_content(deed)
+            interest, comment = item.get('npc_interest', 'low'), item.get('unsold_comment')
+            if interest not in INTEREST or (comment is not None and
+                    (not isinstance(comment, str) or not 1 <= len(comment) <= 240
+                     or any(ord(char) < 32 for char in comment))):
+                raise ValueError('Invalid auction policy or unsold comment')
+            cursor.execute('UPDATE auction_item SET deedContent=?,npcInterest=?,unsoldComment=? WHERE itemId=?',
+                           json.dumps(deed, ensure_ascii=False, sort_keys=True) if deed else None,
+                           interest, comment, item_id)
         cursor.execute('DELETE FROM auction_item_line WHERE itemId=?', item_id)
         for number, line in enumerate(item.get('lines', []), 1):
             cursor.execute('INSERT INTO auction_item_line(itemId,lineNumber,cue,lineText) VALUES (?,?,?,?)',
@@ -129,6 +143,7 @@ def main():
     args = parser.parse_args()
     items = load_catalogue(args.file)
     connection = get_connection()
+    cursor = None
     try:
         cursor = connection.cursor()
         cursor.execute('SET XACT_ABORT ON')
@@ -141,7 +156,7 @@ def main():
         connection.rollback()
         raise
     finally:
-        connection.close()
+        close_connection(connection, cursor)
     if args.reorder_only:
         print(f'Reordered event {args.event}; item content, IDs and enabled flags preserved.')
     else:

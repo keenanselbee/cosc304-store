@@ -1,9 +1,10 @@
 """Account-owned entry and one-time event allowances. No bidding/settlement yet."""
 import secrets
 import re
+import json
 from flask import abort, current_app, g
 from gruk.database.auction_catalogue import STATIC
-from gruk.database.connection import get_connection
+from gruk.database.connection import get_connection, close_connection
 from gruk.security.auth import current_user
 
 ALLOCATIONS = {'dozens': (40, 60), 'hundreds': (200, 400), 'lost-count': (400, 1000)}
@@ -13,11 +14,16 @@ HOST_STARTING_EARS = 56723
 def showcase_items():
     """Enabled SQL catalogue previews; these are not active bidding lots."""
     connection = get_connection()
+    cursor = None
     try:
         cursor = connection.cursor()
-        rows = cursor.execute('''SELECT i.itemId,i.slug,i.itemName,
+        # Keep the existing showcase usable before an explicitly approved schema
+        # upgrade. The live SQL launcher separately requires the current version.
+        extended = cursor.execute("SELECT COL_LENGTH('auction_item','deedContent')").fetchone()[0] is not None
+        content = 'i.deedContent,i.npcInterest,i.unsoldComment' if extended else "NULL,'low',NULL"
+        rows = cursor.execute(f'''SELECT i.itemId,i.slug,i.itemName,
             i.kind,i.description,i.imagePath,i.effectKey,i.displayHeight,i.introduction,i.salesPitch,
-            i.presentation,i.speakerName
+            i.presentation,i.speakerName,{content}
             FROM auction_event e
             JOIN auction_event_item q ON q.eventId=e.eventId
             JOIN auction_item i ON i.itemId=q.itemId
@@ -25,7 +31,11 @@ def showcase_items():
         items = []
         for row in rows:
             item = dict(zip(('id','slug','name','kind','description','image','effect','height',
-                             'introduction','sales_pitch','presentation','speaker'), row))
+                             'introduction','sales_pitch','presentation','speaker',
+                             'deed_content','npc_interest','unsold_comment'), row))
+            deed = item.pop('deed_content')
+            if deed:
+                item['deed'] = json.loads(deed)
             # Metadata never selects arbitrary scripts, markup or remote assets.
             if (not re.fullmatch(r'images/auction/items/[a-z0-9-]+\.(png|webp)', item['image'])
                     or not (STATIC / item['image']).is_file()):
@@ -42,7 +52,7 @@ def showcase_items():
             by_id[item_id]['lines'].append({'cue': cue, 'text': line})
         return items
     finally:
-        connection.close()
+        close_connection(connection, cursor)
 
 
 def participant():
@@ -53,6 +63,7 @@ def participant():
     if not user:
         return None
     connection = get_connection()
+    cursor = None
     try:
         row = connection.cursor().execute('''SELECT p.eventId,p.elfCount,p.startingEars,p.balance
             FROM auction_participant p JOIN auction_event e ON e.eventId=p.eventId
@@ -65,7 +76,7 @@ def participant():
         current_app.logger.exception('Unable to load auction participation')
         abort(503, description='Auction access is temporarily unavailable.')
     finally:
-        connection.close()
+        close_connection(connection, cursor)
 
 
 def join_event(count):
@@ -73,6 +84,7 @@ def join_event(count):
     if not user or count not in ALLOCATIONS:
         abort(403)
     connection = get_connection()
+    cursor = None
     try:
         cursor = connection.cursor()
         cursor.execute('SET XACT_ABORT ON')
@@ -96,6 +108,6 @@ def join_event(count):
         connection.rollback()
         raise
     finally:
-        connection.close()
+        close_connection(connection, cursor)
     g.pop('auction_participant', None)
     return participant()

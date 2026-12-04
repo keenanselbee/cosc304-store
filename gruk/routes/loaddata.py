@@ -1,7 +1,7 @@
 """Check database status and optionally restore the initial store data."""
 
 from flask import Blueprint, abort, current_app
-from gruk.database.connection import get_connection
+from gruk.database.connection import get_connection, close_connection
 from gruk.presentation import html_page
 from gruk.database.setup import setup_database
 from gruk.routes.lab_tools import require_admin_tools_access, tools_csrf
@@ -18,6 +18,7 @@ def protect_database_tools():
 
 def get_counts():
     connection = get_connection()
+    cursor = None
     try:
         cursor = connection.cursor()
         cursor.execute("""SELECT
@@ -26,7 +27,7 @@ def get_counts():
             (SELECT COUNT(*) FROM ordersummary) AS orders""")
         return cursor.fetchone()
     finally:
-        connection.close()
+        close_connection(connection, cursor)
 
 
 def render_status(message="", counts=None):

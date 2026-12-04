@@ -9,7 +9,7 @@ from time import monotonic
 
 from flask import abort, current_app, jsonify, request, session
 from werkzeug.exceptions import TooManyRequests
-from gruk.database.connection import get_connection
+from gruk.database.connection import get_connection, close_connection
 
 
 def visitor_id():
@@ -35,9 +35,11 @@ class BurstGuard:
         self.buckets = OrderedDict()
         self.lock = Lock()
 
-    def consume(self, visitor, network):
+    def consume(self, visitor, network, *, classroom=False, state_poll=False):
         now = monotonic()
-        limits = ((('visitor', visitor), 30), (('network', network), 600))
+        kind = 'state' if state_poll else 'dynamic'
+        individual, shared = (20, 2000) if state_poll else (30, 1200 if classroom else 600)
+        limits = (((kind, 'visitor', visitor), individual), ((kind, 'network', network), shared))
         with self.lock:
             updates = []
             for key, maximum in limits:
@@ -63,7 +65,9 @@ def configure_request_limits(app):
         # Exclude static assets and unmatched URLs; cover reads, HEAD and mutations
         # before authentication queries, product queries or password hashing.
         if app.config['RATE_LIMIT_ENABLED'] and request.endpoint and request.endpoint != 'static':
-            retry = app.extensions['burst_guard'].consume(visitor_id(), request.remote_addr or 'unknown')
+            classroom = app.config.get('AUCTION_BACKEND') == 'sql'
+            retry = app.extensions['burst_guard'].consume(visitor_id(), request.remote_addr or 'unknown',
+                classroom=classroom, state_poll=classroom and request.endpoint == 'auction_live.state')
             if retry:
                 reject_limit(retry)
 
@@ -76,8 +80,14 @@ def limit_key(scope, identity):
 
 def consume(scope, identity, maximum, seconds=60):
     """Count one attempt atomically; return seconds to wait, or zero when allowed."""
-    key = limit_key(scope, identity)
+    return consume_limits([(scope, identity, maximum)], seconds)
+
+
+def consume_limits(limits, seconds=60):
+    """Check ordered counters in one short transaction; stop at the first denial."""
+    keys = [(limit_key(scope, identity), maximum) for scope, identity, maximum in limits]
     connection = get_connection(autocommit=True)
+    cursor = None
     try:
         cursor = connection.cursor()
         # Bounded maintenance outside the counter transaction avoids lock cycles.
@@ -86,30 +96,41 @@ def consume(scope, identity, maximum, seconds=60):
         # Begin separately: ODBC prepares parameterized batches through a stored
         # procedure, which must not change the transaction nesting count.
         cursor.execute('SET XACT_ABORT ON; BEGIN TRANSACTION')
-        cursor.execute('''DECLARE @result int;
-            EXEC @result=sys.sp_getapplock @Resource=?, @LockMode='Exclusive',
-                @LockOwner='Transaction', @LockTimeout=3000;
-            IF @result < 0 THROW 51000, 'Request counter lock unavailable', 1;''', 'gruk-limit-' + key)
-        now = cursor.execute('SELECT SYSUTCDATETIME()').fetchone()[0]
-        row = cursor.execute('SELECT hits, expiresAt FROM request_limit WHERE limitKey=?', key).fetchone()
         retry = 0
-        if row is None:
-            cursor.execute('INSERT INTO request_limit(limitKey,hits,expiresAt) VALUES (?,1,DATEADD(second,?,?))',
-                           [key, seconds, now])
-        elif row[1] <= now:
-            cursor.execute('UPDATE request_limit SET hits=1,expiresAt=DATEADD(second,?,?) WHERE limitKey=?',
-                           [seconds, now, key])
-        elif row[0] >= maximum:
-            retry = max(1, math.ceil((row[1] - now).total_seconds()))
-        else:
-            cursor.execute('UPDATE request_limit SET hits=hits+1 WHERE limitKey=?', key)
+        for key, maximum in keys:
+            # Keep the clock after lock acquisition. One parameterized batch avoids
+            # holding the shared-network lock across several driver round trips.
+            # All action pairs acquire visitor before network; no reverse lock path.
+            retry = cursor.execute('''SET NOCOUNT ON;
+                DECLARE @result int,@key char(64)=?,@maximum int=?,@seconds int=?,
+                    @now datetime2,@hits int,@expires datetime2,@retry int=0;
+                EXEC @result=sys.sp_getapplock @Resource=?, @LockMode='Exclusive',
+                    @LockOwner='Transaction', @LockTimeout=3000;
+                IF @result < 0 THROW 51000, 'Request counter lock unavailable', 1;
+                SET @now=SYSUTCDATETIME();
+                SELECT @hits=hits,@expires=expiresAt FROM request_limit WHERE limitKey=@key;
+                IF @hits IS NULL
+                    INSERT INTO request_limit(limitKey,hits,expiresAt)
+                        VALUES (@key,1,DATEADD(second,@seconds,@now));
+                ELSE IF @expires<=@now
+                    UPDATE request_limit SET hits=1,expiresAt=DATEADD(second,@seconds,@now) WHERE limitKey=@key;
+                ELSE IF @hits>=@maximum
+                BEGIN
+                    SET @retry=CEILING(DATEDIFF_BIG(millisecond,@now,@expires)/1000.0);
+                    IF @retry<1 SET @retry=1;
+                END
+                ELSE
+                    UPDATE request_limit SET hits=hits+1 WHERE limitKey=@key;
+                SELECT @retry;''', key, maximum, seconds, 'gruk-limit-' + key).fetchone()[0]
+            if retry:
+                break
         cursor.execute('COMMIT TRANSACTION')
         return retry
     except Exception:
         connection.cursor().execute('IF @@TRANCOUNT>0 ROLLBACK TRANSACTION')
         raise
     finally:
-        connection.close()
+        close_connection(connection, cursor)
 
 
 def require_limit(action):
@@ -118,11 +139,14 @@ def require_limit(action):
     # Check the browser first: repeatedly rejected attempts must not drain the
     # classroom's network allowance. No username/account-wide lockout.
     individual, network = {'login': (10, 120), 'register': (5, 120), 'order': (10, 300),
-                           'entry': (60, 600), 'cart': (120, 1200)}[action]
+                           'entry': (60, 600), 'cart': (120, 1200),
+                           'auction_bid': (30, 4000), 'auction_presence': (240, 24000),
+                           'auction_admin': (60, 600), 'auction_deed': (12, 240)}[action]
+    if current_app.config.get('AUCTION_BACKEND') == 'sql' and action in ('login', 'register'):
+        network = 300
     try:
-        retry = consume(action + '-visitor', visitor_id(), individual)
-        if not retry:
-            retry = consume(action + '-network', request.remote_addr or 'unknown', network)
+        retry = consume_limits([(action + '-visitor', visitor_id(), individual),
+                                (action + '-network', request.remote_addr or 'unknown', network)])
     except Exception:
         current_app.logger.exception('Request limits unavailable')
         abort(503, description='This action is temporarily unavailable. Please try again.')

@@ -16,11 +16,12 @@ def main():
         raise RuntimeError('The basic SQL launcher is for local development')
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from gruk.database.connection import get_connection
+    from gruk.database.setup import VERSION
     connection = get_connection()
     try:
         version = connection.execute('SELECT MAX(version) FROM schema_version').fetchone()[0]
-        if version != 10:
-            raise RuntimeError('Run the reviewed database setup first; schema version 10 is required')
+        if version != VERSION:
+            raise RuntimeError(f'Run the reviewed database setup first; schema version {VERSION} is required')
     finally:
         connection.close()
     os.environ.update(AUCTION_BACKEND='sql', GRUK_SQL_LAUNCHER='1')

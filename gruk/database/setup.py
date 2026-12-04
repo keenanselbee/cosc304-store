@@ -1,11 +1,12 @@
 """set up the store and keep data unless reset is requested"""
 
 import argparse
+import json
 import os
 from pathlib import Path
 import re
 
-from gruk.database.connection import get_connection
+from gruk.database.connection import get_connection, close_connection
 from gruk.database.seed import seed_store
 from gruk.database.migrations import MIGRATIONS
 from gruk.database.accounts import gruk_password, prepare_account
@@ -17,7 +18,11 @@ STORE_TABLES = ('review', 'shipment', 'productinventory', 'warehouse', 'orderpro
 VERSION = max(MIGRATIONS)
 ROUND_TABLES = ('auction_request_receipt', 'auction_bid', 'auction_round',
                 'auction_presence', 'auction_room')
-SUPPORT_TABLES = ROUND_TABLES + ('auction_item_line', 'auction_event_item', 'auction_item',
+AWARD_TABLES = ('auction_award', 'auction_npc_participant')
+ADJUSTMENT_TABLES = ('auction_adjustment_row', 'auction_adjustment_batch')
+NPC_TABLES = ('auction_npc_cap', 'auction_npc_round')
+PATRON_TABLES = ('auction_patron_decision', 'auction_patron_history')
+SUPPORT_TABLES = ('auction_deed_render',) + PATRON_TABLES + ('auction_scheduler_state',) + NPC_TABLES + ADJUSTMENT_TABLES + ('auction_host_operation', 'auction_award') + ROUND_TABLES + ('auction_npc_participant', 'auction_item_line', 'auction_event_item', 'auction_item',
                                'auction_participant', 'auction_event', 'request_limit', 'schema_version')
 
 
@@ -33,6 +38,7 @@ def ensure_database(name):
     """create the database once, outside the setup transaction"""
     name = database_name(name)
     connection = get_connection('master', autocommit=True)
+    cursor = None
     locked = False
     try:
         cursor = connection.cursor()
@@ -51,7 +57,7 @@ def ensure_database(name):
                 connection.cursor().execute("EXEC sys.sp_releaseapplock @Resource=?, @LockOwner='Session'",
                                             ['gruk-create-' + name.lower()])
         finally:
-            connection.close()
+            close_connection(connection, cursor)
 
 
 def validate_schema(cursor, schema):
@@ -71,6 +77,7 @@ def setup_database(database=None, *, reset=False, configure_admin=False):
     schema = SCHEMA.read_text(encoding='utf-8-sig')
     ensure_database(name)
     connection = get_connection(name, autocommit=True)
+    cursor = None
     try:
         cursor = connection.cursor()
         cursor.execute('''SET XACT_ABORT ON;
@@ -94,7 +101,8 @@ def setup_database(database=None, *, reset=False, configure_admin=False):
                 cursor.execute(f'DROP TABLE IF EXISTS dbo.[{table}]')
             tables = set()
             versions = []
-        if not tables:
+        fresh = not tables
+        if fresh:
             cursor.execute(schema)
             seed_store(cursor)
             result = 'Fantasy store initialized'
@@ -123,6 +131,20 @@ def setup_database(database=None, *, reset=False, configure_admin=False):
                 auction_tables += ('auction_item_line',)
             if VERSION >= 10:
                 auction_tables += ROUND_TABLES
+            if VERSION >= 11:
+                auction_tables += AWARD_TABLES
+            if VERSION >= 12:
+                auction_tables += ('auction_host_operation',)
+            if VERSION >= 13:
+                auction_tables += ADJUSTMENT_TABLES
+            if VERSION >= 14:
+                auction_tables += NPC_TABLES
+            if VERSION >= 15:
+                auction_tables += ('auction_scheduler_state',)
+            if VERSION >= 16:
+                auction_tables += PATRON_TABLES
+            if VERSION >= 18:
+                auction_tables += ('auction_deed_render',)
             for table in auction_tables:
                 if cursor.execute('SELECT OBJECT_ID(?, \'U\')', 'dbo.' + table).fetchone()[0] is None:
                     raise ValueError('Incomplete auction schema; no changes saved')
@@ -130,15 +152,65 @@ def setup_database(database=None, *, reset=False, configure_admin=False):
                 for table, column in (('auction_participant', 'seat'), ('auction_participant', 'isEligible')):
                     if cursor.execute('SELECT COL_LENGTH(?, ?)', 'dbo.' + table, column).fetchone()[0] is None:
                         raise ValueError(f'Missing auction column: {table}.{column}; no changes saved')
+            if VERSION >= 11:
+                for column in ('deedContent', 'npcInterest', 'unsoldComment'):
+                    if cursor.execute("SELECT COL_LENGTH('auction_item', ?)", column).fetchone()[0] is None:
+                        raise ValueError(f'Missing auction column: auction_item.{column}; no changes saved')
+                cursor.execute('''SELECT TOP (0) awardId,eventId,roundId,itemId,customerId,npcId,
+                    ownerName,source,grantCustomerId,charge,awardedAt,deedId,resultSnapshot FROM auction_award''')
+                cursor.execute('''SELECT TOP (0) eventId,npcId,name,seat,startingEars,balance,
+                    isEligible,karrReadyAt FROM auction_npc_participant''')
+                if fresh:
+                    from gruk.database.auction_catalogue import load_catalogue, import_catalogue
+                    event = cursor.execute('SELECT eventId FROM auction_event WHERE isOpen=1').fetchone()[0]
+                    import_catalogue(cursor, load_catalogue(), event)
+            if VERSION >= 12:
+                cursor.execute('SELECT TOP (0) hasStarted,emptyDeadline,idleSleepSeconds FROM auction_room')
+                cursor.execute('''SELECT TOP (0) operationId,eventId,adminCustomerId,requestId,
+                    action,status,acceptedAt,appliedAt FROM auction_host_operation''')
+            if VERSION >= 13:
+                cursor.execute('SELECT TOP (0) error FROM auction_host_operation')
+                cursor.execute('''SELECT TOP (0) batchId,eventId,operationId,adminCustomerId,roundId,
+                    source,operationKey,mode,amount,reason,status,acceptedAt,appliedAt,error FROM auction_adjustment_batch''')
+                cursor.execute('''SELECT TOP (0) rowId,eventId,batchId,customerId,npcId,targetBalance,
+                    beforeBalance,afterBalance FROM auction_adjustment_row''')
+            if VERSION >= 14:
+                cursor.execute('SELECT TOP (0) leaderNpcId FROM auction_round')
+                cursor.execute('SELECT TOP (0) npcId FROM auction_bid')
+                cursor.execute('''SELECT TOP (0) eventId,roundId,interest,policy,ceiling,budget,attempts,
+                    delayMs,quietMs,chanceLow,chanceMiddle,chanceHigh,nextAt,lastBidAt,karrChance,
+                    karrCeiling,karrBudget,karrCounters,triggerBidId,pendingAmount,pendingDue FROM auction_npc_round''')
+                cursor.execute('SELECT TOP (0) eventId,roundId,npcId,ceiling FROM auction_npc_cap')
+                if fresh:
+                    from gruk.auction.contracts import DEFAULT_SETTINGS
+                    settings = dict(DEFAULT_SETTINGS, crowd_throws=VERSION >= 17, patron_enabled=VERSION >= 16)
+                    cursor.execute('UPDATE auction_room SET settings=?', json.dumps(settings))
+            if VERSION >= 15:
+                cursor.execute('SELECT TOP (0) eventId,heartbeatAt,failedAt,errorCode FROM auction_scheduler_state')
+            if VERSION >= 16:
+                cursor.execute('SELECT TOP (0) eventId,customerId,misses,lastGrantedNumber,queuedTest FROM auction_patron_history')
+                cursor.execute('''SELECT TOP (0) eventId,roundId,customerId,completedNumber,status,isTest,amount,
+                    plannedAt,startsAt,endsAt,grantedAt,beforeBalance,afterBalance,batchId FROM auction_patron_decision''')
+            if VERSION >= 17:
+                cursor.execute('SELECT TOP (0) presentationState FROM auction_room')
+                cursor.execute('SELECT TOP (0) dialogueState,dialogueNextAt FROM auction_round')
+            if VERSION >= 18:
+                cursor.execute('''SELECT TOP (0) jobId,awardId,variant,status,attempts,leaseToken,
+                    leaseExpiresAt,renderKey,byteCount,errorCode,createdAt,updatedAt FROM auction_deed_render''')
         if configure_admin:
             prepare_account(cursor, 'gruk', admin_password, True)
         cursor.execute('COMMIT TRANSACTION')
         return f'{result}; schema version {VERSION}'
     except Exception:
+        # A failed migration may leave pending batch results on its cursor.
+        # Release those before issuing rollback on another ODBC statement.
+        if cursor is not None:
+            cursor.close()
+            cursor = None
         connection.cursor().execute('IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION')
         raise
     finally:
-        connection.close()
+        close_connection(connection, cursor)
 
 
 def main():

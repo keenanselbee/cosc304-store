@@ -1,7 +1,8 @@
 """List saved orders and their items for the authorized customer."""
 
 from flask import Blueprint, current_app, request, abort, url_for
-from gruk.database.connection import get_connection
+from gruk.database.connection import get_connection, close_connection
+from gruk.auction.links import award_url
 from gruk.presentation import escape_html, format_currency, html_page, image_source
 from gruk.routes.loot import artwork_available, local_artwork
 from gruk.security.auth import current_user, require_login
@@ -21,6 +22,7 @@ def list_orders():
     page = int(page_text)
     own_orders = not user['is_admin'] or request.args.get('mine') == '1'
     connection = None
+    cursor = None
     try:
         connection = get_connection()
         cursor = connection.cursor()
@@ -109,7 +111,8 @@ def list_orders():
         if has_next:
             output.append(f'<p><a href="{escape_html(url_for("listorder.list_orders", page=page+1, mine=int(own_orders)))}">More orders</a></p>')
         winnings = ['<h2 id="winnings">Auction winnings</h2>']
-        if current_app.config.get('AUCTION_BACKEND') in ('rehearsal', 'sql') and not current_app.config['PRODUCTION']:
+        if (current_app.config.get('AUCTION_BACKEND') == 'sql' or
+                (current_app.config.get('AUCTION_BACKEND') == 'rehearsal' and not current_app.config['PRODUCTION'])):
             actor = {'id': f'customer:{user["id"]}'}
             wins = current_app.extensions['auction_backend'].get_winnings(actor)
             if not wins:
@@ -118,10 +121,10 @@ def list_orders():
             for win in reversed(wins):
                 label = escape_html(win['item']['name'])
                 if win['outcome'] == 'sold' and win.get('deed_id'):
-                    link = url_for('auction_live.deed', round_id=win['round_id'])
-                    preview = url_for('auction_live.deed_preview', round_id=win['round_id'])
+                    link = award_url(win, 'deed')
+                    preview = award_url(win, 'deed_preview')
                     gallery.append(f'<div class="auction-deed-card"><a href="{escape_html(link)}" '
-                                   f'aria-label="Open {label} deed, award {win["round_id"]}">'
+                                   f'aria-label="Open {label} deed, award {win.get("award_id", win["round_id"])}">'
                                    f'<img data-deed-preview="{escape_html(preview)}" width="1024" height="1536" '
                                    f'decoding="async" alt="{label} deed" hidden>'
                                    '<span class="deed-preview-status" role="status">Open deed</span></a>'
@@ -134,7 +137,7 @@ def list_orders():
                     price = 'Host gift, no charge' if win.get('source') == 'admin_grant' else f'Paid {win["charge"]} ears'
                     other_awards.append(f'<span class="auction-win-price">{price}</span></div>')
                 if win['outcome'] == 'sold' and current_app.config.get('AUCTION_BACKEND') == 'sql':
-                    image = url_for('auction_live.download', round_id=win['round_id'])
+                    image = award_url(win, 'download')
                     other_awards.append(f'<img class="loot-thumbnail" src="{escape_html(image)}" alt="{label}">')
                 other_awards.append('</div>')
             if gallery:
@@ -148,5 +151,4 @@ def list_orders():
         current_app.logger.exception("Unable to list orders")
         return html_page("Order List Error", "<h1>Unable to retrieve orders.</h1>"), 500
     finally:
-        if connection is not None:
-            connection.close()
+        close_connection(connection, cursor)

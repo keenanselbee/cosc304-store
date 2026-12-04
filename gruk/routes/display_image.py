@@ -1,7 +1,7 @@
 """Serve a product's database image as a PNG or JPEG response."""
 
 from flask import Blueprint, Response, current_app, request
-from gruk.database.connection import get_connection
+from gruk.database.connection import get_connection, close_connection
 
 bp = Blueprint("display_image", __name__)
 
@@ -17,6 +17,7 @@ def display_image():
         return "Invalid product ID", 400
 
     connection = None
+    cursor = None
     try:
         connection = get_connection()
         cursor = connection.cursor()
@@ -40,5 +41,4 @@ def display_image():
         current_app.logger.exception("Unable to load database image")
         return "Unable to retrieve product image", 500
     finally:
-        if connection is not None:
-            connection.close()
+        close_connection(connection, cursor)

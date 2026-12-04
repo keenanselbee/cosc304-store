@@ -1,7 +1,7 @@
 """Lab 8 product details with URL and database images."""
 
 from flask import Blueprint, current_app, request, url_for, render_template
-from gruk.database.connection import get_connection
+from gruk.database.connection import get_connection, close_connection
 from gruk.database.shop_catalogue import SELLABLE_CATEGORIES, pitches
 from gruk.presentation import escape_html, format_currency, html_page, image_source
 
@@ -25,6 +25,7 @@ def product_details():
         return html_page("Product Details", "<p>Invalid product ID</p>" + navigation), 400
 
     connection = None
+    cursor = None
     try:
         connection = get_connection()
         cursor = connection.cursor()
@@ -49,7 +50,6 @@ def product_details():
         current_app.logger.exception("Unable to load product")
         return html_page("Product Details", "<p>Unable to load product</p>" + navigation), 500
     finally:
-        if connection is not None:
-            connection.close()
+        close_connection(connection, cursor)
 
     # --------------------------------

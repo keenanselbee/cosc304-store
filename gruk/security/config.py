@@ -43,6 +43,9 @@ def configure_security(app):
         RATE_LIMIT_ENABLED=production,
         SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SECURE=production,
         SESSION_COOKIE_SAMESITE='Lax', PERMANENT_SESSION_LIFETIME=timedelta(hours=4),
+        # Background assets/polls must not reissue an older signed session after
+        # an entrance choice, login or logout. Refresh only when state changes.
+        SESSION_REFRESH_EACH_REQUEST=False,
         MAX_CONTENT_LENGTH=32 * 1024, MAX_FORM_MEMORY_SIZE=16 * 1024, MAX_FORM_PARTS=32,
         TRUSTED_HOSTS=hosts or ['localhost', '127.0.0.1', '[::1]'],
     )

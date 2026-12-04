@@ -19,10 +19,11 @@ Ronni/Necronomicon speech and administrator previews for the dragon, disappearan
 and sheep gags. Thundergrumble is the default display. A separate, explicitly labelled
 development rehearsal now connects shared bidding, settlement/results, private
 winnings, room lifecycle, NPC difficulty, and admin controls using in-memory state
-and disposable SQL accounts. A separate basic local SQL mode now implements human
-bidding, settlement, saved winnings and basic host controls. The normal app remains
-the showcase. **Future work:** complete the remaining SQL features and verify the
-basic implementation, production integration and classroom capacity. Simulation
+and disposable SQL accounts. SQL mode implements the ten-item auction, NPCs,
+patron recovery, durable presentation, saved winnings and host controls. Production
+integration includes the scheduler and queued deed renderer. The normal app remains
+the showcase. **Remaining work:** resolve the measured 100-customer latency tail,
+verify the live release and complete presentation-device review. Simulation
 does not establish SQL correctness or capacity. The recorded public release predates
 the atmospheric room; see [hosting](hosting.md) for its verification scope.
 
@@ -35,53 +36,74 @@ and test chronology are preserved in Git.
 Deliver a reliable account-backed auction alongside the existing shop. The Lab 10
 course mapping, conditional marks and submission checklist live in
 [Lab 10 TODO](lab10-todo.md); artwork alone does not demonstrate bidding or settlement.
-The implementation boundary for Keenan's SQL is in
-[architecture](architecture.md#planned-auction-implementation-and-sql-handoff).
+The SQL contracts and implementation conventions are in
+[architecture](architecture.md#auction-implementation-and-sql-contracts).
+The [preparation and review workflow](#autonomous-preparation-and-manual-review)
+defines how to finish local work before requesting manual review.
 
-1. First verify the implemented basic SQL path from entry through an ordinary
-   persisted win, Loot and the next round on disposable SQL. Its NPC funding and
-   patron recovery are disabled. Preserve this working scope while extending it.
-2. The classroom release should then support the ten prepared items, seven
-   item-sensitive NPCs including Karr's counters, multiple customers, host controls,
-   audited round funding and patron recovery, reconnects, the shared result
-   interval and the prepared item exceptions. Verify 50-100 real customer sessions
-   in addition to the NPCs; seat artwork is not evidence of server capacity.
-3. Reuse the implemented speech/audio, crowd effects and deed presentation. Their
-   durable snapshots and production rendering remain SQL/integration work; speech
-   itself is no longer a future feature. The twenty-item auction target and
-   occasional automatic Gruk bids remain follow-on work. Manual Gruk bids use
-   the ordinary bid rules.
+1. Preserve the verified SQL entry, competing bids, settlement, private Loot/deeds
+   and restart behavior while resolving the measured capacity limitation.
+2. Validate the implemented ten items, seven item-sensitive NPCs including Karr,
+   audited funding, patron recovery and shared presentation with 50-100 customer
+   sessions. Seat artwork is not evidence of server capacity.
+3. Reuse the approved speech/audio, crowd effects and deed presentation. Gruk bids
+   only when the administrator submits a manual offer, using ordinary bid rules.
 
-The detailed sections distinguish rehearsal behavior, basic local SQL and remaining SQL work.
-Use current contracts and policy helpers for defaults; resolve remaining schema
-choices before DDL rather than reinstating older lowball-only NPC rules.
+Use current contracts and policy helpers for defaults. The rehearsal remains the
+behavior reference; implemented SQL features and verification gaps are separate.
 
-### Basic local SQL implementation
+### Local SQL implementation
 
 The current working tree includes the following implementation. This is a code
 status summary, not a claim that migrations have been applied to the working or
-hosted database, or that the acceptance checks have passed.
+hosted database. Verification scope is recorded under [current evidence](#current-verification-evidence).
 
 - Core schema/setup support for room state, presence leases, rounds, bids and
   request receipts, using the existing event/customer participation and balances.
 - SQL state reads, assigned customer seats, round/item/settings snapshots, human
   bids with request deduplication and deadline extensions, and transactional
   settlement. Sold results charge the winner; unsold and vanished results do not.
-- Saved personal winnings and ownership-checked artwork in Loot, plus basic host
+- Saved personal awards and ownership-checked artwork/deeds in Loot, plus basic host
   pause/resume, bidding/timing settings, next-item selection and room reset.
-  Selection/reset require a paused waiting room; reset preserves money and wins.
+  Selection requires a paused waiting room. Resets queue behind an open lot and
+  its result, preserving money, wins and manual pause. Customer restrictions block
+  future bids without cancelling a previously accepted leading offer.
+- Persisted empty-room grace/sleep deadlines, a shared three-second wake,
+  automatic lineup reset after sleep, and retry-safe host reset operations.
+- Audited balance grants and original-allowance resets, with host-only recipient
+  previews, frozen recipient identities, queued application after settlement,
+  whole-batch overflow rejection and transactional rollback/retry.
+- Private host gifts with immutable award/deed snapshots, actor-bound retry
+  receipts and explicit award URLs independent of lot numbers. Six focused SQL
+  scenarios cover concurrency, rollback, ownership and restart recovery.
+- Seven persistent NPCs, item/crowd policy snapshots, finite balances and optional
+  audited top-ups at round creation. Ordinary opportunities and Karr counters use
+  saved SQL timing; concurrent ticks and restart recovery cannot replay accepted
+  offers or funding. NPC wins debit only that NPC and create no customer Loot.
+- Private SQL patron decisions, persistent pity/cooldown history and queued host
+  tests. Midpoint credits commit with their balance audit; cancellation, retries
+  and scheduler restarts cannot reroll or duplicate a gift.
+- Durable shared speech and idle-line rotation, event-stable appearance, saved
+  bidder reactions and bounded two-round clutter, and juice after the Orbs sale.
+  All ten items retain their full special-effect/closing-voice windows; unsold
+  remarks finish before intermission. State polling consumes no presentation state.
 - Local SQL routing and a scheduler through `scripts/run-sql-auction.py`, which
-  requires schema version 10 and retains data on shutdown. SQL mode remains
-  blocked in production; the default application still uses showcase mode.
-- Seven disposable-database scenarios in `tests/test_auction_sql.py`, covering
+  requires the current schema and retains data on shutdown. The disposable
+  production stack uses restricted web/scheduler roles and shared health;
+  the default application still uses showcase mode.
+- Twenty-eight disposable-database scenarios in `tests/test_auction_sql.py`, covering
   competing bids/retries, settlement rollback and saved ownership, validation,
-  unsold/vanished results, controls/presence, scheduler recovery and timing.
-  Test presence is not evidence of a passing run or full restart/load acceptance.
+  unsold/vanished results, controls/presence, scheduler recovery and timing,
+  roster privacy, event/account notices, response loss after commit, immutable
+  catalogue/award snapshots and rollback after failed award creation. The
+  process test kills/restarts the actual local HTTP/scheduler server and verifies
+  settlement and queued reset recovery. Lifecycle checks cover empty-room draining,
+  wake/sleep races, frozen idle settings, restriction, reset rollback and retries.
+  Full-stack load acceptance is separate.
 
-NPC bidding/funding, patron recovery, host gifts, balance adjustments, moderation
-controls, durable dialogue/crowd/juice state and ownership deeds remain outside
-this basic SQL mode. The richer rehearsal remains their behavior reference.
-Production permissions, packaging and classroom acceptance are still outstanding.
+The production topology adds queued deed rendering with restricted permissions,
+private artifacts and restart recovery. Classroom acceptance and live activation
+remain outstanding; production integration is implemented and tested locally.
 
 ## Implemented conversation
 
@@ -179,9 +201,10 @@ Login links to Register. Registration requires no email or address; checkout ask
 for missing fictional shipping details. Loot replaces Orders, with Purchases and
 Auction winnings sections. Purchased products have ownership-checked artwork
 previews, with local artwork preferred and database-image fallback. Raw item
-download controls are retired. Rehearsal winnings include deed previews and PNG
-deed downloads; basic SQL winnings show saved results and owned artwork, without
-deeds. Showcase mode has no active winnings backend.
+download controls are retired. Rehearsal and schema-11 SQL winnings include private
+deed previews and PNG downloads when the saved item contains deed content.
+Historical SQL awards retain their original artwork and do not invent deeds from
+today's catalogue. Showcase mode has no active winnings backend.
 Multiple accounts can obtain separate allowances; password recovery is administrator
 assisted rather than a self-service feature. These are class-demo limitations.
 
@@ -196,7 +219,7 @@ assisted rather than a self-service feature. These are class-demo limitations.
 - Reuse guest artwork as attendance grows; each guest still has a distinct identity and position. Scale figures by row depth and layer them behind the appropriate bench foreground. Generate one properly seated character and a bench mask before producing the full cast.
 - Keep labels as HTML text, separate from the artwork. Idle names are subdued. On an accepted bid, show the amount beside the bidder's name and make that label more opaque and place it above non-bidding labels. Highlight the leading bidder distinctly; a participant's older bid must not look like the current highest offer.
 - Proposed crowded-room behavior: stagger labels into nearby free space with short pointers, prioritizing the current visitor, leader and recent bidders. Avoid overlap between high-priority bid labels. A searchable or scrollable Bidders list gives access to everyone when all names cannot remain readable at once. Test with 7, 25, 50 and 100 guests before finalizing the rule.
-- Cycle through the approved SQL lineup in its stored order, then wrap to the first item. Ten collectibles are prepared, with a target of 20 as further items are approved. Keep this catalogue distinct from ordinary shop products. Show only the current item name, not a lot number, cycle counter or "3 of 20" indicator. Use the [approved rotation](#approved-rotation-and-administrator-preview-order) to space major effects; do not randomize the order independently in browsers.
+- Cycle through the ten approved SQL collectibles in their stored order, then wrap to the first item. Keep this catalogue distinct from ordinary shop products. Show only the current item name, without a lot number or cycle counter. Use the [approved rotation](#approved-rotation-and-administrator-preview-order) to space major effects; do not randomize the order independently in browsers.
 - Each appearance is a new lot with its own round ID, bids and result. A normal sold round represents one awarded collectible copy; repeated appearances can produce separate wins of the same catalogue item. Keep those wins independently addressable in Loot, without deducting ordinary shop inventory or maintaining a second authoritative winnings copy.
 - Target laptops. A mobile layout is outside the agreed scope.
 
@@ -505,19 +528,20 @@ Rendering must not occupy all bid-serving threads, delay the room,
 or depend on the winner keeping a tab open. Ownership checks apply to cache hits.
 Production currently permits only the showcase; neither queued rendering nor live
 auction SQL is connected yet.
-The [production queue/cache handoff](architecture.md#planned-production-deed-queue-and-cache)
+The [production queue/cache handoff](architecture.md#production-deed-queue-and-cache)
 assigns SQL and application responsibilities, restart recovery, and bounded work.
 Choose the private cache quota, queue cap, and production request budgets from
 the actual host and classroom measurements before deployment.
 
 **Immediate host test:** Auction controls can grant a selected collectible to the
-authenticated administrator, defaulting to Thundergrumble. The free rehearsal gift
+authenticated administrator, defaulting to Thundergrumble. The free gift
 is saved in Winnings and opens the same deed presentation in a separate popup.
 It does not settle, pause, or replace the active lot or run its stage effects.
 Retries of the same request produce one gift; another deliberate click creates
 another. Gift deeds say "Host gift | No ears charged". Unobtainium cannot be granted.
-This remains a rehearsal control; the SQL implementation must separately authorize
-and record any retained host-grant feature.
+This works in rehearsal and local SQL mode. SQL stores a separate award with no
+round, a saved owner and an atomic request receipt; it requires existing event
+participation and never enrolls or funds the administrator implicitly.
 
 Implemented item-specific deed copy:
 
@@ -961,7 +985,7 @@ spoken line per round, paired with a single sub-second crowd recoil. Collective
 gasp remains audition-only. Admin Voice review plays locally without changing
 the shared room. Measured clips extend reading budgets where needed, never bidding
 deadlines. See [audio behavior and review](architecture.md#rehearsal-voices-and-crowd)
-for preload limits, cancellation, source mapping and Keenan's SQL timing handoff.
+for preload limits, cancellation, source mapping and the SQL timing contract.
 
 The selected notification sounds are distinct: Friendly Success Notification Ding
 at confirmed sale, Badge Coin Win when the recipient's item/deed popup opens
@@ -983,96 +1007,21 @@ surprised crowd, and show shocked Gruk with the restored naming joke and
 The selected Door Knock accompanies Gruk's actual desk contact, including a
 winning offer that later vanishes. Sources are credited in [Provenance](PROVENANCE.md).
 
-## Occasional Gruk bids — approved future behavior
+## Manual Gruk bidding
 
-Gruk can occasionally bid for his own stock when the administrator is absent.
-This is a playful, beatable opponent using fictional ears. His existing podium
-character, name label, poses and SQL account are the foundation; automatic bids
-and absent-host bidding policy are not implemented yet. Basic SQL human presence,
-customer bids and settlement now exist; verify them before adding automatic Gruk
-bids. Keep an administrator-only
-**Gruk joins the bidding** setting, default off until the behavior is verified.
+Gruk bids only through an explicit offer from the signed-in administrator.
+Rehearsal and basic SQL support these manual bids. Automatic bidding belongs to
+the seven named NPCs; Gruk has no automatic bidding policy or setting.
 
-### Challenge and timing
+Use Gruk's existing customer ID, event participation and remaining balance.
+Apply the same presence, eligibility, increment, funds, deadline and human-bid
+extension rules as other customers. His accepted bid animates Gruk and his podium
+label without adding an audience avatar; reduced motion uses a static highlight.
 
-- Starting tuning proposal: participate in 25% of eligible rounds, with at most
-  two scheduled opportunities around seconds 6 and 9 of the initial 20-second window.
-  Choose and persist the schedule once per round on the server. Do not reroll it
-  on page refresh, polling or worker restart.
-- Only react to a real customer's leading bid. Raise by one normal increment,
-  never bid against himself or chase another automatic bidder. Allow at least
-  two seconds after the customer's bid. If an opportunity is no longer valid,
-  skip it rather than queueing a burst of catch-up offers.
-- Give each item a modest automatic-Gruk ceiling, independent of his 56,723-ear
-  balance. Start around 20-30 ears for introductory lots, so a customer with 40
-  ears can beat him. Skip the offer if the next increment exceeds that ceiling
-  or his actual remaining funds. Higher-value lots need deliberate tuning.
-- No automatic Gruk offers in the final five seconds. Automatic offers never
-  extend the current server deadline. Accepted manual administrator bids
-  follow the ordinary timing, increment and affordability rules.
-
-### Administrator presence and control
-
-- Reuse the room's explicit authenticated presence heartbeat and lease described
-  below, including its proposed five-second heartbeat and 15-second expiry.
-  Keep room-state GET polls read-only; no separate administrator presence service
-  or conflicting expiry timer is needed.
-- Any active administrator auction tab suppresses automatic Gruk bids. Logging
-  in elsewhere need not suppress him; the administrator must be in the room.
-  Derive identity and role from the server session, never a submitted username
-  or client-provided `isAdmin` flag.
-- Decide eligibility at round creation. If the administrator arrives mid-round,
-  cancel its remaining automatic Gruk opportunities; do not resume them that
-  round if the administrator leaves again. Keep already accepted bids valid.
-  If presence is uncertain, skip an automatic offer.
-- The manual and automatic bidder use the same private administrator customer ID
-  and event participation. Never create another account, audience avatar or
-  allowance. Presence affects automation only; it grants no authority or funds.
-
-### Shared SQL bidding and results
-
-Use the same server bid validation, round lock and settlement transaction as
-customers and the other planned NPCs. Recheck presence, deadline, current leader,
-increment, ceiling and funds when executing a scheduled opportunity. Use the
-shared NPC scheduler's persisted action identity and duplicate protection so
-multiple workers or browsers cannot submit the same scheduled offer twice.
-Do not add a separate Gruk bidding engine, timer per browser or migration just
-for these draft lines. Add only the fields needed when real rounds are implemented.
-
-If Gruk wins, the result stands: debit his event balance and record the round's
-winner and price exactly once. The item appears in Gruk's Loot using the same
-ownership query as other winners; customers see him as the winner, but cannot
-access his private Loot. Do not refund his price, reset his allowance or grant
-the item to a runner-up. The catalogue entry can return in a later round under
-the normal rotation rules, without immediately repeating it as a consolation.
-If settlement fails, show no win or celebration until the transaction succeeds.
-
-### Gruk reactions and prepared dialogue
-
-After an accepted manual or automatic Gruk bid, give his body and podium name a
-small synchronized bounce and show the accepted amount beside his name. Reuse
-the current pose/animation system; keep him behind the desk and ledger masks.
-Reduced motion uses a static highlight. A pending or rejected bid triggers no
-bounce, and reconnecting shows current state without replaying old reactions.
-
-| Confirmed event | Prepared line |
-| --- | --- |
-| Gruk places his first automatic bid | That cheap? Gruk bids too. |
-| Gruk places a second automatic bid | One more. Gruk has excellent taste. |
-| A customer outbids Gruk | Good. Gruk was testing your commitment. |
-| Gruk reaches his automatic ceiling | Fine. Gruk lets you have a chance. |
-| Gruk wins after successful settlement | Sold! To Gruk. Excellent customer. Very handsome. |
-| A customer wins after outbidding Gruk | Good purchase. Gruk almost kept that one. |
-
-These lines are prepared copy, not an active idle-dialogue pool. Play only the
-matching confirmed event, avoid repeating a line on each poll, and give the
-closing countdown/result priority over banter. A Gruk win uses the normal winner
-highlight and celebration; it does not pretend a classmate won.
-
-Before enabling: test the per-round bid cap and ceiling, final-five-second cutoff,
-no self/NPC bidding wars, manual takeover, multiple administrator tabs, stale
-presence, duplicate workers, reconnects and ordinary affordability. Verify Gruk
-settlement rollback, exactly one charge/win, private Loot ownership and no refill.
+If Gruk wins, charge his event balance once and save the award in his private Loot.
+Other customers see the result but cannot access his owned artwork or deed.
+Room resets and reconnects never refund the price or refill his allowance.
+Retain duplicate-request, rollback and ownership checks for administrator bids.
 
 ## Planned multiplayer and database behavior
 
@@ -1084,7 +1033,7 @@ settlement rollback, exactly one charge/win, private Loot ownership and no refil
 - Auction collectibles belong to a separate catalogue and are not shipped from shop inventory. Each appearance is a new round; settle it exactly once by applying its server-owned settlement behavior and saving bidder, final offer, actual charge and outcome together. Normal sales charge the winner and grant ownership; Unobtainium records a vanished outcome without charging or granting ownership. Repeated items can produce separate wins. Keep ordinary shop stock and shipment transactions unchanged.
 - Keep bid and balance history so results can be explained and checked. Duplicate requests, late bids, refreshes and reconnects must not create duplicate bids, charges or orders.
 - Start with automatic browser updates approximately every second; adopt server-pushed updates if justified by testing. Presentation timing must not determine the winner.
-- Basic SQL now supports administrator pause/resume, next-item selection, bidding/timing settings and room reset; selection/reset require a paused waiting room. Balance actions and moderation remain rehearsal-only. Complete the richer shared lifecycle below without replacing a live lot or deleting event history. Enforce administrator authorization and CSRF protection on every action. Personal dialogue reset remains separate and never changes SQL balances or settled results.
+- Local SQL supports administrator pause/resume, next-item selection, bidding/timing settings, restrictions, queued room reset and audited balance grants/resets. Item selection requires a paused waiting room; reset drains an open lot and its result. Preserve authorization, CSRF protection and event history as remaining controls are added. Personal dialogue reset remains separate and never changes SQL balances or settled results.
 - Real payments and multiple simultaneous auctions are outside the initial scope.
 
 ### Round rules for SQL completion
@@ -1187,9 +1136,7 @@ Snapshot the crowd adjustment at round creation, counting distinct eligible cust
 accounts rather than tabs or NPCs. A present administrator supplies a one-bidder
 fallback when no customer can afford the opening bid; the host does not increase
 crowd scaling when customers are already counted. Recheck human presence before
-each offer; an empty room always suppresses new automation. Automatic Gruk, when
-enabled later, must share the total automatic-offer ceiling and crowd restrictions,
-not bypass them with a second budget. Show the effective policy in admin controls,
+each offer; an empty room always suppresses new automation. Show the effective policy in admin controls,
 for example "Hard; crowded room; opening offers only". Allow a deliberate admin
 crowd-scaling override for rehearsal; it never overrides the empty-room restriction.
 
@@ -1207,8 +1154,8 @@ and funding one retry-safe transaction.
 
 ### Private low-balance patron
 
-Implemented in the disposable rehearsal; persistent SQL is still the student's
-handoff. At the start of results, a present eligible human with fewer than 200 ears
+Implemented in rehearsal and persistent SQL. At the start of results, a present
+eligible human with fewer than 200 ears
 who received no collectible in this round gets one private decision. Other-player
 wins, unsold rounds and vanished Unobtainium qualify. NPCs never receive gifts.
 Default chance is `95% * max(0, 1 - balance / 200)`: 0% at/above 200 ears,
@@ -1263,8 +1210,9 @@ settings, 30 seconds of empty-room grace, then one minute asleep before resettin
 the room. Room resets preserve balances and winnings. Separate administrator
 actions can reset balances or give participants extra ears. The lifecycle below is
 agreed, including holding the next lot while empty and a three-second wake countdown.
-This lifecycle is connected in the development rehearsal. Presence tuning and
-balance-action defaults still require validation against the future SQL implementation.
+This lifecycle is connected in the development rehearsal and local SQL. Classroom
+presence/load validation remains outstanding. SQL balance actions use the same
+ordered queue as host resets and preserve saved ownership.
 
 | Situation | Agreed shared behavior |
 | --- | --- |
@@ -1296,7 +1244,7 @@ and [page visibility](https://developer.mozilla.org/en-US/docs/Web/API/Page_Visi
 
 Admin settings should cover opening/raise amounts, bidding duration (default 20
 seconds), gathering/introduction/result timing, NPC enablement and ceilings,
-automatic Gruk when implemented, automatic start, and grace/sleep durations.
+automatic start, and grace/sleep durations.
 Validate bounded values and combinations on the server, including automatic-offer
 timing and minimum time for prepared item effects. Show current and pending values.
 Round settings take effect at the next unstarted round; never change an active
@@ -1334,19 +1282,23 @@ follows shared cue IDs and never delays settlement or waking the room.
 ### Classroom traffic and acceptance
 
 Plan for 100 customer browsers sharing one public IP, seven NPCs and the host.
-The current guard is 30 requests per browser and 600 per IP per ten seconds,
-**per worker**. These are current settings, not the proposed classroom capacity.
+The SQL-mode guard separates state polling from other requests: 20 state polls
+per browser and 2,000 per IP per ten seconds; other dynamic traffic allows 30
+per browser and 1,200 per IP, **per worker**. Other application modes retain the
+600-request network ceiling. These settings are not proof of classroom capacity.
 Keep a bounded guard before authentication/database work; do not disable protection
 or whitelist the classroom IP. Preserve the existing trusted-tunnel handling.
 
-Candidate settings for rehearsal, not changes already applied:
+Implemented SQL-mode settings, still requiring full classroom acceptance:
 
 | Request class | Browser allowance | Shared-IP allowance |
 | --- | --- | --- |
 | Room-state polling only | 20 per 10 seconds per worker | 2,000 per 10 seconds per worker |
-| Other dynamic requests | Existing 30 per 10 seconds per worker | Test 1,200 per 10 seconds per worker |
-| Login | Existing 10 per minute across workers | Test 300 per minute across workers |
-| Registration | Existing 5 per minute across workers | Test 300 per minute across workers |
+| Other dynamic requests | 30 per 10 seconds per worker | 1,200 per 10 seconds per worker |
+| Login | 10 per minute across workers | 300 per minute across workers |
+| Registration | 5 per minute across workers | 300 per minute across workers |
+| Bids | 30 per minute across workers | 4,000 per minute across workers |
+| Presence | 240 per minute across workers | 24,000 per minute across workers |
 
 Classify polling by the exact endpoint and method, not a browser-submitted flag;
 charge it to its own guarded budget rather than both general and polling budgets.
@@ -1354,8 +1306,8 @@ Bound the combined counter memory when adding request classes. Check the browser
 allowance before consuming the network allowance, retain network limits despite
 cookie clearing and avoid account-wide login lockouts. Per-worker limits multiply
 with worker count and reset on restart; they are not deployment-wide guarantees.
-Retain SQL-backed action limits for mutations. Define and test a separate bid limit
-before enabling bids, including multiple tabs, repeat requests and cookie churn;
+Retain SQL-backed action limits for mutations. Test the separate bid limit
+with multiple tabs, repeat requests and cookie churn;
 polling must not use that allowance. Do not add SQL limiter writes on every poll.
 
 Use one bounded state response at about one-second intervals during bidding and
@@ -1486,54 +1438,375 @@ also remains visible without JavaScript.
 Audience row clipping and Gruk's desk/book mask are implemented. Item overlays
 share the stage coordinates and stay above the purple table, behind the audience.
 
-## Next work and submission
+## Verification and release
 
-The shop expansion is already implemented in code: fifteen active products and
-fourteen history-only products with icons. Preserve it. Auction account entry and
-catalogue SQL also exist. The basic local SQL implementation described above now
-connects human bidding, settlement and Loot. Verify that implementation before
-extending it; the rehearsal remains the reference for the richer planned behavior,
-not evidence of SQL correctness or production capacity.
+### Live SQL goal and completion boundary
 
-| Order | Work and files | Completion check |
+**Revised goal:** Deliver the agreed ten-item, account-backed auction on
+`https://gruk.bid` for the **December 8, 2026 class demo with 20–100 students**,
+preserving the working shop, accounts and data. Finish through three gates:
+**A: complete local candidate**, **B: verified demo capacity and review package**,
+and **C: approved, publicly verified release**. The current engineering task is repository cleanup, final local browser/capacity
+verification and a reviewed Git checkpoint. The user upgraded and verified the
+server at four vCPUs and 8 GB RAM on December 4. Test the complete local topology
+within that budget; deployment, public push and live migrations remain separate
+authorized actions. Lab 10 submission preparation belongs to Keenan later.
+Complete C before calling the live goal achieved.
+
+**Approved configuration:** use the existing `DEFAULT_SETTINGS` from
+`gruk/auction/contracts.py` unchanged: Hard NPCs, crowd scaling, NPC round
+funding, patron visits, crowd throws, 20-second bidding with five-second late-bid
+extension and a 40-second cap. The first arrival starts the room automatically;
+the ten-item lineup loops. No manual class-start procedure or new preset is needed.
+
+Customers must register, enter, bid against customers and the seven NPCs, receive
+the correct saved result and private Loot/deed, and return after logout or restart
+without duplicate charges, credits or awards. Preserve host controls, NPC funding
+and Karr counters, patron recovery, room lifecycle, shared speech and every agreed
+special-item behavior. Retain current artwork and voices. Fix demonstrated demo
+blockers while leaving broad graphics/code optimization for the user's later pass.
+
+**Planning checkpoints:** target A and B plus consolidated review on December 6,
+and approved release/recovery rehearsal on December 7, leaving December 8 for the
+class demo. These are planning targets, not completion claims. The demo's exact
+time is still unspecified. If a checkpoint is at risk, report the specific failed
+gate, remaining work and a concrete recovery or scope decision; do not silently
+drop agreed behavior, lower capacity, spend money or bypass approval. Prepare the
+tested local fallback before the release checkpoint.
+
+| Gate | Completion evidence | Current status |
 | --- | --- | --- |
-| 1 | Review and verify the implemented core DDL in `gruk/database/migrations.py`. Plan later funding, patron and grant records; add their schema with their milestone. | Existing accounts, allowances, shop orders and inventory survive an upgrade. |
-| 2 | Verify the updated `gruk/database/setup.py` table lists/validation and the disposable fixture in `tests/test_auction_sql.py`; retain the broader `tests/test_auction_sql_handoff.py` acceptance requirements. | Fresh setup and upgrade work on disposable databases; skipped or missing acceptance coverage cannot count as a pass. |
-| 3 | Extend `gruk/database/auction_catalogue.py`, then the reader in `gruk/database/auction.py`, for deed content, NPC interest and unsold comments after their schema exists. | Imported and read content agree; existing IDs/lineup survive and old round snapshots remain unchanged. |
-| 4 | Verify the implemented `gruk/auction/sql_backend.py` state, presence, round advancement, bid/receipt, settlement, winnings and artwork ownership functions. | One ordinary human-only sale persists through a real process restart; concurrent bids, duplicate settlement and injected failures preserve funds and ownership. |
-| 5 | Verify basic settings and pause/resume/reset, then add restrictions, queued balance actions and the full empty-room lifecycle. | Resets preserve balances/wins; offline recipients and duplicate operations are handled correctly. |
-| 6 | Add durable NPC scheduling, personal caps, Karr counters and round-funding audit; then private patron decisions/credits and retained host gifts. Reuse `npc_policy.py` and `patron.py` rather than rewriting their policy. | Each decision/credit happens once under retry/restart; private events stay private and every balance change is explained. |
-| 7 | Persist dialogue cues, appearance seed, throws/clutter and result timing. Connect saved deeds to three variant jobs, a separate supervised renderer and private shared cache. | Polls/retries cannot reroll effects or consume dialogue; rendering failures never alter a win or block bids. |
-| 8 | Verify the connected local runtime, live routes, Loot and `scripts/run-sql-auction.py` scheduler. Complete production integration, `gruk/deployment.py` permissions and necessary packaging before lifting the production SQL gate. | Real mode uses SQL authority throughout, has no rehearsal fallback, and passes restricted-login, restart and built-image checks. |
+| A. Complete local candidate | All agreed behavior runs against disposable SQL in the production topology, including patron recovery, durable item presentation and background deed rendering. Existing shop/account flows remain correct. All ten items, customer/NPC wins, unsold/vanished outcomes, private Loot/deeds, host actions and restart/reconnect pass. | Implemented and locally verified: the current image passes all 403 tests, packaging, and the fresh 13-case production-browser check. Prior all-ten-item browser and recovery evidence is described below. |
+| B. Verified demo capacity and review package | The same candidate passes the measurable acceptance table below, 35-browser identity/limit scenarios, sustained 50/100-customer runs, backup restoration and release/recovery rehearsal. Provide exact source/image identity, SQL walkthrough, private demo access, fallback and unresolved human decisions. | Not passed. The 50-customer run passes; five-minute 100-customer runs miss polling/update targets despite stable memory and no service restarts. Isolate the request-admission/transport delay before changing worker counts. Presentation-laptop validation and consolidated review remain. The SQL walkthrough, recovery tooling and local fallback procedure are prepared. |
+| C. Approved live release | After manual review and separately authorized release actions, deploy the exact verified image with backup/recovery safeguards. Verify shop regression and two real customer entry/bid/settlement/private Loot/deed/reconnect flows through normal `gruk.bid` HTTPS/DNS and the actual tunnel; confirm scheduler/renderer health and host resources. | Pending: live schema/revision and SSH host identity are not yet verified. Gate C is required for overall completion. |
 
-Run focused tests as each milestone becomes executable. The seven basic SQL tests
-and nine broader handoff scenarios have different scopes; extend acceptance for
-the newer behavior instead of treating either file as complete. Use real concurrent
-connections and rollback injection on disposable databases. Keep unfinished
-optional actions unavailable in SQL mode.
-No working-database reset, deployment, automatic commit or history rewrite is part
-of this preparation.
+Track each requirement as **implemented**, **verified for a named environment**,
+or **blocked by a named dependency**, with its test/log/image evidence. A passing
+test count, an implemented feature or a successful rehearsal cannot substitute
+for another gate. Retain the full scope until the user explicitly revises it.
 
-After those milestones:
+Keep Flask, SQL Server, explicit parameterized queries and short transactions.
+Use the current catalogue, policy helpers, artwork and browser presentation.
+Preserve the fifteen active shop products and fourteen history-only products.
+The catalogue remains at ten items and Gruk bids manually; neither an item-count
+expansion nor automatic Gruk bidding is planned. Real payments and other optional
+shop enhancements are outside this release. Course credit still needs
+the separate TA agreement described in [Lab 10 TODO](lab10-todo.md).
 
-1. Verify the ten-item flow, cold/warm deed caches, reconnect cue deduplication,
-   keyboard/reduced-motion behavior and crowded/short-laptop layouts. Preserve
-   the existing bounded browser preview queue. Measure classroom traffic and
-   choose queue, disk and cross-worker limits from that evidence, including the
-   required shared-IP identity checks. Simulation does not establish capacity.
-2. Finish the course evidence and a fresh-install/submission-ZIP rehearsal from
-   [Lab 10 TODO](lab10-todo.md). The TA must be able to start and demonstrate a real
-   auction using documented controls and sample data without editing code.
-   Prepare the tested release for review; public deployment requires authorization.
-3. For the class, hold the room in manual waiting and let everyone register before
-   starting. Demonstrate a normal sale, another account's result, Loot/download and
-   reconnect, then the special items. Reserve time to explain the SQL transaction.
-   Rehearse unsold/vanished paths with controlled data separately. Stop between
-   rounds on failure; do not reset the database or implicitly refill balances during
-   recovery. Demonstrate any deliberate admin grant separately with its saved record.
-4. Keep a verified local demonstration and screenshots available if public access
-   fails; identify that fallback honestly and do not represent simulation as live
-   multiplayer. The local and hosted databases remain separate. Add the remaining
-   approved auction items and automatic Gruk bidding after the core is verified.
+This plan authorizes no deployment or working-database migration. Implementation
+can prepare and verify the complete release on disposable data; public push,
+commit and live activation follow the user's explicit authorization. Deployment
+approval must identify an exact tested revision, migration, backup and recovery
+route. Do not reset the working database to make the demonstration pass.
 
-The other suggested store enhancements are optional and are not all part of this agreed scope. Confirm auction/custom-feature credit with the TA rather than assuming the same work earns several categories.
+### Autonomous preparation and manual review
+
+Reviewing this plan does not start implementation. When implementation resumes,
+carry the authorized local work through gates A and B before asking
+for a consolidated manual review. Milestone evidence is a technical gate, not a
+request for user approval after each feature. Fix failures and rerun affected
+checks; continue independent work while a dependency is blocked. Do not enable
+unverified controls or mark an incomplete milestone passed.
+
+The agreed SQL features, migrations and application integration are implemented.
+Keenan owns the auction and reviews/understands its SQL; Codex assists with the
+remaining verification, demonstrated fixes and repository cleanup. References to
+the SQL handoff describe contracts and review responsibility, not missing bodies.
+Preserve accurate contribution attribution.
+
+Use the existing ten items, selected artwork/voices, policy helpers and documented
+defaults. Resolve routine schema names, queries, indexes, fixture design and
+packaging locally, with tests and updated architecture guidance. Keep changes
+reviewable on the feature branch and commit when the user requests a checkpoint.
+Do not request new design,
+dialogue or tuning approval merely to connect already prepared behavior.
+
+Browser inspection is implementation work: exercise separate customer/host
+sessions, keyboard controls, short viewports, mute, reduced motion and reconnects
+using disposable accounts. Automate repeatable functional checks and inspect
+rendered output before presenting it. Human listening and preference checks can
+wait until the integrated experience is ready; retain the selected performances
+while those checks are pending.
+
+| Manual decision | Prepare before asking | Does it block local implementation? |
+| --- | --- | --- |
+| Keenan's SQL and functional review | Working local candidate, transaction/lock/rollback explanation, migration preservation evidence, test results and a short two-customer demonstration. | No routine intermediate approval; review the integrated candidate before release. |
+| Final appearance, voices and mix | All ten item outcomes, deed variants and a repeatable audition through the existing Voice review controls, including Ronni's five new lines and crowd levels at 7/25/50/100. | No; technical timing, cancellation and fallback checks proceed with the selected assets. Subjective approval remains pending. |
+| TA credit and student contributions | Proposed bidding/settlement feature descriptions, code references and demonstration evidence from Lab 10 TODO. | Not a technical dependency. Seek TA agreement early because course-credit risk remains; do not contact anyone without explicit instruction. |
+| Commit, public push, working-database migration and deployment | Reviewed diff and checks, then the exact committed/image-verified release, schema upgrade, backup and recovery procedure. | These actions require explicit authorization; disposable development and rehearsals can finish first. Permission for one action does not imply the others. |
+
+Ask earlier only for a decision that changes agreed behavior or scope, spends
+money, lowers the capacity target, replaces approved creative work, or requires
+access/authorization that is genuinely missing. State the concrete blocked action
+and continue unaffected work. Test failures, routine SQL choices and pending
+listening review are not reasons to hand unfinished implementation back to the user.
+
+### Current verification evidence
+
+The schema-18 runtime candidate is
+sha256:200b5186803624e7b8be3befb210a98afb10f2cef362ac8dc9103db8871c4b9f.
+Its platform manifest is
+sha256:3aa6c801b36a5a47c93cb9dffaef4c4b3e1ebf485376f2c75ab0a5adb0f9e3c5,
+identical to the earlier 7a2091d1 image used for the full suite, browser check and
+50-customer measurement. Only build attestation changed, so those runtime results
+remain applicable; no repeat of the full suite was needed after reverting the
+worker-thread experiment.
+The December 4 four-CPU browser check passes 13 cases: real customer bids,
+single-charge settlement, private Loot/deed access, cold image/PNG retries,
+text/keyboard fallback and renderer/web restart recovery. Normal/reduced-motion
+sessions report no JavaScript errors. It uses local HTTPS with simulated proxy
+headers, not the actual public tunnel. All 403 tests passed in 454.837 seconds,
+with no skips, and built-image packaging passed. The first full-suite invocation
+inherited the SQL-only launcher mode and failed module imports; the corrected
+invocation uses the intended base app mode and passes the complete suite.
+
+| Local load | Duration | State / bid p95 | Maximum accepted-update delay | Result |
+| --- | --- | --- | --- | --- |
+| 50 customers, fresh connections | 15 minutes | 112 / 174 ms | 1,489 ms | Pass; full ten-item cycle, no missed polls or request errors. This run was already underway when five-minute checks were agreed. |
+| 100 customers, fresh connections | 5 minutes | 689 / 754 ms | 1,803 ms | Fail: 27 missed polling slots; no request errors or lost accepted updates. |
+| 100 customers, four threads per worker | 5 minutes | 809 / 757 ms | 1,865 ms | Fail: 17 missed polling slots. No useful latency improvement; reverted to two threads per worker. |
+| 100 customers, bounded connection reuse, two threads per worker | 5 minutes | 990 / 682 ms | 2,698 ms | Fail: 54 missed polling slots and update delay above two seconds. All 56 accepted human bids observed; no request errors or unavailable states. |
+
+The final 100-customer run averaged 42.8% of the four-CPU budget. Web memory stayed
+between approximately 75 and 82 MiB during measurement (324 MiB lifetime peak,
+including registration); no OOM, swap or service restart occurred. Scheduler tick
+p95 was 40 ms, due-action lag p95 297 ms and sampled positive SQL wait p95 66 ms.
+The oldest sampled deed job was 1.03 seconds; no failed render jobs were observed.
+These results do not establish longer-duration memory stability or 100-customer
+acceptance. Connection policies differ between rows; retain each raw measurement.
+
+A separate 30-second diagnostic found state handling inside Gunicorn at about
+20 ms p95 while client state latency was 639 ms p95 and connection establishment
+was about 2 ms p95. This points to time before application handling, but does not
+identify whether request admission, local transport or another queue is responsible.
+Connection reuse did not resolve the tail. Reproduce on a disposable Linux-hosted
+stack or compare an in-network generator before further application tuning; never
+run this destructive fixture against the working database.
+
+Existing disposable SQL coverage includes all ten items, human/NPC outcomes,
+patron decisions and exactly-once credits, shared presentation, ownership,
+rollback, migration preservation and both 35-client shared-IP scenarios.
+Working-image recovery previously passed failed-release detection, rollback,
+pending/abandoned render-job recovery and a real backup restoration with matching
+table counts/content digests. These checks are distinct from live verification.
+
+Earlier two-CPU capacity runs failed with web-worker memory growth. Two native
+causes were reproduced and fixed: unixODBC 2.3.11 connection growth and returning
+pooled connections before closing retained cursors. The final 3,000-room-read
+reproduction held RSS at 42,268 KiB. These targeted fixes do not replace sustained
+capacity evidence; retain failed measurements in the private evidence archive.
+
+The final workload uses the approved defaults, the actual production worker
+configuration and independent 1 Hz polling plus five-second presence updates.
+All runtime services share CPUs 0-3 in the local harness; service ceilings total
+6,528 MiB including the absent tunnel reservation. The read-only telemetry helper
+shares those CPUs and uses 64 MiB of that reservation. Local CPU limits cannot
+reproduce DigitalOcean shared-CPU contention or classroom network latency.
+
+The presentation computer is undecided and the user will test their laptop later.
+Graphics optimization/device validation and Lab 10 submission preparation are
+deferred by the user. Do not treat this workstation's graphics measurements as
+presentation-device acceptance. The local fallback requires Docker and Node;
+their availability on the eventual presentation machine is not established.
+
+### Remaining engineering work
+
+| Order | Work | Completion evidence |
+| --- | --- | --- |
+| 1 | Resolve the 100-customer request-latency tail | Compare client, admission and application timing on disposable Linux networking; repeat the five-minute check after a demonstrated fix. Retain the 100-customer target and failed evidence. |
+| 2 | Complete remaining classroom acceptance | Verify the broader noisy-client/history-growth matrix and final recovery candidate; ordinary-load results alone do not complete gate B. |
+| 3 | Prepare and verify the separately approved live release | Confirm SSH identity, live baseline, backup and migration route; deploy the verified revision, then check normal public HTTPS and real customer flows. |
+| 4 | User's later presentation-device and graphics pass | Verify the actual laptop, network and usable fallback; prepare Lab 10 submission separately. |
+
+Repository consolidation and local functional checks are complete for this
+checkpoint: reusable helpers live in `scripts/`, the full suite and browser check
+pass, and current documentation records both passing and failing capacity evidence.
+
+Keep Flask, explicit SQL and short transactions. Do not reopen completed feature
+design or add infrastructure without a demonstrated need. The four-CPU/8-GB host
+upgrade is complete; local Compose limits still need deployment before they apply
+to the live services. Broader graphics/code optimization remains the user's later
+pass. Preserve the approved automatic start, looping lineup and existing artwork.
+
+### Schema decisions for implementation
+
+Use these decisions without reopening approved behavior. Record the concrete
+keys, constraints and URL mapping in architecture before writing the upgrade;
+verify them on disposable databases rather than requiring a separate design
+approval. Escalate a genuine conflict with data preservation or agreed behavior.
+
+- Keep existing customer/event identity and historical round IDs. Add separate
+  event-scoped NPC records rather than customer logins. Use explicit checked
+  customer/NPC alternatives and foreign keys for bids and winners; prevent a
+  browser from impersonating an internal NPC operation.
+- Keep one authoritative settlement per round. Use an award record for sold
+  ownership and host gifts, linked uniquely to a sold round when applicable;
+  vanished receipts remain non-owning results. Preserve existing winnings URLs
+  through an explicit identifier mapping and backfill existing sold ownership
+  without charging again. No fabricated bid for a gift.
+- Reuse audited adjustment batches/rows for admin grants, NPC funding and patron
+  credits. Record source, operation/request identity, recipients and before/after
+  balances. System credits reference their real round/decision, not an invented
+  administrator. Persist both granted and skipped/cancelled patron decisions.
+- Store identity, money, deadlines, eligibility and operation status in typed
+  columns with checks/keys. Small bounded JSON is for content/settings/cosmetic
+  snapshots. Rendering and audio never run while financial locks are held.
+- Treat migration 10 as immutable once applied. Add later schema changes through
+  the existing migration mechanism; never add migration versions for new images,
+  dialogue or tuning. Detect partial/unknown schemas and stop without resetting.
+- Make the API contract and fixture contract explicit, including queued operation
+  status, public versus caller-only fields and stable IDs. Resolve the planned
+  `advance_round` contract versus the current internal `advance` helper without
+  adding an unused abstraction solely to match old prose.
+
+### Failure and production rules
+
+Use one independently supervised scheduler process in the existing app image,
+with SQL-owned deadlines, heartbeat and idempotent operations. Do not launch a
+scheduler inside each Gunicorn worker. SQL guards must make accidental duplicate
+processes safe. On restart, settle an expired current round once, skip expired NPC
+opportunities and give the next lot a full window; never extend the expired lot
+or run a burst of missed bids. No browser is required for recovery.
+
+Publish scheduler health through shared state, not an in-memory web-worker flag.
+If the scheduler is stale, hold new auction mutations and show an unavailable
+status; keep the shop available when its own dependencies are healthy. Distinguish
+retryable connection/deadlock failures from invalid state needing intervention.
+Use bounded retries with the same operation identity; never retry a money change
+under a fresh ID. A settlement failure blocks advancement and successful-result
+presentation until the original operation commits.
+
+Use a separate bounded deed renderer because image work must not occupy bidding
+workers. Store jobs in SQL and artifacts in a private shared volume; authorize
+every cached response, atomically publish completed files and recover expired job
+leases. Preview/display/PNG are distinct variants. Limit queue, concurrency and
+disk growth from measured load. No external broker, ORM or new platform is needed.
+
+Extend restricted runtime grants only for the actual queries; the renderer must
+not receive balance or account-role write privileges. Keep setup/admin credentials
+out of web and background processes. Preserve the existing private networks,
+tunnel-only proxy trust, non-root/read-only runtime and disabled public reset.
+Production startup and health must validate the auction schema, permissions and
+scheduler readiness as well as the existing shop, without creating sample wins.
+
+Every credit/debit, accepted bid, settlement and queued control has a durable
+identity and atomic state transition. Test both rollback before commit and loss of
+the HTTP response after commit. Reads are bounded and side-effect free. Inspect
+the current room-wide lock and polling/heartbeat query cost under load before
+changing isolation or raising timeouts; preserve one consistent lock order.
+
+### Release gates and safe activation
+
+The nine original handoff scenarios now run with a concrete SQL fixture, including
+queued adjustments. They do not establish completion of the remaining features.
+Gift and immutable-award scenarios now cover SQL rollback, ownership and restart.
+Add funding, patron, Karr and render-job tests alongside their implementation.
+Cover real process restarts and multiple connections, not
+only Python module reloads. Run migrations and destructive fault injection only
+against disposable data. Repeat the 35-browser ownership/limit checks after
+identity or limiter changes.
+
+Run 50 and 100 customer sessions plus the host and seven server-side NPCs using
+production limits and the intended worker configuration. The user shortened the
+local checkpoint checks to five minutes per size on December 4. Retain separate
+complete ten-item functional coverage; five minutes may not finish the lineup.
+Require p95 state/bid responses under one second,
+accepted state visible within two seconds, and no unexpected 429/5xx responses
+under ordinary traffic. Include cold/warm deeds, noisy clients, last-second bids,
+multiple tabs, cookie churn and reconnects. See the full
+[classroom acceptance](#classroom-traffic-and-acceptance) matrix. If capacity fails,
+fix the measured bottleneck or agree a lower advertised capacity before release;
+do not silently lower this goal's 100-customer target.
+
+Retain the bounded guard before SQL, add shared action allowances where needed,
+and treat polling, presence and expensive exports separately. Current ceilings
+are not sufficient evidence for this traffic; measure lock waits, query rate,
+memory, latency, errors, scheduler lag and renderer backlog. Logs/diagnostics must
+omit credentials, raw cookies and private patron details from public responses.
+
+Use these additional gate-B thresholds, fixed before final measurement. Evaluate
+both 50 and 100 customers on the same complete candidate; short integration probes
+are diagnostics only. Keep raw measurements and any failure visible.
+
+| Measurement | Acceptance threshold |
+| --- | --- |
+| Combined server resources | Enforce at most 4 CPUs across SQL/web/scheduler/renderer/tunnel. Steady mean CPU below 85% of that budget; combined service ceilings total 6,528 MiB, leaving about 1.6 GiB of an 8-GiB host outside those ceilings. No OOM kill or unexplained service restart. Verify actual host headroom separately. |
+| Scheduler | p95 tick duration below 500 ms and ordinary-traffic heartbeat gaps below 2 seconds; no stale-health interruption. Due actions start within 1 second of their saved due time at p95, with no replay burst after restart. |
+| SQL | No ordinary-traffic lock timeout or transaction error; p95 observed lock wait below 250 ms. Record statements/second and statements per state/action. Tenfold saved-history growth must not raise per-poll query count or returned rows by more than 10%, using the same active roster. |
+| Deeds | Warm preview p95 below 1 second; cold preview p95 below 10 seconds; PNG p95 below 15 seconds, including queue time. Oldest ordinary queued job below 30 seconds and backlog drains within 60 seconds after a burst. No duplicate render job or unbounded disk growth. |
+| Demo laptop | Normal-motion auction averages at least 30 frames/second, p95 frame interval below 50 ms, and p95 local input feedback below 200 ms through bids and special effects. Check reduced motion, muted audio and hidden-tab/reconnect separately. Server latency and browser rendering results are separate evidence. |
+
+If an initial limit allocation is too tight, redistribute the existing combined
+budget and repeat the affected measurement. A paid resize requires the user's
+approval and a new capacity run; do not quietly relax acceptance thresholds.
+
+Inspect the actual live schema/revision read-only early if access is available
+within the task's authorization. If unavailable, continue local work against
+known supported versions; do not guess the live baseline or claim its upgrade
+verified. Before activation, also verify available disk/resources, backup
+destination and environment configuration without exposing secrets.
+
+Local acceptance does not require an unauthorized commit. Identify the candidate
+by its base revision, exact source manifest (including intended untracked files)
+and built image ID; exclude secrets and unrelated user changes. Rehearse the
+forward migration, restricted production startup, HTTP flow and full backup
+recovery on disposable containers using [hosting](hosting.md#release-an-update).
+After review and commit authorization, build and verify the final committed
+release with the existing release checks; deploy that same tested image. Record
+its revision, image identity and schema version. Changed code, assets or build
+inputs invalidate the corresponding candidate evidence and need fresh checks.
+
+### Package for consolidated manual review
+
+Prepare this from the implemented candidate, without publishing it or committing
+automatically. Keep current instructions in the existing README/architecture/
+hosting documents; keep disposable logs and screenshots in `tmp/` and preserve
+useful review/recovery evidence under `Z:\backup\grukdemo` as required by project
+instructions. Do not create another chronological status document.
+
+- A reproducible local startup and short walkthrough using two customers and
+  Gruk on disposable SQL, covering entry, competing bids, ordinary/unsold/vanished
+  results, Loot/deeds, host controls and restart/reconnect. Supply private demo
+  access separately from tracked documentation and logs.
+- The candidate identity, schema/upgrade paths, tested commands and results,
+  measured 50/100-customer performance, rollback/restart/restore evidence, and
+  an explicit list of failed, skipped or unrun checks. Distinguish real browser
+  checks, synthetic load and public DNS/tunnel checks.
+- A concise SQL walkthrough: identity and foreign keys, lock order, deadline
+  validation, receipt retries, settlement/credit atomicity, immutable ownership
+  and renderer permissions. Keenan must be able to explain the submitted work.
+- Prepared visual/audio review cases and screenshots, including all ten item
+  outcomes, nine collectible deeds, short viewports and accessibility fallbacks.
+  Identify subjective choices still awaiting approval without calling them bugs.
+- The proposed release steps, expected outage, exact migration and backup/restore
+  path, plus the remaining human decisions. If live access is unavailable, list
+  the missing preflight evidence rather than claiming deployment readiness.
+
+The stopping point is **ready for manual review**, not **live goal complete**.
+Reach it only when required local implementation and verification are complete;
+otherwise report the specific unresolved dependency and completed independent
+work. A green basic suite or a working rehearsal alone does not reach this point.
+
+### Deployment and recovery approval
+
+The deployment approval describes outage expectations, exact migration, checksum
+backup/verification, off-server copy and failure path. Stop tunnel, web and auction
+background writers before the backup/migration. Update release/recovery tooling
+to include scheduler and renderer services. Do not let an old scheduler write
+against a new schema. Restore service only after candidate health and internal
+smoke checks succeed, then verify the normal public hostname from a browser.
+
+Code rollback is allowed only for a compatible schema. After a schema-changing
+failure, hold access and background writes for a forward fix or separately approved
+backup restoration; never auto-restore over newly accepted user activity. Preserve
+verified backups under `Z:\backup\grukdemo`. No routine reset or implicit funds
+refill is a recovery method.
+
+For classroom use, retain automatic start on the first eligible arrival and the
+looping lineup. Manual pause is an optional recovery/control action, not a required
+registration step.
+Provide a tested local fallback and a concise pause/recovery walkthrough. Finish
+the private marker credentials, screenshots and clean-install submission rehearsal
+in [Lab 10 TODO](lab10-todo.md); document significant assistance accurately in
+[Provenance](PROVENANCE.md). The live goal is complete only after authorized
+deployment and successful public verification, not when a local suite is green.

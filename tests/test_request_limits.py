@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from app import app
 from gruk.database.connection import get_connection
-from gruk.security.limits import BurstGuard, consume, limit_key
+from gruk.security.limits import BurstGuard, consume, consume_limits, limit_key
 from support import DatabaseTest, read_rows
 
 
@@ -23,10 +23,11 @@ class RequestLimitTests(DatabaseTest):
         guard = patch.dict(app.extensions, burst_guard=BurstGuard())
         guard.start()
         self.addCleanup(guard.stop)
-        def tracked_consume(scope, identity, maximum, seconds=60):
-            self.key(scope, identity)
-            return consume(scope, identity, maximum, seconds)
-        tracker = patch('gruk.security.limits.consume', side_effect=tracked_consume)
+        def tracked_consume(limits, seconds=60):
+            for scope, identity, _ in limits:
+                self.key(scope, identity)
+            return consume_limits(limits, seconds)
+        tracker = patch('gruk.security.limits.consume_limits', side_effect=tracked_consume)
         tracker.start()
         self.addCleanup(tracker.stop)
 
@@ -77,6 +78,46 @@ class RequestLimitTests(DatabaseTest):
             self.assertEqual(consume(scope, 'visitor', 1), 0)
         self.assertEqual(read_rows('SELECT hits FROM request_limit WHERE limitKey=?', [key]), [(1,)])
         self.assertEqual(read_rows('SELECT hits FROM request_limit WHERE limitKey=?', [old_key]), [])
+
+    def test_atomic_pairs_share_network_allowance_without_spending_it_on_browser_denial(self):
+        visitor_scope, network_scope = 'pair-visitor-' + self.token, 'pair-network-' + self.token
+        network_key = self.key(network_scope, self.network)
+        for index in range(16):
+            self.key(visitor_scope, str(index))
+        def attempt(index):
+            with app.app_context():
+                return consume_limits([(visitor_scope, str(index), 1), (network_scope, self.network, 5)])
+        with ThreadPoolExecutor(max_workers=8) as workers:
+            result = list(workers.map(attempt, range(16)))
+        self.assertEqual(result.count(0), 5)
+        self.assertTrue(all(0 <= wait <= 60 for wait in result))
+        self.assertEqual(read_rows('SELECT hits FROM request_limit WHERE limitKey=?', [network_key]), [(5,)])
+        self.assertGreater(attempt(0), 0)
+        self.assertEqual(read_rows('SELECT hits FROM request_limit WHERE limitKey=?', [network_key]), [(5,)])
+
+    def test_second_counter_failure_rolls_back_the_pair(self):
+        visitor_scope, network_scope = 'rollback-visitor-' + self.token, 'rollback-network-' + self.token
+        visitor_key, network_key = self.key(visitor_scope, 'one'), self.key(network_scope, self.network)
+        class Cursor:
+            def __init__(self, cursor):
+                self.cursor = cursor
+            def close(self):
+                self.cursor.close()
+            def execute(self, sql, *args):
+                if sql.startswith('SET NOCOUNT ON') and args[-1] == 'gruk-limit-' + network_key:
+                    raise RuntimeError('Injected counter failure')
+                return self.cursor.execute(sql, *args)
+        class Connection:
+            def __init__(self, **kwargs):
+                self.connection = get_connection(**kwargs)
+            def cursor(self):
+                return Cursor(self.connection.cursor())
+            def close(self):
+                self.connection.close()
+        with app.app_context(), patch('gruk.security.limits.get_connection', Connection), self.assertRaises(RuntimeError):
+            consume_limits([(visitor_scope, 'one', 5), (network_scope, self.network, 5)])
+        for key in (visitor_key, network_key):
+            self.assertEqual(read_rows('SELECT hits FROM request_limit WHERE limitKey=?', [key]), [])
 
     def test_failed_logins_limit_one_browser_without_locking_other_users_out(self):
         username = read_rows('SELECT userid FROM customer WHERE customerId=?', [self.customer_id])[0][0]

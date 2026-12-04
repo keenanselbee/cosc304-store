@@ -5,13 +5,27 @@ from tempfile import TemporaryDirectory
 
 from pyodbc import IntegrityError
 from app import app
-from gruk.database.auction import join_event
+from gruk.database.auction import join_event, showcase_items
 from gruk.database.auction_catalogue import load_catalogue, import_catalogue, reorder_lineup
 from gruk.database.connection import get_connection
 from support import DatabaseTest, read_rows
 
 
 class AuctionItemTests(DatabaseTest):
+    def test_catalogue_persists_deed_interest_and_unsold_copy(self):
+        rows = {row[0]: row[1:] for row in read_rows(
+            'SELECT slug,deedContent,npcInterest,unsoldComment FROM auction_item')}
+        for item in load_catalogue():
+            deed, interest, comment = rows[item['slug']]
+            self.assertEqual(json.loads(deed) if deed else None, item.get('deed'))
+            self.assertEqual(interest, item['npc_interest'])
+            self.assertEqual(comment, item.get('unsold_comment'))
+        previews = {item['slug']: item for item in showcase_items()}
+        for item in load_catalogue():
+            self.assertEqual(previews[item['slug']].get('deed'), item.get('deed'))
+            self.assertEqual(previews[item['slug']]['npc_interest'], item['npc_interest'])
+            self.assertEqual(previews[item['slug']]['unsold_comment'], item.get('unsold_comment'))
+
     def test_preview_controls_and_selection_require_current_admin_role(self):
         self.assertEqual(self.client.get('/auction?item=ronni-the-witch').status_code, 403)
         self.authenticate_session()

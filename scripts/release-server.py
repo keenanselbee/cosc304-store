@@ -136,6 +136,7 @@ class Server:
         if not re.fullmatch(r'[a-z0-9][a-z0-9-]+', project):
             raise ValueError('Invalid Compose project name')
         settings = dict(re.findall(r'^([A-Z_]+)=(.*)$', self.env_file.read_text(), re.M))
+        self.auction = settings.get('AUCTION_BACKEND', 'showcase').strip().strip('"\'') == 'sql'
         self.host = settings.get('PUBLIC_HOST', '').strip().strip('"\'')
         if not re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9.-]*', self.host):
             raise ValueError('PUBLIC_HOST must be a hostname')
@@ -163,7 +164,7 @@ class Server:
         if digest(directory / 'compose.production.yaml') != release['compose_sha256']:
             raise RuntimeError('Recorded Compose file has changed')
         write_json(directory / 'image.json', {'services': {
-            'app': {'image': release['image']}, 'setup': {'image': release['image']}}})
+            name: {'image': release['image']} for name in ('app', 'setup', *release.get('workers', []))}})
         return run('docker', 'compose', '-p', self.project, '--env-file', str(self.env_file),
                    '-f', str(directory / 'compose.production.yaml'), '-f', str(directory / 'image.json'),
                    *args, env=self.environment, **kwargs)
@@ -192,7 +193,8 @@ class Server:
         directory = self.releases / name
         directory.mkdir()
         shutil.copy2(self.root / 'compose.production.yaml', directory / 'compose.production.yaml')
-        release = dict(id=name, image=image, schema=version,
+        workers = self.workers(directory / 'compose.production.yaml')
+        release = dict(id=name, image=image, schema=version, workers=workers,
                        compose_sha256=digest(directory / 'compose.production.yaml'))
         write_json(directory / 'release.json', release)
         state = dict(current=release, previous=None, pending=None)
@@ -225,7 +227,8 @@ class Server:
         directory = self.releases / name
         directory.mkdir()
         shutil.copy2(bundle / 'compose.production.yaml', directory / 'compose.production.yaml')
-        release = dict(id=name, image=actual, schema=version, commit=manifest['commit'],
+        workers = self.workers(directory / 'compose.production.yaml')
+        release = dict(id=name, image=actual, schema=version, commit=manifest['commit'], workers=workers,
                        compose_sha256=digest(directory / 'compose.production.yaml'))
         write_json(directory / 'release.json', release)
         self.compose(release, 'config', '--quiet')
@@ -244,9 +247,23 @@ class Server:
         (target / (name + '.sha256')).write_text(digest(target / name) + '  ' + name + '\n')
         return name
 
+    def workers(self, compose_file):
+        if not self.auction:
+            return []
+        if not re.search(r'^  scheduler:\s*$', compose_file.read_text(), re.M):
+            raise ValueError('SQL auction releases require a supervised scheduler service')
+        workers = ['scheduler']
+        if re.search(r'^  renderer:\s*$', compose_file.read_text(), re.M):
+            workers.append('renderer')
+        return workers  # Older releases remain recoverable with their original worker set.
+
+    def stop(self, release):
+        # Stop every writer before backup, migration or restoring a previous image.
+        self.compose(release, 'stop', 'app', *release.get('workers', []))
+
     def start(self, release):
         self.compose(release, 'up', '-d', '--no-deps', '--no-build', '--pull', 'never',
-                     '--wait', '--wait-timeout', '120', 'app')
+                     '--wait', '--wait-timeout', '120', *release.get('workers', []), 'app')
 
     def check(self, target=None):
         # Exercise the running Gunicorn server, including real SQL reads and guest entry.
@@ -266,11 +283,17 @@ class Server:
         actual = run('docker', 'inspect', self.container('app'), '--format', '{{.Image}}', capture=True)
         if actual != old['image']:
             raise RuntimeError('Running image differs from recorded release; inspect before deploying')
+        for worker in old.get('workers', []):
+            if run('docker', 'inspect', self.container(worker), '--format', '{{.Image}}', capture=True) != old['image']:
+                raise RuntimeError('Running auction worker differs from recorded release; inspect before deploying')
         schema = self.schema(old)
         if schema != old['schema']:
             raise RuntimeError('Database schema differs from recorded release; inspect before deploying')
         if schema > target['schema'] or (schema < target['schema'] and not migrate):
             raise RuntimeError('Schema mismatch: forward upgrades require --migrate; rollback never restores SQL')
+        workers_changed = old.get('workers', []) != target.get('workers', [])
+        if workers_changed and not migrate:
+            raise RuntimeError('Auction service/grant changes require --migrate and explicit setup authorization')
         tunnel = self.container('tunnel', required=not self.private)
         tunnel_running = bool(tunnel and run('docker', 'inspect', tunnel, '--format', '{{.State.Running}}', capture=True) == 'true')
         if not self.private and not tunnel_running:
@@ -280,11 +303,11 @@ class Server:
         try:
             if tunnel_running:
                 run('docker', 'stop', tunnel)
-            self.compose(old, 'stop', 'app')
+            self.stop(old)
             state['pending']['backup'] = self.backup(old)
             state['backup'] = state['pending']['backup']
             write_json(self.state_path, state)
-            if schema < target['schema']:
+            if schema < target['schema'] or workers_changed:
                 self.compose(target, 'run', '--rm', '--no-deps', '-T', 'setup')
             self.start(target)
             self.check(target)
@@ -297,6 +320,7 @@ class Server:
         except BaseException:
             if tunnel_running:
                 run('docker', 'stop', tunnel)
+            self.stop(target)
             # Refuse code rollback across a committed schema change. Never restore user data.
             if self.schema(old) == old['schema']:
                 self.start(old)
@@ -308,7 +332,6 @@ class Server:
                 write_json(self.state_path, state)
                 print('Previous image restored; database was not restored.', file=sys.stderr)
             else:
-                self.compose(target, 'stop', 'app')
                 print('Schema changed: access remains stopped. Inspect pending release and backup.', file=sys.stderr)
             raise
 

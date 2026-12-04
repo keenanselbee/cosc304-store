@@ -173,7 +173,7 @@ class AuctionLiveTests(unittest.TestCase):
     def test_production_showcase_or_missing_backend_cannot_expose_simulation(self):
         for config in (dict(PRODUCTION=True, AUCTION_BACKEND='rehearsal'),
                        dict(PRODUCTION=False, AUCTION_BACKEND='showcase'),
-                       dict(PRODUCTION=True, AUCTION_BACKEND='sql')):
+                       dict(PRODUCTION=True, AUCTION_BACKEND='showcase')):
             with self.subTest(config=config):
                 self.app.config.update(config)
                 for route in ('state', 'winnings', 'winnings/1/image'):

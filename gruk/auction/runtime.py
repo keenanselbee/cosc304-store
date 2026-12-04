@@ -13,7 +13,12 @@ def configure_auction(app):
     if mode == 'rehearsal' and app.config['PRODUCTION']:
         raise ValueError('The simulated auction is prohibited in production')
     if mode == 'sql':
-        if app.config['PRODUCTION'] or os.getenv('GRUK_SQL_LAUNCHER') != '1':
+        if app.config['PRODUCTION']:
+            if os.getenv('DB_USER') != 'gruk_app':
+                raise ValueError('Production SQL auction requires the restricted gruk_app login')
+            from gruk.auction.deed_queue import revision
+            revision()  # Hash preserved render sources once, before serving requests.
+        elif os.getenv('GRUK_SQL_LAUNCHER') != '1':
             raise ValueError('Use python scripts/run-sql-auction.py for the basic local SQL auction')
         from gruk.auction import sql_backend
         app.extensions['auction_backend'] = sql_backend
@@ -29,6 +34,8 @@ def configure_auction(app):
 
 
 def start_scheduler(app):
+    if app.config['PRODUCTION']:
+        raise ValueError('Run the production scheduler as its own supervised process')
     backend = app.extensions['auction_backend']
     stop = Event()
 

@@ -2,6 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 import hashlib
+import json
 import os
 import unittest
 from unittest.mock import patch
@@ -56,6 +57,11 @@ class DatabaseSetupTests(unittest.TestCase):
                  else order_columns if table == 'ordersummary' else '*')
                 + ' FROM ' + table)), key=repr)
                 for table in STORE_TABLES}
+
+    def table_snapshot(self, table):
+        columns = [row[0] for row in self.sql('SELECT QUOTENAME(name) FROM sys.columns WHERE object_id=OBJECT_ID(?) ORDER BY column_id', table)]
+        query = 'SELECT ' + ','.join(columns) + ' FROM ' + table
+        return query, self.sql(query)
 
     def test_fresh_seed_reset_and_images_match(self):
         setup_database(self.database)
@@ -340,3 +346,342 @@ class DatabaseSetupTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     setup_database(name, reset=True)
             connect.assert_not_called()
+
+    def test_award_upgrade_preserves_versions_nine_and_ten_without_reimport_or_debit(self):
+        for version in (9, 10):
+            with self.subTest(version=version):
+                self.drop_database()
+                ensure_database(self.database)
+                previous = {v: migrate for v, migrate in MIGRATIONS.items() if v <= version}
+                with patch.dict('gruk.database.setup.MIGRATIONS', previous, clear=True), \
+                        patch('gruk.database.setup.VERSION', version):
+                    setup_database(self.database, reset=True)
+                self.sql("INSERT INTO auction_participant(eventId,customerId,elfCount,startingEars,balance) VALUES(1,3,'dozens',50,43)")
+                self.sql("UPDATE auction_item SET itemName='Preserved custom title' WHERE slug='thundergrumble'")
+                self.sql('UPDATE auction_event_item SET isEnabled=0 WHERE position=1')
+                item_id = self.sql("SELECT itemId FROM auction_item WHERE slug='thundergrumble'")[0][0]
+                old_rounds = []
+                old_columns = None
+                if version == 10:
+                    item = dict(id=item_id, slug='thundergrumble', name='Historical title',
+                                image='images/auction/items/thundergrumble.png')
+                    result = dict(round_id=1, item=item, outcome='sold', winner_id='customer:3',
+                                  winner_name='Historical owner', charge=7, offer=7, settled_at=1700000000000)
+                    self.sql('''INSERT INTO auction_round(eventId,generation,itemId,isCurrent,itemSnapshot,
+                        settingsSnapshot,introStartedAt,leaderId,leaderName,offer,outcome,charge,settledAt,resultSnapshot)
+                        VALUES(1,1,?,0,?,'{}',SYSUTCDATETIME(),3,'Historical owner',7,'sold',7,SYSUTCDATETIME(),?)''',
+                        [item_id, json.dumps(item), json.dumps(result)])
+                    old_rounds = self.sql('SELECT * FROM auction_round')
+                    old_columns = [row[0] for row in self.sql("SELECT name FROM sys.columns WHERE object_id=OBJECT_ID('auction_round') ORDER BY column_id")]
+                shop = self.snapshot()
+                accounts = self.sql('SELECT customerId,password,authVersion,isAdmin,isActive FROM customer')
+                participants = self.sql('SELECT eventId,customerId,startingEars,balance,joinedAt FROM auction_participant')
+                lineup = self.sql('SELECT * FROM auction_event_item ORDER BY position')
+                setup_database(self.database)
+                self.assertEqual(self.snapshot(), shop)
+                self.assertEqual(self.sql('SELECT customerId,password,authVersion,isAdmin,isActive FROM customer'), accounts)
+                self.assertEqual(self.sql('SELECT eventId,customerId,startingEars,balance,joinedAt FROM auction_participant'), participants)
+                self.assertEqual(self.sql('SELECT * FROM auction_event_item ORDER BY position'), lineup)
+                projection = ','.join('[' + column + ']' for column in old_columns) if old_columns else '*'
+                self.assertEqual(self.sql('SELECT ' + projection + ' FROM auction_round'), old_rounds)
+                self.assertEqual(self.sql("SELECT itemName,deedContent,npcInterest,unsoldComment FROM auction_item WHERE itemId=?", [item_id]),
+                                 [('Preserved custom title', None, 'low', None)])
+                self.assertEqual(self.sql('SELECT npcId,seat,balance FROM auction_npc_participant ORDER BY npcId'),
+                                 [(id_, id_-1, 100) for id_ in range(1,8)])
+                awards = self.sql('SELECT awardId,roundId,customerId,charge,resultSnapshot FROM auction_award')
+                if version == 10:
+                    self.assertEqual(awards, [(1,1,3,7,json.dumps(result))])
+                    from gruk.auction import sql_backend
+                    from gruk.auction.contracts import AuctionError
+                    from gruk.database.auction_catalogue import import_catalogue, load_catalogue
+                    with patch.dict(os.environ, DB_NAME=self.database):
+                        self.assertEqual(sql_backend.owned_image({'id': 'customer:3'}, 1), item)
+                        with self.assertRaises(AuctionError) as denied:
+                            sql_backend.owned_image({'id': 'customer:4'}, 1)
+                        self.assertEqual(denied.exception.code, 'not_owned')
+                        self.assertEqual(sql_backend.get_loot_notice({'id': 'customer:3'})['latest'], 1)
+                    connection = get_connection(self.database)
+                    try:
+                        import_catalogue(connection.cursor(), load_catalogue(), 1)
+                        connection.commit()
+                    finally:
+                        connection.close()
+                    self.assertEqual(self.sql('SELECT * FROM auction_event_item ORDER BY position'), lineup)
+                else:
+                    self.assertEqual(awards, [])
+                setup_database(self.database)
+                self.assertEqual(self.sql('SELECT awardId,roundId,customerId,charge,resultSnapshot FROM auction_award'), awards)
+
+    def test_award_upgrade_failure_rolls_back_all_new_tables_and_columns(self):
+        previous = {v: migrate for v, migrate in MIGRATIONS.items() if v <= 10}
+        with patch.dict('gruk.database.setup.MIGRATIONS', previous, clear=True), \
+                patch('gruk.database.setup.VERSION', 10):
+            setup_database(self.database)
+        before = self.snapshot()
+        upgrade = MIGRATIONS[11]
+
+        def fail(cursor):
+            upgrade(cursor)
+            raise RuntimeError('Injected award migration failure')
+
+        with patch.dict(MIGRATIONS, {11: fail}), self.assertRaisesRegex(RuntimeError, 'Injected award'):
+            setup_database(self.database)
+        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.sql('SELECT MAX(version) FROM schema_version'), [(10,)])
+        self.assertEqual(self.sql("SELECT OBJECT_ID('auction_award'),OBJECT_ID('auction_npc_participant'),COL_LENGTH('auction_item','deedContent')"),
+                         [(None,None,None)])
+        setup_database(self.database)
+        self.assertEqual(self.sql('SELECT MAX(version) FROM schema_version'), [(VERSION,)])
+
+    def test_partial_award_schema_is_rejected_without_resetting_data(self):
+        setup_database(self.database)
+        before = self.snapshot()
+        self.sql('ALTER TABLE auction_item DROP COLUMN unsoldComment')
+        with self.assertRaisesRegex(ValueError, 'Missing auction column'):
+            setup_database(self.database)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_lifecycle_upgrade_preserves_existing_room_and_rolls_back_failure(self):
+        previous = {v: migrate for v, migrate in MIGRATIONS.items() if v <= 11}
+        with patch.dict('gruk.database.setup.MIGRATIONS', previous, clear=True), \
+                patch('gruk.database.setup.VERSION', 11):
+            setup_database(self.database)
+        self.sql("UPDATE auction_room SET phase='gathering',paused=1,generation=7,settingsRevision=4,"
+                 "deadline=DATEADD(second,20,SYSUTCDATETIME()) WHERE eventId=1")
+        query = 'SELECT eventId,generation,revision,phase,paused,lineupPosition,deadline,settingsRevision,settings FROM auction_room'
+        room, shop = self.sql(query), self.snapshot()
+        upgrade = MIGRATIONS[12]
+
+        def fail(cursor):
+            upgrade(cursor)
+            raise RuntimeError('lifecycle migration interrupted')
+
+        with patch.dict(MIGRATIONS, {12: fail}), self.assertRaisesRegex(RuntimeError, 'lifecycle migration'):
+            setup_database(self.database)
+        self.assertEqual(self.sql(query), room)
+        self.assertEqual(self.sql('SELECT MAX(version) FROM schema_version'), [(11,)])
+        self.assertEqual(self.sql("SELECT OBJECT_ID('auction_host_operation'),COL_LENGTH('auction_room','emptyDeadline')"),
+                         [(None, None)])
+        setup_database(self.database)
+        self.assertEqual(self.sql(query), room)
+        self.assertEqual(self.snapshot(), shop)
+        self.assertEqual(self.sql('SELECT hasStarted,emptyDeadline,idleSleepSeconds FROM auction_room'), [(False, None, None)])
+        self.sql("UPDATE auction_room SET phase='sleeping'")
+        with self.assertRaises(Exception):
+            self.sql("UPDATE auction_room SET phase='unrecognized'")
+
+    def test_adjustment_upgrade_preserves_queued_resets_and_rolls_back_failure(self):
+        previous = {v: migrate for v, migrate in MIGRATIONS.items() if v <= 12}
+        with patch.dict('gruk.database.setup.MIGRATIONS', previous, clear=True), \
+                patch('gruk.database.setup.VERSION', 12):
+            setup_database(self.database)
+        self.sql('''INSERT INTO auction_host_operation(eventId,adminCustomerId,requestId,action,status,acceptedAt)
+            VALUES (1,1,'old-reset-request','reset_room','queued',SYSUTCDATETIME())''')
+        columns = 'operationId,eventId,adminCustomerId,requestId,action,status,acceptedAt,appliedAt'
+        operations, shop = self.sql('SELECT ' + columns + ' FROM auction_host_operation'), self.snapshot()
+        upgrade = MIGRATIONS[13]
+
+        def fail(cursor):
+            upgrade(cursor)
+            raise RuntimeError('balance migration interrupted')
+
+        with patch.dict(MIGRATIONS, {13: fail}), self.assertRaisesRegex(RuntimeError, 'balance migration'):
+            setup_database(self.database)
+        self.assertEqual(self.sql('SELECT MAX(version) FROM schema_version'), [(12,)])
+        self.assertEqual(self.sql("SELECT OBJECT_ID('auction_adjustment_batch'),OBJECT_ID('auction_adjustment_row'),"
+                                 "COL_LENGTH('auction_host_operation','error')"), [(None, None, None)])
+        with self.assertRaises(Exception):
+            self.sql("UPDATE auction_host_operation SET status='failed',appliedAt=SYSUTCDATETIME()")
+        setup_database(self.database)
+        self.assertEqual(self.snapshot(), shop)
+        self.assertEqual(self.sql('SELECT ' + columns + ' FROM auction_host_operation'), operations)
+        self.assertEqual(self.sql('SELECT COUNT(*) FROM auction_adjustment_batch'), [(0,)])
+        setup_database(self.database)
+        self.assertEqual(self.sql('SELECT ' + columns + ' FROM auction_host_operation'), operations)
+
+    def test_partial_adjustment_schema_is_rejected_without_resetting(self):
+        setup_database(self.database)
+        before = self.snapshot()
+        self.sql('ALTER TABLE auction_adjustment_batch DROP COLUMN error')
+        with self.assertRaises(Exception):
+            setup_database(self.database)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_npc_upgrade_preserves_human_bids_balances_and_rolls_back_failure(self):
+        previous = {v: migrate for v, migrate in MIGRATIONS.items() if v <= 13}
+        with patch.dict('gruk.database.setup.MIGRATIONS', previous, clear=True), \
+                patch('gruk.database.setup.VERSION', 13):
+            setup_database(self.database)
+        self.sql("INSERT INTO auction_participant(eventId,customerId,elfCount,startingEars,balance) VALUES(1,3,'dozens',50,43)")
+        item = self.sql('SELECT TOP (1) itemId FROM auction_event_item WHERE eventId=1 ORDER BY position')[0][0]
+        self.sql('''INSERT INTO auction_round(eventId,generation,itemId,itemSnapshot,settingsSnapshot,
+            introStartedAt,leaderId,leaderName,offer) VALUES(1,1,?,'{}','{}',SYSUTCDATETIME(),3,'Saved bidder',5)''', [item])
+        self.sql("INSERT INTO auction_bid(eventId,roundId,customerId,amount,requestId) VALUES(1,1,3,5,'preserved-human-request')")
+        columns = {table: ','.join('[' + row[0] + ']' for row in self.sql(
+            'SELECT name FROM sys.columns WHERE object_id=OBJECT_ID(?) ORDER BY column_id', [table]))
+            for table in ('auction_round','auction_bid')}
+        saved = {table: self.sql('SELECT ' + projection + ' FROM ' + table) for table, projection in columns.items()}
+        balances = self.sql('SELECT * FROM auction_npc_participant')
+        people = self.sql('SELECT * FROM auction_participant')
+        room_query, room = self.table_snapshot('auction_room')
+        upgrade = MIGRATIONS[14]
+
+        def fail(cursor):
+            upgrade(cursor)
+            raise RuntimeError('NPC migration interrupted')
+
+        with patch.dict(MIGRATIONS, {14: fail}), self.assertRaisesRegex(RuntimeError, 'NPC migration'):
+            setup_database(self.database)
+        self.assertEqual(self.sql('SELECT MAX(version) FROM schema_version'), [(13,)])
+        self.assertEqual(self.sql("SELECT COL_LENGTH('auction_round','leaderNpcId'),OBJECT_ID('auction_npc_round')"), [(None,None)])
+        for _ in range(2):
+            setup_database(self.database)
+            for table, projection in columns.items():
+                self.assertEqual(self.sql('SELECT ' + projection + ' FROM ' + table), saved[table])
+            self.assertEqual(self.sql('SELECT * FROM auction_npc_participant'), balances)
+            self.assertEqual(self.sql('SELECT * FROM auction_participant'), people)
+            self.assertEqual(self.sql(room_query), room)
+        self.assertEqual(self.sql('SELECT COUNT(*) FROM auction_npc_round'), [(0,)])
+        self.assertEqual(self.sql('SELECT npcId FROM auction_bid'), [(None,)])
+        with self.assertRaises(Exception):
+            self.sql('UPDATE auction_bid SET npcId=1')
+        with self.assertRaises(Exception):
+            self.sql('UPDATE auction_round SET leaderNpcId=1')
+
+    def test_partial_npc_schema_fails_without_resetting_existing_data(self):
+        setup_database(self.database)
+        before = self.snapshot()
+        self.sql('ALTER TABLE auction_npc_round DROP COLUMN nextAt')
+        with self.assertRaises(Exception):
+            setup_database(self.database)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_scheduler_health_upgrade_preserves_data_and_rolls_back_failure(self):
+        previous = {v: migrate for v, migrate in MIGRATIONS.items() if v <= 14}
+        with patch.dict('gruk.database.setup.MIGRATIONS', previous, clear=True), \
+                patch('gruk.database.setup.VERSION', 14):
+            setup_database(self.database)
+        self.sql("INSERT INTO auction_participant(eventId,customerId,elfCount,startingEars,balance) VALUES(1,3,'dozens',50,43)")
+        before = self.snapshot()
+        room_query, room = self.table_snapshot('auction_room')
+        people = self.sql('SELECT * FROM auction_participant')
+        upgrade = MIGRATIONS[15]
+
+        def fail(cursor):
+            upgrade(cursor)
+            raise RuntimeError('health migration interrupted')
+
+        with patch.dict(MIGRATIONS, {15: fail}), self.assertRaisesRegex(RuntimeError, 'health migration'):
+            setup_database(self.database)
+        self.assertEqual(self.sql('SELECT MAX(version) FROM schema_version'), [(14,)])
+        self.assertEqual(self.sql("SELECT OBJECT_ID('auction_scheduler_state')"), [(None,)])
+        for _ in range(2):
+            setup_database(self.database)
+            self.assertEqual(self.snapshot(), before)
+            self.assertEqual(self.sql(room_query), room)
+            self.assertEqual(self.sql('SELECT * FROM auction_participant'), people)
+        self.assertEqual(self.sql('SELECT eventId,heartbeatAt,failedAt,errorCode FROM auction_scheduler_state'),
+                         [(1, None, None, None)])
+
+    def test_patron_upgrade_preserves_money_and_room_and_rolls_back_failure(self):
+        previous = {v: migrate for v, migrate in MIGRATIONS.items() if v <= 15}
+        with patch.dict('gruk.database.setup.MIGRATIONS', previous, clear=True), \
+                patch('gruk.database.setup.VERSION', 15):
+            setup_database(self.database)
+        self.sql("INSERT INTO auction_participant(eventId,customerId,elfCount,startingEars,balance) VALUES(1,3,'dozens',50,43)")
+        before = self.snapshot()
+        room_query, room = self.table_snapshot('auction_room')
+        people = self.sql('SELECT * FROM auction_participant')
+        upgrade = MIGRATIONS[16]
+
+        def fail(cursor):
+            upgrade(cursor)
+            raise RuntimeError('patron migration interrupted')
+
+        with patch.dict(MIGRATIONS, {16: fail}), self.assertRaisesRegex(RuntimeError, 'patron migration'):
+            setup_database(self.database)
+        self.assertEqual(self.sql('SELECT MAX(version) FROM schema_version'), [(15,)])
+        self.assertEqual(self.sql("SELECT OBJECT_ID('auction_patron_history'),OBJECT_ID('auction_patron_decision')"), [(None, None)])
+        self.assertEqual(self.snapshot(), before)
+        for _ in range(2):
+            setup_database(self.database)
+            self.assertEqual(self.snapshot(), before)
+            self.assertEqual(self.sql(room_query), room)
+            self.assertEqual(self.sql('SELECT * FROM auction_participant'), people)
+            self.assertEqual(self.sql('SELECT * FROM auction_patron_history'), [])
+            self.assertEqual(self.sql('SELECT * FROM auction_patron_decision'), [])
+
+    def test_partial_patron_schema_is_rejected_without_reset(self):
+        setup_database(self.database)
+        before = self.snapshot()
+        self.sql('DROP TABLE auction_patron_decision')
+        with self.assertRaises(Exception):
+            setup_database(self.database)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_presentation_upgrade_preserves_room_money_and_round_snapshots(self):
+        previous = {v: migrate for v, migrate in MIGRATIONS.items() if v <= 16}
+        with patch.dict('gruk.database.setup.MIGRATIONS', previous, clear=True), \
+                patch('gruk.database.setup.VERSION', 16):
+            setup_database(self.database)
+        self.sql("INSERT INTO auction_participant(eventId,customerId,elfCount,startingEars,balance) VALUES(1,3,'dozens',50,43)")
+        item = self.sql('SELECT TOP (1) itemId FROM auction_event_item WHERE eventId=1 ORDER BY position')[0][0]
+        self.sql('''INSERT INTO auction_round(eventId,generation,itemId,itemSnapshot,settingsSnapshot,introStartedAt)
+            VALUES(1,1,?,'{}','{}',SYSUTCDATETIME())''', item)
+        before = self.snapshot()
+        snapshots = [self.table_snapshot(table) for table in ('auction_room', 'auction_round', 'auction_participant')]
+        upgrade = MIGRATIONS[17]
+
+        def fail(cursor):
+            upgrade(cursor)
+            raise RuntimeError('presentation migration interrupted')
+
+        with patch.dict(MIGRATIONS, {17: fail}), self.assertRaisesRegex(RuntimeError, 'presentation migration'):
+            setup_database(self.database)
+        self.assertEqual(self.sql('SELECT MAX(version) FROM schema_version'), [(16,)])
+        self.assertEqual(self.sql("SELECT COL_LENGTH('auction_room','presentationState'),COL_LENGTH('auction_round','dialogueState')"), [(None, None)])
+        for _ in range(2):
+            setup_database(self.database)
+            self.assertEqual(self.snapshot(), before)
+            for query, values in snapshots:
+                self.assertEqual(self.sql(query), values)
+            self.assertEqual(self.sql('SELECT presentationState FROM auction_room'), [(None,)])
+            self.assertEqual(self.sql('SELECT dialogueState,dialogueNextAt FROM auction_round'), [(None, None)])
+
+    def test_partial_presentation_schema_is_rejected_without_reset(self):
+        setup_database(self.database)
+        before = self.snapshot()
+        self.sql('ALTER TABLE auction_round DROP COLUMN dialogueNextAt')
+        with self.assertRaises(Exception):
+            setup_database(self.database)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_deed_queue_upgrade_preserves_data_and_failed_upgrade_rolls_back(self):
+        previous = {v: migrate for v, migrate in MIGRATIONS.items() if v <= 17}
+        with patch.dict('gruk.database.setup.MIGRATIONS', previous, clear=True), patch('gruk.database.setup.VERSION', 17):
+            setup_database(self.database)
+        self.sql("INSERT INTO auction_participant(eventId,customerId,elfCount,startingEars,balance) VALUES(1,3,'dozens',50,43)")
+        self.sql('''INSERT INTO auction_award(eventId,itemId,customerId,ownerName,source,
+            grantCustomerId,charge,awardedAt,deedId,resultSnapshot)
+            SELECT TOP (1) 1,itemId,3,'Saved owner','admin_grant',1,0,SYSUTCDATETIME(),
+            'GRUK-SAVED',N'{"saved":"immutable"}' FROM auction_item ORDER BY itemId''')
+        before = self.snapshot()
+        snapshots = [self.table_snapshot(table) for table in ('auction_room', 'auction_participant', 'auction_award')]
+        upgrade = MIGRATIONS[18]
+        def fail(cursor):
+            upgrade(cursor)
+            raise RuntimeError('deed migration interrupted')
+        with patch.dict(MIGRATIONS, {18: fail}), self.assertRaisesRegex(RuntimeError, 'deed migration'):
+            setup_database(self.database)
+        self.assertEqual(self.sql('SELECT MAX(version) FROM schema_version'), [(17,)])
+        self.assertEqual(self.sql("SELECT OBJECT_ID('auction_deed_render')"), [(None,)])
+        for _ in range(2):
+            setup_database(self.database)
+            self.assertEqual(self.snapshot(), before)
+            for query, values in snapshots:
+                self.assertEqual(self.sql(query), values)
+            self.assertEqual(self.sql('SELECT COUNT(*) FROM auction_deed_render'), [(0,)])
+        self.sql('ALTER TABLE auction_deed_render DROP COLUMN errorCode')
+        with self.assertRaises(Exception):
+            setup_database(self.database)
+        self.assertEqual(self.snapshot(), before)

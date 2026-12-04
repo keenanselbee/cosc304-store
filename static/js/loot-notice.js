@@ -4,6 +4,7 @@
   const link = document.querySelector('[data-loot-link]');
   if (!node || !link) return;
   const config = JSON.parse(node.textContent);
+  const sequence = award => award.award_id ?? award.round_id;
   // Cosmetic preference only. Ownership and award identity always come from the server.
   const key = `gruk-loot-notice:${config.scope}:${config.actor_id}`;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -59,13 +60,13 @@
       // A refreshed live room may still be about to show this award's popup.
       // Older saved winnings can notify immediately; the current award waits.
       if (initialLatest && !(currentAward?.outcome === 'sold' &&
-          currentAward.winner_id === config.actor_id && currentAward.round_id === initialLatest)) receive(initialLatest);
+          currentAward.winner_id === config.actor_id && sequence(currentAward) === initialLatest)) receive(initialLatest);
       initialLatest = 0;
     },
     notify(award) {
       if (!active || award?.outcome !== 'sold' || award.winner_id !== config.actor_id) return;
-      if (awardPopups.some(dialog => dialog.open)) pendingLatest = Math.max(pendingLatest, award.round_id);
-      else receive(award.round_id);
+      if (awardPopups.some(dialog => dialog.open)) pendingLatest = Math.max(pendingLatest, sequence(award));
+      else receive(sequence(award));
     },
     stop() {
       active = false;

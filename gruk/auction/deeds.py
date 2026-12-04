@@ -57,9 +57,11 @@ def deed_details(result):
     if result['outcome'] != 'sold' or not result.get('winner_id'):
         raise ValueError('Only a settled sold award has an ownership deed')
     awarded = datetime.fromtimestamp(result['settled_at'] / 1000, timezone.utc)
-    return dict(content, owner=result['winner_name'], lot=result['round_id'],
+    gift = result.get('source') == 'admin_grant'
+    return dict(content, owner=result['winner_name'], lot=result.get('award_id', result['round_id']) if gift else result['round_id'],
                 paid=result['charge'], deed_id=result['deed_id'],
-                grant=result.get('source') == 'admin_grant',
+                simulation=result.get('simulation', True) is not False,
+                grant=gift,
                 awarded=f'{awarded:%B} {awarded.day}, {awarded.year}')
 
 
@@ -203,7 +205,8 @@ def _render_image(saved, variant):
         text_box(details[field], (385, y + 56, 945, y + 131), 32, 24,
                  italic=True, top_aligned=True)
 
-    text_box('REHEARSAL - SIMULATED AWARD', (160, 1459, 864, 1480), 21, 18, weight=600)
+    mode_label = 'REHEARSAL - SIMULATED AWARD' if details['simulation'] else 'CLASS AUCTION - FICTIONAL EARS'
+    text_box(mode_label, (160, 1459, 864, 1480), 21, 18, weight=600)
     text_box('Deed ' + details['deed_id'], (160, 1483, 864, 1502), 17, 15)
     output = BytesIO()
     if variant in ('preview', 'display'):
@@ -216,7 +219,7 @@ def _render_image(saved, variant):
         return output.getvalue()
     metadata = PngImagePlugin.PngInfo()
     metadata.add_itxt('Description', '\n'.join([
-        "Gruk's Glorious Gear - Deed of Ownership", 'REHEARSAL - SIMULATED AWARD',
+        "Gruk's Glorious Gear - Deed of Ownership", mode_label,
         *[f'{key}: {details[key]}' for key in ('title', 'subtitle', 'owner', 'lot', 'paid',
                                              'awarded', 'deed_id', 'grant', 'origin', 'contents', 'care')],
         *([f'{key}: {value}' for key, value in details['delivery'].items() if key != 'status'] if delivery else []),

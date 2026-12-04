@@ -700,6 +700,12 @@ class RehearsalRoom:
                                      settlement_fault=self.settlement_fault)
             return state
 
+    def get_loot_notice(self, actor):
+        with self.lock:
+            return dict(actor_id=actor['id'], scope=self.deed_namespace,
+                        latest=max((result['round_id'] for result in self.results
+                                    if result['winner_id'] == actor['id'] and result['outcome'] == 'sold'), default=0))
+
     def get_winnings(self, actor):
         with self.lock:
             return [deepcopy(result) for result in self.results

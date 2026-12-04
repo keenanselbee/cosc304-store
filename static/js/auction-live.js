@@ -592,6 +592,7 @@
     renderAdmin(); connected = true;
     if (config.is_admin && !pendingAdmin) {
       document.querySelectorAll(adminControls).forEach(button => { button.disabled = false; });
+      updateAdjustmentPreview();
       if (!previous) message('#auction-admin-status', '');
     }
     return true;
@@ -745,6 +746,7 @@
     let label = `Bid ${amount} ears`, hint = `Minimum raise: ${round?.increment || state.settings.increment} ears`, disabled = false;
     if (pendingBid) { label = pendingBid.uncertain ? 'Checking bid...' : 'Sending...'; hint = `Checking your ${pendingBid.amount}-ear offer`; disabled = true; }
     else if (!connected || Date.now() - lastReceived > 4000 || failures) { label = 'Reconnecting...'; hint = 'Bidding resumes when connected.'; disabled = true; }
+    else if (state.available === false) { label = 'Auction recovering'; hint = 'Waiting for the auction server.'; disabled = true; }
     else if (Date.now() < retryAt) { label = `Wait ${Math.ceil((retryAt - Date.now()) / 1000)}s`; hint = 'Please wait before bidding again.'; disabled = true; }
     else if (!state.me.eligible) { label = 'Bidding unavailable'; hint = 'The host has disabled bidding for your account.'; disabled = true; }
     else if (state.phase !== 'bidding' || !round || now() >= (round.bid_deadline || state.deadline)) { label = state.paused ? 'Auction paused' : 'Bidding closed'; hint = state.phase === 'settlement_pending' ? 'Confirming the result...' : 'Waiting for the next bidding round'; disabled = true; }
@@ -760,7 +762,7 @@
     if (!disabled && Date.now() < bidNoticeUntil) hint = bidNotice;
     button.disabled = disabled; button.textContent = label; button.dataset.amount = amount;
     message('#bid-status', hint);
-    const phases = {waiting: 'Waiting for the host', gathering: 'Gathering bidders', introduction: 'Introducing the next item', bidding: 'Bidding is open', settlement_pending: 'Confirming settlement. Bidding is closed.', celebration: 'Round settled', results: 'Round result', sleeping: 'Auction sleeping'};
+    const phases = {waiting: 'Waiting for the host', gathering: 'Gathering bidders', waking: 'Auction resuming', introduction: 'Introducing the next item', bidding: 'Bidding is open', settlement_pending: 'Confirming settlement. Bidding is closed.', celebration: 'Round settled', results: 'Round result', sleeping: 'Auction sleeping'};
     const locallyClosed = state.phase === 'bidding' && now() >= (round?.bid_deadline || state.deadline);
     const biddingStatus = round?.bid_deadline === round?.hard_deadline
       ? 'Final cutoff - no further extensions'
@@ -829,6 +831,7 @@
   }
   function discardDeedPreview(key, job) {
     clearTimeout(job.timeout);
+    job.controller?.abort();
     job.image.onload = job.image.onerror = null;
     job.image.removeAttribute('src');
     deedPreviews.delete(key);
@@ -838,6 +841,9 @@
     for (const [key, job] of deedPreviews) {
       if (!detachedOnly || !job.image.isConnected) discardDeedPreview(key, job);
     }
+  }
+  function awardBase(result) {
+    return result.award_id != null ? `${config.awards_url}/${result.award_id}` : `${config.winnings_url}/${result.round_id}`;
   }
   function prepareDeedPreview(result) {
     if (stopped || !state || result.outcome !== 'sold' || !result.deed_id || result.winner_id !== state.me.id) return null;
@@ -865,8 +871,12 @@
       if (deedPreviews.get(key) !== job || job.failed) return;
       clearTimeout(job.timeout); job.ready = true; image.hidden = false; job.update();
     };
-    job.timeout = setTimeout(() => { image.removeAttribute('src'); fail(); }, 10000);
-    image.src = `${config.winnings_url}/${result.round_id}/deed.webp`;
+    job.controller = new AbortController();
+    window.GrukDeeds.image(`${awardBase(result)}/deed.webp`, job.controller).then(url => {
+      if (deedPreviews.get(key) !== job || job.controller.signal.aborted) return;
+      job.timeout = setTimeout(() => { image.removeAttribute('src'); fail(); }, 10000);
+      image.src = url;
+    }).catch(fail);
     return job;
   }
   function planDeedPreview(result) {
@@ -881,7 +891,7 @@
   }
   function showAward(target, result) {
     target.replaceChildren();
-    const base = `${config.winnings_url}/${result.round_id}`;
+    const base = awardBase(result);
     if (!result.deed_id) {
       const preview = document.createElement('img'); preview.className = 'auction-item-preview';
       preview.alt = result.item.name; preview.src = `${base}/image`;
@@ -985,7 +995,7 @@
     const npcCount = state.roster.filter(person => person.kind === 'npc' && person.eligible).length;
     const humanCount = state.roster.filter(person => person.kind !== 'npc' && person.present).length;
     const interestName = state.round?.npc_interest === 'highest' ? 'Grail frenzy' : `${state.round?.npc_interest} interest`;
-    const interest = config.simulation && state.round ? `\nItem: ${interestName} / up to ${state.round.npc_ceiling} ears / ${state.round.npc_budget} opportunities. NPC rivals: ${humanCount > 0 && npcCount > humanCount && state.round.npc_budget > 1 ? 'on' : 'off'}. ${state.round.npc_policy}.` : '';
+    const interest = state.round?.npc_interest ? `\nItem: ${interestName} / up to ${state.round.npc_ceiling} ears / ${state.round.npc_budget} opportunities. NPC rivals: ${humanCount > 0 && npcCount > humanCount && state.round.npc_budget > 1 ? 'on' : 'off'}. ${state.round.npc_policy}.` : '';
     message('#auction-settings-current', `Current: ${current}${current !== next ? `\nNext: ${next}` : ''}${interest}${karr}`);
     const queue = $('#auction-admin-queue');
     if (queue) {
@@ -995,7 +1005,8 @@
       for (const entry of entries) {
         const row = document.createElement('p');
         const labels = {reset_room: 'Room reset', adjust_balances: 'Balance adjustment'};
-        row.textContent = `${labels[entry.action] || 'Host control'}: ${entry.status}${entry.recipients ? ` · ${entry.recipients.length} recipients` : ''}${entry.error ? ` · ${entry.error}` : ''}`; queue.append(row);
+        const count = entry.recipient_count ?? entry.recipients?.length;
+        row.textContent = `${labels[entry.action] || 'Host control'}: ${entry.status}${count != null && entry.action === 'adjust_balances' ? ` · ${count} recipients` : ''}${entry.error ? ` · ${entry.error}` : ''}`; queue.append(row);
       }
     }
     const fault = $('#auction-settlement-fault');
@@ -1015,9 +1026,14 @@
   }
   function updateAdjustmentPreview() {
     const form = $('#auction-balances-form'); if (!form || !state) return;
+    const granting = form.elements.mode.value === 'grant';
+    form.elements.amount.closest('label').hidden = !granting;
+    form.elements.amount.disabled = !granting || Boolean(pendingAdmin);
     const scope = form.elements.scope.value;
     const recipients = (state.roster || []).filter(person => person.kind === 'admin' ? form.elements.include_admin.checked : scope === 'all' || scope === 'customers' && person.kind === 'customer' || scope === 'npcs' && person.kind === 'npc');
-    message('#auction-adjustment-preview', `${recipients.length} existing participants, including offline. Future arrivals excluded.`);
+    const preview = state.admin?.balance_preview?.[scope + (form.elements.include_admin.checked ? '_admin' : '')];
+    form.dataset.recipientToken = preview?.token || '';
+    message('#auction-adjustment-preview', `${preview?.count ?? recipients.length} existing participants, including offline. Future arrivals excluded.`);
   }
   async function adminAction(action, fields = {}, retry = false) {
     if (!state || stopped || pendingAdmin && !retry) return;
@@ -1039,9 +1055,9 @@
         document.querySelectorAll('dialog[id^="auction-"][open]').forEach(dialog => dialog.close());
         $('#auction-grant-result').lootAward = response.award;
         $('#auction-grant-result').showModal();
-        emitCue(`${state.generation}:grant:${response.award.round_id}:received`, 'item_received', {popup: '#auction-grant-result'});
+        emitCue(`${state.generation}:grant:${response.award.award_id ?? response.award.round_id}:received`, 'item_received', {popup: '#auction-grant-result'});
       }
-      message('#auction-admin-status', `Control ${response.status || 'applied'}.`);
+      message('#auction-admin-status', `Control ${response.status || 'applied'}.${response.error ? ` ${response.error}` : ''}`);
       pendingAdmin = null;
     } catch (error) {
       if (error.definite) {
@@ -1060,6 +1076,7 @@
       }
     }
     if (!pendingAdmin && state && !stopped) document.querySelectorAll(adminControls).forEach(button => { button.disabled = false; });
+    updateAdjustmentPreview();
   }
   document.querySelectorAll('[data-auction-action]').forEach(button => button.addEventListener('click', async () => {
     if (!state || !room) await poll();
@@ -1077,7 +1094,7 @@
   $('#auction-balances-form')?.addEventListener('submit', event => {
     event.preventDefault(); const form = event.currentTarget;
     if (!confirm(`${$('#auction-adjustment-preview').textContent}\n${form.elements.mode.selectedOptions[0].textContent}. ${form.elements.mode.value === 'grant' ? `${form.elements.amount.value} ears per recipient.` : ''}\nConfirm this one-time adjustment?`)) return;
-    adminAction('adjust_balances', {mode: form.elements.mode.value, scope: form.elements.scope.value, include_admin: form.elements.include_admin.checked, amount: Number(form.elements.amount.value), reason: form.elements.reason.value});
+    adminAction('adjust_balances', {mode: form.elements.mode.value, scope: form.elements.scope.value, include_admin: form.elements.include_admin.checked, amount: Number(form.elements.amount.value), reason: form.elements.reason.value, recipient_token: form.dataset.recipientToken});
   });
   $('#auction-restrict-form')?.addEventListener('submit', event => { event.preventDefault(); const form = event.currentTarget; adminAction('restrict', {actor_id: form.elements.actor_id.value, restricted: form.elements.restricted.checked}); });
   $('#auction-settlement-fault')?.addEventListener('change', event => adminAction('fault', {enabled: event.target.checked}));

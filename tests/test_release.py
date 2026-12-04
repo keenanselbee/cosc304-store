@@ -97,6 +97,37 @@ class ReleaseTests(unittest.TestCase):
             self.server.activate(self.target)
         self.server.start.assert_called_once_with(self.old)
 
+    def test_auction_workers_stop_before_backup_and_recover_with_web_image(self):
+        self.old['workers'] = ['scheduler', 'renderer']
+        self.target['workers'] = ['scheduler', 'renderer']
+        self.server.container.side_effect = lambda service, **kw: service if service in ('app', 'scheduler', 'renderer') else None
+        events = []
+        self.server.compose.side_effect = lambda *args, **kw: events.append(args)
+        self.server.backup.side_effect = lambda old: events.append(('backup',)) or 'verified.bak'
+        self.server.check.side_effect = RuntimeError('bad health')
+        with self.assertRaisesRegex(RuntimeError, 'bad health'):
+            self.server.activate(self.target)
+        self.assertEqual(events[:2], [(self.old, 'stop', 'app', 'scheduler', 'renderer'), ('backup',)])
+        self.assertIn((self.target, 'stop', 'app', 'scheduler', 'renderer'), events)
+        self.assertEqual([call.args[0] for call in self.server.start.call_args_list], [self.target, self.old])
+
+    def test_worker_image_mismatch_refuses_release_before_backup(self):
+        self.old['workers'] = ['scheduler']
+        self.server.container.side_effect = lambda service, **kw: service
+        self.runner.side_effect = ['old-image', 'unexpected-worker']
+        with self.assertRaisesRegex(RuntimeError, 'auction worker differs'):
+            self.server.activate(self.target)
+        self.server.backup.assert_not_called()
+        self.server.compose.assert_not_called()
+
+    def test_enabling_auction_requires_authorized_setup_even_on_same_schema(self):
+        self.target['workers'] = ['scheduler']
+        with self.assertRaisesRegex(RuntimeError, 'explicit setup authorization'):
+            self.server.activate(self.target)
+        self.server.backup.assert_not_called()
+        self.server.activate(self.target, migrate=True)
+        self.server.compose.assert_any_call(self.target, 'run', '--rm', '--no-deps', '-T', 'setup')
+
     def test_only_one_release_can_hold_the_lock(self):
         with release.release_lock(self.root):
             with self.assertRaises(FileExistsError):

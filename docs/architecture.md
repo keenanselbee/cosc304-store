@@ -36,9 +36,51 @@ README; the auction keeps its full-height layout without a footer.
 
 ## Database and transactions
 
-Use `get_connection()` and close connections in `finally`. Bind input values with
+Use `get_connection()` and close connections in `finally`. If a named cursor
+remains in scope, call `close_connection(connection, cursor)` so its statement
+handle is released before the connection returns to the pool. Closing only the
+connection leaked approximately 41 MiB over 3,000 real room polls even after the
+driver update below. The helper still closes the connection if cursor cleanup
+fails; commit and rollback remain explicit. Bind input values with
 SQL `?` placeholders; validate any identifiers before interpolation. Escape text
 in generated HTML and keep currency formatting in the presentation helper.
+
+The Docker image uses Debian 13's unixODBC 2.3.12 and enables connection pooling
+with a 60-second idle timeout. Debian 12's 2.3.11 accumulated approximately 48 MiB
+of native memory over 5,000 explicitly closed connections in an isolated check;
+the updated image grew by 0.27 MiB with the same check. A built-image regression
+requires actual session reuse and less than 8 MiB growth over 3,000 warmed
+checkouts. This guards against the worker OOM failures found during sustained
+classroom measurement. Debian's [package version](https://packages.debian.org/trixie/unixodbc)
+and Microsoft's [Debian 13 installation instructions](https://learn.microsoft.com/en-us/sql/connect/odbc/linux-mac/installing-the-microsoft-odbc-driver-for-sql-server)
+describe the distribution packages used here; application dependencies remain locked.
+Each `get_connection()` call returns its own handle and resets the SQL
+session through `SQL_ATTR_RESET_CONNECTION`, then explicitly restores READ
+COMMITTED isolation and the requested autocommit mode. Reset failure closes the
+handle and fails the checkout; it never returns a potentially contaminated
+session. Commit/rollback and `finally: close()` remain mandatory. The reset API
+does not authenticate a different principal; connection credentials still select
+the pool. See Microsoft's [ODBC reset guidance](https://learn.microsoft.com/en-us/sql/connect/odbc/linux-mac/using-integrated-authentication)
+and [connection pooling caveats](https://learn.microsoft.com/en-us/sql/odbc/reference/develop-app/driver-manager-connection-pooling).
+Tests require actual session reuse when `REQUIRE_ODBC_POOL=1`, including temporary
+tables, session context, SET options, rollback, database selection and committed
+data. Test-only `EXECUTE AS` fixtures must `REVERT` before closing; production
+connects directly using restricted runtime credentials.
+
+Production retains two web workers with two threads each. A four-thread experiment
+did not improve the 100-customer latency tail and was reverted. Keep transport
+connection time separate from backend response time when diagnosing HTTP results;
+do not infer a worker bottleneck from spare CPU alone. Earlier direct-SQL probes
+at eight threads in one process also showed row-fetch contention. Further worker
+changes require evidence. Local probes do not establish actual Droplet or
+classroom-network capacity.
+
+The production HTTP path avoids a second entrance lookup: SQL backend operations
+recheck participation under their transaction, while current account/version
+authentication remains checked on every request. State polling determines each
+roster member's current presence with the roster query itself, rather than
+fetching the same human IDs again in a separate result set. These changes target
+the measured 100-customer polling cost without caching authorization or balances.
 
 The cart lives in `session['productList']`, with `id`, `name`, `price` and `quantity`.
 Cart mutations use CSRF-protected POST requests. Product IDs and quantities are
@@ -335,47 +377,135 @@ rolling back together on failure. Bid concurrency,
 NPC identity, item snapshots and round control must be implemented and tested
 before enabling bidding. These auction collectibles do not use shop shipment stock.
 
-## Planned auction implementation and SQL handoff
+## Auction implementation and SQL contracts
 
 The development rehearsal uses `RehearsalRoom` behind the authenticated
 `gruk/routes/auction_live.py` adapter. Its shared state, clock, balances, receipts,
 and scheduler are process-local simulation. Existing entry/catalogue SQL remains
 authoritative for account access and initial allowances; the rehearsal never writes
 auction balances to SQL. It proves neither SQL concurrency nor restart durability.
-`AUCTION_BACKEND=sql` currently rejects startup, and every function in
-`gruk/auction/sql_backend.py` raises `sql_not_implemented`; there is no fallback.
-Production rejects rehearsal mode even with its dedicated launcher enabled.
+Local SQL mode now implements human presence, human/NPC bids, settlement, winnings,
+NPC funding/Karr counters and host controls through `scripts/run-sql-auction.py`. It requires
+schema version 18. Production SQL runs in the disposable integration stack with
+restricted `gruk_app`, `gruk_scheduler` and `gruk_renderer` logins and separate
+scheduler/renderer processes.
+The production default remains showcase pending release acceptance. Production
+rejects rehearsal mode; SQL errors never fall back to simulation.
 
-Keenan owns the future DDL, parameterized queries, and short transactions. Preserve
-existing participation, the [round rules](auction-plan.md#round-rules-to-settle-before-sql-implementation),
-and the following ordinary function/dictionary boundary. No ORM, migration
-framework, or queue service is needed. Enabling SQL routing and a durable scheduler
-is a later integration change, after these bodies and their acceptance checks work.
+Preserve existing participation, the [round rules](auction-plan.md#round-rules-for-sql-completion),
+and the following ordinary function/dictionary boundary. Keep explicit SQL and
+short transactions; no ORM, new migration framework or external queue is needed.
+The [live SQL delivery plan](auction-plan.md#live-sql-goal-and-completion-boundary)
+defines implementation order, schema decisions, production supervision, acceptance
+and authorized activation. The contracts below describe the implemented SQL backend. Contribution attribution
+is maintained in [Provenance](PROVENANCE.md).
+
+Keenan owns and reviews the auction SQL; Codex assisted with implementation and
+verification. Retain accurate contribution attribution. Remaining work is candidate
+verification and an explicitly authorized live release, not unimplemented SQL bodies.
 
 ### Current SQL readiness
 
 The shop expansion is implemented in the catalogue/seed/import code: fifteen
 active products and fourteen Past Stock records with icons. It is separate from
-the unfinished auction backend; do not repeat that integration or reset shop data.
+auction delivery; do not repeat that integration or reset shop data.
 This describes repository support, not verification of a deployed database.
 
 The rehearsal now includes item-specific NPC bidding, Karr counters, automatic
 NPC round funding, private patron recovery, host item grants, crowd throws and
 clutter, measured speech timing, and three deed image variants. These are working
-simulation/application features, not installed auction SQL. Preserve their current
-contracts as the later milestones are implemented; first prove one ordinary
-human-only sale with NPC funding and patron recovery disabled for that fixture.
+simulation/application features. SQL now implements NPC bidding/funding, Karr and
+host grants, private patron recovery, durable shared presentation and background
+deed jobs. Complete production-capacity acceptance remains outstanding.
+Keep the human-only fixture alongside the NPC checks to isolate transaction failures.
 
-`auction_catalogue.py` validates `deed`, `npc_interest` and `unsold_comment` from
-JSON but its SQL importer does not save them; the SQL reader in
-`gruk/database/auction.py` does not return them. Extend both after adding the
-necessary content fields. Use the existing import for content, and snapshot it
-when a round starts. Do not add migrations for individual images or dialogue.
+Schema 11 and `auction_catalogue.py` persist `deed`, `npc_interest` and
+`unsold_comment`. The showcase reader returns them when the columns exist and
+keeps older showcase databases usable until their explicitly approved upgrade.
+Live SQL requires the current schema and snapshots the content when a round
+starts. Sold ownership is saved atomically with the charge in `auction_award`;
+legacy sales are backfilled without another debit. Private deed HTML and the
+existing image renderer work locally; production uses the separate SQL job queue.
+Existing databases require an explicit catalogue import for
+new content fields; setup never overwrites their edits. Do not add migrations for
+individual images or dialogue.
 
-The existing SQL acceptance file has nine core scenarios and no implemented
-fixture factory. It does not yet cover the newer funding, patron, Karr, gift,
-deed-job or cosmetic-snapshot behavior. Add those checks alongside their SQL
-implementation; rehearsal tests and skipped SQL tests are not durability evidence.
+Schema 14 adds typed `auction_npc_round` policy/timing/counter state and
+`auction_npc_cap` personal limits. Round leaders and bids distinguish customer and
+NPC foreign keys with exclusive-owner checks. No NPC has a customer account or
+login. A sold NPC award records its owner and charge but creates no private deed
+or customer Loot. Snapshot policy and actual funding adjustments commit with
+round creation; higher balances and original allowances remain unchanged.
+Fresh setup selects Hard difficulty, crowd scaling and round funding. Existing
+room settings remain unchanged; an already open legacy round finishes without
+inventing NPC opportunities during migration.
+
+`sql_npcs.py` reuses `npc_policy.py` under the shared room write lock. Every due
+opportunity advances its saved attempt/next time even on a pass. An opportunity
+older than its response interval is skipped; recovery never catches up in a burst.
+Karr's single chance commits with the accepted human bid/receipt, stores its
+trigger/amount/due time, and expires one second after that due time. Any newer
+accepted offer cancels the pending counter. Accepted counters save the eight-second
+event cooldown and never extend bidding. Every offer rechecks human presence,
+NPC eligibility/funds, the quiet interval and the live NPC/human rivalry ratio.
+
+`tests/test_auction_sql.py` exercises disposable SQL,
+including real HTTP/scheduler process termination and restart, response loss
+after commit, roster privacy, event/account Loot notice isolation, immutable
+catalogue/award snapshots and atomic rollback when award insertion fails. The
+broader `test_auction_sql_handoff.py` runs against a concrete fixture
+factory. `test_auction_gifts.py` covers gift concurrency,
+rollback, immutable content, explicit award/round namespaces, HTTP ownership and
+restart recovery. `test_auction_npcs.py` covers funding, ordinary
+offers, Karr, crowd policy, finite funds, restrictions and actual process recovery.
+`test_auction_patron_sql.py` covers private decisions, concurrent
+delivery, rollback, eligibility, pity/cooldown, reset and retry-safe host tests.
+`test_auction_presentation_sql.py` covers shared speech, rollback,
+bounded crowd state, all ten sold/unsold outcomes, natural lineup wrap and juice
+after human/NPC wins. Deed-job checks additionally cover private ownership, queue
+bounds, atomic award rollback, duplicate claims, expired leases, retries and cache
+recovery. Skipped tests and simulation results are not durability evidence. See the delivery plan's
+[current evidence](auction-plan.md#current-verification-evidence) for the verified
+baseline and remaining production blockers.
+
+### SQL demo walkthrough
+
+Use two customer browser profiles and the private Gruk account on the same SQL
+auction. Turn NPC difficulty Off for the first sale so its money trail is easy to
+explain, then restore Hard to demonstrate NPC competition. Use fictional ears.
+
+1. **Identity and joins:** `customer.customerId` owns the event's
+   `auction_participant` row. The public username is display text. Room reads join
+   participation to the account and active presence; only the current customer
+   receives their balance unless the server verifies Gruk's administrator role.
+2. **Concurrent bids:** in `sql_backend.py`, every writer acquires the room lock
+   first. A bid checks the active round, SQL UTC deadline, identity, eligibility,
+   balance and minimum offer inside that transaction. Have both customers raise
+   the same offer: only one can become the new leader at that price.
+3. **Retries:** `auction_request_receipt` ties a request ID and payload to its
+   original result. Retrying that request returns the saved result; changing its
+   payload is rejected. The bid, leader update and receipt commit together.
+4. **Settlement:** the scheduler's short transaction debits the winning balance,
+   saves the round result and inserts one immutable `auction_award`. A failure
+   rolls everything back. Read the winning customer's Loot, reload and reconnect:
+   the same award remains and the balance is not debited again. Unobtainium saves
+   a vanished outcome with no charge or collectible deed.
+5. **Ownership:** award IDs and round IDs are separate namespaces. Private Loot
+   and deed routes check the signed-in customer against the award's owner, even
+   when the image is already cached. Changing a username or catalogue description
+   does not rewrite the saved award snapshot.
+6. **Background work:** SQL stores scheduler health, NPC opportunities, patron
+   decisions and deed jobs. A separate renderer claims one leased job and writes
+   a derived image. Its SQL role cannot change balances or ownership. Bidding
+   does not wait for image rendering; saved deed text remains available.
+7. **Recovery:** pause before maintenance, preserve SQL with a checked backup,
+   and restart the exact image with both background workers. Restoring an older
+   image does not restore an older database. A database restore is a separate,
+   explicitly approved recovery action; rehearse it on disposable data first.
+
+The deadline is checked when SQL validates the bid under the lock. Clicking just
+before zero does not reserve acceptance while a request waits in transit or for
+another transaction. Keep that limitation in the spoken demo.
 
 ### Storefront Gruk speech
 
@@ -417,7 +547,8 @@ Missing audio preserves captions and controls. Reduced motion keeps deliberate
 speech while suppressing decorative quote cycling. The existing entrance reading
 pause includes the planned welcome/rejection duration plus 300 ms, capped at
 12 seconds, before the shutter closes. This changes no server identity, allowance,
-rate limits or auction bidding deadlines. SQL integration remains Keenan's work.
+rate limits or auction bidding deadlines. SQL integration remains part of the
+remaining implementation scope.
 
 ### Dynamic ownership deeds
 
@@ -469,13 +600,12 @@ parameters cannot override the name, price, copy, or file paths. The popup uses
 Responses remain
 `no-store`; a four-entry process-local render cache, keyed by saved fields and
 output variant (small WebP, full WebP, or PNG), never bypasses authentication.
-The current rehearsal renderer permits two simultaneous jobs **per process**.
-Its image-request counters are also process-local: 12 requests per browser and
-240 per shared network per minute. Busy rendering returns 503 with Retry-After.
-These are not production-wide quotas. Production Compose currently runs two
-Gunicorn workers with two threads each; copying this renderer unchanged could
-occupy all four request threads, and neither its semaphore nor cache would be
-shared. Production still uses the showcase and rejects the unimplemented SQL mode.
+Local teaching/rehearsal rendering permits two simultaneous jobs **per process**.
+Production SQL always uses the separate renderer below; Gunicorn never runs
+Pillow. Production image-request counters are SQL-shared: 12 per browser and
+240 per network per minute, including retries. Pending jobs return 503 with
+Retry-After, an expected preparation response that capacity reports distinguish
+from unexpected API failures. Classroom capacity and the live release remain unverified.
 Rendering failures never change settlement or create another charge.
 
 The saved `deed.template` selects one of two allowlisted renderer layouts and
@@ -511,8 +641,8 @@ two; browser checks also covered busy/rate-limit retries, authentication failure
 manual retry, and navigation cleanup. This resolves the four-image gallery defect,
 but is not a server-wide queue or classroom-capacity verification.
 The host-only `/auction/live/deeds/sample` page uses explicit sample data, creates
-no award, and links from Auction controls. All exports currently say REHEARSAL -
-SIMULATED AWARD. All nine collectibles have deeds; historical awards without saved
+no award, and links from Auction controls. Simulation exports say REHEARSAL -
+SIMULATED AWARD; saved SQL awards use their durable ownership. All nine collectibles have deeds; historical awards without saved
 deed content retain inline image previews. Vanished/unsold outcomes never receive
 ownership deeds. PDF export remains optional future work.
 
@@ -540,89 +670,103 @@ the deed/download links and saved ownership.
 Observers see the ordinary item result. Account-change handling clears private
 award content and closes dialogs.
 
-`grant_item` is a rehearsal admin action on the existing CSRF-protected, bounded
+`grant_item` is a local SQL and rehearsal admin action on the existing CSRF-protected, bounded
 action endpoint. It selects an enabled collectible from the server catalogue and
 grants it only to the authenticated administrator, ignoring client identity/price.
-Unobtainium is rejected. Under the room lock it reserves the next sequence number,
-saves a zero-charge sold ownership result with `source=admin_grant`, administrator
-and request IDs, and returns `award` in the idempotent receipt. Shared sequence
-numbers prevent collisions with later lots; gaps in lot numbering are expected.
+Unobtainium is rejected. It saves a zero-charge ownership result with
+`source=admin_grant`, administrator and request IDs, and returns `award` in the
+idempotent receipt. SQL inserts a separate award with a null round ID in the same
+transaction as the receipt. Rehearsal uses its shared sequence under the room lock,
+so its lot numbering can have gaps. SQL award URLs explicitly use the award ID;
+legacy lot URLs retain their separate round-to-award mapping.
 The current round, balances, phase deadlines, stage effects, and lineup are unchanged.
 The admin gets a separate gift popup, and Winnings/Loot label the gift explicitly.
 Room reset preserves it; repeated delivery of the same request cannot grant twice.
 
-**SQL boundary:** the current SQL catalogue importer intentionally does not persist
-the optional deed object. Keenan adds the deed content columns/import queries,
-includes the content and immutable template/artwork references in the round
-snapshot, and saves a stable globally unique deed identity with settlement.
-`sql_backend.owned_deed(actor, round_id)` is an unimplemented handoff function:
-join authenticated sold ownership to the saved result/snapshot, return the whole
-result, or raise `not_owned`/404. No PNG blobs, download-time balance writes, or
-new artwork migrations are needed. The renderer can be reused once SQL is enabled;
-production output must then use the saved real-award mode rather than removing
-the rehearsal footer globally. SQL implementation and permission grants remain
-Keenan's work.
+**SQL boundary:** the catalogue importer now persists optional deed content;
+rounds and awards save that content with immutable template/artwork references.
+Settlement assigns a unique deed identity. `sql_backend.owned_deed(actor, round_id)`
+joins authenticated ownership to the saved award, returning the complete result
+or `not_owned`/404. New SQL awards save `simulation=false`; the renderer uses
+that saved mode for the class-auction footer and cache key. Rehearsal awards keep
+their simulated footer. Production SQL uses durable jobs and restricted renderer
+grants; local teaching mode retains inline rendering. No PNG blobs or
+download-time balance writes are needed.
 
-#### Planned production deed queue and cache
+#### Production deed queue and cache
 
-This design is not implemented. Keep the existing Flask/SQL Server stack; a small
-supervised Python renderer is sufficient for the initial demo, without a message
-broker or general task framework. Start with one rendering job for the entire
-deployment, in a dedicated process separate from Gunicorn and the round scheduler.
-Measure before increasing concurrency. A browser's two-request queue alone cannot
-coordinate multiple students or reserve request capacity for bids.
+Schema 18 adds `auction_deed_render`, referencing the immutable award with unique
+award/variant rows. A separate filtered index permits one host-only sample job
+per variant, without a fake award. Jobs contain status, attempts, lease token and
+expiry, derived render key, byte count, bounded error code and timestamps; never
+image blobs or browser-supplied paths. The forward migration creates an empty
+table and preserves balances, awards, room state and catalogue content.
 
-- **Keenan's SQL:** save the immutable award/deed identity and a lightweight WebP
-  job record in the settlement transaction. The worker can only see committed
-  jobs; no Pillow work or image-file I/O occurs while bid/settlement locks are held.
-  Use a small explicit job table keyed uniquely by deed ID and output variant,
-  referencing the saved award. Store status, attempt count, lease expiry, and a
-  bounded diagnostic code. Claim/recover jobs with short transactions. Repeated
-  settlement, refreshes, or workers must not create duplicate jobs or charges.
-  An authorized first PNG request creates its job idempotently after ownership
-  lookup. Do not store image blobs or browser-supplied file paths in this table.
-- **Application rendering:** produce the small WebP promptly after a supported human
-  award commits, including a host gift. Prepare no private copy for each spectator.
-  Generate the full-resolution WebP when the deed page opens and the PNG on explicit
-  download request, caching each variant separately. The current rehearsal already
-  uses full WebP on its deed and sample pages; the production job queue remains planned.
-- **Private shared cache:** write completed files atomically to a dedicated private
-  volume readable by both web workers and writable by the renderer. Key artifacts
-  by immutable deed identity, saved template/content revision, and format. Preserve
-  referenced source assets. Authorize every preview/download before serving a
-  cached file; do not publish the directory through static hosting or the CDN.
-  Keep responses private. Cache eviction removes only derived files, never award
-  history, and requests can rebuild missing artifacts from the saved snapshot.
-- **Recovery and pressure:** bound queue admission and retries, prioritize winner
-  WebP preparation over old PNG requests, and recover expired leases after restart.
-  An award remains won even if rendering fails. Report preparing/failed status with
-  a retry action; never postpone the next round or re-run settlement. Choose the
-  queue cap and cache disk quota from the actual host budget before enabling this.
-- **Browser loading:** fetch only visible/nearby previews, with at most two in
-  flight per browser. Handle pending responses and transient 503/429 using
-  Retry-After plus a small random delay; cap automatic attempts and offer manual
-  retry. Stop work on navigation and pause offscreen loading. Do not retry ownership
-  failures (401/403/404), and retain an accessible deed link if an image fails.
-- **Request guards:** keep cheap cached-file requests distinct from admission to
-  expensive new rendering work. Production quotas must coordinate across workers,
-  preserve browser limits and classroom-sized shared-IP ceilings, and count
-  retries. Select numeric quotas from the load checks below; the rehearsal's
-  12/240 counters are not a validated production setting.
+Human settlement and host gifts admit a preview in their existing transaction.
+No rendering or file I/O occurs there. A transaction-owned SQL application lock
+with zero wait serializes admission and claims; a full/busy queue never postpones
+settlement. The renderer recovers missed preview admissions from committed human
+awards every five seconds. At most 32 jobs are pending/working; retained terminal
+metadata is at most three rows per award plus three sample rows. Automatic recovery
+does not repeatedly render evicted terminal jobs. An authorized image request
+requeues a missing/stale artifact or admits display/PNG work on demand.
 
-Before enabling the queue, wire its schema/permissions, supervised startup,
-private volume, and recovery checks together. These are pending implementation
-choices, not authorization to change deployment or the working database. Follow
-the [classroom acceptance checks](auction-plan.md#classroom-traffic-and-acceptance)
-with both cold and warm caches; browser layout fixtures do not establish capacity.
+One SQL lease permits one render across all workers. Claims prefer previews over
+display/PNG, expire after 30 seconds and stop after three failed attempts. Each
+job runs in a child process with a 20-second timeout and an environment stripped
+of SQL/app credentials. Unsupported name glyphs remain a permanent image error
+with accessible saved text; other terminal failures require a request after a
+60-second cooldown. Every publish checks the current unexpired lease token.
+Late workers cannot publish, complete a replacement job, or change money.
 
-If host gifts are retained for SQL, add an explicit authorized grant operation with
-an atomic unique request receipt and immutable award snapshot, separate from bid
-settlement. Preserve the saved gift source and zero charge. This rehearsal action
-does not implement that SQL operation or authorize gifts in production.
+The renderer writes to a private named volume; web workers mount it read-only.
+Keys hash saved deed fields, variant, renderer source, preserved artwork/fonts
+and the dependency lock. Source/style changes invalidate images without schema
+versions for artwork. Files are written to a token-specific temporary name and
+atomically renamed before readiness is committed. Crashes leave either a complete
+unreferenced artifact or a recoverable job, never a partially served image.
+Each file is limited to 16 MiB; eviction reserves space within a 256 MiB/256-file
+cache and removes expired temporary files. Only derived filenames are removed.
+Award/source history remains intact. Every image response rechecks current
+ownership (or administrator status for the sample), including cache hits, and
+retains `Cache-Control: no-store`. Open file handles survive Linux cache eviction.
 
-### Implemented adapter contracts, future SQL bodies
+Production Compose runs `gruk.auction.deed_worker run` as non-root with restricted
+`gruk_renderer` SQL credentials. It can read saved human awards and manage jobs;
+it cannot read passwords or change accounts, bids, balances, ownership or catalogue.
+Its health check combines a worker heartbeat with SQL access. Renderer failure
+degrades images/text fallback without shutting down bidding. Release records pin
+web, scheduler and renderer images and stop all three before backup/migration.
 
-These signatures exist in `sql_backend.py`; its bodies are deliberately unimplemented.
+Production and the disposable topology allocate 512 MiB to the renderer. Earlier
+checks rendered all nine designs in three formats within 256 MiB; the largest PNG
+was about 9 MB. Current SQL/web/scheduler/renderer/tunnel ceilings total 6,528 MiB.
+Local capacity checks share logical CPUs 0-3, matching the upgraded four-CPU/8-GB
+host budget. Container limits and local results do not establish actual host capacity.
+
+Loot retains its two-request visible-gallery loader. The winner popup and full
+deed page now fetch private image bytes with up to four attempts, honor Retry-After
+on 503/429, pause new attempts while hidden and cancel on navigation. Full-page
+failure reveals the saved deed text and a retry button. PNG links use the same
+bounded preparation flow before downloading; no persistent browser image cache
+is introduced. Authentication/ownership failures are never automatically retried.
+
+Disposable SQL checks cover atomic award/job rollback, concurrent requests and
+claims, expired lease fencing, timeout exhaustion/cooldown, cache eviction and
+style invalidation, queue pressure, restricted roles and cached account isolation.
+Three production browsers verify pending work across renderer/web restarts,
+customer bidding and one charge, prepared winner/Loot previews, cold full-size
+and PNG retries, sample rendering and cross-account cache denial. Complete
+[classroom acceptance](auction-plan.md#classroom-traffic-and-acceptance), backup
+restoration and the live release remain separate gates.
+
+### Adapter contracts
+
+The table specifies the full backend target. Local SQL implements human/NPC
+bidding, funding/Karr, private deeds, persisted room lifecycle and audited balance batches;
+advancement currently uses the internal `advance` helper rather than the proposed
+`advance_round` entry point. Keep fixtures, routes and this contract aligned as
+the implementation evolves.
 The adapter constructs `actor = {id: 'customer:<customerId>', name, is_admin,
 balance, starting_ears}` from authenticated account/participation reads. SQL must
 recheck current authorization, eligibility, and funds under its transaction, rather
@@ -641,6 +785,7 @@ Keep auction amounts as integer ears; preserve decimal arithmetic in the shop.
 | `adjust_auction_balances(actor, data)` | Same adjustment payload as the dispatcher | Same queued/applied/failed receipt/state; snapshot recipients and apply one complete batch after settlement. |
 | `tick()` | No browser inputs | Run due persisted lifecycle/NPC work and recover missed transitions; callers ignore its return. Use DB UTC and unique operation identities across workers. |
 | `get_winnings(actor)` | Trusted actor | At most 100 own saved result dictionaries, including labelled vanished receipts. |
+| `get_loot_notice(actor)` | Trusted actor | Read-only `{actor_id, scope, latest}` for the current event's latest owned sold award; SQL scope is `sql:<eventId>` and the browser key also includes account ID. No enrollment, funding or loading of complete winnings history. |
 | `owned_image(actor, round_id)` | Trusted actor and requested round | Saved item dictionary for this actor's sold outcome, otherwise `not_owned`/404. Never accept a client path or grant vanished ownership. |
 | `owned_deed(actor, round_id)` | Trusted actor and requested award | Complete saved sold result with deed identity/content for its owner, otherwise `not_owned`/404. Authorize before cached output or job creation. |
 
@@ -650,34 +795,40 @@ paused between rounds), `restrict` (`actor_id`, Boolean `restricted`), and
 `adjust_balances`. Adjustment fields are `mode` (`grant`, `reset`, `npc_refill`),
 `scope` (`customers`, `npcs`, `all`), Boolean `include_admin` (default false),
 trimmed `reason` (1-160 characters), and `amount` (grant only, 1-100000).
+SQL also requires `recipient_token` from the host-only `admin.balance_preview`
+entry for that scope and optional `_admin` suffix. A changed identity/allowance
+set rejects confirmation with `recipients_changed`; successful acceptance saves
+the recipients independently of later arrivals. State polls return compact recent
+operation summaries and counts; full before/after values remain in the SQL audit.
 NPC refill is only for `scope=npcs`, excludes Gruk, and snapshots the selected
 preset allowance. The customers scope includes offline enrolled customers and excludes Gruk.
 The rehearsal-only `fault` action injects settlement failure; SQL acceptance uses
 test fixtures for rollback injection, never a public production fault switch.
 
-The current dispatcher also accepts admin-only `grant_item` (`slug`) and
-`patron_test` (no client recipient or amount). Keep them explicitly unavailable
-in SQL until their durable operations are implemented. A retained host grant
-needs one zero-charge award and actor-bound receipt without altering the current
-round. A retained patron test needs one saved queued flag for that administrator.
+Both dispatchers accept admin-only `grant_item` (`slug`) without trusting client
+recipient or price. SQL saves one zero-charge award and actor-bound receipt
+without altering the current round. `patron_test` saves one queued flag for that
+administrator in SQL, protected by the same authenticated request receipt.
 Neither action may fall back to the rehearsal or trust client-supplied identity.
 
 State keys are `simulation`, `server_time`, `generation`, `revision`, `phase`,
 nullable `deadline`/`empty_deadline`, `paused`, nullable `round`/`result`, `settings`,
 `settings_revision`, `me`, `roster`, `juice`, `appearance_seed`, `stage_clutter`,
 nullable caller-only `patron`, and the last ten `bids`. SQL must set
-`simulation=false`; the rehearsal adapter's hard-coded simulation label on the
-winnings response must also be updated when SQL is connected. `me` contains only
+`simulation=false`; the adapter now selects the winnings simulation label by
+backend mode. `me` contains only
 the current actor's id/name/balance/eligible/is_admin. Public roster rows contain
 id/name/kind/seat/present/leading; balances and eligibility plus pending operations,
 adjustment audit rows, and fault diagnostics are admin-only. Keep NPC scheduling
 internals private. Return copied dictionaries, not mutable shared state.
 
-SQL routing requires more than changing `runtime.py`: remove rehearsal-only route
-gates in the live and Loot adapters, replace the `deed_namespace` dependency used
-by Loot notices with a stable event/account scope, and supply saved real-award
-rendering mode. State reads must not enroll or fund the host: the current adapter's
-synthetic host allowance is simulation support, not SQL balance authority.
+SQL routing is connected in the live and Loot adapters, including the disposable
+production stack. Public release remains gated. SQL Loot notices use a stable event/account scope and an owned latest-sale
+query. Other participants' balances and eligibility are exposed only to the
+SQL-verified administrator; a caller's submitted role cannot change that view.
+Saved real-award rendering mode separates SQL deeds from rehearsal output.
+State reads must not enroll or fund the host: the adapter's synthetic host
+allowance is not SQL balance authority; the backend reads persisted balances.
 
 A round saves id, item snapshot, settings snapshot, opening/increment, nullable
 leader `{id, name}`, amount, nullable result, `intro_started_at`, fixed
@@ -866,7 +1017,8 @@ including GET polls without a JSON content type. Include `Retry-After` seconds f
 `invalid_request`, `invalid_action`, and
 `no_recipients`/422; and `too_many_tabs`, `throttled`/429. Malformed/non-dictionary
 JSON is `invalid_input`/400, CSRF failures are `http_error`/403, unavailable routes
-are `http_error`/404, unimplemented SQL is `sql_not_implemented`/503, rehearsal
+are `http_error`/404, unsupported basic-SQL controls are `unsupported_action`/422,
+unavailable operations use `unavailable` (deeds currently return 404), rehearsal
 history exhaustion is `rehearsal_full`/503, and unexpected
 exceptions become generic `unavailable`/503 without internal details.
 Clear private browser state on logout/account change; ignore older
@@ -891,9 +1043,87 @@ at least 20 ears.","retry_after":null}` with HTTP 409. The backend never silentl
 turns that request into a 20-ear bid. Test actors, examples, and assertions are in
 `tests/test_auction_rehearsal.py` and `tests/test_auction_sql_handoff.py`.
 
-### Schema and transaction requirements for Keenan
+### Schema and transaction requirements
 
-Proposed shapes below are a DDL handoff, not installed tables. Prefer keeping
+Schema 13 extends `auction_host_operation` to balance adjustments and a terminal
+failed status with a bounded error. Reset and adjustment requests share its
+ordered event queue. `auction_adjustment_batch` has an identity key, event FK,
+unique event/source/operation key, optional same-event host-operation and round
+FKs, source (`admin`, `npc_funding`, `patron`), mode, amount, reason and typed
+queued/applied/failed status and timestamps. Administrator batches reference a
+real administrator operation; future system credits reference a real round and
+have no fabricated administrator. Schema 16 links each granted patron decision
+to its same-event adjustment batch, with one unique batch per decision.
+`auction_adjustment_row` references its batch and exactly one same-event customer
+or NPC, using filtered unique indexes to prevent duplicate recipients. Reset and
+refill target balances are captured at acceptance; before/after balances remain
+null until application. Grants compute the new balance after settlement. Validate
+the entire batch before writing any balances; overflow records a failed batch
+without crediting anyone, while SQL faults roll back and leave it queued for retry.
+Rows, balances and operation completion commit together under the room lock.
+The host-only preview includes every enrolled participant, including unseated or
+offline customers, and counts plus identity tokens for the six scope/admin choices.
+Confirmation sends that token; a changed recipient set requires another review.
+Acceptance stores those identities, so later entrants cannot receive old grants.
+
+Schema 12 adds typed `hasStarted`, `emptyDeadline` and `idleSleepSeconds` to
+`auction_room` and permits sleeping and waking phases. Grace starts when the scheduler
+observes no eligible human leases; its deadline and sleep duration are captured
+once, so settings changes and process restarts cannot extend that episode.
+`auction_host_operation` records reset requests with an identity key, event and
+administrator FKs, unique `(eventId, adminCustomerId, requestId)`, queued/applied
+status and accepted/applied timestamps. The existing request receipt preserves
+the exact payload; retries return the operation's current status. A reset during
+bidding or the result interval waits until that result finishes. Applying it and
+marking its operation complete share the room transaction. Reset preserves
+participation, balances, awards, settings, manual pause and valid presence leases.
+Restrictions use the same administrator/receipt boundary and never cancel an
+already accepted leading offer. Schema 13 adds financial adjustment batches to
+the ordered operation queue; a room reset never changes money.
+
+Schema 11 keeps migration 10 unchanged. `auction_item` gains
+nullable validated deed content, a checked NPC-interest tier and an optional
+unsold comment. Fresh setup imports the catalogue after schema creation; upgrading
+an existing database does not replace its catalogue copy. The explicit catalogue
+import remains the only content update path. Round snapshots copy these fields;
+later imports cannot change an open round or a saved award.
+
+`auction_award` uses a separate positive identity `awardId`, with event/item FKs,
+exactly one customer or NPC owner, saved owner name, typed charge/time/source,
+an immutable result snapshot and an optional unique deed ID. An auction sale has
+one unique `(eventId, roundId)` reference; a host gift has no round and costs zero.
+Backfill historical sold rows with `awardId=roundId`, preserving their snapshots
+and charges without another debit. Vanished results remain non-owning receipts.
+Canonical award routes use `/auction/live/awards/<awardId>/...`; existing
+`/auction/live/winnings/<roundId>/...` routes resolve the round-to-award relation.
+Never guess which identity a number represents or fabricate a round for a gift.
+Winnings keep the real nullable `round_id` and add `award_id`; Loot notice sequence
+uses `awardId`. Legacy backfill preserves the existing sold notice numbers.
+
+Host gifts use the existing award schema: a null round, zero charge, saved SQL
+owner/granting administrator, immutable item/deed content and a unique deed ID.
+The same room transaction inserts the award and actor-bound request receipt;
+the receipt contains its award ID and original response, so retries cannot create
+another gift. Only the authenticated SQL administrator may grant to themself,
+and they must already have event participation. This action never enrolls or funds
+an account, changes the active round or advances the lineup. Canonical award URLs
+use explicit award IDs; legacy round URLs keep their separate mapping. Deed text
+labels a gift's award ID rather than inventing a lot number. No schema migration
+is needed for this behavior because schema 11 already defined these award fields.
+Owned award reads authorize the current account independently of participation
+in the currently open event; viewing an older award never enrolls or funds its
+owner in a later event. Current-event state and bidding still require entry.
+
+NPC ownership references `auction_npc_participant(eventId,npcId)`, with IDs 1–7,
+fixed seats 0–6, checked finite balances and no customer/login records. Names and
+seats retain the rehearsal mapping (Morg, Thrak, Vesh, Durn, Nix, Karr, Zug).
+Human ownership continues to reference `auction_participant(eventId,customerId)`.
+These keys allow the later NPC bidding/adjustment upgrade without changing award
+URLs or replacing customer identity. Runtime grants will permit award INSERT and
+SELECT, not UPDATE/DELETE; rendering cannot change ownership or saved content.
+
+Proposed shapes below describe the full target, beyond the current schema-11
+room/presence/round/bid/receipt tables already implemented. Prefer keeping
 `auction_participant(eventId, customerId)` and its one-time allowance intact.
 Add its stable seat/eligibility fields, and a parallel `auction_npc_participant`
 with `(eventId, npcId)`, name, seat, startingEars, and balance. NPCs have no customer
@@ -916,31 +1146,43 @@ and batch belongs to the same event.
 | `auction_adjustment_batch` | batchId PK, eventId/adminCustomerId FKs, requestId unique for authenticated admin/event, mode/scope/includeAdmin, amount or snapshotted NPC allowance, reason, queued/applied/failed status, createdAt/appliedAt/error. Also queue reset operations in a small ordered control table or equivalent room-operation records. |
 | `auction_adjustment_row` | batchId plus customerId/npcId XOR, eventId FKs, beforeBalance/afterBalance and appliedAt; unique batch/actor (filtered indexes). Recipient rows are captured at confirmation; before/after values are recorded when the whole batch applies. |
 | `auction_request_receipt` | eventId, customerId/npcId XOR, requestId, canonical exact payload and immutable accepted receipt (bidId/operationId/status), createdAt. Unique event/actor/requestId; queued status is resolved through the saved operation. Internal scheduler receipts need a separate unique operationId namespace, so duplicate workers cannot repeat settlement/advancement/NPC opportunities. |
-| `auction_deed_render` | deedId FK to saved award, variant (`preview`, `display`, `png`), status, attempts, leaseExpiresAt, bounded errorCode, createdAt/updatedAt; unique deedId/variant. Preview and display are different WebP sizes, matching the renderer's variant names. No image blobs or caller-supplied paths. |
+| `auction_deed_render` | awardId FK, variant (`preview`, `display`, `png`), status, attempts, leaseToken/leaseExpiresAt, renderKey, byteCount, bounded errorCode, createdAt/updatedAt; unique award/variant and separate sample/variant uniqueness. Preview and display are different WebP sizes. No image blobs or caller-supplied paths. |
 | `auction_patron_history` | eventId/customerId PK/FK, pity misses, last granted completed-round number, optional queued host-test flag. Preserve across room resets. |
 | `auction_patron_decision` | Unique eventId/roundId/customerId, selected amount, scheduled start/end, status and creditedAt; persist a pass/cancel as well as a grant so repeated scheduler work cannot reroll it. |
 
-Complete these existing table shapes before writing DDL:
+Current schema decisions and the remaining render-job extension:
 
-- Room state also needs the stable appearance seed, completed-round count, juice
-  state, bounded current/previous clutter and saved idle-dialogue pool/cursor.
-  These can remain small validated snapshots on the room; do not create tables
-  for decorative props or browser animation frames.
-- Rounds need the snapshotted NPC interest/personal caps, consumed opportunities,
-  next opportunity, pending Karr trigger/amount/time, and saved result presentation
-  including bidder IDs, throws/residues and unsold timing. Persist Karr's cooldown
-  with event NPC state so it survives rotation. Keep economic/timing authority in
-  typed columns and cosmetic snapshots bounded.
-- Adjustment batches must distinguish authorized admin operations from internal
-  `npc_round_funding` and `patron_gift` sources. Permit a null admin only for those
-  system sources, with a checked round/decision reference and unique operation
-  identity. Reuse the before/after rows; never invent an administrator for a system
-  credit. Round funding and round creation commit together.
-- A retained `grant_item` needs a saved award outside the active bidding lifecycle.
-  Choose a small award record or explicit grant record during schema design,
-  preserve the route's unique award/round identifier, and point deed jobs at an
-  actual unique deed key. Do not fabricate a bid or advance the active round.
-  Snapshot source, owner name, item/deed content and real-award mode for all awards.
+- Schema 17 adds `auction_room.presentationState`: a JSON snapshot bounded to
+  65,536 UTF-16 code units, containing juice, current/previous clutter and idle
+  dialogue pools. Pools retain unused lines across resets and catalogue cycles;
+  retired item pools are removed when a new round starts. At most fourteen throws
+  per round and two rounds of residue are exposed. The appearance seed remains
+  `sql-{eventId}`, preserving existing deterministic assignments across upgrades,
+  resets, process restarts and restore. Settled SQL rounds supply the patron's
+  completed-round count. No extra decorative tables or animation-frame writes.
+- `auction_round.dialogueState` is bounded to 16,384 UTF-16 code units and stores
+  the current cue and internal reply/idle/bid-response cursor. `dialogueNextAt`
+  is a typed SQL deadline. Scheduler selection and pool consumption commit under
+  the room lock; state reads expose only the saved public cue. A skipped line is
+  not consumed, a line cannot repeat within a round, and speech never extends
+  bidding. Production web credentials cannot update either round field.
+- NPC policy, caps, opportunities and Karr timing now live in typed round tables;
+  event NPC state retains Karr's cooldown across rotation. Saved result presentation
+  now includes every distinct bidder ID, the selected throws/residues and unsold
+  timing before the immutable award is saved. Cue IDs remain stable on retries.
+  Sale windows retain authored voice duration and special effects; unsold remarks
+  finish before intermission. Juice diminishes over the next three rounds and
+  disappears at the fourth subsequent round start;
+  reset clears juice/clutter while retaining dialogue rotation and appearance.
+- Adjustment batches distinguish admin operations from `npc_funding` and `patron`
+  system sources. NPC funding uses the round as its unique operation identity,
+  with null administrator and actual before/after rows; it commits with round
+  creation. Schema 16 links patron decisions to their adjustment batches;
+  the unique round/customer operation key prevents duplicate credits.
+- Host gifts already use `auction_award` outside the active bidding lifecycle.
+  Preserve explicit award/round identifiers and point future deed jobs at the
+  saved unique deed key. Source, owner name, item/deed content and real-award mode
+  are immutable snapshots for both normal sales and gifts.
 
 Small validated JSON snapshots are acceptable for immutable item/settings/payload
 copies; use ordinary typed columns, keys, checks, and joins for identity, amounts,
@@ -997,11 +1239,12 @@ awards, and adjustment history while restarting the lineup and generation.
   adjustments block the next round; failed settlement blocks their application.
   Validate positive grant amounts, scope, and resulting balance bounds before any
   update. Reset restores saved starting allowances, with no new random allocation.
-- Private patron recovery is implemented in rehearsal's scheduler, not in a client
+- Private patron recovery is implemented in rehearsal and SQL schedulers, not in a client
   mutation endpoint. `state.patron` exposes only the caller's scheduled/granted
   event; other accounts' events are removed from the round snapshot. The room
-  lock protects the midpoint credit and `patron_gift` before/after audit row.
-  `completed_rounds` and per-account miss/last-grant history survive room resets;
+  lock protects the midpoint credit and before/after audit row. SQL uses
+  `auction_adjustment_batch`/`auction_adjustment_row` with source `patron`.
+  Completed rounds and per-account miss/last-grant history survive room resets;
   admin grants do not count as completed rounds. Settings are snapshotted per lot.
   The private decision uses `patron_chance / 100 * max(0, 1 - balance /
   patron_threshold)`. Only balances at twenty or fewer accrue pity misses; higher
@@ -1012,15 +1255,18 @@ awards, and adjustment history while restarting the lineup and generation.
   Choose uniformly in five-ear steps inside the selected band. SQL persists the
   selected amount with the decision; neither settings edits nor retries reroll it.
   See [patron behavior](auction-plan.md#private-low-balance-patron) for defaults.
-  For SQL, persist event/account history and one unique `(eventId, roundId,
-  customerId)` decision with amount, scheduled times and status. Record misses
-  once at the results transition. At the midpoint, lock the decision and recipient,
-  recheck current presence/eligibility/balance and window, then atomically credit,
-  record before/after adjustment, mark granted and update cooldown. Roll back all
-  changes on failure; multiple scheduler workers must not grant twice. Keep the
-  account's starting allowance and ownership untouched. The admin test request
-  needs its existing authenticated request receipt and a single queued flag;
-  ignore client recipient/amount fields. No SQL migration was added for this work.
+  Schema 16 adds `auction_patron_history` and one unique `(eventId, roundId,
+  customerId)` decision with amount, scheduled times and status. `sql_patron.py`
+  records misses once with the results transition and derives the completed count
+  from settled rounds, so gifts/resets cannot advance cooldown. At the midpoint,
+  the room transaction rechecks presence, eligibility, active account, current
+  balance and window, then credits, audits, marks granted and updates cooldown
+  atomically. Failure rolls everything back. The account's starting allowance
+  and ownership remain untouched. The host test uses its authenticated request
+  receipt and a single queued flag; client recipient/amount fields are ignored.
+  Delivery also rejects a demoted host or balance overflow. Web workers may queue
+  tests but cannot change saved decisions or pity history. The forward migration
+  creates empty tables without changing existing balances or room settings.
   `auction-patron.js` anchors the dark popup-style note to the actual HUD balance, uses the
   server timestamps within the existing result interval, and animates only after
   confirmed credit. Session storage suppresses same-tab replay; it is not an
@@ -1033,13 +1279,13 @@ awards, and adjustment history while restarting the lineup and generation.
 - NPCs need persistent identities that cannot log in, finite event balances and
   the same bid/settlement invariants. Resolve their foreign-key representation and
   receipts explicitly; do not invent an admin account or use a submitted display
-  name as identity. Automatic Gruk later reuses the existing private administrator.
+  name as identity. Gruk bids manually through the existing private administrator.
   Presence is separate from participation: tab closure never deletes a seat,
   allowance or win. Throttle presence writes rather than updating on every poll.
 
 ### Preparation and integration checks
 
-Before the SQL implementation, use a deliberately selected development/test backend
+For deterministic UI rehearsal, use the deliberately selected development/test backend
 behind the same small functions. It may provide scripted states and failures for
 routes and browser rehearsal, but must not write into the working store or be a
 fallback after a SQL error. Production must reject its configuration. Keep its
@@ -1048,26 +1294,19 @@ Label simulated results in the rehearsal UI and keep them out of submission clai
 
 `tests/test_auction_rehearsal.py` and `tests/test_auction_live.py` exercise the
 simulation and isolated HTTP adapter. `tests/test_auction_sql_handoff.py` contains
-SQL acceptance scenarios with an explicit `AUCTION_SQL_ACCEPTANCE=1` opt-in and
-`DB_NAME=test_run_*` gate. Without opt-in, or while the SQL adapter is still stubbed,
-they explicitly skip; a skip is not evidence of SQL correctness. Once implemented,
-Keenan supplies the documented SQL fixture factory via `AUCTION_SQL_FIXTURE`
-(module name with `create_fixture(database_name)`). A missing fixture then fails
-rather than reporting a pass. Its fixtures must use real SQL connections and
-test-only timing/failure controls, never `RehearsalRoom`. Run through the existing
-disposable runner, for example:
+SQL acceptance scenarios with a `DB_NAME=test_run_*` gate and the concrete
+`tests/auction_sql_fixture.py` fixture. They run in the default suite, using real
+committed SQL and test-only timing/failure controls, never `RehearsalRoom`.
+`AUCTION_SQL_FIXTURE` can select another test factory; missing factories fail.
+Run them alone through the existing disposable runner:
 
 ```powershell
-docker compose exec -T -e AUCTION_SQL_ACCEPTANCE=1 -e AUCTION_SQL_FIXTURE=tests_sql_fixture app python scripts/test.py --pattern test_auction_sql_handoff.py
+docker compose exec -T app python scripts/test.py --pattern test_auction_sql_handoff.py
 ```
 
-Implement schema/fixture setup first, then snapshot reads and presence, atomic
-bids/receipts, atomic settlement/ownership, queued adjustments/settings/lifecycle,
-then persisted NPC scheduling/funding, patron recovery and deed jobs. Prove the
-ordinary-item path before adding these later behaviors. Only connect SQL routing
-and the supervised scheduler after the required backend checks pass; keep
-unfinished optional actions explicitly unavailable. Run the SQL scenarios on disposable databases as each
-body is completed. Use real concurrent connections
+The complete SQL implementation has disposable coverage for lifecycle, adjustments,
+NPC funding/scheduling, patron recovery and deed jobs. Production routing uses
+the supervised scheduler and renderer. Retain real concurrent connections
 for competing bids, deadline races, repeated settlement and duplicate scheduler
 actions. Inject failures after balance changes but before outcome commit and assert
 complete rollback. Test ownership, CSRF, forged identities, stale roles, logout,
@@ -1077,7 +1316,7 @@ sleep/wake/reset races, stale generations/settings edits, and duplicate or faile
 balance batches competing with settlement. Assert complete batch rollback and
 preservation of winnings, original allowances, and offline recipient ownership.
 
-Extend the SQL scenarios for one funding batch per round, Karr trigger/cooldown
+SQL scenarios also cover one funding batch per round, Karr trigger/cooldown
 recovery, patron decision/midpoint rollback and privacy, retained host-grant
 receipts, immutable deed content and three distinct render-job variants. Check
 that settlement retries preserve throws/unsold timing, state reads consume no
@@ -1088,9 +1327,9 @@ flag at that midpoint. Do not copy that omission into the SQL transaction.
 
 Round/NPC scheduling is server-owned and recovers from persisted SQL state; it does
 not depend on GET polls, browser timers or one in-memory timer in each Gunicorn worker.
-Choose a small supervised scheduler entry point and verify no-viewer completion,
-grace/sleep/reset, restart recovery, and duplicate execution before enabling
-automation. Follow the plan's [shared lifecycle](auction-plan.md#shared-settings-and-room-lifecycle),
+The supervised scheduler entry point is `python -m gruk.auction.scheduler run`.
+Checks cover no-viewer completion, grace/sleep/reset, restart recovery and duplicate
+execution. Follow the plan's [shared lifecycle](auction-plan.md#shared-settings-and-room-lifecycle),
 including the distinction between room reset and balance actions. See the plan's
 [classroom acceptance](auction-plan.md#classroom-traffic-and-acceptance) for traffic
 settings and measured targets; leave the current limit descriptions below accurate
@@ -1098,14 +1337,14 @@ until implementation changes them.
 
 Update migration ordering, known-table/reset lists, schema validation and production
 readiness together. Extend `grant_runtime_permissions` in `gruk/deployment.py` with
-only required table/column rights: runtime presently cannot update auction balances
-or write future rounds/bids. Proposed grants are SELECT for the new tables;
-INSERT for rounds/bids/receipts/batches/rows; UPDATE only for room/lifecycle,
-round outcome, NPC budgets, queued operation status, participant balance/eligibility,
-and adjustment rows as needed; INSERT/UPDATE/DELETE for bounded presence leases.
+only required table/column rights. `auction/permissions.py` now separates web,
+scheduler and renderer grants. The web handles authenticated bids/host operations;
+the scheduler advances rounds, outcomes, NPC budgets and patron decisions. Only
+the renderer claims and publishes image work in normal operation; web admission
+can insert/reset job state but its cache mount is read-only.
 Keep starting allowances, DDL/catalogue updates, history deletion, account roles,
-and setup credentials outside runtime permissions. Audit the actual queries before
-granting; these rights are documentation only and have not been applied.
+and setup credentials outside runtime permissions. These grants have been checked
+on disposable SQL; applying them to the live server requires release authorization.
 For deed jobs, the web application needs bounded reads and idempotent INSERTs;
 the renderer needs award/source reads and job claim/status UPDATEs, without
 balance, account-role, or catalogue-edit rights. Audit eviction/rebuild transitions
@@ -1126,11 +1365,10 @@ scheduler, and removes only that generated database. SIGTERM during setup also
 enters cleanup. A forced process kill can leave a disposable database for diagnosis.
 No working database reset, new auction DDL, or runtime grants are part of this work.
 
-Verification on 2026-12-03: the full built-image 214-test run completed with 205 passes and
-nine future SQL acceptance tests explicitly skipped, including passing existing
-35-browser shared-IP identity/limit scenarios, deed ownership, and concurrent
-admin-grant retries. Packaging checks passed. Production imports rejected
-rehearsal and unimplemented SQL modes.
+Rehearsal checks cover the 35-browser shared-IP identity/limit scenarios, deed
+ownership and concurrent admin-grant retries. Production imports reject rehearsal
+mode; SQL mode requires current schema and restricted runtime credentials. Current built-image evidence is recorded in the delivery
+plan, alongside the separate SQL checks and remaining production gates.
 Browser rehearsal used two isolated customer sessions and an isolated test host:
 shared bidding/outbid state, one charge, private download enforcement, grants,
 restriction feedback, room reset preserving awards, uncertain-response retry,
@@ -1273,7 +1511,7 @@ Late/missing clips never delay the popup or shared auction.
 
 `gruk.auction.audio.reading_ms` shares measured durations with the server dialogue
 scheduler and browser reading budgets. It falls back to ordinary reading time if
-the optional manifest is unavailable. Keenan's SQL dialogue scheduler must use the
+the optional manifest is unavailable. The SQL dialogue scheduler must use the
 same measured budget when testing whether a line fits before the deadline. Speech
 completion never extends bidding or advances a phase. Normal sales reserve their
 complete line; the authored special-item sequences keep their existing budgets.
@@ -1327,7 +1565,8 @@ new lines, the Elder dragon and gasp alternatives. Listen on the demo laptop at
 limits do not establish subjective loudness. Then run a normal win, Wabbajack,
 Unobtainium and wish-orb sale, followed by mute, tab hiding and reconnect. The current
 technical checks cover timing, cancellation and fallback; the final performance
-and mix choices remain Keenan's listening review. Live auction SQL remains a stub.
+and mix choices remain Keenan's listening review. Basic human SQL is implemented;
+the complete shared dialogue/audio schedule still needs SQL integration.
 
 The browser creates a fresh presence ID for each document, so duplicating a tab
 cannot copy another tab's lease identity. Live presentation emits bubbling
@@ -1382,9 +1621,9 @@ refresh was also checked after the final browser-code adjustment. Test browser
 sessions and disposable databases were cleaned up.
 
 These checks establish rehearsal behavior, not real auction SQL rollback,
-cross-process scheduling, restart durability, or 50-100-person capacity. New SQL
-functions intentionally fail closed and require Keenan's implementation and the
-real fixture-backed acceptance suite. The existing private Gruk password, working
+cross-process scheduling, restart durability, or 50-100-person capacity. Basic SQL
+has separate disposable-database tests; remaining operations fail closed pending
+implementation and the full fixture-backed acceptance suite. The existing private Gruk password, working
 shop, and public deployment remain unchanged. Rehearsal screenshots/results are
 not submission evidence of completed SQL auction features.
 
@@ -1429,7 +1668,8 @@ administrator receives 56,723 once per event. Migration 9 permits that exact hos
 allowance and adjusts existing administrators in the open event once, preserving
 ears already spent. Rejoining, dialogue resets and later restarts never refill it.
 Changing accounts replaces auction ownership; logging out removes access. Dialogue
-reset clears only presentation state. Bidding and settlement remain future work.
+reset clears only presentation state. Basic bidding and settlement now use SQL
+in local and disposable production modes; complete production acceptance remains outstanding.
 
 Loot retains bounded purchase history and an empty winnings section until settlement.
 Purchased artwork previews check customer ownership; paths are restricted to local
@@ -1453,16 +1693,17 @@ The Loot navigation link reuses the Auction unlock pulse on an owned sold award
 (including host gifts). Its first glow persists until a Loot visit after an award;
 later awards pulse briefly without a lasting glow. Vanished outcomes do not notify.
 `loot-notice.js` stores only the latest award sequence and first-visit preference in
-localStorage, keyed by account ID and the disposable rehearsal namespace. Page
-rendering supplies the latest owned sold award. In the live room, the Loot pulse
+localStorage, keyed by account ID and either the disposable rehearsal namespace
+or the SQL event scope. `get_loot_notice` supplies the latest owned sold award
+without loading complete winnings history. In the live room, the Loot pulse
 waits until the recipient closes the owned result or gift popup;
 refreshing an active result also waits for its popup. If a round advances before
 a popup can open, announce its saved award at that boundary. Repeated results do
 not replay, and storage events synchronize
 open tabs. Reduced motion uses a brief static highlight. Blocked storage falls
-back to page memory. This is a browser preference, never ownership or access state;
-the SQL handoff needs a stable account scope and an owned latest-award query when
-connected. No auction SQL is implemented by this presentation feature.
+back to page memory. This is a browser preference, never ownership or access state.
+SQL notices consider the current event, while personal winnings retain historical
+ownership across events. Neither notice reads nor browser preferences grant funds.
 Checkout collects missing fictional shipping details through a CSRF-protected form.
 
 Read administrator credentials from ignored private configuration. Fresh setup
@@ -1485,6 +1726,9 @@ Login/logout rotate tokens while preserving the cart and browser allowance. Only
 successful authentication within the entry popup preserves the pending dialogue. Ordinary
 logout does not revoke another browser; a copied cookie remains usable until
 expiry or explicit account revocation.
+Read-only responses do not refresh the signed session cookie. This prevents
+delayed assets or polls from overwriting newer dialogue or authentication state.
+Session changes issue a new cookie with the existing four-hour lifetime.
 
 Production uses bounded inputs, host validation, Secure/HttpOnly/SameSite cookies,
 no-store HTML and restrictive response headers. Database reset is disabled there.
@@ -1495,6 +1739,14 @@ workers. Browser limits are checked before network limits, with larger ceilings
 for a classroom sharing one address. Clearing cookies does not evade network
 limits. There is no account-wide login lockout. Counter keys use HMACs and expired
 rows are pruned; unavailable counters reject protected actions with 503.
+Browser and network counters now share one short transaction/connection. Each
+check uses a parameterized SQL batch, with its timestamp taken after acquiring
+the counter lock. Browser rejection stops before the network counter; a network
+rejection retains the browser attempt, while a database failure rolls back the
+pair and fails closed. Limits, HMAC identities and the bounded pre-SQL guard are
+unchanged. This removes repeated round trips and commits from frequent presence
+requests; both 35-browser shared-IP scenarios and concurrent allowance checks
+remain required regression coverage.
 
 | Action | Browser / network requests per 60 seconds |
 | --- | --- |
@@ -1503,9 +1755,19 @@ rows are pruned; unavailable counters reject protected actions with 503.
 | Checkout | 10 / 300 |
 | Entrance choices | 60 / 600 |
 | Cart additions | 120 / 1,200 |
+| SQL auction bids | 30 / 4,000 |
+| SQL auction presence | 240 / 24,000 |
+| SQL auction host actions | 60 / 600 |
+| SQL auction deed images | 12 / 240 |
+
+SQL auction mode raises the login and registration network ceilings to 300;
+their browser ceilings stay unchanged. Auction action counters use the same SQL
+table across web workers. These settings still require the complete capacity run.
 
 A separate in-memory guard precedes dynamic route/database work: 30 requests per
-browser and 600 per IP per 10 seconds, at most 4,096 entries per worker. Static
+browser and 600 per IP per 10 seconds, at most 4,096 entries per worker. SQL auction
+mode raises that network ceiling to 1,200 and counts state polls separately at
+20 per browser / 2,000 per network per ten seconds. Static
 assets are excluded. Its allowances are per worker and reset on restart; these
 are classroom abuse controls, not denial-of-service protection guarantees.
 Development disables limits for repeated demonstrations; dedicated tests enable them.
@@ -1552,6 +1814,17 @@ until the user requests a checkpoint or commit. Public pushes and deployment
 require separate authorization. The local and production Compose files
 remain separate: local setup runs before Flask; production uses privileged explicit
 setup followed by restricted application readiness checks and Gunicorn.
+
+Schema 15 adds `auction_scheduler_state`. Successful ticks commit their heartbeat
+with the auction transaction; a failed tick cannot publish a healthy heartbeat.
+Every production auction mutation checks shared SQL health under the room lock
+and returns 503 when it is stale (three seconds) or failed. State and private
+ownership reads remain available, with bidding visibly disabled during recovery.
+The scheduler uses its own SQL login, with no password reads or account-role
+writes. Web workers cannot update scheduler health or settle a round. Transient
+SQL errors use bounded retry delays; unexpected scheduler failures exit for
+supervisor restart. Release handling stops both services before backup/migration
+and pins both to the verified image. Renderer integration remains outstanding.
 
 Production publishes no app/database ports, uses private Docker networks and
 Cloudflare Tunnel, and trusts proxy headers only through that configured path.

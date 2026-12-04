@@ -90,13 +90,14 @@ def import_catalogue(cursor, items, pictures):
 
 
 def main():
-    from gruk.database.connection import get_connection
+    from gruk.database.connection import get_connection, close_connection
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--apply', action='store_true', help='Commit validated content; default rolls back the preview')
     args = parser.parse_args()
     items = load_catalogue()
     pictures = load_pictures(items)
     connection = get_connection()
+    cursor = None
     try:
         cursor = connection.cursor()
         cursor.execute('SET XACT_ABORT ON')
@@ -112,7 +113,7 @@ def main():
         connection.rollback()
         raise
     finally:
-        connection.close()
+        close_connection(connection, cursor)
     print('Applied' if args.apply else 'Validated and rolled back preview', '21 artwork records; seven active additions.')
     print('Prices and inventory preserved. Existing stock:', ', '.join(f'{row[0]}: {row[1]}' for row in stock))
 

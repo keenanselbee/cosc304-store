@@ -6,6 +6,16 @@ without publishing app or database ports. The home computer can be switched off.
 The normal `docker compose up` setup remains local with a separate database volume.
 Workers, D1 and a separately managed database are not used.
 
+The demo Droplet was upgraded to 4 vCPUs and 8 GB RAM on December 4, 2026.
+The user verified four CPUs, 7.8 GiB usable RAM and healthy app/SQL containers
+in the server console. A read-only request through normal DNS/HTTPS returned the
+shop page with HTTP 200 on December 4 after the resize. These checks do not verify
+live login or the new auction's capacity. Production Compose budgets SQL at 4,608 MiB
+(with a 4,096-MiB SQL memory limit), web at 1,024 MiB, scheduler at 256 MiB,
+renderer at 512 MiB and tunnel at 128 MiB: 6,528 MiB total. The new Compose
+limits require the approved release; resizing the host does not apply them.
+Measure the complete stack under the [classroom scenarios](auction-plan.md#classroom-traffic-and-acceptance).
+
 The deployed version contains the shop and original auction entrance; the newer
 auction room remains local. The `gruk-demo` tunnel routes `gruk.bid` to
 `http://app:5000`, and Always Use HTTPS redirects unencrypted requests.
@@ -45,6 +55,22 @@ That explicitly exercises a broken release, recovery, rollback and a backup rest
 in disposable containers. Routine application or artwork releases do not need to
 repeat this drill. The tool requires successful image/startup checks for every
 bundle; the person preparing the release selects the recovery drill when relevant.
+
+For the SQL auction candidate, use `--auction` on that rehearsal. It starts the
+restricted scheduler and renderer alongside two web workers. SQL mode requires
+`AUCTION_BACKEND=sql`, private `DB_SCHEDULER_PASSWORD` and `DB_RENDERER_PASSWORD`;
+keep the live default as showcase until acceptance and release approval. Release
+records pin all three services to one image and stop them before backup/migration
+or failed-release recovery. Changing the worker set/grants requires explicit
+`--migrate` setup authorization even if the schema version already matches.
+The private deed-cache volume is derived, rebuildable data; SQL backups preserve
+awards and jobs. The uncommitted working image has passed local activation,
+broken-image recovery, rollback and a real backup restore with all known SQL
+table digests checked. `scripts/rehearse-auction-recovery.py` performs this drill
+only in a fresh local `gruk-rehearsal-*` project, using an exact image ID and a
+Linux Python/Docker CLI helper. It does not manufacture a commit or approve a
+release bundle. After an authorized commit, repeat the bundle verification and
+`--auction` release rehearsal above before live authorization.
 
 When that exact release is approved to go live:
 
@@ -117,8 +143,8 @@ the exact tested image instead of rebuilding it on the server.
 
 ## Prepare the server for the first installation
 
-Create a Basic Droplet with Ubuntu 24.04 LTS, Intel/AMD x86-64, 4 GB RAM and 2 CPUs.
-Confirm the current price before purchasing; this is a starting size to verify under
+Create a Basic Droplet with Ubuntu 24.04 LTS, Intel/AMD x86-64, 8 GB RAM and 4 vCPUs.
+Confirm the current price before purchasing; this is the selected demo size to verify under
 classroom load. Use SSH-key authentication and keep the private key on your computer.
 See [DigitalOcean's creation guide](https://docs.digitalocean.com/products/droplets/how-to/create/).
 
@@ -235,8 +261,9 @@ Supply the shared local/live Gruk credentials privately to markers. The old publ
 administrator password is not used in either environment.
 Visitors can browse without signing in. Auction entry requires registration or
 login; SQL participation and balances belong to each customer and event. The
-local source displays the atmospheric room; the recorded public release predates
-that room. Live bidding is not implemented yet.
+local source includes the account-backed SQL auction, scheduler and deed renderer.
+The recorded public release predates this work; the actual live revision/schema
+and auction behavior still require verification before claiming it is deployed.
 
 Setup preserves store records when repeated. It applies migrations and updates
 the private Gruk password if changed, and keeps the shared Grog login disabled. Normal app restarts neither run setup nor
@@ -279,13 +306,13 @@ another network. Run the 35-browser shared-IP scenarios after authentication or
 request-limit changes, and the recovery rehearsal after schema/deployment changes.
 Neither check establishes capacity for future live bidding.
 
-Before enabling the future SQL auction, also complete the
-[production deed queue/cache handoff](architecture.md#planned-production-deed-queue-and-cache).
+Before enabling the SQL auction publicly, verify the
+[production deed queue/cache handoff](architecture.md#production-deed-queue-and-cache).
 The current two-worker/two-thread Gunicorn configuration does not turn Python
-semaphores, caches, or rehearsal counters into shared server limits. Package a
-separate supervised renderer and private shared artifact volume, preserving the
-web container's read-only filesystem and authorization on cached downloads. Set
-disk/queue quotas, restricted job permissions, and restart recovery explicitly.
+semaphores, caches, or rehearsal counters into shared server limits. The candidate
+now packages a separate supervised renderer and private shared artifact volume,
+preserving the web container's read-only filesystem and cached-image authorization.
+It defines disk/queue quotas, restricted job permissions and restart recovery.
 Exercise cold and cached deed galleries and PNG requests alongside bidding under
 the [classroom acceptance workload](auction-plan.md#classroom-traffic-and-acceptance),
 including normal classroom DNS/tunnel access. None of this rendering deployment

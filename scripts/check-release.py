@@ -1,5 +1,6 @@
 """Inside the built image: validate packaging and test against disposable SQL."""
 from pathlib import Path
+import os
 import runpy
 import sys
 
@@ -26,6 +27,9 @@ def main():
     check_packaging(Path('/app'))
     assert SCHEMA.is_file()
     assert sum(url is not None for url, _ in load_pictures().values()) == sum(bool(item[5]) for item in CATALOGUE)
+    # The shipped Linux image must exercise real session reuse and the native
+    # memory regression, even if a developer's local driver does not pool.
+    os.environ['REQUIRE_ODBC_POOL'] = '1'
     # Reuse the same disposable-database runner as day-to-day development.
     runpy.run_path('/checks/scripts/test.py', run_name='__main__')
     print('Release image passed packaging checks.')

@@ -14,6 +14,29 @@ from support import DatabaseTest, read_rows
 
 
 class AccountSecurityTests(DatabaseTest):
+    def test_background_reads_cannot_reissue_a_stale_login_or_dialogue_cookie(self):
+        self.login_client(self.create_customer())
+        self.client.get('/')
+        with self.client.session_transaction() as state:
+            self.assertTrue(state.permanent)
+            token = state['auction_csrf']
+        # Model an asset request sent before the dialogue advances. A delayed
+        # response must not restore that older signed session in the browser.
+        background = app.test_client()
+        background.set_cookie('session', self.client.get_cookie('session').value)
+        start = self.client.post('/auction/entry', json={'action': 'start'},
+                                 headers={'X-CSRF-Token': token})
+        self.assertEqual(start.json['stage'], 'elf')
+        self.assertTrue(start.headers.getlist('Set-Cookie'))
+        for route in ('/static/js/auction-entry.js', '/customer'):
+            response = background.get(route)
+            self.assertEqual(response.status_code, 200)
+            self.assertFalse(bool(response.headers.getlist('Set-Cookie')),
+                             f'{route} reissued a stale session cookie')
+        answer = self.client.post('/auction/entry', json={'action': 'elf', 'answer': 'no'},
+                                  headers={'X-CSRF-Token': token})
+        self.assertEqual(answer.json['stage'], 'count')
+
     def change_account(self, statement, parameters):
         connection = get_connection()
         try:

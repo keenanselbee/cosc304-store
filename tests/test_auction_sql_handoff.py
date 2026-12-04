@@ -1,31 +1,8 @@
-"""Future real-SQL acceptance; skips explicitly until Keenan implements the backend.
+"""Real SQL acceptance on disposable data. Run through scripts/test.py.
 
-Run with scripts/test.py, AUCTION_SQL_ACCEPTANCE=1, and AUCTION_SQL_FIXTURE set
-to an importable test-only module exposing create_fixture(database_name). No
-fixture or implementation is included here, and skipped tests prove no SQL claims.
-
-The factory owns and cleans its event/accounts using real committed SQL. Its
-returned fixture supplies:
-  actors: dict with admin/alice/bob trusted actor dictionaries (each starts at 100).
-  open_round(slug='normal'): create an enabled ordinary/vanished lot, present
-      Alice/Bob, disable NPC offers, and open a full bidding window; return state.
-  expire_bidding(): move the stored close deadline before DB UTC, without settling.
-  drain_result(): expire celebration/results via SQL timing fixtures and tick until
-      the safe boundary; never invent a result or apply a batch itself.
-  snapshot(): fresh SQL reads returning balances {actor_id: ears}, bids (saved
-      rows), results (saved result dictionaries), adjustments (applied batch audit
-      rows), generation, and active_round_count. Include persisted receipt/room
-      state too, so snapshot equality detects hidden GET writes.
-  set_balance(actor_id, ears): committed test-only SQL setup.
-  fail_after_balance_write(): context manager injecting one connection/commit
-      failure after a balance UPDATE, before the operation transaction commits.
-  restart_backend(): close backend connections/caches and reload backend code;
-      retain only committed SQL, with no simulator or copied Python room state.
-  close(): remove its fixture rows, restoring any seed event selection.
-
-Adapt fixture setup to the final DDL, not these behavioral assertions. Fixture
-setup may use privileged SQL on the disposable DB; backend operations must also
-be tested separately with restricted runtime credentials before production.
+The default test fixture creates committed event/accounts, injects SQL write
+failures and reads persisted records. Restricted production credentials and the
+full NPC/rendering load still require their separate release checks.
 """
 from concurrent.futures import ThreadPoolExecutor
 from importlib import import_module
@@ -38,21 +15,13 @@ from gruk.auction import sql_backend
 from gruk.auction.contracts import AuctionError, MAX_BALANCE
 
 
-@unittest.skipUnless(os.getenv('AUCTION_SQL_ACCEPTANCE') == '1',
-                     'Real SQL auction acceptance requires explicit AUCTION_SQL_ACCEPTANCE=1')
 class SqlAuctionAcceptanceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.database = os.getenv('DB_NAME', '')
         if not re.fullmatch(r'test_run_[0-9a-f]{32}', cls.database):
             raise RuntimeError('Use python scripts/test.py; SQL acceptance requires its disposable database')
-        # Detect the deliberate current scaffold without calling any SQL operation.
-        # Remove this check when get_room_state has an implemented query body.
-        if '_pending' in sql_backend.get_room_state.__code__.co_names:
-            raise unittest.SkipTest('SQL auction is unimplemented; no SQL acceptance claim')
-        fixture_module = os.getenv('AUCTION_SQL_FIXTURE', '')
-        if not fixture_module:
-            raise RuntimeError('Implemented SQL acceptance requires AUCTION_SQL_FIXTURE; see module docstring')
+        fixture_module = os.getenv('AUCTION_SQL_FIXTURE', 'auction_sql_fixture')
         cls.fixture_factory = staticmethod(import_module(fixture_module).create_fixture)
         from gruk.database.connection import get_connection
         connection = get_connection()
@@ -76,6 +45,9 @@ class SqlAuctionAcceptanceTests(unittest.TestCase):
         self.assertEqual(self.fixture.snapshot()['active_round_count'], 1)
 
     def payload(self, action, **values):
+        if action == 'adjust_balances':
+            key = values['scope'] + ('_admin' if values.get('include_admin') else '')
+            values['recipient_token'] = sql_backend.get_room_state(self.admin)['admin']['balance_preview'][key]['token']
         return dict(action=action, generation=self.state['generation'],
                     request_id=uuid4().hex, **values)
 

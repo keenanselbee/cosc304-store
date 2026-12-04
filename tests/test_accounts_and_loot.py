@@ -241,10 +241,28 @@ class AccountsAndLootTests(DatabaseTest):
         connection.execute("IF USER_ID('gruk_app') IS NULL CREATE USER gruk_app WITHOUT LOGIN")
         grant_runtime_permissions(connection.cursor())
         connection.commit(); connection.close()
+        class RestrictedConnection:
+            # This fixture impersonates a database user on an admin connection.
+            # Real production connects as gruk_app. Undo fixture impersonation
+            # before returning its underlying session to unixODBC's pool.
+            def __init__(self, connection):
+                self.connection = connection
+
+            def __getattr__(self, name):
+                return getattr(self.connection, name)
+
+            def close(self):
+                try:
+                    self.connection.rollback()
+                    self.connection.execute('REVERT')
+                    self.connection.commit()
+                finally:
+                    self.connection.close()
+
         def restricted_connection(*args,**kwargs):
             connection=get_connection(*args,**kwargs)
             connection.execute("EXECUTE AS USER='gruk_app'")
-            return connection
+            return RestrictedConnection(connection)
         with patch('gruk.security.registration.get_connection',side_effect=restricted_connection), \
                 patch('gruk.database.auction.get_connection',side_effect=restricted_connection), \
                 patch('gruk.routes.checkout.get_connection',side_effect=restricted_connection):

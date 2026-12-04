@@ -2,16 +2,25 @@
 from contextlib import contextmanager
 from datetime import timedelta, timezone
 import json
+import os
 import re
+from uuid import uuid4
 
 from gruk.auction.contracts import AuctionError, DEFAULT_SETTINGS, integer, request_identity, validate_settings
-from gruk.database.connection import get_connection
+from gruk.database.connection import get_connection, close_connection
+from gruk.auction import sql_lifecycle as lifecycle
+from gruk.auction import sql_balances
+from gruk.auction import sql_npcs
+from gruk.auction import sql_patron
+from gruk.auction import sql_presentation
+from gruk.auction import health
 
-deed_namespace = 'sql'
 BASIC_SETTINGS = dict(DEFAULT_SETTINGS, difficulty='off', crowd_scaling=False,
                       npc_round_funding=False, crowd_throws=False, patron_enabled=False)
 EDITABLE_SETTINGS = {'opening', 'increment', 'bid_seconds', 'bid_extension_seconds', 'bid_max_seconds',
-                     'gathering_seconds', 'intro_seconds', 'result_seconds', 'celebration_seconds', 'auto_start'}
+                     'gathering_seconds', 'intro_seconds', 'result_seconds', 'celebration_seconds', 'auto_start',
+                     'grace_seconds', 'sleep_seconds', 'difficulty', 'crowd_scaling', 'npc_round_funding', 'crowd_throws',
+                     'patron_enabled', 'patron_chance', 'patron_threshold', 'patron_min', 'patron_max', 'patron_cooldown'}
 
 
 def encode(value):
@@ -29,31 +38,35 @@ def one(cursor, sql, *parameters):
 
 
 @contextmanager
-def transaction(write=False):
+def transaction(write=False, *, automation=False):
     connection = get_connection()
+    cursor = None
     try:
         cursor = connection.cursor()
         cursor.execute('SET XACT_ABORT ON; SET LOCK_TIMEOUT 5000;')
         # every writer takes the room lock first
         hint = 'XLOCK,HOLDLOCK' if write else 'HOLDLOCK'
-        room = one(cursor, f'''SELECT r.* FROM auction_room r WITH ({hint})
-            JOIN auction_event e ON e.eventId=r.eventId WHERE e.isOpen=1''')
+        room = one(cursor, f'''SELECT r.*,h.heartbeatAt,h.failedAt FROM auction_room r WITH ({hint})
+            JOIN auction_event e ON e.eventId=r.eventId
+            LEFT JOIN auction_scheduler_state h ON h.eventId=r.eventId WHERE e.isOpen=1''')
         if not room:
             raise AuctionError('unavailable', 'The auction room has not been set up.', 503)
         room['rules'] = json.loads(room['settings']) if room['settings'] else BASIC_SETTINGS.copy()
         now = cursor.execute('SELECT SYSUTCDATETIME()').fetchone()[0]
+        if write and not automation and os.getenv('APP_ENV') == 'production' and not health.available(room, now):
+            raise AuctionError('unavailable', 'The auction is recovering. Please wait before trying again.', 503)
         yield cursor, room, now
         connection.commit()
     except Exception:
         connection.rollback()
         raise
     finally:
-        connection.close()
+        close_connection(connection, cursor)
 
 
 def person(cursor, room, actor, require_join=True):
     match = re.fullmatch(r'customer:([1-9][0-9]{0,9})', str(actor.get('id', '')))
-    if not match:
+    if not match or int(match[1]) > 2147483647:
         raise AuctionError('unauthenticated', 'Sign in again.', 401)
     user = one(cursor, '''SELECT c.customerId,c.userid,c.isAdmin,p.balance,p.seat,p.isEligible
         FROM customer c LEFT JOIN auction_participant p ON p.customerId=c.customerId AND p.eventId=?
@@ -75,45 +88,88 @@ def changed(cursor, room):
 
 def present(cursor, event_id, now):
     return {row[0] for row in cursor.execute('''SELECT DISTINCT p.customerId FROM auction_presence p
-        JOIN customer c ON c.customerId=p.customerId WHERE p.eventId=? AND p.expiresAt>? AND c.isActive=1''',
+        JOIN customer c ON c.customerId=p.customerId
+        JOIN auction_participant a ON a.eventId=p.eventId AND a.customerId=p.customerId
+        WHERE p.eventId=? AND p.expiresAt>? AND c.isActive=1 AND a.isEligible=1''',
                                            event_id, now)}
 
 
 def get_room_state(actor):
     with transaction() as (cursor, room, now):
         user = person(cursor, room, actor)
-        lot = current_round(cursor, room)
-        online = present(cursor, room['eventId'], now)
-        roster = []
-        for customer_id, name, admin, seat, eligible in cursor.execute('''SELECT c.customerId,c.userid,
-                c.isAdmin,p.seat,p.isEligible FROM auction_participant p
+        # Read the same bounded snapshot under the room lock, with one driver
+        # round trip for the lot, roster and recent bids. No state is cached across
+        # requests or accounts; the shared lock still excludes every room writer.
+        cursor.execute('''SET NOCOUNT ON;
+            SELECT * FROM auction_round WHERE eventId=? AND isCurrent=1;
+            SELECT npcId,name,seat,isEligible,balance
+                FROM auction_npc_participant WHERE eventId=? ORDER BY npcId;
+            SELECT c.customerId,c.userid,c.isAdmin,p.seat,p.isEligible,p.balance,
+                CASE WHEN c.isActive=1 AND p.isEligible=1 AND EXISTS (
+                    SELECT 1 FROM auction_presence live WHERE live.eventId=p.eventId
+                    AND live.customerId=p.customerId AND live.expiresAt>?) THEN 1 ELSE 0 END AS online
+                FROM auction_participant p
                 JOIN customer c ON c.customerId=p.customerId WHERE p.eventId=? AND p.seat IS NOT NULL
-                ORDER BY p.seat''', room['eventId']):
-            roster.append(dict(id=f'customer:{customer_id}', name=name, kind='admin' if admin else 'customer',
-                               seat=seat, eligible=bool(eligible), present=customer_id in online,
-                               leading=bool(lot and lot['leaderId'] == customer_id)))
+                ORDER BY p.seat;
+            SELECT TOP (10) bidId,customerId,npcId,amount,acceptedAt FROM auction_bid
+                WHERE roundId=(SELECT roundId FROM auction_round WHERE eventId=? AND isCurrent=1)
+                ORDER BY bidId DESC;''', room['eventId'], room['eventId'], now, room['eventId'], room['eventId'])
+        row = cursor.fetchone()
+        lot = dict(zip((column[0] for column in cursor.description), row)) if row else None
+        cursor.nextset()
+        npc_rows = cursor.fetchall()
+        cursor.nextset()
+        customer_rows = cursor.fetchall()
+        cursor.nextset()
+        bid_rows = cursor.fetchall()
+        roster = []
+        for npc, name, seat, eligible, balance in npc_rows:
+            row = dict(id=f'npc:{npc}', name=name, kind='npc', seat=seat, present=True,
+                       leading=bool(lot and lot['leaderNpcId'] == npc))
+            if user['isAdmin']:
+                row.update(eligible=bool(eligible), balance=balance)
+            roster.append(row)
+        for customer_id, name, admin, seat, eligible, balance, online in customer_rows:
+            row = dict(id=f'customer:{customer_id}', name=name, kind='admin' if admin else 'customer',
+                       seat=seat, present=bool(online),
+                       leading=bool(lot and lot['leaderId'] == customer_id))
+            if user['isAdmin']:
+                row.update(eligible=bool(eligible), balance=balance)
+            roster.append(row)
         round_state, bids, result = None, [], None
         if lot:
             result = json.loads(lot['resultSnapshot']) if lot['resultSnapshot'] else None
             rules = json.loads(lot['settingsSnapshot'])
-            leader = dict(id=f'customer:{lot["leaderId"]}', name=lot['leaderName']) if lot['leaderId'] else None
+            leader_id = f'customer:{lot["leaderId"]}' if lot['leaderId'] else f'npc:{lot["leaderNpcId"]}' if lot['leaderNpcId'] else None
+            leader = dict(id=leader_id, name=lot['leaderName']) if leader_id else None
             round_state = dict(id=lot['roundId'], item=json.loads(lot['itemSnapshot']), settings=rules,
                                opening=rules['opening'], increment=rules['increment'], amount=lot['offer'],
                                leader=leader, result=result, intro_started_at=milliseconds(lot['introStartedAt']),
                                bid_started_at=milliseconds(lot['bidStartedAt']), bid_deadline=milliseconds(lot['bidDeadline']),
-                               hard_deadline=milliseconds(lot['hardDeadline']), dialogue=None)
-            for bid_id, customer_id, amount, accepted in cursor.execute('''SELECT TOP (10) bidId,customerId,
-                    amount,acceptedAt FROM auction_bid WHERE roundId=? ORDER BY bidId DESC''', lot['roundId']):
-                bids.append(dict(id=bid_id, actor_id=f'customer:{customer_id}', round_id=lot['roundId'],
+                               hard_deadline=milliseconds(lot['hardDeadline']),
+                               dialogue=sql_presentation.dialogue_state(lot)['dialogue'])
+            if user['isAdmin']:
+                round_state.update(sql_npcs.diagnostics(cursor, lot['roundId']))
+            for bid_id, customer_id, npc_id, amount, accepted in bid_rows:
+                bids.append(dict(id=bid_id, actor_id=f'customer:{customer_id}' if customer_id else f'npc:{npc_id}', round_id=lot['roundId'],
                                  amount=amount, time=milliseconds(accepted)))
             bids.reverse()
-        return dict(simulation=False, server_time=milliseconds(now), generation=room['generation'],
+        presentation = sql_presentation.room_state(room)
+        state = dict(simulation=False, available=os.getenv('APP_ENV') != 'production' or health.available(room, now),
+                    server_time=milliseconds(now), generation=room['generation'],
                     revision=room['revision'], phase=room['phase'], deadline=milliseconds(room['deadline']),
-                    empty_deadline=None, paused=bool(room['paused']), settings=room['rules'],
+                    empty_deadline=milliseconds(room['emptyDeadline']), paused=bool(room['paused']), settings=room['rules'],
                     settings_revision=room['settingsRevision'], round=round_state, result=result, bids=bids,
-                    roster=roster, appearance_seed=f'sql-{room["eventId"]}', stage_clutter=[], patron=None,
-                    juice=dict(level=0, available=False), me=dict(id=actor['id'], name=user['userid'],
+                    roster=roster, appearance_seed=f'sql-{room["eventId"]}',
+                    stage_clutter=presentation['previous'] + presentation['current'], patron=None,
+                    juice=presentation['juice'], me=dict(id=actor['id'], name=user['userid'],
                     balance=user['balance'] or 0, eligible=bool(user['isEligible']), is_admin=bool(user['isAdmin'])))
+        if user['isAdmin']:
+            state['admin'] = dict(pending_actions=sql_balances.admin_history(cursor, room['eventId']),
+                                 balance_preview=sql_balances.preview(cursor, room['eventId']))
+        if lot and room['phase'] == 'results':
+            state['patron'] = sql_patron.view(cursor, room['eventId'], lot['roundId'], user['customerId'])
+        return state
 
 
 def update_presence(actor, data, session_id):
@@ -127,22 +183,33 @@ def update_presence(actor, data, session_id):
         if type(data.get('generation')) is not int or data['generation'] != room['generation']:
             raise AuctionError('stale_generation', 'The room restarted. Refresh its state.')
         event, customer = room['eventId'], user['customerId']
-        cursor.execute('DELETE FROM auction_presence WHERE eventId=? AND expiresAt<=?', event, now)
-        cursor.execute('''DELETE FROM auction_presence
-            WHERE eventId=? AND customerId=? AND sessionHash=? AND tabId=?''', event, customer, session_id, tab)
-        if data['visible']:
-            if user['seat'] is None:
-                seat = -1 if user['isAdmin'] else cursor.execute('''SELECT COALESCE(MAX(seat)+1,7)
-                    FROM auction_participant WHERE eventId=? AND seat>=7''', event).fetchone()[0]
-                if seat > 206:
-                    raise AuctionError('room_full', 'All customer seats are assigned.')
-                cursor.execute('UPDATE auction_participant SET seat=? WHERE eventId=? AND customerId=?', seat, event, customer)
-            count = cursor.execute('SELECT COUNT(*) FROM auction_presence WHERE eventId=? AND customerId=?', event, customer).fetchone()[0]
-            if count >= 4:
-                raise AuctionError('too_many_tabs', 'Use at most four active auction tabs.')
-            cursor.execute('''INSERT INTO auction_presence(eventId,customerId,sessionHash,tabId,expiresAt)
-                VALUES (?,?,?,?,?)''', event, customer, session_id, tab, now + timedelta(seconds=15))
-        changed(cursor, room)
+        if data['visible'] and user['seat'] is None:
+            seat = -1 if user['isAdmin'] else cursor.execute('''SELECT COALESCE(MAX(seat)+1,7)
+                FROM auction_participant WHERE eventId=? AND seat>=7''', event).fetchone()[0]
+            if seat > 206:
+                raise AuctionError('room_full', 'All customer seats are assigned.')
+            cursor.execute('UPDATE auction_participant SET seat=? WHERE eventId=? AND customerId=?', seat, event, customer)
+        # The same room lock, identity checks and rollback apply. Send the small
+        # heartbeat writes together so the room is not held across six round trips.
+        accepted = cursor.execute('''SET NOCOUNT ON;
+            DECLARE @event int=?,@customer int=?,@session char(64)=?,@tab varchar(80)=?,
+                @now datetime2=?,@expires datetime2=?,@visible bit=?,@accepted bit=1;
+            DELETE FROM auction_presence WHERE eventId=@event AND expiresAt<=@now;
+            DELETE FROM auction_presence WHERE eventId=@event AND customerId=@customer
+                AND sessionHash=@session AND tabId=@tab;
+            IF @visible=1
+            BEGIN
+                IF (SELECT COUNT(*) FROM auction_presence WHERE eventId=@event AND customerId=@customer)>=4
+                    SET @accepted=0;
+                ELSE
+                    INSERT INTO auction_presence(eventId,customerId,sessionHash,tabId,expiresAt)
+                        VALUES (@event,@customer,@session,@tab,@expires);
+            END
+            IF @accepted=1 UPDATE auction_room SET revision=revision+1 WHERE eventId=@event;
+            SELECT @accepted;''', event, customer, session_id, tab, now,
+            now + timedelta(seconds=15), data['visible']).fetchone()[0]
+        if not accepted:
+            raise AuctionError('too_many_tabs', 'Use at most four active auction tabs.')
     return dict(state=get_room_state(actor))
 
 
@@ -167,10 +234,16 @@ def perform_action(actor, data):
             if action == 'bid':
                 receipt.update(status='accepted', bid_id=accept_bid(cursor, room, user, data, now))
             else:
-                admin_action(cursor, room, action, data)
+                admin_action(cursor, room, user, action, data, receipt, now)
             cursor.execute('''INSERT INTO auction_request_receipt(eventId,customerId,requestId,payload,response)
                 VALUES (?,?,?,?,?)''', room['eventId'], user['customerId'], request_id, payload, encode(receipt))
             changed(cursor, room)
+        if receipt.get('operation_id'):
+            receipt['status'], error = cursor.execute('''SELECT status,error FROM auction_host_operation
+                WHERE eventId=? AND adminCustomerId=? AND requestId=?''',
+                room['eventId'], user['customerId'], receipt['operation_id']).fetchone()
+            if error:
+                receipt['error'] = error
     return dict(receipt, state=get_room_state(actor))
 
 
@@ -194,7 +267,7 @@ def accept_bid(cursor, room, user, data, now):
         raise AuctionError('already_leading', 'You are already leading.')
     amount = integer(data.get('amount'), 5, 1000000, 'Bid')
     rules = json.loads(lot['settingsSnapshot'])
-    minimum = lot['offer'] + rules['increment'] if lot['leaderId'] else rules['opening']
+    minimum = lot['offer'] + rules['increment'] if lot['offer'] else rules['opening']
     if amount < minimum:
         raise AuctionError('too_low', f'The next bid is at least {minimum} ears.')
     if amount > user['balance']:
@@ -203,19 +276,23 @@ def accept_bid(cursor, room, user, data, now):
     bid_id = cursor.execute('''INSERT INTO auction_bid(eventId,roundId,customerId,amount,requestId,acceptedAt)
         OUTPUT INSERTED.bidId VALUES (?,?,?,?,?,?)''', room['eventId'], lot['roundId'], user['customerId'],
                             amount, data['request_id'], now).fetchone()[0]
-    cursor.execute('''UPDATE auction_round SET leaderId=?,leaderName=?,offer=?,bidDeadline=? WHERE roundId=?''',
+    cursor.execute('''UPDATE auction_round SET leaderId=?,leaderNpcId=NULL,leaderName=?,offer=?,bidDeadline=? WHERE roundId=?''',
                    user['customerId'], user['userid'], amount, deadline, lot['roundId'])
     cursor.execute('UPDATE auction_room SET deadline=? WHERE eventId=?', deadline, room['eventId'])
+    sql_npcs.human_bid(cursor, lot, amount, bid_id, deadline, rules, now)
     return bid_id
 
 
-def admin_action(cursor, room, action, data):
+def admin_action(cursor, room, user, action, data, receipt, now):
     event = room['eventId']
     if action in ('pause', 'resume'):
         cursor.execute('UPDATE auction_room SET paused=? WHERE eventId=?', action == 'pause', event)
-        if action == 'resume' and room['phase'] == 'waiting':
-            cursor.execute('''UPDATE auction_room SET phase='gathering',
-                deadline=DATEADD(second,?,SYSUTCDATETIME()) WHERE eventId=?''', room['rules']['gathering_seconds'], event)
+        if room['phase'] not in lifecycle.BUSY_PHASES:
+            lifecycle.discard_unstarted(cursor, room)
+            online = present(cursor, event, now)
+            phase = 'gathering' if action == 'resume' and online else 'waiting'
+            deadline = now + timedelta(seconds=room['rules']['gathering_seconds']) if phase == 'gathering' else None
+            cursor.execute('UPDATE auction_room SET phase=?,deadline=? WHERE eventId=?', phase, deadline, event)
     elif action == 'settings':
         changes = data.get('settings')
         if not isinstance(changes, dict) or set(changes) - EDITABLE_SETTINGS:
@@ -224,38 +301,105 @@ def admin_action(cursor, room, action, data):
             raise AuctionError('stale_settings', 'Settings changed. Reload before editing.')
         rules = validate_settings(room['rules'], changes)
         cursor.execute('UPDATE auction_room SET settings=?,settingsRevision=settingsRevision+1 WHERE eventId=?', encode(rules), event)
-    elif action in ('reset_room', 'select_item'):
+    elif action == 'patron_test':
+        # Only this authenticated host is queued; client recipient/amount fields
+        # never select a beneficiary or value. The existing receipt protects retries.
+        sql_patron.queue_test(cursor, room, user)
+        receipt['status'] = 'queued'
+    elif action == 'restrict':
+        target = data.get('actor_id')
+        match = re.fullmatch(r'(customer|npc):([1-9][0-9]{0,9})', target) if isinstance(target, str) else None
+        if not match or int(match[2]) > 2147483647 or type(data.get('restricted')) is not bool:
+            raise AuctionError('invalid_input', 'Choose a participant and restriction state.', 422)
+        if match[1] == 'npc':
+            if int(match[2]) > 7:
+                raise AuctionError('invalid_input', 'Choose an NPC in this auction.', 422)
+            cursor.execute('UPDATE auction_npc_participant SET isEligible=? WHERE eventId=? AND npcId=?',
+                           not data['restricted'], event, int(match[2]))
+        else:
+            cursor.execute('''UPDATE p SET isEligible=? FROM auction_participant p
+                JOIN customer c ON c.customerId=p.customerId
+                WHERE p.eventId=? AND p.customerId=? AND c.isAdmin=0''', not data['restricted'], event, int(match[2]))
+        if cursor.rowcount != 1:
+            raise AuctionError('invalid_input', 'Choose a participant in this auction.', 422)
+    elif action == 'reset_room':
+        cursor.execute('''INSERT INTO auction_host_operation
+            (eventId,adminCustomerId,requestId,action,status,acceptedAt)
+            VALUES (?,?,?,'reset_room','queued',?)''', event, user['customerId'], data['request_id'], now)
+        receipt.update(status='queued', operation_id=data['request_id'])
+        lifecycle.apply_pending(cursor, room, now, present(cursor, event, now))
+    elif action == 'adjust_balances':
+        sql_balances.queue_adjustment(cursor, room, user, data, now)
+        receipt.update(status='queued', operation_id=data['request_id'])
+        lifecycle.apply_pending(cursor, room, now, present(cursor, event, now))
+    elif action == 'grant_item':
+        if user['balance'] is None:
+            raise AuctionError('not_joined', 'Enter the auction once before receiving a gift.', 403)
+        slug = data.get('slug')
+        if not isinstance(slug, str) or not re.fullmatch(r'[a-z0-9-]{1,64}', slug):
+            raise AuctionError('invalid_item', 'Choose an enabled collectible.', 422)
+        item = catalogue_item(cursor, room, slug)
+        if not item:
+            raise AuctionError('invalid_item', 'Choose an enabled collectible.', 422)
+        if item['slug'] == 'unobtainium':
+            raise AuctionError('not_collectible', 'Unobtainium vanishes and cannot be granted.', 422)
+        award = dict(round_id=None, item=item, outcome='sold', source='admin_grant',
+                     admin_id=f'customer:{user["customerId"]}', request_id=data['request_id'],
+                     winner_id=f'customer:{user["customerId"]}', winner_name=user['userid'],
+                     offer=0, charge=0, simulation=False, settled_at=milliseconds(now),
+                     post_sale_at=None, cue_id=None, crowd_throws=[])
+        if item.get('deed'):
+            award['deed_id'] = 'GRUK-' + uuid4().hex.upper()
+        award['award_id'] = cursor.execute('''INSERT INTO auction_award
+            (eventId,itemId,customerId,ownerName,source,grantCustomerId,charge,awardedAt,deedId,resultSnapshot)
+            OUTPUT INSERTED.awardId VALUES (?,?,?,?,'admin_grant',?,0,?,?,?)''',
+            event, item['id'], user['customerId'], user['userid'], user['customerId'],
+            now, award.get('deed_id'), encode(award)).fetchone()[0]
+        from gruk.auction.deed_queue import preview
+        preview(cursor, award)
+        receipt['award'] = award
+    elif action == 'select_item':
         if room['phase'] != 'waiting' or not room['paused']:
             raise AuctionError('round_busy', 'Pause and wait for the current result to finish first.')
-        if action == 'select_item':
-            if not isinstance(data.get('slug'), str) or len(data['slug']) > 64:
-                raise AuctionError('invalid_item', 'Choose an enabled auction item.', 422)
-            item = one(cursor, '''SELECT q.position FROM auction_event_item q JOIN auction_item i ON i.itemId=q.itemId
-                WHERE q.eventId=? AND q.isEnabled=1 AND i.slug=?''', event, data['slug'])
-            if not item:
-                raise AuctionError('invalid_item', 'Choose an enabled auction item.', 422)
-            cursor.execute('UPDATE auction_room SET lineupPosition=? WHERE eventId=?', item['position'], event)
-        else:
-            cursor.execute('UPDATE auction_room SET generation=generation+1,lineupPosition=1 WHERE eventId=?', event)
+        if not isinstance(data.get('slug'), str) or len(data['slug']) > 64:
+            raise AuctionError('invalid_item', 'Choose an enabled auction item.', 422)
+        item = one(cursor, '''SELECT q.position FROM auction_event_item q JOIN auction_item i ON i.itemId=q.itemId
+            WHERE q.eventId=? AND q.isEnabled=1 AND i.slug=?''', event, data['slug'])
+        if not item:
+            raise AuctionError('invalid_item', 'Choose an enabled auction item.', 422)
+        cursor.execute('UPDATE auction_room SET lineupPosition=? WHERE eventId=?', item['position'], event)
     else:
         raise AuctionError('unsupported_action', 'That control is not part of the basic SQL auction.', 422)
 
 
-def new_round(cursor, room, now):
+def catalogue_item(cursor, room, slug=None):
     item = one(cursor, '''SELECT TOP (1) i.itemId AS id,i.slug,i.itemName AS name,i.kind,i.description,
         i.imagePath AS image,i.effectKey AS effect,i.displayHeight AS height,i.introduction,
-        i.salesPitch AS sales_pitch,i.presentation,i.speakerName AS speaker,q.position
+        i.salesPitch AS sales_pitch,i.presentation,i.speakerName AS speaker,q.position,
+        i.deedContent,i.npcInterest AS npc_interest,i.unsoldComment AS unsold_comment
         FROM auction_event_item q JOIN auction_item i ON i.itemId=q.itemId
-        WHERE q.eventId=? AND q.isEnabled=1
-        ORDER BY CASE WHEN q.position>=? THEN 0 ELSE 1 END,q.position''', room['eventId'], room['lineupPosition'])
+        WHERE q.eventId=? AND q.isEnabled=1 AND (? IS NULL OR i.slug=?)
+        ORDER BY CASE WHEN q.position>=? THEN 0 ELSE 1 END,q.position''', room['eventId'], slug, slug, room['lineupPosition'])
+    if not item:
+        return
+    deed = item.pop('deedContent')
+    if deed:
+        item['deed'] = json.loads(deed)
+    item['lines'] = [dict(cue=row[0], text=row[1]) for row in cursor.execute(
+        'SELECT cue,lineText FROM auction_item_line WHERE itemId=? ORDER BY lineNumber', item['id'])]
+    return item
+
+
+def new_round(cursor, room, now):
+    item = catalogue_item(cursor, room)
     if not item:
         cursor.execute("UPDATE auction_room SET phase='waiting',deadline=NULL WHERE eventId=?", room['eventId'])
         return
-    item['lines'] = [dict(cue=row[0], text=row[1]) for row in cursor.execute(
-        'SELECT cue,lineText FROM auction_item_line WHERE itemId=? ORDER BY lineNumber', item['id'])]
-    cursor.execute('''INSERT INTO auction_round(eventId,generation,itemId,itemSnapshot,settingsSnapshot,introStartedAt)
-        VALUES (?,?,?,?,?,?)''', room['eventId'], room['generation'], item['id'], encode(item), encode(room['rules']), now)
-    cursor.execute('''UPDATE auction_room SET phase='introduction',deadline=?,lineupPosition=? WHERE eventId=?''',
+    round_id = cursor.execute('''INSERT INTO auction_round(eventId,generation,itemId,itemSnapshot,settingsSnapshot,introStartedAt)
+        OUTPUT INSERTED.roundId VALUES (?,?,?,?,?,?)''', room['eventId'], room['generation'], item['id'], encode(item), encode(room['rules']), now).fetchone()[0]
+    sql_npcs.create_round(cursor, room, round_id, item, present(cursor, room['eventId'], now), now)
+    sql_presentation.new_round(cursor, room, round_id, item)
+    cursor.execute('''UPDATE auction_room SET phase='introduction',deadline=?,lineupPosition=?,hasStarted=1 WHERE eventId=?''',
                    now + timedelta(seconds=room['rules']['intro_seconds']), item['position'], room['eventId'])
 
 
@@ -265,18 +409,34 @@ def save_result(cursor, room, lot, now):
     if room['phase'] != 'bidding' or not lot['isCurrent'] or now < lot['bidDeadline']:
         raise AuctionError('round_open', 'The bidding window has not closed.')
     item, rules = json.loads(lot['itemSnapshot']), json.loads(lot['settingsSnapshot'])
-    outcome = 'unsold' if lot['leaderId'] is None else 'vanished' if item['slug'] == 'unobtainium' else 'sold'
+    outcome = 'unsold' if not lot['offer'] else 'vanished' if item['slug'] == 'unobtainium' else 'sold'
     charge = lot['offer'] if outcome == 'sold' else 0
     if charge:
-        cursor.execute('''UPDATE auction_participant SET balance=balance-?
-            WHERE eventId=? AND customerId=? AND balance>=?''', charge, room['eventId'], lot['leaderId'], charge)
+        if lot['leaderNpcId']:
+            cursor.execute('''UPDATE auction_npc_participant SET balance=balance-?
+                WHERE eventId=? AND npcId=? AND balance>=?''', charge, room['eventId'], lot['leaderNpcId'], charge)
+        else:
+            cursor.execute('''UPDATE auction_participant SET balance=balance-?
+                WHERE eventId=? AND customerId=? AND balance>=?''', charge, room['eventId'], lot['leaderId'], charge)
         if cursor.rowcount != 1:
             raise AuctionError('settlement_failed', 'The winning balance needs review. The round is held.', 503)
-    result = dict(round_id=lot['roundId'], item=item, outcome=outcome, offer=lot['offer'], charge=charge,
-                  winner_id=f'customer:{lot["leaderId"]}' if lot['leaderId'] else None,
+    result = dict(round_id=lot['roundId'], item=item, outcome=outcome, offer=lot['offer'], charge=charge, simulation=False,
+                  winner_id=f'customer:{lot["leaderId"]}' if lot['leaderId'] else f'npc:{lot["leaderNpcId"]}' if lot['leaderNpcId'] else None,
                   winner_name=lot['leaderName'], settled_at=milliseconds(now), post_sale_at=milliseconds(now) + 3000,
                   cue_id=f'sql:{room["eventId"]}:{lot["roundId"]}', crowd_throws=[])
-    duration = 3 + max(rules['celebration_seconds'], {'seven-wish-orbs': 15, 'wabbajack': 8, 'unobtainium': 6}.get(item['slug'], 6))
+    duration = sql_presentation.result(cursor, room, lot, result,
+        present(cursor, room['eventId'], now) if rules['crowd_throws'] else set())
+    if outcome == 'sold':
+        if item.get('deed') and lot['leaderId']:
+            result['deed_id'] = 'GRUK-' + uuid4().hex.upper()
+        result['source'] = 'auction'
+        result['award_id'] = cursor.execute('''INSERT INTO auction_award
+            (eventId,roundId,itemId,customerId,npcId,ownerName,source,charge,awardedAt,deedId,resultSnapshot)
+            OUTPUT INSERTED.awardId VALUES (?,?,?,?,?,?,'auction',?,?,?,?)''',
+            room['eventId'], lot['roundId'], lot['itemId'], lot['leaderId'], lot['leaderNpcId'], lot['leaderName'],
+            charge, now, result.get('deed_id'), encode(result)).fetchone()[0]
+        from gruk.auction.deed_queue import preview
+        preview(cursor, result)
     cursor.execute('''UPDATE auction_round SET outcome=?,charge=?,settledAt=?,resultSnapshot=? WHERE roundId=?''',
                    outcome, charge, now, encode(result), lot['roundId'])
     cursor.execute("UPDATE auction_room SET phase='celebration',deadline=? WHERE eventId=?",
@@ -296,68 +456,135 @@ def settle_round(round_id, operation_id):
 
 
 def advance(cursor, room, now):
-    phase = room['phase']
     online = present(cursor, room['eventId'], now)
+    lifecycle.apply_pending(cursor, room, now, online)
+    if lifecycle.observe_presence(cursor, room, now, online):
+        return
+    phase = room['phase']
+    lot = None
+    if phase == 'results':
+        lot = current_round(cursor, room)
+        if not lot:
+            raise AuctionError('unavailable', 'The current result needs review.', 503)
+        if sql_patron.deliver(cursor, room, lot, now):
+            changed(cursor, room)
     if phase == 'waiting':
         if not online or room['paused'] or not room['rules']['auto_start']:
             return
-        cursor.execute("UPDATE auction_room SET phase='gathering',deadline=? WHERE eventId=?",
-                       now + timedelta(seconds=room['rules']['gathering_seconds']), room['eventId'])
+        if room['hasStarted']:
+            new_round(cursor, room, now)
+        else:
+            cursor.execute("UPDATE auction_room SET phase='gathering',deadline=? WHERE eventId=?",
+                           now + timedelta(seconds=room['rules']['gathering_seconds']), room['eventId'])
     elif not room['deadline'] or now < room['deadline']:
+        if phase == 'bidding':
+            lot = current_round(cursor, room)
+            if lot and sql_npcs.tick(cursor, lot, online, now):
+                changed(cursor, room)
+            if lot and sql_presentation.speak(cursor, room, lot, now, online):
+                changed(cursor, room)
         return
-    elif phase == 'gathering':
+    elif phase in ('gathering', 'waking'):
         if not online or room['paused']:
-            cursor.execute("UPDATE auction_room SET phase='waiting',deadline=NULL WHERE eventId=?", room['eventId'])
+            return
         else:
             new_round(cursor, room, now)
     else:
-        lot = current_round(cursor, room)
+        lot = lot or current_round(cursor, room)
         if not lot:
             raise AuctionError('unavailable', 'The current round needs review.', 503)
         rules = json.loads(lot['settingsSnapshot'])
         if phase == 'introduction':
+            if not online or room['paused']:
+                return
             deadline = now + timedelta(seconds=rules['bid_seconds'])
             cursor.execute('UPDATE auction_round SET bidStartedAt=?,bidDeadline=?,hardDeadline=? WHERE roundId=?',
                            now, deadline, now + timedelta(seconds=rules['bid_max_seconds']), lot['roundId'])
             cursor.execute("UPDATE auction_room SET phase='bidding',deadline=? WHERE eventId=?", deadline, room['eventId'])
+            sql_npcs.start_bidding(cursor, lot['roundId'], now)
+            sql_presentation.start_bidding(cursor, lot, now)
         elif phase == 'bidding':
             save_result(cursor, room, lot, now)
             return
         elif phase == 'celebration':
+            deadline = now + timedelta(seconds=rules['result_seconds'])
+            sql_patron.plan(cursor, room, lot, now, deadline)
             cursor.execute("UPDATE auction_room SET phase='results',deadline=? WHERE eventId=?",
-                           now + timedelta(seconds=rules['result_seconds']), room['eventId'])
+                           deadline, room['eventId'])
         elif phase == 'results':
             cursor.execute('UPDATE auction_round SET isCurrent=0 WHERE roundId=?', lot['roundId'])
             cursor.execute('''UPDATE auction_room SET phase='waiting',deadline=NULL,
                 lineupPosition=lineupPosition+1 WHERE eventId=?''', room['eventId'])
+            lifecycle.refresh(cursor, room)
+            lifecycle.apply_pending(cursor, room, now, online)
     changed(cursor, room)
 
 
 def tick():
-    with transaction(True) as (cursor, room, now):
+    with transaction(True, automation=True) as (cursor, room, now):
         advance(cursor, room, now)
+        cursor.execute('''IF NOT EXISTS (SELECT 1 FROM auction_scheduler_state WHERE eventId=?)
+            INSERT INTO auction_scheduler_state(eventId) VALUES (?)''', room['eventId'], room['eventId'])
+        # Health commits with advancement; a failed settlement cannot publish a healthy tick.
+        cursor.execute('''UPDATE auction_scheduler_state SET heartbeatAt=SYSUTCDATETIME(),failedAt=NULL,errorCode=NULL
+            WHERE eventId=?''', room['eventId'])
 
 
 def get_winnings(actor):
     with transaction() as (cursor, room, now):
         user = person(cursor, room, actor, require_join=False)
-        return [json.loads(row[0]) for row in cursor.execute('''SELECT TOP (100) resultSnapshot
-            FROM auction_round WHERE leaderId=? AND outcome IN ('sold','vanished') ORDER BY roundId DESC''', user['customerId'])]
+        rows = cursor.execute('''SELECT TOP (100) resultSnapshot,awardId FROM (
+            SELECT resultSnapshot,awardId,awardedAt,awardId AS sequence
+                FROM auction_award WHERE customerId=?
+            UNION ALL
+            SELECT resultSnapshot,NULL,settledAt,roundId
+                FROM auction_round WHERE leaderId=? AND outcome='vanished') AS winnings
+            ORDER BY awardedAt DESC,sequence DESC''', user['customerId'], user['customerId'])
+        results = []
+        for snapshot, award_id in rows:
+            result = json.loads(snapshot)
+            if award_id is not None:
+                result['award_id'] = award_id
+            results.append(result)
+        return results
+
+
+def get_loot_notice(actor):
+    """Read the current event's latest owned sale without loading winnings history."""
+    with transaction() as (cursor, room, now):
+        user = person(cursor, room, actor, require_join=False)
+        latest = cursor.execute('''SELECT COALESCE(MAX(awardId),0) FROM auction_award
+            WHERE eventId=? AND customerId=?''',
+                                room['eventId'], user['customerId']).fetchone()[0]
+        return dict(actor_id=actor['id'], scope=f'sql:{room["eventId"]}', latest=latest)
+
+
+def _owned_award(actor, identity_column, identity, require_deed=False):
+    integer(identity, 1, 2147483647, 'Award' if identity_column == 'awardId' else 'Round')
+    with transaction() as (cursor, room, now):
+        user = person(cursor, room, actor, require_join=False)
+        # The column is selected only by the two explicit internal wrappers below.
+        row = cursor.execute(f'''SELECT resultSnapshot,awardId FROM auction_award
+            WHERE {identity_column}=? AND customerId=? AND (?=0 OR deedId IS NOT NULL)''',
+            identity, user['customerId'], require_deed).fetchone()
+        if not row:
+            raise AuctionError('not_owned', 'You do not own that collectible.', 404)
+        return dict(json.loads(row[0]), award_id=row[1])
 
 
 def owned_image(actor, round_id):
-    with transaction() as (cursor, room, now):
-        user = person(cursor, room, actor, require_join=False)
-        row = cursor.execute('''SELECT itemSnapshot FROM auction_round
-            WHERE roundId=? AND leaderId=? AND outcome='sold' ''', round_id, user['customerId']).fetchone()
-        if not row:
-            raise AuctionError('not_owned', 'You do not own that collectible.', 404)
-        return json.loads(row[0])
+    return _owned_award(actor, 'roundId', round_id)['item']
 
 
 def owned_deed(actor, round_id):
-    raise AuctionError('unavailable', 'Deeds are not included in the basic SQL auction.', 404)
+    return _owned_award(actor, 'roundId', round_id, require_deed=True)
+
+
+def owned_award(actor, award_id, *, require_deed=False):
+    return _owned_award(actor, 'awardId', award_id, require_deed=require_deed)
 
 
 def adjust_auction_balances(actor, data):
-    raise AuctionError('unsupported_action', 'Balance gifts are not included in the basic SQL auction.', 422)
+    if data.get('action') != 'adjust_balances':
+        raise AuctionError('invalid_input', 'Send a balance adjustment action.', 422)
+    return perform_action(actor, data)

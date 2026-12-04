@@ -1,7 +1,7 @@
 """Search the current catalogue and render product/cart links."""
 
 from flask import Blueprint, request, current_app, render_template
-from gruk.database.connection import get_connection
+from gruk.database.connection import get_connection, close_connection
 from gruk.database.shop_catalogue import SELLABLE_CATEGORIES, pitches
 from gruk.presentation import format_currency, html_page, image_source
 from gruk.routes.auction import prepare_shop_visit
@@ -18,6 +18,7 @@ def list_products():
     error = None
     status = 200
     connection = None
+    cursor = None
     try:
         if category and category not in SELLABLE_CATEGORIES:
             return html_page("Product Search", "<h1>Unknown category</h1>"
@@ -41,8 +42,7 @@ def list_products():
         error = "Unable to search products"
         status = 500
     finally:
-        if connection is not None:
-            connection.close()
+        close_connection(connection, cursor)
 
     # the template links names to details and uses the actual cart values
     body = render_template("shop.html", name=name, category=category, products=products,

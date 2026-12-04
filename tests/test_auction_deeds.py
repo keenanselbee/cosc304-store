@@ -92,6 +92,19 @@ class AuctionDeedTests(unittest.TestCase):
         self.assertEqual(self.room.people[self.alice['id']]['balance'], 75)
         self.assertEqual(response.get_data(), self.get('/auction/live/winnings/1/deed.png').get_data())
 
+    def test_saved_sql_mode_controls_deed_label_and_separate_render_cache(self):
+        result = self.win()
+        rehearsal = deeds.render_deed(result)
+        saved = dict(result, simulation=False, deed_id='GRUK-0123456789ABCDEF0123456789ABCDEF')
+        self.assertFalse(deeds.deed_details(saved)['simulation'])
+        rendered = deeds.render_deed(saved)
+        self.assertNotEqual(rendered, rehearsal)
+        with Image.open(BytesIO(rendered)) as image:
+            self.assertIn('CLASS AUCTION - FICTIONAL EARS', image.info['Description'])
+            self.assertNotIn('REHEARSAL', image.info['Description'])
+        with Image.open(BytesIO(rehearsal)) as image:
+            self.assertIn('REHEARSAL - SIMULATED AWARD', image.info['Description'])
+
     def test_cached_png_and_preview_still_require_current_ownership(self):
         self.win()
         self.assertEqual(self.get('/auction/live/winnings/1/deed.png').status_code, 200)
