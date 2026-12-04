@@ -13,15 +13,17 @@ Gruk's administrator account receives 56,723 ears once per event.
 **Implemented locally:** Gruk conversation, moderated registration/sign-in, SQL account/event
 participation, shutter/footstep transition, the approved room, four swinging
 lanterns, two brazier flames, the centered bidding-bar waiting state and the stylized audience: seven named NPCs plus the current visitor, with
-Gruk behind the desk. Artwork and seats support 100 guests once multiplayer is built.
+Gruk behind the desk. Artwork and seats accommodate 100 guests; server capacity still needs verification.
 Ten SQL-backed collectibles have artwork, effects and Gruk dialogue, with separate
 Ronni/Necronomicon speech and administrator previews for the dragon, disappearance
 and sheep gags. Thundergrumble is the default display. A separate, explicitly labelled
 development rehearsal now connects shared bidding, settlement/results, private
 winnings, room lifecycle, NPC difficulty, and admin controls using in-memory state
-and disposable SQL accounts. The normal app remains the showcase. **Future work:**
-Keenan's persistent auction SQL, real transaction/concurrency verification, and
-classroom load acceptance. Simulation does not establish any of those. The recorded public release predates
+and disposable SQL accounts. A separate basic local SQL mode now implements human
+bidding, settlement, saved winnings and basic host controls. The normal app remains
+the showcase. **Future work:** complete the remaining SQL features and verify the
+basic implementation, production integration and classroom capacity. Simulation
+does not establish SQL correctness or capacity. The recorded public release predates
 the atmospheric room; see [hosting](hosting.md) for its verification scope.
 
 Use [architecture](architecture.md) for code, database and security conventions.
@@ -36,19 +38,50 @@ course mapping, conditional marks and submission checklist live in
 The implementation boundary for Keenan's SQL is in
 [architecture](architecture.md#planned-auction-implementation-and-sql-handoff).
 
-1. First complete one ordinary item from entry through a persisted win, Loot and
-   the next round. Reuse the existing presentation and account work.
+1. First verify the implemented basic SQL path from entry through an ordinary
+   persisted win, Loot and the next round on disposable SQL. Its NPC funding and
+   patron recovery are disabled. Preserve this working scope while extending it.
 2. The classroom release should then support the ten prepared items, seven
-   lowball NPCs, multiple customers, host controls, reconnects, the shared result
+   item-sensitive NPCs including Karr's counters, multiple customers, host controls,
+   audited round funding and patron recovery, reconnects, the shared result
    interval and the prepared item exceptions. Verify 50-100 real customer sessions
    in addition to the NPCs; seat artwork is not evidence of server capacity.
-3. The twenty-item target, occasional automatic Gruk bids and later `delay-orc`
-   speech remain planned follow-on work. They must not hold up the first complete
-   SQL flow or submission evidence. Manual Gruk bids use the ordinary bid rules.
+3. Reuse the implemented speech/audio, crowd effects and deed presentation. Their
+   durable snapshots and production rendering remain SQL/integration work; speech
+   itself is no longer a future feature. The twenty-item auction target and
+   occasional automatic Gruk bids remain follow-on work. Manual Gruk bids use
+   the ordinary bid rules.
 
-Proposed defaults below are implementation recommendations, not claims that the
-features exist. Resolve the listed rule choices with Keenan before implementing
-their SQL contracts. Full completion of the broader plan includes the follow-on work.
+The detailed sections distinguish rehearsal behavior, basic local SQL and remaining SQL work.
+Use current contracts and policy helpers for defaults; resolve remaining schema
+choices before DDL rather than reinstating older lowball-only NPC rules.
+
+### Basic local SQL implementation
+
+The current working tree includes the following implementation. This is a code
+status summary, not a claim that migrations have been applied to the working or
+hosted database, or that the acceptance checks have passed.
+
+- Core schema/setup support for room state, presence leases, rounds, bids and
+  request receipts, using the existing event/customer participation and balances.
+- SQL state reads, assigned customer seats, round/item/settings snapshots, human
+  bids with request deduplication and deadline extensions, and transactional
+  settlement. Sold results charge the winner; unsold and vanished results do not.
+- Saved personal winnings and ownership-checked artwork in Loot, plus basic host
+  pause/resume, bidding/timing settings, next-item selection and room reset.
+  Selection/reset require a paused waiting room; reset preserves money and wins.
+- Local SQL routing and a scheduler through `scripts/run-sql-auction.py`, which
+  requires schema version 10 and retains data on shutdown. SQL mode remains
+  blocked in production; the default application still uses showcase mode.
+- Seven disposable-database scenarios in `tests/test_auction_sql.py`, covering
+  competing bids/retries, settlement rollback and saved ownership, validation,
+  unsold/vanished results, controls/presence, scheduler recovery and timing.
+  Test presence is not evidence of a passing run or full restart/load acceptance.
+
+NPC bidding/funding, patron recovery, host gifts, balance adjustments, moderation
+controls, durable dialogue/crowd/juice state and ownership deeds remain outside
+this basic SQL mode. The richer rehearsal remains their behavior reference.
+Production permissions, packaging and classroom acceptance are still outstanding.
 
 ## Implemented conversation
 
@@ -59,7 +92,7 @@ their SQL contracts. Full completion of the broader plan includes the follow-on 
 - Preserve the current products and filter values when returning to browsing. Search/category submission returns to the corresponding catalogue results.
 - Support keyboard activation, Escape to close, visible focus, a selected-question indicator and a polite announcement of explicit replies. Decorative idle quotes remain unannounced.
 - A wooden board with a closed padlock covers **Auction**, replacing the earlier seven-question-mark teaser. Clicking it gives the exact reply **Not sure Gruk trust you yet.** Links from other pages return to the shop with the same message.
-- The trust sequence grants access to the atmospheric room locally. The last recorded public release has the original entrance destination. Live bidding remains future work.
+- The trust sequence grants access to the atmospheric room locally. The last recorded public release has the original entrance destination. Shared bidding is available through the separate rehearsal and basic local SQL launchers.
 
 | Prompt | Gruk's reply |
 | --- | --- |
@@ -144,10 +177,11 @@ Shutter closure uses Keenan's combined Pixabay sound effect, credited separately
 
 Login links to Register. Registration requires no email or address; checkout asks
 for missing fictional shipping details. Loot replaces Orders, with Purchases and
-Auction winnings sections. Each acquired product with available artwork has a
-thumbnail and direct image download. The server checks ownership; original local
-artwork is preferred, with database-image fallback. Winnings remain honestly empty
-until settlement exists. The future winner popup uses the same download behavior.
+Auction winnings sections. Purchased products have ownership-checked artwork
+previews, with local artwork preferred and database-image fallback. Raw item
+download controls are retired. Rehearsal winnings include deed previews and PNG
+deed downloads; basic SQL winnings show saved results and owned artwork, without
+deeds. Showcase mode has no active winnings backend.
 Multiple accounts can obtain separate allowances; password recovery is administrator
 assisted rather than a self-service feature. These are class-demo limitations.
 
@@ -155,7 +189,7 @@ assisted rather than a self-service feature. These are class-demo limitations.
 
 - Use a **rectangular** room with clearly defined attendee positions, a central aisle and Gruk's auction stage. Circular amphitheatre concepts are superseded.
 - The room should feel like a large, secret high-fantasy black market. Gruk is the announcer. Attendees are shady cloaked trolls, ogres, orcs, horned tieflings and humanoid dragonborn. The distinctive elf wears a black hood with only a small purple ear tip visible. Match mockup 19's continuous benches, shadowy audience and perspective; keep horns and clothing anatomically consistent.
-- Keep an always-present cast of approximately seven NPCs with predetermined names, races, appearances and stable seats. Spread them across both banks, bench widths and the full room depth, including the foreground. They submit easily beaten low offers, rather than competing aggressively with students.
+- Keep an always-present cast of approximately seven NPCs with predetermined names, races, appearances and stable seats. Spread them across both banks, bench widths and the full room depth, including the foreground. Their rehearsal bids use item-interest caps, difficulty and crowd scaling; durable SQL NPC bidding remains outstanding.
 - Every attendee has a stable race, with matching name colour. Use mockup 19's varied crowd: broad ogres, tall trolls, orcs, horned tieflings, dragonborn and occasional hooded elves. Larger characters reserve more bench width; do not enlarge artwork into a neighbour's seat. Race also appears as text in the attendee list.
 - In the two rows nearest the stage, reserve the centre-facing seats for small goblins or similarly small creatures so they do not obscure Gruk, the desk or the item. Mix other races, including larger figures, into the outer ends. The prototype protects the central x=620..1080 sightline with separate seating zones. All names, including goblins, appear above heads rather than on bench rails. Morg is a goblin.
 - Each joining guest adds an audience character at a stable bench position, with their accepted name above their head. Keep seat assignment and appearance consistent across browsers and reconnects. Plan capacity for 100 guests in addition to the NPCs.
@@ -168,7 +202,7 @@ assisted rather than a self-service feature. These are class-demo limitations.
 
 ## Audience presentation
 
-The ordinary auction room shows seven NPCs and the accepted customer, without a
+The default showcase room shows seven NPCs and the accepted customer, without a
 preview panel or fabricated classmates. This is presentation only: other browsers
 are not yet visible, and no automatic bids or participant database writes occur.
 The administrator appears as Gruk at the podium with a **Gruk** name label and
@@ -183,7 +217,8 @@ The participant's stable event/customer ID selects from the distinct guest desig
 with a modest 1.4 weight for unique armor. Each design uses its best-spaced reserved
 seat. Reloads, resizing and later logins to the same account/event preserve the
 selection; a different account/event can receive a different design. This local
-selection is not yet a shared multiplayer seat allocation. The seven NPCs remain fixed.
+selection is separate from the shared seat assignment in rehearsal and basic SQL
+mode. The seven showcase NPCs remain fixed.
 
 - Eight measured rows reserve 118 places across both banks, enough for 100 guests
   and the seven NPCs. Seats retain their race footprint when empty. Arrivals favour
@@ -345,7 +380,8 @@ motion; reconnect skips old remarks. The existing result/stranger interval follo
 unchanged. At winning post-sale handoffs, stop scheduling cheers but let active
 short crowd calls finish while the cheering background fades.
 
-Connected in the development rehearsal; persistent SQL integration remains pending.
+Connected in the development rehearsal and basic local SQL mode. Richer dialogue,
+crowd effects and production acceptance remain separate completion work.
 Use the existing Bid button and its adjacent hint as one stable feedback area;
 reserve enough height for two short lines without shifting the bar. Keep the
 desktop Bid button at 58px and center the button/hint group vertically, retaining
@@ -537,7 +573,8 @@ The preview dropdown reads `auction_event_item.position`, the same order planned
 for live rounds. Fresh setup follows the catalogue file order. Existing stores
 adopt it with the [explicit reorder-only command](architecture.md#auction-item-catalogue);
 ordinary catalogue imports and application restarts preserve their SQL order.
-Live cycling and the round-dependent juice changes are still planned.
+Live cycling exists in rehearsal and basic SQL mode; round-dependent juice state
+still needs durable SQL integration.
 
 Thundergrumble, Blessed Blade of the Winded, floats blade-up above the purple
 cloth-covered table. Its canvas bottom anchor is source-room x=943, y=316; the
@@ -876,7 +913,7 @@ planned until live bidding is built; the preview does not validate that backend.
 | Event | Presentation |
 | --- | --- |
 | Accepted bid | The bidder bounces slightly; their name and accepted amount become prominent. Gruk acknowledges the bid. Rejected or merely pending bids do not trigger this reaction. |
-| Accepted administrator bid | Reuse the same SQL bid/settlement rules as customers. Bounce Gruk and his podium label gently together and show the accepted amount there; do not create an audience avatar. Reduced motion uses a static highlight. The reaction works in rehearsal; SQL bidding remains pending. |
+| Accepted administrator bid | Reuse the same SQL bid/settlement rules as customers. Bounce Gruk and his podium label gently together and show the accepted amount there; do not create an audience avatar. Reduced motion uses a static highlight. The reaction works in rehearsal; basic SQL accepts manual administrator bids, with browser verification still required. |
 | Announcements | Gruk introduces the item, reacts to offers and announces the closing countdown and result through suitable poses and readable text. |
 | Sale confirmed | Give the winner a gold glow immediately, clearing it next round (or when Unobtainium disappears). All seated audience members jump and rock vigorously while Gruk completes his sale animation. These reactions work in rehearsal; faster lantern swings and doubled brazier flames remain planned. |
 | Celebration ends | Return crowd, lanterns and flames to normal, fade the room to black and show the confirmed result popup. Replace the item and update juice while black, then fade in the next introduction on the shared schedule. |
@@ -950,9 +987,10 @@ winning offer that later vanishes. Sources are credited in [Provenance](PROVENAN
 
 Gruk can occasionally bid for his own stock when the administrator is absent.
 This is a playful, beatable opponent using fictional ears. His existing podium
-character, name label, poses and SQL account are the foundation; automatic bids,
-presence tracking and settlement are not implemented yet. Add this after ordinary
-customer bids and transactional settlement work. Keep an administrator-only
+character, name label, poses and SQL account are the foundation; automatic bids
+and absent-host bidding policy are not implemented yet. Basic SQL human presence,
+customer bids and settlement now exist; verify them before adding automatic Gruk
+bids. Keep an administrator-only
 **Gruk joins the bidding** setting, default off until the behavior is verified.
 
 ### Challenge and timing
@@ -1038,7 +1076,7 @@ settlement rollback, exactly one charge/win, private Loot ownership and no refil
 
 ## Planned multiplayer and database behavior
 
-- Run **one lot at a time**, with **20 seconds initially, a five-second response interval and a 40-second hard cap**. Real classmates are the primary bidders; the seven lowball NPCs are part of the initial planned experience. The server schedules NPC offers once for the shared room, never independently in each browser. Use low per-item ceilings and staggered timing so a modest student offer can beat them. Tune NPC ceilings and bid increments so even a guest starting with 40 ears can participate.
+- Run **one lot at a time**, with **20 seconds initially, a five-second response interval and a 40-second hard cap**. Real classmates are the primary bidders. Reuse the seven NPCs' current item-interest caps, Karr response rules and crowd scaling below. Schedule each opportunity once for the shared room, never independently in each browser. Keep low-interest items accessible to guests starting with 40 ears; higher-interest items deliberately attract stronger offers.
 - The random answer-dependent allocation is the actual spendable starting balance, not a separate decorative stash: **Dozens 40-60**, **Hundreds 200-400**, **Lost count 400-1000**, inclusive. There is no additional fixed 100-ear budget. Its lifetime is the SQL auction event: registration, login and reconnect never refill it. Future normal wins deduct from it; new lots do not reset it.
 - Accepted human bids, including manual Gruk bids, move the deadline to the later of its current value or five seconds after acceptance, capped at 40 seconds from bidding start. Near that hard cutoff the response interval can be shorter. NPCs, rejected offers and request retries do not extend it. Keep introduction, sale and results outside bidding. Administrator timing edits apply to the next round; zero response seconds disables extensions. The rehearsal implements this policy; SQL must save the bid, receipt and extension in one transaction.
 - Extend the existing SQL event, participant and item tables with rounds, bids and saved results. Reuse customer identity and Loot presentation; keep collectible ownership separate from ordinary shop orders and shipment stock.
@@ -1046,10 +1084,10 @@ settlement rollback, exactly one charge/win, private Loot ownership and no refil
 - Auction collectibles belong to a separate catalogue and are not shipped from shop inventory. Each appearance is a new round; settle it exactly once by applying its server-owned settlement behavior and saving bidder, final offer, actual charge and outcome together. Normal sales charge the winner and grant ownership; Unobtainium records a vanished outcome without charging or granting ownership. Repeated items can produce separate wins. Keep ordinary shop stock and shipment transactions unchanged.
 - Keep bid and balance history so results can be explained and checked. Duplicate requests, late bids, refreshes and reconnects must not create duplicate bids, charges or orders.
 - Start with automatic browser updates approximately every second; adopt server-pushed updates if justified by testing. Presentation timing must not determine the winner.
-- Extend the room's upper-left administrator-only **Auction controls** with start, pause-after-current-round/resume, next-item selection while waiting, live settings, room reset, balance actions, participant moderation, and result inspection. Expose the same room-reset action in the administrator's store-page Tools. These are planned controls, not existing functionality. Follow the shared lifecycle below; no live lot replacement or deletion of event history. Enforce administrator authorization and CSRF protection on every action. Personal dialogue reset remains separate and never changes SQL balances or settled results.
+- Basic SQL now supports administrator pause/resume, next-item selection, bidding/timing settings and room reset; selection/reset require a paused waiting room. Balance actions and moderation remain rehearsal-only. Complete the richer shared lifecycle below without replacing a live lot or deleting event history. Enforce administrator authorization and CSRF protection on every action. Personal dialogue reset remains separate and never changes SQL balances or settled results.
 - Real payments and multiple simultaneous auctions are outside the initial scope.
 
-### Round rules to settle before SQL implementation
+### Round rules for SQL completion
 
 | Decision | Recommended baseline |
 | --- | --- |
@@ -1450,43 +1488,52 @@ share the stage coordinates and stay above the purple table, behind the audience
 
 ## Next work and submission
 
-1. Review the connected development rehearsal using the README command and the
-   exact SQL contracts in architecture. Routes, presentation, simulated scheduling,
-   host controls, and focused tests are prepared. Keenan writes the new schema,
-   queries, and transaction bodies; these have not been implemented by Codex.
-   Preserve the verified cold-gallery request queue and retry behavior; layout
-   checks alone do not establish real rendering or classroom capacity.
-2. Implement the SQL handoff in order: schema/fixtures, state/presence reads and
-   writes, round creation, bids/receipts, settlement/Loot, financial controls and
-   lifecycle, then persisted NPC scheduling. Verify one ordinary item end to end
-   with real disposable SQL before expanding.
-3. Enable the opt-in SQL acceptance suite with actual SQL fixture helpers. Its
-   current skips are explicit missing-implementation evidence, not passing SQL
-   tests. Exercise real concurrent connections and rollback. Only then enable SQL
-   backend routing; production must never substitute the rehearsal on failure.
-4. Reuse the connected ten-item presentation, seats/roster, NPC difficulty, and host
-   controls against SQL. Verify crowded/short-laptop usability and classroom load,
-   including reconnect cue deduplication. Simulation does not establish capacity,
-   persistence, SQL locking, or course completion.
-5. Complete restricted-runtime SQL grants, migrations, setup/readiness updates and
-   scheduler packaging. Connect the durable deed jobs, single supervised renderer,
-   private shared cache, and browser retries described in the handoff. Set queue,
-   disk, and cross-worker request budgets from measured classroom traffic.
-   Test the built production image and recovery rehearsal.
-   Prepare the exact release for review; public deployment still needs authorization.
-6. Finish the course evidence and a fresh-install/submission-ZIP rehearsal from
+The shop expansion is already implemented in code: fifteen active products and
+fourteen history-only products with icons. Preserve it. Auction account entry and
+catalogue SQL also exist. The basic local SQL implementation described above now
+connects human bidding, settlement and Loot. Verify that implementation before
+extending it; the rehearsal remains the reference for the richer planned behavior,
+not evidence of SQL correctness or production capacity.
+
+| Order | Work and files | Completion check |
+| --- | --- | --- |
+| 1 | Review and verify the implemented core DDL in `gruk/database/migrations.py`. Plan later funding, patron and grant records; add their schema with their milestone. | Existing accounts, allowances, shop orders and inventory survive an upgrade. |
+| 2 | Verify the updated `gruk/database/setup.py` table lists/validation and the disposable fixture in `tests/test_auction_sql.py`; retain the broader `tests/test_auction_sql_handoff.py` acceptance requirements. | Fresh setup and upgrade work on disposable databases; skipped or missing acceptance coverage cannot count as a pass. |
+| 3 | Extend `gruk/database/auction_catalogue.py`, then the reader in `gruk/database/auction.py`, for deed content, NPC interest and unsold comments after their schema exists. | Imported and read content agree; existing IDs/lineup survive and old round snapshots remain unchanged. |
+| 4 | Verify the implemented `gruk/auction/sql_backend.py` state, presence, round advancement, bid/receipt, settlement, winnings and artwork ownership functions. | One ordinary human-only sale persists through a real process restart; concurrent bids, duplicate settlement and injected failures preserve funds and ownership. |
+| 5 | Verify basic settings and pause/resume/reset, then add restrictions, queued balance actions and the full empty-room lifecycle. | Resets preserve balances/wins; offline recipients and duplicate operations are handled correctly. |
+| 6 | Add durable NPC scheduling, personal caps, Karr counters and round-funding audit; then private patron decisions/credits and retained host gifts. Reuse `npc_policy.py` and `patron.py` rather than rewriting their policy. | Each decision/credit happens once under retry/restart; private events stay private and every balance change is explained. |
+| 7 | Persist dialogue cues, appearance seed, throws/clutter and result timing. Connect saved deeds to three variant jobs, a separate supervised renderer and private shared cache. | Polls/retries cannot reroll effects or consume dialogue; rendering failures never alter a win or block bids. |
+| 8 | Verify the connected local runtime, live routes, Loot and `scripts/run-sql-auction.py` scheduler. Complete production integration, `gruk/deployment.py` permissions and necessary packaging before lifting the production SQL gate. | Real mode uses SQL authority throughout, has no rehearsal fallback, and passes restricted-login, restart and built-image checks. |
+
+Run focused tests as each milestone becomes executable. The seven basic SQL tests
+and nine broader handoff scenarios have different scopes; extend acceptance for
+the newer behavior instead of treating either file as complete. Use real concurrent
+connections and rollback injection on disposable databases. Keep unfinished
+optional actions unavailable in SQL mode.
+No working-database reset, deployment, automatic commit or history rewrite is part
+of this preparation.
+
+After those milestones:
+
+1. Verify the ten-item flow, cold/warm deed caches, reconnect cue deduplication,
+   keyboard/reduced-motion behavior and crowded/short-laptop layouts. Preserve
+   the existing bounded browser preview queue. Measure classroom traffic and
+   choose queue, disk and cross-worker limits from that evidence, including the
+   required shared-IP identity checks. Simulation does not establish capacity.
+2. Finish the course evidence and a fresh-install/submission-ZIP rehearsal from
    [Lab 10 TODO](lab10-todo.md). The TA must be able to start and demonstrate a real
    auction using documented controls and sample data without editing code.
-7. For the class, hold the room in manual waiting and let everyone register before
+   Prepare the tested release for review; public deployment requires authorization.
+3. For the class, hold the room in manual waiting and let everyone register before
    starting. Demonstrate a normal sale, another account's result, Loot/download and
    reconnect, then the special items. Reserve time to explain the SQL transaction.
    Rehearse unsold/vanished paths with controlled data separately. Stop between
    rounds on failure; do not reset the database or implicitly refill balances during
    recovery. Demonstrate any deliberate admin grant separately with its saved record.
-8. Keep a verified local demonstration and screenshots available if public access
+4. Keep a verified local demonstration and screenshots available if public access
    fails; identify that fallback honestly and do not represent simulation as live
    multiplayer. The local and hosted databases remain separate. Add the remaining
-   approved items, automatic Gruk bidding and `delay-orc` speech after the core is
-   verified, retaining their existing design and source-credit requirements.
+   approved auction items and automatic Gruk bidding after the core is verified.
 
 The other suggested store enhancements are optional and are not all part of this agreed scope. Confirm auction/custom-feature credit with the TA rather than assuming the same work earns several categories.

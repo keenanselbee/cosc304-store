@@ -13,7 +13,10 @@ def configure_auction(app):
     if mode == 'rehearsal' and app.config['PRODUCTION']:
         raise ValueError('The simulated auction is prohibited in production')
     if mode == 'sql':
-        raise ValueError('SQL auction functions are not implemented; no fallback is permitted')
+        if app.config['PRODUCTION'] or os.getenv('GRUK_SQL_LAUNCHER') != '1':
+            raise ValueError('Use python scripts/run-sql-auction.py for the basic local SQL auction')
+        from gruk.auction import sql_backend
+        app.extensions['auction_backend'] = sql_backend
     app.config['AUCTION_BACKEND'] = mode
     if mode == 'rehearsal':
         # Only the dedicated single-process launcher may start a shared simulation.
@@ -39,6 +42,6 @@ def start_scheduler(app):
                 # Do not spin or advance after an unexpected simulator failure.
                 stop.set()
 
-    thread = Thread(target=run, name='auction-rehearsal', daemon=True)
+    thread = Thread(target=run, name='auction-scheduler', daemon=True)
     thread.start()
     return stop, thread

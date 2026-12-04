@@ -91,7 +91,7 @@
 {% endmacro %}
   <section class="auction-room is-loading" id="auction-room" data-live="{{ 'true' if auction_live else 'false' }}" data-guest-id="{{ auction_guest.id }}" data-guest-name="{{ auction_guest.name }}" data-auction-host="{{ 'true' if auction_host else 'false' }}" aria-labelledby="room-title">
     <h1 class="sr-only" id="room-title">Gruk’s Auction House</h1>
-    <p class="sr-only">Your auction name: {{ auction_guest.name }}. {% if auction_live %}Development rehearsal - simulated bids and balances.{% else %}The room is open to explore. Live bidding is not available yet.{% endif %}</p>
+    <p class="sr-only">Your auction name: {{ auction_guest.name }}. {% if auction_live %}{{ 'Development rehearsal - simulated bids and balances.' if auction_simulation else 'Class auction - fictional ears, saved winnings.' }}{% else %}The room is open to explore. Live bidding is not available yet.{% endif %}</p>
     {% if auction_item %}
     <p class="sr-only">On display: {{ auction_item.name }}. {{ auction_item.description }}</p>
     {% endif %}
@@ -186,7 +186,7 @@
     <div class="hud-action-group">
       <div class="hud-timer"><small>Time left</small><strong>-</strong></div>
       <div class="hud-bidding">
-        {% if auction_live %}<span class="hud-hint hud-round-status" id="auction-live-status" role="status">Connecting to the rehearsal room...</span>{% endif %}
+        {% if auction_live %}<span class="hud-hint hud-round-status" id="auction-live-status" role="status">Connecting to the auction room...</span>{% endif %}
         <div class="hud-bid-controls">
           <button class="hud-bid-step" type="button" data-bid-step="-5" aria-label="Decrease offer by 5 ears" disabled>−</button>
           <button class="hud-bid" type="button" disabled aria-describedby="{% if auction_live %}auction-live-status {% endif %}bid-status">Bid</button>
@@ -206,7 +206,7 @@
       <button type="button" disabled>Bidders</button>
       {% if auction_live %}<button id="auction-live-sound" class="sound-icon-button" type="button" aria-pressed="true" aria-label="Enable sound" title="Enable sound" disabled>{% include 'sound-icon.html' %}</button>{% endif %}
       {% if auction_live %}
-      <small class="auction-rehearsal-note">Rehearsal - simulated bids and balances</small>
+      <small class="auction-rehearsal-note">{{ 'Rehearsal - simulated bids and balances' if auction_simulation else 'Class auction - fictional ears' }}</small>
       {% endif %}
     </div>
   </section>

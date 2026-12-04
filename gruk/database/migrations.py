@@ -146,8 +146,59 @@ def auction_rounds(cursor):
 
 
 def auction_room_tables(cursor):
-    # TODO: create the room, presence and round tables with their constraints
-    pass
+    cursor.execute('''CREATE TABLE auction_room (
+        eventId int PRIMARY KEY REFERENCES auction_event(eventId),
+        generation int NOT NULL DEFAULT 1,
+        revision bigint NOT NULL DEFAULT 0,
+        phase varchar(24) NOT NULL DEFAULT 'waiting'
+            CHECK (phase IN ('waiting','gathering','introduction','bidding','celebration','results')),
+        paused bit NOT NULL DEFAULT 0,
+        lineupPosition int NOT NULL DEFAULT 1,
+        deadline datetime2 NULL,
+        settingsRevision int NOT NULL DEFAULT 1,
+        settings nvarchar(max) NULL CHECK (ISJSON(settings)=1));
+        INSERT INTO auction_room(eventId) SELECT eventId FROM auction_event;
+        CREATE TABLE auction_presence (
+        eventId int NOT NULL,
+        customerId int NOT NULL,
+        sessionHash char(64) NOT NULL,
+        tabId varchar(80) COLLATE Latin1_General_100_BIN2 NOT NULL,
+        expiresAt datetime2 NOT NULL,
+        PRIMARY KEY (eventId,customerId,sessionHash,tabId),
+        FOREIGN KEY (eventId,customerId) REFERENCES auction_participant(eventId,customerId));
+        CREATE INDEX IX_auction_presence_expiry ON auction_presence(eventId,expiresAt);
+        CREATE TABLE auction_round (
+        roundId int IDENTITY PRIMARY KEY,
+        eventId int NOT NULL REFERENCES auction_room(eventId),
+        generation int NOT NULL,
+        itemId int NOT NULL,
+        isCurrent bit NOT NULL DEFAULT 1,
+        itemSnapshot nvarchar(max) NOT NULL CHECK (ISJSON(itemSnapshot)=1),
+        settingsSnapshot nvarchar(max) NOT NULL CHECK (ISJSON(settingsSnapshot)=1),
+        introStartedAt datetime2 NOT NULL,
+        bidStartedAt datetime2 NULL,
+        bidDeadline datetime2 NULL,
+        hardDeadline datetime2 NULL,
+        leaderId int NULL,
+        leaderName nvarchar(24) NULL,
+        offer int NOT NULL DEFAULT 0 CHECK (offer BETWEEN 0 AND 1000000),
+        outcome varchar(8) NULL CHECK (outcome IN ('sold','unsold','vanished')),
+        charge int NOT NULL DEFAULT 0 CHECK (charge BETWEEN 0 AND 1000000),
+        settledAt datetime2 NULL,
+        resultSnapshot nvarchar(max) NULL CHECK (ISJSON(resultSnapshot)=1),
+        UNIQUE (eventId,roundId),
+        FOREIGN KEY (eventId,itemId) REFERENCES auction_event_item(eventId,itemId),
+        FOREIGN KEY (eventId,leaderId) REFERENCES auction_participant(eventId,customerId),
+        CHECK ((leaderId IS NULL AND offer=0) OR (leaderId IS NOT NULL AND offer>=5)),
+        CHECK ((bidStartedAt IS NULL AND bidDeadline IS NULL AND hardDeadline IS NULL)
+            OR (bidStartedAt IS NOT NULL AND bidDeadline IS NOT NULL AND hardDeadline IS NOT NULL
+                AND bidStartedAt<=bidDeadline AND bidDeadline<=hardDeadline)),
+        CHECK ((outcome IS NULL AND settledAt IS NULL AND resultSnapshot IS NULL AND charge=0)
+            OR (outcome IS NOT NULL AND settledAt IS NOT NULL AND resultSnapshot IS NOT NULL)),
+        CHECK (outcome IS NULL OR (outcome='sold' AND leaderId IS NOT NULL AND charge=offer)
+            OR (outcome='unsold' AND leaderId IS NULL AND charge=0)
+            OR (outcome='vanished' AND leaderId IS NOT NULL AND charge=0)));
+        CREATE UNIQUE INDEX UX_auction_current_round ON auction_round(eventId) WHERE isCurrent=1;''')
 
 
 def auction_bid_tables(cursor):

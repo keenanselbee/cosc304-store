@@ -109,11 +109,11 @@ def list_orders():
         if has_next:
             output.append(f'<p><a href="{escape_html(url_for("listorder.list_orders", page=page+1, mine=int(own_orders)))}">More orders</a></p>')
         winnings = ['<h2 id="winnings">Auction winnings</h2>']
-        if current_app.config.get('AUCTION_BACKEND') == 'rehearsal' and not current_app.config['PRODUCTION']:
+        if current_app.config.get('AUCTION_BACKEND') in ('rehearsal', 'sql') and not current_app.config['PRODUCTION']:
             actor = {'id': f'customer:{user["id"]}'}
             wins = current_app.extensions['auction_backend'].get_winnings(actor)
             if not wins:
-                winnings.append('<p>No rehearsal winnings yet.</p>')
+                winnings.append('<p>No winnings yet.</p>')
             gallery, other_awards = [], []
             for win in reversed(wins):
                 label = escape_html(win['item']['name'])
@@ -133,6 +133,9 @@ def list_orders():
                 else:
                     price = 'Host gift, no charge' if win.get('source') == 'admin_grant' else f'Paid {win["charge"]} ears'
                     other_awards.append(f'<span class="auction-win-price">{price}</span></div>')
+                if win['outcome'] == 'sold' and current_app.config.get('AUCTION_BACKEND') == 'sql':
+                    image = url_for('auction_live.download', round_id=win['round_id'])
+                    other_awards.append(f'<img class="loot-thumbnail" src="{escape_html(image)}" alt="{label}">')
                 other_awards.append('</div>')
             if gallery:
                 winnings.append('<div class="auction-deed-gallery">' + ''.join(gallery) + '</div>')

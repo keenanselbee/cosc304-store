@@ -16,8 +16,57 @@ PRESENTATION_FIELDS = {'presentation', 'speaker', 'lines', 'deed', 'npc_interest
 
 
 def load_catalogue(path=CATALOGUE):
-    # TODO: load and validate the auction items, dialogue and artwork
-    pass
+    items = json.loads(Path(path).read_text(encoding='utf-8'))
+    if not isinstance(items, list) or not 1 <= len(items) <= 100:
+        raise ValueError('Catalogue must contain 1-100 items')
+    slugs = set()
+    for item in items:
+        if not isinstance(item, dict) or not set(FIELDS) <= set(item) or set(item) - set(FIELDS) - PRESENTATION_FIELDS:
+            raise ValueError('Each item must contain the documented catalogue fields')
+        item.setdefault('presentation', 'floating')
+        item.setdefault('speaker', '')
+        item.setdefault('lines', [])
+        item.setdefault('npc_interest', 'low')
+        if 'unsold_comment' in item and (not isinstance(item['unsold_comment'], str)
+                or not 1 <= len(item['unsold_comment']) <= 240
+                or any(ord(char) < 32 for char in item['unsold_comment'])):
+            raise ValueError('Invalid Gruk unsold comment')
+        if not isinstance(item['npc_interest'], str) or item['npc_interest'] not in INTEREST:
+            raise ValueError('Unsupported NPC item interest')
+        if 'deed' in item:
+            validate_content(item['deed'])
+        if item['presentation'] not in ('floating', 'seated'):
+            raise ValueError('Unsupported item presentation')
+        if not isinstance(item['speaker'], str) or len(item['speaker']) > 80:
+            raise ValueError('Invalid item speaker')
+        if not isinstance(item['lines'], list) or len(item['lines']) > 20:
+            raise ValueError('Use at most twenty item lines')
+        for line in item['lines']:
+            if (not isinstance(line, dict) or set(line) != {'cue', 'text'}
+                    or line['cue'] not in ('reply', 'idle', 'bid', 'sold')
+                    or not isinstance(line['text'], str) or not 1 <= len(line['text']) <= 240):
+                raise ValueError('Invalid item dialogue line')
+        if item['lines'] and not item['speaker'].strip():
+            raise ValueError('Dialogue needs a speaker')
+        for key, maximum in [('slug', 64), ('name', 120), ('description', 600),
+                             ('image', 180), ('introduction', 240), ('sales_pitch', 240)]:
+            if not isinstance(item[key], str) or not 1 <= len(item[key]) <= maximum:
+                raise ValueError(f'Invalid item {key}')
+        if not re.fullmatch(r'[a-z][a-z0-9-]{0,63}', item['slug']) or item['slug'] in slugs:
+            raise ValueError('Use unique lowercase item slugs')
+        slugs.add(item['slug'])
+        if item['kind'] not in ('Weapon', 'Grimoire', 'Reagent', 'Relic'):
+            raise ValueError('Unsupported item kind')
+        if item['effect'] not in ('none', 'lightning'):
+            raise ValueError('Unsupported presentation effect')
+        if type(item['display_height']) is not int or not 100 <= item['display_height'] <= 260:
+            raise ValueError('Item display_height must be 100-260 room pixels')
+        # Catalogue assets are local raster files. Never accept URLs or traversal.
+        if not re.fullmatch(r'images/auction/items/[a-z0-9-]+\.(png|webp)', item['image']):
+            raise ValueError('Use an image in static/images/auction/items')
+        if not (STATIC / item['image']).is_file():
+            raise ValueError(f'Missing item artwork: {item["image"]}')
+    return items
 
 
 def import_catalogue(cursor, items, event_id):

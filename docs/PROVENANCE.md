@@ -15,6 +15,11 @@ animation and audio integration, deployment utilities and repository organizatio
 It also helped draft Gruk's dialogue, item descriptions, design plans and commit
 messages. Keenan and Mathijs directed the project and reviewed the resulting work.
 
+Keenan implemented SQL queries and helpers in the initial partial auction backend
+and directed its scope and coding style. Codex assisted with database setup,
+migrations, catalogue validation, and completion and revision of auction functions.
+Keenan reviewed the more complex AI-generated SQL.
+
 OpenAI's built-in image generation tool created and revised mockups and artwork
 from the agreed fantasy theme and selected references. Keenan selected references,
 reviewed iterations, extensively edited the auction-room background, adjusted

@@ -51,7 +51,7 @@ class ActionGuard:
 
 def enabled():
     return (not current_app.config['PRODUCTION']
-            and current_app.config.get('AUCTION_BACKEND') == 'rehearsal'
+            and current_app.config.get('AUCTION_BACKEND') in ('rehearsal', 'sql')
             and 'auction_backend' in current_app.extensions)
 
 
@@ -66,7 +66,9 @@ def live_context():
         wins = backend.get_winnings(dict(id=actor_id))
         loot_notice = dict(actor_id=actor_id, scope=backend.deed_namespace,
                            latest=max((win['round_id'] for win in wins if win['outcome'] == 'sold'), default=0))
-    return dict(auction_live=live, loot_notice=loot_notice, auction_live_config=dict(
+    simulation = current_app.config.get('AUCTION_BACKEND') == 'rehearsal'
+    return dict(auction_live=live, auction_simulation=simulation, loot_notice=loot_notice, auction_live_config=dict(
+        simulation=simulation,
         csrf=csrf_token() if live else '', state_url=url_for('auction_live.state'),
         action_url=url_for('auction_live.action'), presence_url=url_for('auction_live.presence'),
         winnings_url=url_for('auction_live.winnings'),
@@ -79,7 +81,7 @@ def access():
     if not enabled():
         abort(404)
     if current_app.extensions.get('auction_scheduler_failed'):
-        raise AuctionError('unavailable', 'The rehearsal scheduler stopped. Restart the rehearsal.', 503)
+        raise AuctionError('unavailable', 'The auction scheduler stopped. Restart the auction server.', 503)
     user = current_user()
     if not user:
         raise AuctionError('unauthenticated', 'Sign in again to use the auction.', 401)
@@ -167,7 +169,7 @@ def winnings():
         row['image_url'] = (url_for('auction_live.download', round_id=row['round_id'])
                                if row['outcome'] == 'sold' else None)
         row['download_url'] = None  # Retained response key; only deeds offer downloads.
-    return jsonify(simulation=True, winnings=rows)
+    return jsonify(simulation=current_app.config['AUCTION_BACKEND'] == 'rehearsal', winnings=rows)
 
 
 @bp.get('/winnings/<int:round_id>/image')
@@ -175,7 +177,7 @@ def download(round_id):
     backend, actor = access()
     item = backend.owned_image(actor, round_id)
     return send_from_directory(STATIC, item['image'], as_attachment=False,
-                               download_name=f'rehearsal-{item["slug"]}.png')
+                               download_name=f'{item["slug"]}.png')
 
 
 @bp.get('/winnings/<int:round_id>/deed')

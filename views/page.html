@@ -105,7 +105,7 @@
         {% if auction_live %}
         <div id="auction-store-control">
           <script type="application/json" id="auction-live-config">{{ auction_live_config|tojson }}</script>
-          <p>Development rehearsal - simulated bids and balances</p>
+          <p>{{ 'Development rehearsal - simulated bids and balances' if auction_simulation else 'Class auction - fictional ears, saved winnings' }}</p>
           <button type="button" class="tools-action" data-auction-action="reset_room">Reset auction room</button>
           <small>Restart the lineup after the current result. Balances and winnings are kept.</small>
           <p id="auction-admin-status" role="status"></p>

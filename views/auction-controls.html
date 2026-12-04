@@ -1,17 +1,17 @@
 <dialog id="auction-bidders" aria-labelledby="auction-bidders-title">
   <h2 id="auction-bidders-title">Bidders</h2>
-  <p>Seats stay assigned when a participant leaves. NPCs are fictional bidders.</p>
+  <p>Seats stay assigned when a participant leaves.{% if auction_simulation %} NPCs are fictional bidders.{% endif %}</p>
   <ul id="auction-bidders-list"><li>Loading bidders...</li></ul>
   <form method="dialog"><button>Close</button></form>
 </dialog>
 <dialog id="auction-winnings" aria-labelledby="auction-winnings-title">
-  <h2 id="auction-winnings-title">Your rehearsal winnings</h2>
-  <p>Development rehearsal - simulated bids and balances</p>
+  <h2 id="auction-winnings-title">Your {{ 'rehearsal ' if auction_simulation else '' }}winnings</h2>
+  <p>{{ 'Development rehearsal - simulated bids and balances' if auction_simulation else 'Class auction - fictional ears, saved winnings' }}</p>
   <div id="auction-winnings-list" role="status"></div>
   <form method="dialog"><button>Close</button></form>
 </dialog>
 <dialog id="auction-result" aria-labelledby="auction-result-title">
-  <p>Development rehearsal - simulated bids and balances</p>
+  <p>{{ 'Development rehearsal - simulated bids and balances' if auction_simulation else 'Class auction - fictional ears, saved winnings' }}</p>
   <h2 id="auction-result-title" class="auction-popup-title" tabindex="-1" autofocus>Round result</h2>
   <img id="auction-result-art" alt="" hidden>
   <p id="auction-result-copy"></p>
@@ -20,12 +20,14 @@
   <form id="auction-result-return" method="dialog" hidden><button>Return to auction</button></form>
 </dialog>
 {% if auction_admin %}
+{% if auction_simulation %}
 <dialog id="auction-grant-result" aria-labelledby="auction-grant-title">
   <h2 id="auction-grant-title" class="auction-popup-title" tabindex="-1" autofocus>Your rehearsal gift</h2>
   <p>Host gift - no ears charged. The live auction continues.</p>
   <div id="auction-grant-download"></div>
   <form method="dialog"><button>Return to auction</button></form>
 </dialog>
+{% endif %}
 <details class="auction-live-admin" id="auction-controls">
   <summary>Auction controls</summary>
   <div class="auction-admin-buttons">
@@ -33,13 +35,15 @@
     <button type="button" data-auction-action="resume">Resume</button>
     <button type="button" data-auction-action="reset_room">Reset room</button>
   </div>
-  <p class="auction-control-note">Reset keeps ears and winnings.</p>
+  <p class="auction-control-note">Reset keeps ears and winnings.{% if not auction_simulation %} Pause and wait for the current result to finish before resetting.{% endif %}</p>
   <p id="auction-admin-status" role="status"></p>
+  {% if auction_simulation %}
   <form id="auction-grant-form" class="auction-control-row">
     <label>Gift to yourself <select name="slug">{% for item in auction_items if item.slug != 'unobtainium' %}<option value="{{ item.slug }}"{% if item.slug == 'thundergrumble' %} selected{% endif %}>{{ item.name }}</option>{% endfor %}</select></label>
     <button>Grant item</button>
   </form>
   <p class="auction-control-note">Free rehearsal award, saved in Winnings. <a href="{{ url_for('auction_live.sample_deed') }}" target="_blank" rel="noopener">Sample deed</a></p>
+  {% endif %}
   <details class="auction-control-group">
     <summary>Bidding &amp; timing</summary>
   <form id="auction-settings-form">
@@ -47,20 +51,25 @@
       {% for name,label,minimum,maximum in [('opening','Opening (ears)',5,10000),('increment','Raise (ears)',5,10000),('bid_seconds','Initial bidding (s)',10,60),('bid_extension_seconds','Bid response time (s)',0,10),('bid_max_seconds','Maximum bidding (s)',10,120)] %}
       <label>{{ label }} <input name="{{ name }}" type="number" min="{{ minimum }}" max="{{ maximum }}" required></label>
       {% endfor %}
+      {% if auction_simulation %}
       <label>NPC difficulty <select name="difficulty"><option value="off">Off</option><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label>
       <label class="auction-control-check"><input name="crowd_scaling" type="checkbox"> Crowd scaling</label>
       <label class="auction-control-check"><input name="npc_round_funding" type="checkbox"> Fund NPCs each round</label>
       <label class="auction-control-check"><input name="crowd_throws" type="checkbox"> Losing bidders throw props</label>
+      {% endif %}
       <label class="auction-control-check"><input name="auto_start" type="checkbox"> Auto-start</label>
     </fieldset>
     <details class="auction-control-timing"><summary>More timing</summary>
       <fieldset><legend>Seconds</legend>
         {% for name,label,minimum,maximum in [('gathering_seconds','Gathering',3,30),('intro_seconds','Introduction',3,15),('result_seconds','Intermission',3,15),('celebration_seconds','Celebration',3,10),('grace_seconds','Empty grace',10,120),('sleep_seconds','Sleep',15,300)] %}
+        {% if auction_simulation or name not in ['grace_seconds','sleep_seconds'] %}
         <label>{{ label }} <input name="{{ name }}" type="number" min="{{ minimum }}" max="{{ maximum }}" required></label>
+        {% endif %}
         {% endfor %}
       </fieldset>
-      <p class="auction-control-note">Empty-room timers apply the next time everyone leaves.</p>
+      {% if auction_simulation %}<p class="auction-control-note">Empty-room timers apply the next time everyone leaves.</p>{% endif %}
     </details>
+    {% if auction_simulation %}
     <details class="auction-control-timing"><summary>Patron visits</summary>
       <fieldset><legend>Low on ears</legend>
         <label class="auction-control-check"><input name="patron_enabled" type="checkbox"> Enable visits</label>
@@ -73,8 +82,9 @@
       <button type="button" data-auction-action="patron_test">Test visit for me next intermission</button>
       <p class="auction-control-note">Test ignores your balance and cooldown, grants real rehearsal ears, and waits for a round you do not win.</p>
     </details>
+    {% endif %}
     <button>Apply next round</button>
-    <p class="auction-control-note">NPC funding tops up to each round's spending caps. Customer balances stay unchanged.</p>
+    {% if auction_simulation %}<p class="auction-control-note">NPC funding tops up to each round's spending caps. Customer balances stay unchanged.</p>{% endif %}
   </form>
   <p id="auction-settings-current"></p>
   </details>
@@ -83,6 +93,7 @@
     <p class="auction-control-note">Pause between rounds first.</p>
     <form id="auction-item-form" class="auction-control-row"><label>Next item <select name="slug">{% for item in auction_items %}<option value="{{ item.slug }}">{{ item.name }}</option>{% endfor %}</select></label><button>Select</button></form>
   </details>
+  {% if auction_simulation %}
   <details class="auction-control-group">
     <summary>Ears &amp; balances</summary>
   <form id="auction-balances-form">
@@ -105,6 +116,7 @@
     <p id="auction-throws-status" class="auction-control-note">Pause the room to preview Gruk's duck and up to fourteen throws on this browser.</p>
     <details><summary>Recent host actions</summary><div id="auction-admin-queue"></div></details>
   </details>
+  {% endif %}
   <details class="auction-control-group">
     <summary>Voice review</summary>
     <p class="auction-control-note">Audition on this browser. The shared auction continues.</p>

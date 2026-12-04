@@ -66,8 +66,79 @@ def validate_schema(cursor, schema):
 
 
 def setup_database(database=None, *, reset=False, configure_admin=False):
-    # TODO: set up or upgrade the database in one transaction
-    pass
+    name = database_name(database)
+    admin_password = gruk_password() if configure_admin else None
+    schema = SCHEMA.read_text(encoding='utf-8-sig')
+    ensure_database(name)
+    connection = get_connection(name, autocommit=True)
+    try:
+        cursor = connection.cursor()
+        cursor.execute('''SET XACT_ABORT ON;
+            BEGIN TRANSACTION;
+            DECLARE @result int;
+            EXEC @result = sys.sp_getapplock @Resource='gruk-schema', @LockMode='Exclusive',
+                @LockOwner='Transaction', @LockTimeout=30000;
+            IF @result < 0 THROW 51000, 'Store setup lock unavailable', 1;''')
+        tables = {row[0] for row in cursor.execute(
+            "SELECT name FROM sys.tables WHERE schema_id=SCHEMA_ID('dbo')")}
+        known = set(STORE_TABLES) | set(SUPPORT_TABLES)
+        if tables - known:
+            raise ValueError('Unrecognized tables; use the matching application version before setup/reset')
+        versions = []
+        if 'schema_version' in tables:
+            versions = [row[0] for row in cursor.execute('SELECT version FROM schema_version ORDER BY version')]
+            if not versions or versions != list(range(1, max(versions) + 1)) or max(versions) > VERSION:
+                raise ValueError('Unsupported database version; no changes saved')
+        if reset:
+            for table in (*SUPPORT_TABLES, *STORE_TABLES):
+                cursor.execute(f'DROP TABLE IF EXISTS dbo.[{table}]')
+            tables = set()
+            versions = []
+        if not tables:
+            cursor.execute(schema)
+            seed_store(cursor)
+            result = 'Fantasy store initialized'
+        else:
+            if set(STORE_TABLES) - tables:
+                raise ValueError('Incomplete store schema; no changes saved')
+            validate_schema(cursor, schema)
+            result = 'Existing store preserved'
+        if 'schema_version' not in tables:
+            # record the original schema without changing its data
+            cursor.execute('''CREATE TABLE schema_version (
+                version int PRIMARY KEY, applied_at datetime2 NOT NULL DEFAULT SYSUTCDATETIME());
+                INSERT INTO schema_version(version) VALUES (1);''')
+            versions = [1]
+        for version, migrate in sorted(MIGRATIONS.items()):
+            if version not in versions:
+                migrate(cursor)
+                cursor.execute('INSERT INTO schema_version(version) VALUES (?)', version)
+        if cursor.execute("SELECT OBJECT_ID('dbo.request_limit', 'U')").fetchone()[0] is None:
+            raise ValueError('Incomplete request-limit schema; no changes saved')
+        if VERSION >= 6:
+            auction_tables = ('auction_event', 'auction_participant')
+            if VERSION >= 7:
+                auction_tables += ('auction_item', 'auction_event_item')
+            if VERSION >= 8:
+                auction_tables += ('auction_item_line',)
+            if VERSION >= 10:
+                auction_tables += ROUND_TABLES
+            for table in auction_tables:
+                if cursor.execute('SELECT OBJECT_ID(?, \'U\')', 'dbo.' + table).fetchone()[0] is None:
+                    raise ValueError('Incomplete auction schema; no changes saved')
+            if VERSION >= 10:
+                for table, column in (('auction_participant', 'seat'), ('auction_participant', 'isEligible')):
+                    if cursor.execute('SELECT COL_LENGTH(?, ?)', 'dbo.' + table, column).fetchone()[0] is None:
+                        raise ValueError(f'Missing auction column: {table}.{column}; no changes saved')
+        if configure_admin:
+            prepare_account(cursor, 'gruk', admin_password, True)
+        cursor.execute('COMMIT TRANSACTION')
+        return f'{result}; schema version {VERSION}'
+    except Exception:
+        connection.cursor().execute('IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION')
+        raise
+    finally:
+        connection.close()
 
 
 def main():

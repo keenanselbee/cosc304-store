@@ -168,12 +168,12 @@ class AuctionLiveTests(unittest.TestCase):
             response = self.client.get('/auction/live/winnings/1/image?image=secret.txt')
         self.assertEqual(response.status_code, 200)
         send.assert_called_once_with(auction_live.STATIC, 'saved/sword.png', as_attachment=False,
-                                     download_name='rehearsal-saved-sword.png')
+                                     download_name='saved-sword.png')
 
-    def test_production_showcase_sql_or_missing_backend_cannot_expose_simulation(self):
+    def test_production_showcase_or_missing_backend_cannot_expose_simulation(self):
         for config in (dict(PRODUCTION=True, AUCTION_BACKEND='rehearsal'),
                        dict(PRODUCTION=False, AUCTION_BACKEND='showcase'),
-                       dict(PRODUCTION=False, AUCTION_BACKEND='sql')):
+                       dict(PRODUCTION=True, AUCTION_BACKEND='sql')):
             with self.subTest(config=config):
                 self.app.config.update(config)
                 for route in ('state', 'winnings', 'winnings/1/image'):
@@ -187,10 +187,13 @@ class AuctionLiveTests(unittest.TestCase):
 
     def test_backend_failure_has_json_error_and_no_simulation_fallback(self):
         self.app.extensions['auction_backend'] = sql_backend
-        self.assert_error(self.client.get('/auction/live/state'), 503, 'sql_not_implemented')
-        self.assert_error(self.post('action', dict(action='bid')), 503, 'sql_not_implemented')
-        self.assert_error(self.post('presence', {}), 503, 'sql_not_implemented')
-        self.assert_error(self.client.get('/auction/live/winnings'), 503, 'sql_not_implemented')
+        self.app.config['AUCTION_BACKEND'] = 'sql'
+        with patch.object(sql_backend, 'get_connection', side_effect=RuntimeError('offline')), \
+                patch.object(self.app.logger, 'exception'):
+            self.assert_error(self.client.get('/auction/live/state'), 503, 'unavailable')
+            self.assert_error(self.post('action', dict(action='bid', request_id='offline-request')), 503, 'unavailable')
+            self.assert_error(self.post('presence', dict(tab_id='offline-tab', visible=True)), 503, 'unavailable')
+            self.assert_error(self.client.get('/auction/live/winnings'), 503, 'unavailable')
         self.backend.get_room_state.assert_not_called()
 
     def test_unexpected_backend_failure_does_not_leak_internal_details(self):

@@ -4,7 +4,7 @@ import runpy
 import sys
 
 sys.path.insert(0, '/app')
-from gruk.database.seed import load_pictures
+from gruk.database.seed import CATALOGUE, load_pictures
 from gruk.database.setup import SCHEMA
 
 
@@ -25,7 +25,7 @@ def check_packaging(root):
 def main():
     check_packaging(Path('/app'))
     assert SCHEMA.is_file()
-    assert sum(url is not None for url, _ in load_pictures().values()) == 8
+    assert sum(url is not None for url, _ in load_pictures().values()) == sum(bool(item[5]) for item in CATALOGUE)
     # Reuse the same disposable-database runner as day-to-day development.
     runpy.run_path('/checks/scripts/test.py', run_name='__main__')
     print('Release image passed packaging checks.')

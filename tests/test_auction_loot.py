@@ -8,6 +8,12 @@ from gruk.auction.rehearsal import RehearsalRoom
 
 class RehearsalLootTests(unittest.TestCase):
     def test_loot_lists_only_own_escaped_awards_without_raw_image_downloads(self):
+        self.check_loot('rehearsal')
+
+    def test_basic_sql_shows_owned_artwork_without_a_deed(self):
+        self.check_loot('sql')
+
+    def check_loot(self, mode):
         room = RehearsalRoom([dict(slug='test', name='test')])
         room.results = [dict(round_id=1, winner_id='customer:12', outcome='sold',
                              charge=15, item={'name': '<b>Own sword</b>'}),
@@ -17,7 +23,7 @@ class RehearsalLootTests(unittest.TestCase):
                              charge=10, item={'name': 'Someone else prize'})]
         connection = Mock()
         connection.cursor.return_value.execute.return_value.fetchall.return_value = []
-        with patch.dict(app.config, AUCTION_BACKEND='rehearsal', PRODUCTION=False), \
+        with patch.dict(app.config, AUCTION_BACKEND=mode, PRODUCTION=False), \
                 patch.dict(app.extensions, auction_backend=room), \
                 patch('gruk.routes.listorder.get_connection', return_value=connection), \
                 patch('gruk.routes.listorder.require_login', return_value=None), \
@@ -28,7 +34,10 @@ class RehearsalLootTests(unittest.TestCase):
         self.assertIn('&lt;b&gt;Own sword&lt;/b&gt;', response.text)
         self.assertNotIn('<b>Own sword</b>', response.text)
         self.assertNotIn('Someone else prize', response.text)
-        self.assertNotIn('/auction/live/winnings/1/image', response.text)
+        if mode == 'sql':
+            self.assertIn('src="/auction/live/winnings/1/image"', response.text)
+        else:
+            self.assertNotIn('/auction/live/winnings/1/image', response.text)
         self.assertNotIn('/auction/live/winnings/2/image', response.text)
         self.assertNotIn('Download image', response.text)
         self.assertIn('<strong>Vanished ore</strong>', response.text)

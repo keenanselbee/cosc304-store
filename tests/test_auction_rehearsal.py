@@ -968,22 +968,20 @@ class RehearsalTests(unittest.TestCase):
 
 
 class BackendBoundaryTests(unittest.TestCase):
-    def test_sql_handoff_fails_closed_for_every_operation(self):
-        calls = [(sql_backend.get_room_state, (actor(),)),
-                 (sql_backend.update_presence, (actor(), {}, 'session')),
-                 (sql_backend.perform_action, (actor(), {})),
-                 (sql_backend.place_bid, (actor(), {})),
-                 (sql_backend.settle_round, (1, 'operation-id')),
-                 (sql_backend.advance_round, (1, 1, 'operation-id')),
-                 (sql_backend.adjust_auction_balances, (actor(), {})),
-                 (sql_backend.tick, ()), (sql_backend.get_winnings, (actor(),)),
-                 (sql_backend.owned_image, (actor(), 1)),
-                 (sql_backend.owned_deed, (actor(), 1))]
-        for function, args in calls:
+    def test_basic_sql_rejects_deferred_controls(self):
+        calls = [(sql_backend.adjust_auction_balances, (actor(), {}), 'unsupported_action'),
+                 (sql_backend.owned_deed, (actor(), 1), 'unavailable')]
+        for function, args, code in calls:
             with self.subTest(operation=function.__name__), self.assertRaises(AuctionError) as caught:
                 function(*args)
-            self.assertEqual(caught.exception.code, 'sql_not_implemented')
-            self.assertEqual(caught.exception.status, 503)
+            self.assertEqual(caught.exception.code, code)
+
+    def test_basic_sql_launcher_uses_the_sql_backend(self):
+        app = Flask(__name__)
+        app.config['PRODUCTION'] = False
+        with patch.dict(os.environ, AUCTION_BACKEND='sql', GRUK_SQL_LAUNCHER='1'):
+            configure_auction(app)
+        self.assertIs(app.extensions['auction_backend'], sql_backend)
 
     def test_backend_configuration_rejects_production_simulation_sql_and_bad_launcher(self):
         for mode, production, launcher in [('rehearsal', True, '1'),
@@ -992,7 +990,7 @@ class BackendBoundaryTests(unittest.TestCase):
             app = Flask(__name__)
             app.config['PRODUCTION'] = production
             with self.subTest(mode=mode, production=production, launcher=launcher), patch.dict(
-                    os.environ, AUCTION_BACKEND=mode, GRUK_REHEARSAL_LAUNCHER=launcher):
+                    os.environ, AUCTION_BACKEND=mode, GRUK_REHEARSAL_LAUNCHER=launcher, GRUK_SQL_LAUNCHER='0'):
                 with self.assertRaises(ValueError):
                     configure_auction(app)
                 self.assertNotIn('auction_backend', app.extensions)

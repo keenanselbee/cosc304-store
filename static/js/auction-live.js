@@ -34,7 +34,7 @@
   if (config.is_admin) {
     document.querySelectorAll(adminControls).forEach(button => { button.disabled = true; });
     const status = $('#auction-admin-status');
-    if (status) status.textContent = 'Connecting to the rehearsal room...';
+    if (status) status.textContent = 'Connecting to the auction room...';
   }
   let muted = false;
   try { muted = localStorage.getItem('gruk-auction-muted') === 'true'; } catch (_) { /* Optional preference. */ }
@@ -925,7 +925,7 @@
         }
         target.append(row);
       }
-      if (!entries.length) target.textContent = 'No rehearsal winnings yet.';
+      if (!entries.length) target.textContent = config.simulation ? 'No rehearsal winnings yet.' : 'No winnings yet.';
     } catch (error) { target.textContent = error.message; }
   }
   function showResult(result) {
@@ -985,7 +985,7 @@
     const npcCount = state.roster.filter(person => person.kind === 'npc' && person.eligible).length;
     const humanCount = state.roster.filter(person => person.kind !== 'npc' && person.present).length;
     const interestName = state.round?.npc_interest === 'highest' ? 'Grail frenzy' : `${state.round?.npc_interest} interest`;
-    const interest = state.round ? `\nItem: ${interestName} / up to ${state.round.npc_ceiling} ears / ${state.round.npc_budget} opportunities. NPC rivals: ${humanCount > 0 && npcCount > humanCount && state.round.npc_budget > 1 ? 'on' : 'off'}. ${state.round.npc_policy}.` : '';
+    const interest = config.simulation && state.round ? `\nItem: ${interestName} / up to ${state.round.npc_ceiling} ears / ${state.round.npc_budget} opportunities. NPC rivals: ${humanCount > 0 && npcCount > humanCount && state.round.npc_budget > 1 ? 'on' : 'off'}. ${state.round.npc_policy}.` : '';
     message('#auction-settings-current', `Current: ${current}${current !== next ? `\nNext: ${next}` : ''}${interest}${karr}`);
     const queue = $('#auction-admin-queue');
     if (queue) {
