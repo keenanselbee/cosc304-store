@@ -8,7 +8,7 @@
     if (signal.aborted) cancel();
   });
   async function bytes(url, controller, type) {
-    const attempts = new URL(url, location.href).pathname.endsWith('/deed.webp') ? 6 : 4;
+    const attempts = type === 'image/png' || new URL(url, location.href).pathname.endsWith('/deed.webp') ? 6 : 4;
     active.add(controller);
     try {
       for (let attempt = 0; attempt < attempts; attempt++) {

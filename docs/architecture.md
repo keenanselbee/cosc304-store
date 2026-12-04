@@ -807,15 +807,15 @@ and connection/session reset behavior are unchanged.
 Loot closes its shop-order connection before reading auction winnings and rendering
 the page, so simultaneous galleries do not hold one SQL session while borrowing another.
 
-Loot retains its two-request visible-gallery loader. Previews allow six attempts;
-full-page images and PNG downloads allow four. These private requests honor Retry-After
+Loot retains its two-request visible-gallery loader. Previews and PNG downloads
+allow six attempts; full-page images allow four. These private requests honor Retry-After
 on 503/429, pause new attempts while hidden and cancel on navigation. Full-page
 failure reveals the saved deed text and a retry button. PNG links use the same
 bounded preparation flow before downloading; no persistent browser image cache
 is introduced. Authentication/ownership failures are never automatically retried.
-Queued or working full-size images return a four-second retry delay, keeping the
-four bounded attempts useful throughout a cold burst instead of exhausting them
-while rendering is still underway.
+Queued or working full-size images return a four-second retry delay. PNG downloads
+allow enough bounded attempts to survive short initial delays followed by a busy
+cold queue; duplicate requests still share one render job and the export rate limit.
 Pending previews retry after two seconds and working previews after one second,
 so a ready thumbnail does not wait through a longer export-oriented retry delay.
 

@@ -114,10 +114,16 @@ async function entry(page) {
     assert.equal(await detail.locator('.deed-image').evaluate(img=>img.naturalWidth),2048);
     diagnostics.checks.push('pending jobs survive renderer stop and both web-worker restart',
       'full deed page automatically retries cold display and renders shared private artifact');
+    // A queued export can outlast four polls during a simultaneous gallery burst.
+    let pngBusy=0;
+    await detail.route('**/deed.png',route=>++pngBusy<=5 ? route.fulfill({status:503,
+      headers:{'Retry-After':'1'},contentType:'application/json',body:'{"code":"deed_busy"}'}) : route.continue());
     const download=detail.waitForEvent('download');
     await detail.locator('.deed-download').click();
     const file=await download; await file.saveAs('tmp/auction-renderer-download.png');
     assert.equal(await file.failure(),null);
+    assert.equal(pngBusy,6,'PNG preparation must survive five busy replies');
+    await detail.unroute('**/deed.png');
     for(const suffix of ['/deed.webp','/deed-full.webp','/deed.png']) await json(bob,giftBase+suffix,null,404);
     await detail.screenshot({path:'tmp/auction-renderer-deed.png',fullPage:true});
     await detail.close();

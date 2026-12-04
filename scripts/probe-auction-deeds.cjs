@@ -40,7 +40,7 @@ exports.prepare = async function(host, people, fixture, file, run) {
       evidence.unexpected.push({status: response.status, code: response.json?.code});
     }
     if (!noisy && response.status === 503 && response.json?.code === 'deed_busy') {
-      if (attempt < (suffix === '/deed.webp' ? 6 : 4)) {
+      if (attempt < 6) {
         await sleep(Math.max(250, Number(response.retryAfter || 2)*1000) + Math.random()*300);
         return request(person, award, suffix, began, attempt+1);
       }
