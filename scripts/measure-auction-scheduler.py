@@ -33,4 +33,5 @@ def tick():
 
 sql_backend.advance = advance
 sql_backend.tick = tick
-scheduler.main()
+if __name__ == '__main__':
+    scheduler.main()

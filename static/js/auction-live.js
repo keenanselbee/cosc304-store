@@ -7,6 +7,7 @@
   const $ = selector => document.querySelector(selector);
   let state, lastReceived = 0, clockOffset = 0, pollTimer, heartbeatTimer;
   let polling = false, stopped = false, failures = 0, retryAt = 0, pendingBid = null;
+  let presencePending = false;
   let currentLot = '', resultShown = '', rosterSignature = '', settingsLoaded = false;
   let connected = false, cueTimers = [], sound, pendingAdmin = null;
   let bidNotice = '', bidNoticeUntil = 0;
@@ -532,15 +533,16 @@
   async function request(url, body, keepalive = false) {
     const abort = new AbortController();
     const timeout = setTimeout(() => abort.abort(), 8000);
-    let response;
-    try { response = await fetch(url, {
+    let response, data;
+    try {
+      response = await fetch(url, {
       method: body ? 'POST' : 'GET', credentials: 'same-origin', cache: 'no-store', keepalive,
       signal: abort.signal,
       headers: body ? {'Content-Type': 'application/json', 'X-CSRF-Token': config.csrf} : {},
       ...(body ? {body: JSON.stringify(body)} : {}),
-    }); } finally { clearTimeout(timeout); }
-    let data;
-    try { data = await response.json(); } catch (_) { throw new Error('Connection interrupted. Reconnecting...'); }
+      });
+      try { data = await response.json(); } catch (_) { throw new Error('Connection interrupted. Reconnecting...'); }
+    } finally { clearTimeout(timeout); }
     if (!response.ok) {
       const delay = Number(response.headers.get('Retry-After') || data.retry_after || 0);
       if (delay) retryAt = Date.now() + Math.min(60000, delay * 1000);
@@ -803,10 +805,19 @@
   }
   async function presence(visible, keepalive = false) {
     clearTimeout(heartbeatTimer);
-    if (!state || stopped || !room) return;
+    if (stopped || !room || visible && document.hidden) return;
+    // Keep trying after an unsuccessful first poll. One in-flight renewal owns
+    // the next timer, including when a tab is hidden and shown during a request.
+    if (visible && presencePending) return;
+    if (!state) {
+      if (visible) heartbeatTimer = setTimeout(() => presence(true), 1000);
+      return;
+    }
     if (visible && Date.now() < retryAt) { heartbeatTimer = setTimeout(() => presence(true), retryAt - Date.now()); return; }
+    if (visible) presencePending = true;
     try { const next = await request(config.presence_url, {tab_id: tabId, visible, generation: state.generation}, keepalive); if (visible) acceptState(next.state || next); }
     catch (_) { /* Lease expiry covers lost departure notifications. */ }
+    finally { if (visible) presencePending = false; }
     if (visible && !stopped && !document.hidden) heartbeatTimer = setTimeout(() => presence(true), 5000);
   }
   function renderBidders() {

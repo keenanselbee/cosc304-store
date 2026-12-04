@@ -74,7 +74,20 @@ async function entry(page) {
       await page.locator('[name=password]').fill(index<2?crypto.randomBytes(24).toString('hex'):settings.GRUK_PASSWORD);
       await page.locator(index<2?'form[action="/register"] button':'form[action="/validateLogin"] button').click();
       await page.waitForURL(base+'/').catch(async error=>{console.error('Account '+index+': '+page.url()+' '+(await page.locator('body').innerText()).slice(-700));throw error;});
-      await entry(page);
+      if (index === 0) {
+        let interrupted = false;
+        await page.route('**/auction/live/state', async route => {
+          if (!interrupted) { interrupted = true; await route.abort('failed'); }
+          else await route.continue();
+        });
+        const recoveredPresence = page.waitForResponse(response =>
+          response.url().endsWith('/auction/live/presence') && response.status() === 200, {timeout: 20000});
+        await entry(page);
+        await recoveredPresence;
+        assert(interrupted, 'The first state poll must actually fail');
+        await page.unroute('**/auction/live/state');
+        diagnostics.checks.push('failed first state poll recovers human presence without reload');
+      } else await entry(page);
       console.log('Entered production browser '+index);
     }
     const [alice,bob,host]=pages;

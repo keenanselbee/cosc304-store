@@ -234,12 +234,12 @@ Do not use `docker compose down -v` unless you intend to delete the local databa
 ```powershell
 docker compose exec -T app python scripts/test.py
 node --test tests/test-auction-bid-plan.cjs tests/test-auction-audio-cache.cjs
-node --test tests/test-loot-notice.cjs
+node --test tests/test-auction-recovery.cjs tests/test-loot-notice.cjs
 ```
 
 Python tests use a disposable database and leave the working store untouched.
-The JavaScript checks require local Node.js and exercise bid voices, audio caching
-and account-scoped Loot notices.
+The JavaScript checks require local Node.js and exercise bid voices, audio caching,
+account-scoped Loot notices and browser reconnect/presence recovery.
 
 For an early SQL contention measurement, run
 `docker compose exec -T app python scripts/probe-auction-sql.py --customers 100 --seconds 30 --host --npcs`.
@@ -296,7 +296,18 @@ node scripts/auction-renderer-browser.cjs tmp/gruk-auction-check-ID/manifest.jso
 
 This check uses three isolated sessions, controlled short rounds, real customer
 bids, private deeds and worker restarts. It changes only that disposable room's
-settings. Stop the stack afterward; use fresh stacks for capacity measurement.
+settings. After it finishes (and after other checks using that SQL server finish),
+test automatic scheduler recovery on the same disposable stack:
+
+```powershell
+node scripts/check-auction-watchdog.cjs tmp/gruk-auction-check-ID/manifest.json
+```
+
+This freezes the actual scheduler child, checks Docker's automatic restart and
+exactly-once settlement of a saved bid, then pauses SQL for 15 seconds and checks
+recovery with balances and manual pause preserved. It writes
+`tmp/auction-watchdog-recovery.json`. Stop the stack afterward; use fresh stacks
+for capacity measurement.
 
 For five-minute backend checkpoint checks, obtain the exact built image ID and run:
 

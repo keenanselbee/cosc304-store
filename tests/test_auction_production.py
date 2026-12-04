@@ -164,6 +164,26 @@ class ProductionAuctionTests(unittest.TestCase):
             backend.tick()
         self.assertEqual(self.core.sql('SELECT heartbeatAt,failedAt FROM auction_scheduler_state WHERE eventId=?', self.core.event), before)
 
+    def test_missing_timed_deadline_cannot_publish_health_or_change_accepted_bid(self):
+        round_id = self.core.open_round()
+        self.core.bid(self.core.alice, 5, round_id)
+        before = self.core.sql('SELECT heartbeatAt,failedAt FROM auction_scheduler_state WHERE eventId=?', self.core.event)
+        for phase in ('gathering', 'waking', 'introduction', 'bidding', 'celebration', 'results', 'sleeping'):
+            with self.subTest(phase=phase):
+                self.core.sql('UPDATE auction_room SET phase=?,deadline=NULL WHERE eventId=?', phase, self.core.event)
+                with self.role('gruk_scheduler'):
+                    self.core.assert_error('unavailable', backend.tick)
+                self.assertEqual(self.core.sql('SELECT heartbeatAt,failedAt FROM auction_scheduler_state WHERE eventId=?', self.core.event), before)
+                self.assertEqual(self.core.sql('SELECT COUNT(*) FROM auction_award WHERE roundId=?', round_id)[0][0], 0)
+        # Restore the saved bidding deadline, then settle the original offer once.
+        self.core.sql("UPDATE auction_room SET phase='bidding',deadline=SYSUTCDATETIME() WHERE eventId=?", self.core.event)
+        self.core.close_bidding()
+        with self.role('gruk_scheduler'):
+            backend.tick()
+            backend.tick()
+        self.assertEqual(backend.get_room_state(self.core.alice)['me']['balance'], 95)
+        self.assertEqual(self.core.sql('SELECT COUNT(*) FROM auction_award WHERE roundId=?', round_id)[0][0], 1)
+
     def test_restricted_scheduler_publishes_shared_speech_and_juice(self):
         self.core.presence(self.core.alice)
         self.core.presence(self.core.bob)

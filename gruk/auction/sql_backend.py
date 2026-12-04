@@ -456,6 +456,12 @@ def settle_round(round_id, operation_id):
 
 
 def advance(cursor, room, now):
+    # NULL is only meaningful while waiting. Never advertise a healthy loop
+    # while a timed phase cannot advance; do not guess at a financial repair.
+    if room['phase'] not in ('waiting', 'gathering', 'waking', 'introduction',
+                             'bidding', 'celebration', 'results', 'sleeping') or (
+            room['phase'] != 'waiting' and room['deadline'] is None):
+        raise AuctionError('unavailable', 'The auction phase needs review.', 503)
     online = present(cursor, room['eventId'], now)
     lifecycle.apply_pending(cursor, room, now, online)
     if lifecycle.observe_presence(cursor, room, now, online):
@@ -476,7 +482,7 @@ def advance(cursor, room, now):
         else:
             cursor.execute("UPDATE auction_room SET phase='gathering',deadline=? WHERE eventId=?",
                            now + timedelta(seconds=room['rules']['gathering_seconds']), room['eventId'])
-    elif not room['deadline'] or now < room['deadline']:
+    elif now < room['deadline']:
         if phase == 'bidding':
             lot = current_round(cursor, room)
             if lot and sql_npcs.tick(cursor, lot, online, now):

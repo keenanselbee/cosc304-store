@@ -1,7 +1,9 @@
 """Production scheduler entry point, separate from all web workers."""
 import argparse
 import logging
+import multiprocessing
 import signal
+import time
 from threading import Event
 
 import pyodbc
@@ -14,7 +16,10 @@ def transient(error):
     return state.startswith('08') or state in ('40001', 'HYT00', 'HYT01')
 
 
-def run(stop):
+STALL_SECONDS = 30
+
+
+def run(stop, completed=lambda: None):
     delay = .25
     while not stop.is_set():
         try:
@@ -30,7 +35,53 @@ def run(stop):
                 raise RuntimeError('Auction scheduler needs recovery') from None
             delay = min(5, delay * 2)
             logging.warning('Auction SQL temporarily unavailable; retrying in %.2fs', delay)
+        # A handled SQL outage is progress, but never a healthy SQL heartbeat.
+        completed()
         stop.wait(delay)
+
+
+def worker(progress):
+    stop = Event()
+    for name in (signal.SIGTERM, signal.SIGINT):
+        signal.signal(name, lambda *_: stop.set())
+    try:
+        check_production(scheduler=True)
+        run(stop, lambda: progress.send(time.monotonic()))
+    finally:
+        progress.close()
+
+
+def supervise(stop, *, target=worker, stall_seconds=STALL_SECONDS):
+    # Spawn a fresh interpreter: no inherited SQL connections, and a native
+    # driver/GIL hang in the child cannot prevent the parent checking its clock.
+    context = multiprocessing.get_context('spawn')
+    progress, sender = context.Pipe(duplex=False)
+    child = context.Process(target=target, args=(sender,), name='auction-scheduler')
+    child.start()
+    sender.close()
+    last_completed = time.monotonic()
+    try:
+        while not stop.is_set():
+            if progress.poll(.25):
+                try:
+                    last_completed = progress.recv()
+                except EOFError:
+                    raise RuntimeError('Auction scheduler worker exited') from None
+            if not child.is_alive():
+                raise RuntimeError('Auction scheduler worker exited')
+            if time.monotonic() - last_completed >= stall_seconds:
+                raise RuntimeError('Auction scheduler worker stalled')
+    finally:
+        # Exactly one child; Docker owns restarting the service after a failure.
+        # A stopped or wedged native call may ignore SIGTERM, so bound cleanup.
+        if child.is_alive():
+            child.terminate()
+        child.join(5)
+        if child.is_alive():
+            child.kill()
+            child.join()
+        progress.close()
+        child.close()
 
 
 def main():
@@ -40,11 +91,10 @@ def main():
     if args.action == 'health':
         health.require_healthy()
         return
-    check_production(scheduler=True)
     stop = Event()
     for name in (signal.SIGTERM, signal.SIGINT):
         signal.signal(name, lambda *_: stop.set())
-    run(stop)
+    supervise(stop)
 
 
 if __name__ == '__main__':

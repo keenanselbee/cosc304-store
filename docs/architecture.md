@@ -1826,8 +1826,31 @@ ownership reads remain available, with bidding visibly disabled during recovery.
 The scheduler uses its own SQL login, with no password reads or account-role
 writes. Web workers cannot update scheduler health or settle a round. Transient
 SQL errors use bounded retry delays; unexpected scheduler failures exit for
-supervisor restart. Release handling stops both services before backup/migration
-and pins both to the verified image. Renderer integration remains outstanding.
+Docker restart. The scheduler container runs one parent and one spawned worker.
+The worker reports each completed attempt, including a handled transient SQL
+failure, through a private pipe. If no attempt completes within 30 monotonic
+seconds (including startup), the parent terminates the worker, allows five seconds
+for shutdown, then kills it if necessary and exits. The existing Docker restart
+policy starts a fresh service; the parent never starts a second concurrent worker.
+This progress signal cannot publish SQL health or bypass the three-second gate.
+Production checks and SQL access run inside the child, so a blocked native driver
+cannot block the parent's clock. Manual service stops clean up the child too.
+
+Waiting legitimately has no deadline. Other phases require one; invalid phase or
+deadline state fails the tick instead of committing a misleading healthy heartbeat.
+Recovery resumes durable deadlines, bids and idempotent settlement. It does not
+reset financial records, ignore manual pause, or infer failure merely because a
+room is empty or a phase has not changed. Persistent invalid data or unavailable
+SQL still requires diagnosis; restarting cannot repair arbitrary corruption.
+Release handling stops web, scheduler and renderer before backup/migration and
+pins all three to the verified image. Rendering remains a separate supervised
+service with its existing job deadline and recovery rules.
+
+The browser keeps presence retries alive even if its first state poll fails.
+One visible renewal owns the next five-second timer; hidden tabs stop renewing,
+and duplicate visibility events do not create parallel renewal loops. The
+eight-second HTTP abort deadline covers both response headers and JSON body
+consumption. An interrupted action remains uncertain and retains its request ID.
 
 Production publishes no app/database ports, uses private Docker networks and
 Cloudflare Tunnel, and trusts proxy headers only through that configured path.

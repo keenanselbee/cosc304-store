@@ -343,6 +343,18 @@ current browser/network limits and their scope.
 
 ## Stop, restart and recover
 
+The SQL auction scheduler supervises one worker inside its existing container.
+A worker crash exits the service; 30 seconds without a completed loop attempt
+triggers termination (at most five additional seconds before forced kill) and
+the existing Docker restart policy. Transient SQL failures retry with bounded
+delays. The separate three-second SQL heartbeat disables auction mutations while
+unhealthy; neither process liveness nor Docker's health label authorizes a bid.
+Recovery resumes saved auction state and respects manual pause. A normal empty
+room is healthy and follows the existing grace/sleep/wake rules; NPCs do not keep
+it awake. Invalid persisted state fails safely and needs diagnosis instead of
+an automatic financial reset. These protections apply after the new SQL auction
+release is deployed, not to the currently live showcase.
+
 ```bash
 demo stop tunnel             # Immediately disconnect public access
 demo restart app             # Restart without changing data

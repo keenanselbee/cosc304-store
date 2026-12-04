@@ -1544,42 +1544,53 @@ listening review are not reasons to hand unfinished implementation back to the u
 ### Current verification evidence
 
 The schema-18 runtime candidate is
-sha256:200b5186803624e7b8be3befb210a98afb10f2cef362ac8dc9103db8871c4b9f.
+sha256:8e9e82fd992a7ce5fe3ffa7f812ae9f2a108c7e8989ec5bac91f094761893469.
 Its platform manifest is
-sha256:3aa6c801b36a5a47c93cb9dffaef4c4b3e1ebf485376f2c75ab0a5adb0f9e3c5,
-identical to the earlier 7a2091d1 image used for the full suite, browser check and
-50-customer measurement. Only build attestation changed, so those runtime results
-remain applicable; no repeat of the full suite was needed after reverting the
-worker-thread experiment.
+sha256:c2fec014e626ef1faed89816158c373d740c4c2d3c1cfba6a9c35f2ee82d2d4a.
+It adds the scheduler's bounded worker supervisor, invalid-deadline detection,
+and browser presence/body-timeout recovery. No schema or auction timing changes
+are required.
 Current capacity/browser checks pair that application image with the connection
 settings in `compose.production.yaml`. The final committed release bundle still
 requires its own verification before deployment.
-The December 4 four-CPU browser check passes 13 cases: real customer bids,
+The December 4 four-CPU browser check passes 14 cases: first-poll failure recovery, real customer bids,
 single-charge settlement, private Loot/deed access, cold image/PNG retries,
 text/keyboard fallback and renderer/web restart recovery. Normal/reduced-motion
 sessions report no JavaScript errors. It uses local HTTPS with simulated proxy
-headers, not the actual public tunnel. The browser check was repeated successfully
-with the bounded/no-keepalive settings, followed by all 12 request-limit tests,
-including both 35-client shared-IP scenarios. All 403 baseline tests passed in 454.837 seconds,
-with no skips, and built-image packaging passed. The first full-suite invocation
-inherited the SQL-only launcher mode and failed module imports; the corrected
-invocation uses the intended base app mode and passes the complete suite.
+headers, not the actual public tunnel. All 410 Python tests passed in 468.328
+seconds with no skips, including both 35-client shared-IP scenarios, worker
+hang/crash/shutdown checks, invalid-deadline rollback, sleep/wake/manual pause and
+exactly-once settlement. Built-image packaging passed. All nine JavaScript tests
+passed, including initial-poll recovery, timeout through body consumption and
+one renewal loop through visibility changes.
+
+The built-image fault check froze the actual scheduler worker with SIGSTOP;
+its parent stayed alive, detected the missing progress, killed the worker and
+exited. Docker restarted it automatically, and fresh SQL health returned in
+41.4 seconds including health-check observation. During the stall, a new bid
+was rejected. The already accepted five-ear bid then settled to one award and
+one charge (balance 100 to 95). A separate 15-second SQL-container pause
+recovered without another scheduler restart, duplicate award or debit; manual
+pause remained set. This verifies a concrete worker hang and temporary database
+interruption, not automatic repair of invalid financial data or a host outage.
 
 | Current local load | Duration | State / bid p95 | Maximum accepted-update delay | Result |
 | --- | --- | --- | --- | --- |
-| 50 customers plus host and seven NPCs | 5 minutes | 27 / 70 ms | 1,034 ms | Pass; all 15,000 scheduled customer polls completed, no request errors and all 60 accepted human bids observed. |
-| 100 customers plus host and seven NPCs | 5 minutes | 503 / 534 ms | 1,544 ms | Pass; all 30,000 scheduled customer polls completed, no request errors and all 57 accepted human bids observed. |
+| 50 customers plus host and seven NPCs (previous checkpoint) | 5 minutes | 27 / 70 ms | 1,034 ms | Pass; all 15,000 scheduled customer polls completed, no request errors and all 60 accepted human bids observed. |
+| 100 customers plus host and seven NPCs (current image) | 5 minutes | 409 / 435 ms | 1,539 ms | Pass; all 30,000 scheduled customer polls completed, no request errors and all 57 accepted human bids observed. |
 
 The current production configuration uses two workers/two threads, **32 worker
 connections and zero origin keepalive**. The five-minute 100-customer check through
-the original Windows-to-Docker path passes: state p95 503 ms, bid p95 534 ms,
-maximum accepted-update delay 1,544 ms, no missed polls/heartbeats, no request errors
+the original Windows-to-Docker path passes: state p95 409 ms, bid p95 435 ms,
+maximum accepted-update delay 1,539 ms, no missed polls/heartbeats, no request errors
 or unavailable states, and all 57 accepted human bids observed by every client.
-Mean CPU was 40.7% of the four-CPU budget; web memory averaged 79 MiB, with a
+Mean CPU was 33.5% of the four-CPU budget; web memory averaged 79 MiB, with a
 325-MiB lifetime peak including registration. No OOM, swap or service restart
-occurred. Scheduler tick p95 was 46 ms, due-action lag p95 316 ms and sampled
-positive SQL wait p95 16 ms. The oldest sampled deed job was 1.09 seconds, with
-no failed jobs. This is ordinary backend load evidence, not live/graphics,
+occurred. Scheduler tick p95 was 33 ms, due-action lag p95 233 ms and sampled
+positive SQL wait p95 26 ms. The oldest sampled deed job was 0.88 seconds, with
+no failed jobs or scheduler ticks; the maximum sampled heartbeat age was 307 ms.
+The previous 50-customer result belongs to image 200b51868036, before the watchdog;
+the 100-customer check was repeated on the current image. This is ordinary backend load evidence, not live/graphics,
 long-duration stability or the entire classroom acceptance matrix.
 
 The old connection settings failed with 27 missed polls using fresh connections,
