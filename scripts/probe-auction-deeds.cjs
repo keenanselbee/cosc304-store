@@ -23,7 +23,8 @@ exports.prepare = async function(host, people, fixture, file, run) {
     requests: {}, bytes: 0, ready_previews: [], ready_pngs: [], unexpected: []};
   const previews = new Set(), pngs = new Set();
   const readyTimes = {preview: [], png: []};
-  async function request(person, award, suffix) {
+  const firstReady = {preview: new Map(), png: new Map()};
+  async function request(person, award, suffix, began=performance.now(), attempt=1) {
     const response = await person.request('/auction/live/awards/' + award + suffix, undefined, false, undefined, true);
     const noisy = person === selected[35];
     const key = (noisy ? 'noisy' : 'normal') + suffix + ':' + response.status;
@@ -32,9 +33,18 @@ exports.prepare = async function(host, people, fixture, file, run) {
     if (response.status === 200) {
       (suffix === '/deed.png' ? pngs : previews).add(award);
       if (!noisy) readyTimes[suffix === '/deed.png' ? 'png' : 'preview'].push(response.ms);
+      const kind = suffix === '/deed.png' ? 'png' : 'preview';
+      if (!noisy && !firstReady[kind].has(award)) firstReady[kind].set(award, performance.now()-began);
       assert(response.bytes > 0);
     } else if (!(noisy && response.status === 429 || response.status === 503 && response.json?.code === 'deed_busy')) {
       evidence.unexpected.push({status: response.status, code: response.json?.code});
+    }
+    if (!noisy && response.status === 503 && response.json?.code === 'deed_busy') {
+      if (attempt < (suffix === '/deed.webp' ? 6 : 4)) {
+        await sleep(Math.max(250, Number(response.retryAfter || 2)*1000) + Math.random()*300);
+        return request(person, award, suffix, began, attempt+1);
+      }
+      evidence.unexpected.push({status:503,code:'preview_attempts_exhausted',suffix});
     }
     return response;
   }
@@ -50,21 +60,31 @@ exports.prepare = async function(host, people, fixture, file, run) {
           continue;
         }
         const gallery = await person.request('/listorder');
+        const opened = performance.now();
         if (gallery.status !== 200) evidence.unexpected.push({route: 'gallery', status: gallery.status});
-        await Promise.all(ids.map(id => request(person, id, '/deed.webp')));
+        // Match the real gallery's two-image loader, leaving client sockets for
+        // state/presence rather than manufacturing a four-image client queue.
+        for (let offset = 0; offset < ids.length; offset += 2)
+          await Promise.all(ids.slice(offset, offset + 2).map(id => request(person, id, '/deed.webp', opened)));
         if (cycle % 2 === 0) await Promise.all([request(person, ids[0], '/deed.png'), request(person, ids[0], '/deed.png')]);
         cycle++;
-        // Normal galleries remain within the 12-image/browser/minute budget:
-        // four previews and two duplicate downloads, then four previews.
+        // Preview retries have their own bounded allowance. Full-size exports
+        // retain twelve attempts per browser/minute, including duplicates.
         await sleep(Math.min(45000, Math.max(0, end - performance.now())));
       }
     }));
     evidence.ready_previews = [...previews];
     evidence.ready_pngs = [...pngs];
-    evidence.ready_response_ms = Object.fromEntries(Object.entries(readyTimes).map(([variant, times]) => {
+    const summarize = times => {
       times.sort((a,b) => a-b);
-      return [variant, {count: times.length, p95: times[Math.ceil(times.length*.95)-1] ?? null, max: times.at(-1) ?? null}];
+      return {count: times.length, p95: times[Math.ceil(times.length*.95)-1] ?? null, max: times.at(-1) ?? null};
+    };
+    evidence.ready_response_ms = Object.fromEntries(Object.entries(readyTimes).map(([variant, times]) => {
+      return [variant, summarize(times)];
     }));
-    evidence.passed = evidence.unexpected.length === 0 && previews.size === 140 && pngs.size === 36;
+    evidence.first_ready_ms = Object.fromEntries(Object.entries(firstReady).map(([variant, times]) => [variant,summarize([...times.values()])]));
+    evidence.passed = evidence.unexpected.length === 0 && previews.size === 140 && pngs.size === 36
+      && evidence.ready_response_ms.preview.p95 < 1000 && evidence.first_ready_ms.preview.p95 < 10000
+      && evidence.first_ready_ms.png.p95 < 15000;
   }};
 };

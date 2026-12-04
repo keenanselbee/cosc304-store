@@ -2,6 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 import re
+import pyodbc
 from unittest.mock import patch
 from flask import session
 from werkzeug.exceptions import HTTPException
@@ -106,8 +107,10 @@ class RequestLimitTests(DatabaseTest):
             def close(self):
                 self.cursor.close()
             def execute(self, sql, *args):
-                if sql.startswith('SET NOCOUNT ON') and args[-1] == 'gruk-limit-' + network_key:
-                    raise RuntimeError('Injected counter failure')
+                if sql.startswith('SET NOCOUNT ON'):
+                    marker = 'SET @resource='
+                    second = sql.index(marker, sql.index(marker) + len(marker))
+                    sql = sql[:second] + "THROW 51001, 'Injected second-counter failure', 1; " + sql[second:]
                 return self.cursor.execute(sql, *args)
         class Connection:
             def __init__(self, **kwargs):
@@ -116,7 +119,7 @@ class RequestLimitTests(DatabaseTest):
                 return Cursor(self.connection.cursor())
             def close(self):
                 self.connection.close()
-        with app.app_context(), patch('gruk.security.limits.get_connection', Connection), self.assertRaises(RuntimeError):
+        with app.app_context(), patch('gruk.security.limits.get_connection', Connection), self.assertRaises(pyodbc.Error):
             consume_limits([(visitor_scope, 'one', 5), (network_scope, self.network, 5)])
         for key in (visitor_key, network_key):
             self.assertEqual(read_rows('SELECT hits FROM request_limit WHERE limitKey=?', [key]), [])
@@ -143,6 +146,25 @@ class RequestLimitTests(DatabaseTest):
         with self.assertRaises(HTTPException) as denied:
             request('fresh-cookie')
         self.assertEqual(denied.exception.get_response().status_code, 429)
+
+    def test_preview_retries_do_not_spend_the_export_allowance(self):
+        with app.test_request_context('/auction/live/awards/1/deed.webp',
+                environ_base={'REMOTE_ADDR': self.network}):
+            session['rate_visitor'] = self.token + '-gallery'
+            for _ in range(16):
+                require_limit('auction_deed_preview')
+            for _ in range(12):
+                require_limit('auction_deed')
+            with self.assertRaises(HTTPException) as denied:
+                require_limit('auction_deed')
+            self.assertEqual(denied.exception.get_response().status_code, 429)
+            require_limit('auction_deed_preview')
+            key = self.key('auction_deed_preview-network', self.network)
+            self.execute('UPDATE request_limit SET hits=6000 WHERE limitKey=?', [key])
+            session['rate_visitor'] = self.token + '-fresh-gallery'
+            with self.assertRaises(HTTPException) as denied:
+                require_limit('auction_deed_preview')
+            self.assertEqual(denied.exception.get_response().status_code, 429)
 
     def test_failed_logins_limit_one_browser_without_locking_other_users_out(self):
         username = read_rows('SELECT userid FROM customer WHERE customerId=?', [self.customer_id])[0][0]

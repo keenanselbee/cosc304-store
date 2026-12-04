@@ -14,7 +14,7 @@ const services=['sqlserver','app','scheduler','renderer'];
 const samples=[];
 let measured=false,running=false,finished=false,output='';
 let observer,observerOutput,observerDone,observerStarted=false;
-const observation=seconds>=300;
+const observation=seconds>=90;
 const evidencePrefix=process.env.GRUK_CHECK_PREFIX||'auction-capacity';
 if(!/^auction-capacity(?:-[a-z0-9-]+)?$/.test(evidencePrefix))throw Error('Invalid evidence prefix');
 const liveEvidence=fs.createWriteStream(`tmp/${evidencePrefix}-live-${process.argv[3]}-resources.jsonl`);
@@ -59,7 +59,7 @@ async function sample(){
   finally{running=false;}
 }
 const probeArgs=[file,process.argv[3]||'100',String(seconds),process.argv[5]||'4'];
-if(process.env.GRUK_PROBE_DEEDS==='1'){
+if(process.env.GRUK_PROBE_DEEDS==='1' && process.env.GRUK_PROBE_WEB_TIMING==='1'){
   // Explain any competition between image responses and bidding without
   // changing production thread/connection limits or adding SQL work.
   const app=JSON.parse(execFileSync('docker',['inspect',fixture.project+'-app-1','--format','{{json .}}'],{encoding:'utf8'}));

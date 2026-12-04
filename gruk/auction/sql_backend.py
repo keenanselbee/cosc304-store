@@ -38,22 +38,26 @@ def one(cursor, sql, *parameters):
 
 
 @contextmanager
-def transaction(write=False, *, automation=False):
+def transaction(write=False, *, automation=False, require_health=False):
     connection = get_connection()
     cursor = None
     try:
         cursor = connection.cursor()
-        cursor.execute('SET XACT_ABORT ON; SET LOCK_TIMEOUT 5000;')
         # every writer takes the room lock first
         hint = 'XLOCK,HOLDLOCK' if write else 'HOLDLOCK'
-        room = one(cursor, f'''SELECT r.*,h.heartbeatAt,h.failedAt FROM auction_room r WITH ({hint})
+        room = one(cursor, f'''SET XACT_ABORT ON; SET LOCK_TIMEOUT 5000;
+            SELECT r.*,h.heartbeatAt,h.failedAt FROM auction_room r WITH ({hint})
             JOIN auction_event e ON e.eventId=r.eventId
-            LEFT JOIN auction_scheduler_state h ON h.eventId=r.eventId WHERE e.isOpen=1''')
+            LEFT JOIN auction_scheduler_state h ON h.eventId=r.eventId WHERE e.isOpen=1;
+            SELECT SYSUTCDATETIME();''')
         if not room:
             raise AuctionError('unavailable', 'The auction room has not been set up.', 503)
         room['rules'] = json.loads(room['settings']) if room['settings'] else BASIC_SETTINGS.copy()
-        now = cursor.execute('SELECT SYSUTCDATETIME()').fetchone()[0]
-        if write and not automation and os.getenv('APP_ENV') == 'production' and not health.available(room, now):
+        # Separate statements in one batch: the clock runs only after the room
+        # lock is acquired, without holding that lock across another driver trip.
+        cursor.nextset()
+        now = cursor.fetchone()[0]
+        if (write or require_health) and not automation and os.getenv('APP_ENV') == 'production' and not health.available(room, now):
             raise AuctionError('unavailable', 'The auction is recovering. Please wait before trying again.', 503)
         yield cursor, room, now
         connection.commit()
@@ -68,10 +72,12 @@ def person(cursor, room, actor, require_join=True):
     match = re.fullmatch(r'customer:([1-9][0-9]{0,9})', str(actor.get('id', '')))
     if not match or int(match[1]) > 2147483647:
         raise AuctionError('unauthenticated', 'Sign in again.', 401)
-    user = one(cursor, '''SELECT c.customerId,c.userid,c.isAdmin,p.balance,p.seat,p.isEligible
+    user = one(cursor, '''SELECT c.customerId,c.userid,c.isAdmin,c.authVersion,p.balance,p.seat,p.isEligible
         FROM customer c LEFT JOIN auction_participant p ON p.customerId=c.customerId AND p.eventId=?
         WHERE c.customerId=? AND c.isActive=1''', room['eventId'], int(match[1]))
     if not user:
+        raise AuctionError('unauthenticated', 'Sign in again.', 401)
+    if 'auth_version' in actor and (type(actor['auth_version']) is not int or actor['auth_version'] != user['authVersion']):
         raise AuctionError('unauthenticated', 'Sign in again.', 401)
     if require_join and user['balance'] is None and not user['isAdmin']:
         raise AuctionError('not_joined', 'Speak to Gruk before entering the auction.', 403)
@@ -172,16 +178,35 @@ def get_room_state(actor):
         return state
 
 
+def presence_person(cursor, room, actor, data):
+    user = person(cursor, room, actor)
+    if user['balance'] is None:
+        raise AuctionError('not_joined', 'Speak to Gruk before entering the auction.', 403)
+    if type(data.get('generation')) is not int or data['generation'] != room['generation']:
+        raise AuctionError('stale_generation', 'The room restarted. Refresh its state.')
+    return user
+
+
 def update_presence(actor, data, session_id):
     tab = request_identity(data.get('tab_id'))
     if type(data.get('visible')) is not bool or not re.fullmatch(r'[0-9a-f]{64}', session_id):
         raise AuctionError('invalid_input', 'Send a valid tab presence.', 422)
+    if data['visible']:
+        # Renewing an already-live tab changes neither roster membership nor
+        # seats. Keep the shared room lock for generation/identity consistency,
+        # and lock only this existing lease for its update. Financial writers
+        # still exclude us with their room X lock; missing/expired tabs use the
+        # ordinary exclusive arrival path below.
+        with transaction(require_health=True) as (cursor, room, now):
+            user = presence_person(cursor, room, actor, data)
+            renewed = user['seat'] is not None and cursor.execute('''UPDATE auction_presence
+                SET expiresAt=? OUTPUT INSERTED.tabId
+                WHERE eventId=? AND customerId=? AND sessionHash=? AND tabId=? AND expiresAt>?''',
+                now + timedelta(seconds=15), room['eventId'], user['customerId'], session_id, tab, now).fetchone()
+        if renewed:
+            return dict(state=get_room_state(actor))
     with transaction(True) as (cursor, room, now):
-        user = person(cursor, room, actor)
-        if user['balance'] is None:
-            raise AuctionError('not_joined', 'Speak to Gruk before entering the auction.', 403)
-        if type(data.get('generation')) is not int or data['generation'] != room['generation']:
-            raise AuctionError('stale_generation', 'The room restarted. Refresh its state.')
+        user = presence_person(cursor, room, actor, data)
         event, customer = room['eventId'], user['customerId']
         if data['visible'] and user['seat'] is None:
             seat = -1 if user['isAdmin'] else cursor.execute('''SELECT COALESCE(MAX(seat)+1,7)
@@ -567,15 +592,28 @@ def get_loot_notice(actor):
 
 def _owned_award(actor, identity_column, identity, require_deed=False):
     integer(identity, 1, 2147483647, 'Award' if identity_column == 'awardId' else 'Round')
-    with transaction() as (cursor, room, now):
-        user = person(cursor, room, actor, require_join=False)
+    match = re.fullmatch(r'customer:([1-9][0-9]{0,9})', str(actor.get('id', '')))
+    if not match or int(match[1]) > 2147483647:
+        raise AuctionError('unauthenticated', 'Sign in again.', 401)
+    connection = get_connection(autocommit=True)
+    cursor = None
+    try:
+        cursor = connection.cursor()
+        # Saved ownership is immutable and independent of the current room.
+        # One read checks the active account and award without taking a room
+        # lock or making bids wait for a gallery's image authorization.
         # The column is selected only by the two explicit internal wrappers below.
-        row = cursor.execute(f'''SELECT resultSnapshot,awardId FROM auction_award
-            WHERE {identity_column}=? AND customerId=? AND (?=0 OR deedId IS NOT NULL)''',
-            identity, user['customerId'], require_deed).fetchone()
+        row = cursor.execute(f'''SELECT a.resultSnapshot,a.awardId FROM customer c
+            LEFT JOIN auction_award a ON a.customerId=c.customerId
+                AND a.{identity_column}=? AND (?=0 OR a.deedId IS NOT NULL)
+            WHERE c.customerId=? AND c.isActive=1''', identity, require_deed, int(match[1])).fetchone()
         if not row:
+            raise AuctionError('unauthenticated', 'Sign in again.', 401)
+        if row[0] is None:
             raise AuctionError('not_owned', 'You do not own that collectible.', 404)
         return dict(json.loads(row[0]), award_id=row[1])
+    finally:
+        close_connection(connection, cursor)
 
 
 def owned_image(actor, round_id):

@@ -19,7 +19,8 @@ entrance. The account-backed cellar awaits deployment; see
 
 **Set up from project root:**
 
-With **Docker Desktop** running, copy `.env.example` to `.env` and set
+With **Docker Desktop** running (at least four logical CPUs and 8 GB assigned),
+and Node.js installed, copy `.env.example` to `.env` and set
 `GRUK_PASSWORD` to the private password supplied in `login_credentials.md`.
 Keep both files private and use the same Gruk password locally and live.
 
@@ -246,7 +247,7 @@ covers background jobs, a private shared cache, and classroom-load verification;
 background jobs and the cache are implemented and locally tested; public deployment
 and presentation-device acceptance remain separate checks.
 
-**Common commands from project root:**
+**Shop/showcase service commands:**
 
 ```powershell
 docker compose stop        # Stop services
@@ -256,121 +257,25 @@ docker compose logs -f app # Follow application logs
 
 Do not use `docker compose down -v` unless you intend to delete the local database.
 
-**Run tests from project root with services running:**
+**Run tests against a saved local SQL demo:**
 
 ```powershell
-docker compose exec -T app python scripts/test.py
+node scripts/rehearse-auction-production.cjs check MANIFEST
 node --test tests/test-auction-bid-plan.cjs tests/test-auction-audio-cache.cjs
 node --test tests/test-auction-recovery.cjs tests/test-loot-notice.cjs
+node --test tests/test-auction-throws.cjs
 ```
 
-Python tests use a disposable database and leave the working store untouched.
+Replace `MANIFEST` with the path printed by `demo`. Python tests use a new
+disposable database and leave saved demo and working-store data untouched.
 The JavaScript checks require local Node.js and exercise bid voices, audio caching,
 account-scoped Loot notices and browser reconnect/presence recovery.
 
-For an early SQL contention measurement, run
-`docker compose exec -T app python scripts/probe-auction-sql.py --customers 100 --seconds 30 --host --npcs`.
-Add `--history-batches 30` to include a full recent
-adjustment history. These short probes do not establish classroom capacity.
-It creates/removes its own database and measures state reads, presence, bids and
-scheduler work, including queue delay. It defaults to two threads in one process;
-use `--profile` for connection/query timings. Pooling settings come from the
-running image, so an older container will not test the new image configuration.
-This bypasses HTTP, production limits and browser graphics; it
-does not establish classroom capacity on the 4-CPU/8-GB Droplet.
-
-For disposable production integration, build the current image and start its
-isolated SQL/web/scheduler/renderer stack:
-
-```powershell
-docker build -t gruk-auction-production .
-node scripts/rehearse-auction-production.cjs start
-# Use the generated manifest path printed by start:
-node scripts/rehearse-auction-production.cjs check tmp/gruk-auction-check-ID/manifest.json
-node scripts/preview-auction-production.cjs tmp/gruk-auction-check-ID/manifest.json
-# In another terminal, for an HTTP diagnostic:
-node scripts/probe-auction-http.cjs tmp/gruk-auction-check-ID/manifest.json 20 30
-node scripts/rehearse-auction-production.cjs remove tmp/gruk-auction-check-ID/manifest.json
-```
-
-The harness creates private synthetic credentials, its own SQL volume and an
-automatically assigned loopback port. It verifies a per-stack endpoint marker
-before any HTTP account writes. The optional browser bridge serves
-`https://localhost:5443` with a temporary self-signed localhost certificate. Accept
-that local certificate only for this rehearsal. Use separate browser profiles for
-two customers and Gruk; find the generated private `GRUK_PASSWORD` in this run's
-`.env.production`. Ctrl+C stops the bridge while retaining its SQL data. Removing
-the rehearsal stack deletes that disposable data. The `demo` command above wraps
-these same services with your private local Gruk password. This is also a local demo
-fallback while public hosting is unavailable; it does not provide remote class
-access or prove the public tunnel.
-After restarting its web container, run
-`node scripts/rehearse-auction-production.cjs refresh <manifest>` to verify and
-save Docker's possibly changed port before another probe.
-The probe uses production limits and restricted
-roles, but excludes browser graphics and the actual public tunnel. Its current
-resource limits total 6,528 MiB including the renderer and tunnel reservation,
-with all services sharing four CPUs. This is an integration check, not the complete
-classroom acceptance run. `remove` deletes only that generated stack, its database
-and derived-image volumes, and temporary credentials.
-
-For the repeatable browser check (requires Microsoft Edge), install its pinned
-test dependency into ignored temporary storage, then use a fresh stack manifest:
-
-```powershell
-npm install --prefix tmp/browser-tools --no-save --package-lock=false playwright@1.58.2
-node scripts/auction-renderer-browser.cjs tmp/gruk-auction-check-ID/manifest.json
-```
-
-This check uses three isolated sessions, controlled short rounds, real customer
-bids, private deeds and worker restarts. It changes only that disposable room's
-settings. After it finishes (and after other checks using that SQL server finish),
-test automatic scheduler recovery on the same disposable stack:
-
-```powershell
-node scripts/check-auction-watchdog.cjs tmp/gruk-auction-check-ID/manifest.json
-```
-
-This freezes the actual scheduler child, checks Docker's automatic restart and
-exactly-once settlement of a saved bid, then pauses SQL for 15 seconds and checks
-recovery with balances and manual pause preserved. It writes
-`tmp/auction-watchdog-recovery.json`. Stop the stack afterward; use fresh stacks
-for capacity measurement.
-
-For five-minute backend checkpoint checks, obtain the exact built image ID and run:
-
-```powershell
-docker image inspect gruk-auction-production --format '{{.Id}}'
-# Replace sha256:IMAGE with the complete ID printed above:
-$env:GRUK_CHECK_PREFIX = 'auction-capacity-4cpu'
-$env:GRUK_PROBE_DEEDS = '1' # Include 35 galleries and one noisy downloader
-node scripts/run-auction-capacity-cycles.cjs sha256:IMAGE
-node scripts/summarize-auction-capacity.cjs auction-capacity-4cpu
-Remove-Item Env:GRUK_PROBE_DEEDS
-```
-
-The runner creates and removes a separate stack for each five-minute 50/100-customer
-run, verifies the approved rehearsal defaults without changing them, and retains
-HTTP/resource/SQL/scheduler evidence under `tmp/`. Helpers are
-`run-renderer-load.cjs`, `measure-auction-scheduler.py`,
-`observe-auction-capacity.py` and `finish-auction-capacity.py` in `scripts/`.
-The HTTP client permits up to four connections per customer and honours the
-server's connection-close policy. Set `GRUK_PROBE_FRESH_CONNECTIONS=1` only
-for a separate connection-churn stress diagnostic; its results are labelled.
-To isolate Docker Desktop port forwarding, set `GRUK_PROBE_NETWORK=linux` before
-running the same command. This uses the pinned Node 26.4.0 helper image in the
-verified disposable app's network namespace, with the generator on CPUs 4-5 and
-the backend still on CPUs 0-3. It requires at least six Docker logical CPUs;
-the helper's 256-MiB limit is external load-generator overhead, not server capacity.
-Only scripts and generated fixture files are mounted; endpoint identity is checked
-before account writes. Remove the environment variable to return to the host path.
-Avoid concurrent load tests on this machine. A nonzero exit preserves the failed
-result; the report is backend evidence, not laptop graphics or public-network
-acceptance. Five minutes does not guarantee a complete ten-item cycle or prove
-long-duration stability. For an explicitly requested longer soak, run
-`run-renderer-load.cjs <manifest> <customers> <seconds>` on a fresh stack.
-Current results and remaining gates belong in the
-[auction plan](docs/auction-plan.md#current-verification-evidence).
+For browser/recovery checks, five-minute capacity measurements and lower-level
+diagnostics, use the [local verification commands](docs/architecture.md#local-verification-commands).
+For a committed release, follow the single SQL verification command in
+[hosting](docs/hosting.md#release-an-update). Keep current results and limitations
+in the [auction plan](docs/auction-plan.md#current-verification-evidence).
 
 **Project structure:**
 

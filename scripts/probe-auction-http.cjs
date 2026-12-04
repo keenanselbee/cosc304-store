@@ -30,11 +30,14 @@ const runId=crypto.randomBytes(4).toString('hex');
 const measurements={state:[],bid:[],presence:[],host:[],updates:[],connect:[],response_wait:[]};
 const errors={},business={},accepted=[],rounds=new Set(),completed=new Map();
 const observations=new Map();
+const slowRequests=[];
+let measurementStarted=0;
 let measuring=false,missedPolls=0,missedHeartbeats=0,overlappingPolls=0,unavailable=0;
 
 class Client {
   constructor(index) {
     this.index=index;this.cookies=new Map();this.tab=crypto.randomUUID();this.busy=false;
+    this.stateSamples=[];this.missedPolls=0;
     // Permit bounded client reuse, retiring idle sockets before the baseline
     // server's two-second expiry. Honour Connection: close from either config.
     this.agent=freshConnections?false:new http.Agent({keepAlive:true,maxSockets:4,maxFreeSockets:2,timeout:1500});
@@ -59,6 +62,9 @@ class Client {
         response.on('data',chunk=>{bytes+=chunk.length;if(!binary)chunks.push(chunk);});
         response.on('error',failed);
         response.on('end',()=>{
+          const elapsed=performance.now()-started;
+          if(measuring&&elapsed>1000&&slowRequests.length<40)
+            slowRequests.push({route,client:this.index,started_ms:Math.round(started-measurementStarted),ms:Math.round(elapsed)});
           const text=Buffer.concat(chunks).toString();
           let value;try{value=JSON.parse(text);}catch{value=null;}
           const expectedDeedRetry=deedTraffic&&(response.statusCode===429||response.statusCode===503&&value?.code==='deed_busy');
@@ -66,7 +72,7 @@ class Client {
             const target=response.statusCode===409?business:errors;
             const key=response.statusCode+':'+(value?.code||route);target[key]=(target[key]||0)+1;
           }
-          resolve({status:response.statusCode,text,json:value,bytes,location:response.headers.location,ms:performance.now()-started});
+          resolve({status:response.statusCode,text,json:value,bytes,retryAfter:response.headers['retry-after'],location:response.headers.location,ms:performance.now()-started});
         });
       });
       request.on('socket',socket=>{
@@ -104,7 +110,7 @@ class Client {
   }
   async poll() {
     const response=await this.request('/auction/live/state');
-    if(measuring)measurements[this.index==='host'?'host':'state'].push(response.ms);
+    if(measuring){measurements[this.index==='host'?'host':'state'].push(response.ms);this.stateSamples.push(response.ms);}
     if(response.status===200)this.observe(response.json);
   }
   observe(next) {
@@ -126,6 +132,7 @@ class Client {
   }
   async presence() {
     const response=await this.request('/auction/live/presence',{tab_id:this.tab,visible:true,generation:this.state.generation});
+    if(!measuring)assert.equal(response.status,200,'Probe presence setup failed: '+(response.json?.code||response.status));
     if(measuring)measurements.presence.push(response.ms);
     if(response.status===200)this.observe(response.json.state);
   }
@@ -159,7 +166,6 @@ function summarize(values) {
   }
   people.sort((a,b)=>a.index-b.index);
   assert(!mixedDeeds||!linuxNetwork,'Run mixed gallery pressure from the host so its fixture can access local Docker');
-  const deeds=mixedDeeds?await require('./probe-auction-deeds.cjs').prepare(host,people,fixture,manifestPath,runId):null;
   await host.poll();
   // Exercise the approved fresh-room defaults without silently changing pacing.
   const expected={opening:5,increment:5,bid_seconds:20,bid_extension_seconds:5,bid_max_seconds:40,
@@ -169,10 +175,14 @@ function summarize(values) {
   assert.deepEqual(host.state.settings,expected,'Capacity checks require the approved rehearsal defaults');
   assert.equal((await host.action('select_item',{slug:'thundergrumble'})).status,200);
   for(const person of people)await person.presence();
+  // Seed cold history after the sequential presence setup, so the renderer
+  // cannot quietly prepare the gallery during those setup round trips.
+  const deeds=mixedDeeds?await require('./probe-auction-deeds.cjs').prepare(host,people,fixture,manifestPath,runId):null;
   await host.presence();await host.action('resume');
   console.log(`Measuring ${customers} customers plus host and seven NPCs for ${seconds}s; production limits enabled.`);
   measuring=true;
   const start=performance.now(),end=start+seconds*1000;
+  measurementStarted=start;
   // Browser polling and presence run independently. Keep an open-loop 1 Hz
   // poll target (stricter than the browser's post-response delay), plus the same
   // concentrated five-second heartbeat bursts as earlier diagnostics. Permit at
@@ -185,7 +195,7 @@ function summarize(values) {
     while(next<end) {
       await sleep(Math.max(0,next-performance.now()));
       if(pending.size>=2) {
-        if(period===1000)missedPolls++;else missedHeartbeats++;
+        if(period===1000){missedPolls++;person.missedPolls++;}else missedHeartbeats++;
       }else{
         if(period===1000&&pending.size)overlappingPolls++;
         const work=call.call(person).catch(error=>{failed=error;}).finally(()=>pending.delete(work));
@@ -228,6 +238,7 @@ function summarize(values) {
     workload:'Independent open-loop 1 Hz state and 5-second presence schedules, maximum two in-flight requests per client/schedule; heartbeat phases concentrated into one second; updates observed from state, presence and action replies',
     update_clock:'SQL acceptedAt to local observation; server and load generator share the local machine clock',
     project:fixture.project,image:fixture.image,resource_budget:fixture.cpu_budget||'Original partitioned CPU allocation',customers,seconds,rounds_seen:rounds.size,
+    web_workers:fixture.web_workers||2,
     web_threads_per_worker:fixture.web_threads_per_worker||fixture.experimental_web_threads_per_worker||2,
     web_worker_connections:fixture.web_worker_connections??1000,
     web_keepalive_seconds:fixture.web_keepalive_seconds??2,
@@ -235,6 +246,10 @@ function summarize(values) {
     completed_rounds:[...completed].map(([round_id,result])=>({round_id,...result})),
     metrics:Object.fromEntries(Object.entries(measurements).map(([name,values])=>[name,summarize(values)])),
     missed_polls:missedPolls,missed_heartbeats:missedHeartbeats,overlapping_polls:overlappingPolls,unavailable_states:unavailable,errors,business_rejections:business,
+    first_slow_requests:slowRequests,
+    missed_polls_by_client:[...people,host].filter(person=>person.missedPolls).map(person=>({client:person.index,count:person.missedPolls})),
+    state_by_lane:mixedDeeds?{gallery:summarize(people.slice(0,35).flatMap(person=>person.stateSamples)),
+      other:summarize(people.slice(36).flatMap(person=>person.stateSamples))}:null,
     deeds:deeds?.evidence||null,
     accepted_human_bids:accepted.length,missing_update_observations:accepted.reduce((sum,bid)=>sum+customers+1-(observations.get(bid.id)?.size||0),0)};
   const completedSlugs=new Set(result.completed_rounds.map(round=>round.slug));
@@ -244,6 +259,7 @@ function summarize(values) {
   const destination=path.join(root,linuxNetwork?'evidence':'tmp',`auction-production-http-${customers}-${runId}.json`);
   fs.writeFileSync(destination,JSON.stringify(result,null,2));console.log(JSON.stringify(result));
   if(Object.keys(errors).length||unavailable||missedPolls||missedHeartbeats||result.missing_update_observations||deeds&&!deeds.evidence.passed
+      ||seconds>=30&&!accepted.length||business['409:room_full']||business['409:not_present']
       ||seconds>=600&&!result.complete_ten_item_cycle
       ||result.metrics.state.p95_ms>=1000||result.metrics.bid.p95_ms>=1000||result.metrics.updates.max_ms>2000)process.exitCode=1;
 })().catch(error=>{console.error(error.message);process.exitCode=1;});

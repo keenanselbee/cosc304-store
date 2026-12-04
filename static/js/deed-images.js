@@ -8,9 +8,10 @@
     if (signal.aborted) cancel();
   });
   async function bytes(url, controller, type) {
+    const attempts = new URL(url, location.href).pathname.endsWith('/deed.webp') ? 6 : 4;
     active.add(controller);
     try {
-      for (let attempt = 0; attempt < 4; attempt++) {
+      for (let attempt = 0; attempt < attempts; attempt++) {
         while (document.hidden) await pause(250, controller.signal);
         const timeout = setTimeout(() => controller.abort(), 10000);
         let response;
@@ -22,7 +23,7 @@
             return {blob: await response.blob(), filename: response.headers.get('Content-Disposition')?.match(/filename="?([^";]+)"?/)?.[1]};
           }
         } finally { clearTimeout(timeout); }
-        if (![429, 503].includes(response.status) || attempt === 3) throw Error('Deed unavailable');
+        if (![429, 503].includes(response.status) || attempt === attempts - 1) throw Error('Deed unavailable');
         const header = response.headers.get('Retry-After');
         const seconds = header && /^\d+$/.test(header) ? Number(header) : null;
         const delay = seconds !== null ? seconds * 1000 : Date.parse(header) - Date.now();

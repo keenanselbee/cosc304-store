@@ -46,7 +46,7 @@ SQL `?` placeholders; validate any identifiers before interpolation. Escape text
 in generated HTML and keep currency formatting in the presentation helper.
 
 The Docker image uses Debian 13's unixODBC 2.3.12 and enables connection pooling
-with a 60-second idle timeout. Debian 12's 2.3.11 accumulated approximately 48 MiB
+with a ten-minute idle timeout. Debian 12's 2.3.11 accumulated approximately 48 MiB
 of native memory over 5,000 explicitly closed connections in an isolated check;
 the updated image grew by 0.27 MiB with the same check. A built-image regression
 requires actual session reuse and less than 8 MiB growth over 3,000 warmed
@@ -67,16 +67,25 @@ tables, session context, SET options, rollback, database selection and committed
 data. Test-only `EXECUTE AS` fixtures must `REVERT` before closing; production
 connects directly using restricted runtime credentials.
 
-Production retains two web workers with two threads each. The candidate limits
-each worker to 32 connections and disables origin keepalive. Timing diagnostics
-found a highly uneven connection distribution and hundreds of milliseconds waiting
-for a worker thread despite state handling around 17 ms p95. A low connection cap
-with idle keepalive stalled socket admission and was rejected; the two settings
-must be evaluated together. The browser's HTTPS connection terminates at Cloudflare;
-these flags govern HTTP connections to the application origin. The configured
-browser/IP request allowances remain unchanged. A four-thread experiment did not
-improve the tail and was reverted. See the auction plan for completed measurements
-and remaining acceptance; local probes do not establish Droplet/network capacity.
+Production uses two web workers with 64 threads each, capped at 512 connections
+per worker with a two-second origin keepalive. Increasing threads/processes and
+connection reuse alone did not meet mixed-load targets. The candidate batches transaction
+settings, the room-lock read and the server clock into one driver call. These
+remain separate SQL statements: the clock is evaluated after acquiring the lock,
+never before a bid's lock wait. A real blocking-transaction regression checks this
+ordering. Active-tab renewals extend only their existing lease under a shared
+room lock, retaining generation, identity and scheduler-health checks. They do
+not change roster membership or room revision. Arrivals, departures, expired
+leases and seat assignment retain the exclusive path. Financial writes still
+take the exclusive room lock. The web role can update only the `expiresAt`
+column directly; production startup checks this grant and rejects broader tab-ID
+update access. Apply runtime grants through the existing privileged setup step.
+Evaluate this against the full mixed workload;
+earlier ordinary-load results do not establish capacity for this candidate.
+The browser's HTTPS connection terminates at Cloudflare; these flags govern HTTP
+connections to the application origin. See the auction plan for completed
+measurements and remaining acceptance; local probes do not establish Droplet or
+classroom-network capacity.
 
 The production HTTP path avoids a second entrance lookup: SQL backend operations
 recheck participation under their transaction, while current account/version
@@ -498,7 +507,7 @@ explain, then restore Hard to demonstrate NPC competition. Use fictional ears.
    when the image is already cached. Changing a username or catalogue description
    does not rewrite the saved award snapshot.
 6. **Background work:** SQL stores scheduler health, NPC opportunities, patron
-   decisions and deed jobs. A separate renderer claims one leased job and writes
+   decisions and deed jobs. A separate renderer claims up to three leased jobs and writes
    a derived image. Its SQL role cannot change balances or ownership. Bidding
    does not wait for image rendering; saved deed text remains available.
 7. **Recovery:** pause before maintenance, preserve SQL with a checked backup,
@@ -576,7 +585,7 @@ column beside WHAT YOU GET. Narrow weapons
 
 `gruk/auction/deeds.py` uses Pillow and bundled OFL-licensed EB Garamond to render
 a 2048 x 3072 PNG download, a full-resolution quality-96 WebP for the deed page,
-and a 1024 x 1536 quality-90 WebP popup/Loot preview. All three use the same
+and a 512 x 768 quality-90 WebP popup/Loot preview. All three use the same
 composition and saved fields. Only the small preview is resized; neither WebP
 requires an intermediate PNG encode. Quality 96 is high-quality lossy compression,
 not WebP's lossless mode. A local sample encoding check measured roughly 2.1 MB
@@ -601,13 +610,16 @@ The `/deed-full.webp` route serves the full-page image; `/deed.png` supplies the
 parameters cannot override the name, price, copy, or file paths. The popup uses
 `/deed.webp`, with the same owner checks and rendering limits; it stays inline.
 Responses remain
-`no-store`; a four-entry process-local render cache, keyed by saved fields and
+`no-store`; a two-entry process-local render cache, keyed by saved fields and
 output variant (small WebP, full WebP, or PNG), never bypasses authentication.
 Local teaching/rehearsal rendering permits two simultaneous jobs **per process**.
 Production SQL always uses the separate renderer below; Gunicorn never runs
-Pillow. Production image-request counters are SQL-shared: 12 per browser and
-240 per network per minute, including retries. Pending jobs return 503 with
-Retry-After, an expected preparation response that capacity reports distinguish
+Pillow. Production image-request counters are SQL-shared: full-page images and
+PNG exports share 12 per browser and 1,200 per network per minute; small previews
+have a separate 60/6,000 allowance. Both count retries and retain the general
+guard before SQL. Pending jobs return 503 with Retry-After: one second for up to
+three queued jobs, otherwise three seconds for previews or four for exports.
+This expected preparation response is distinguished in capacity reports
 from unexpected API failures. Classroom capacity and the live release remain unverified.
 Rendering failures never change settlement or create another charge.
 
@@ -633,7 +645,7 @@ background is a separate generated edit recorded in the asset log.
 
 `deed-previews.js` queues visible/nearby Loot images, with at most two requests in
 flight per browser. It honors numeric/date Retry-After on 503/429, pauses the whole
-gallery during those waits, adds a small random delay, and permits four automatic
+gallery during those waits, adds a small random delay, and permits six automatic
 attempts before offering manual retry. Ownership failures are not retried. Deed
 links remain accessible while images are unavailable. Hidden tabs pause loading;
 navigation aborts requests and clears private image data from page memory. Fetched
@@ -707,17 +719,30 @@ table and preserves balances, awards, room state and catalogue content.
 
 Human settlement and host gifts admit a preview in their existing transaction.
 No rendering or file I/O occurs there. A transaction-owned SQL application lock
-with zero wait serializes admission and claims; a full/busy queue never postpones
-settlement. The renderer recovers missed preview admissions from committed human
-awards every five seconds. At most 32 jobs are pending/working; retained terminal
-metadata is at most three rows per award plus three sample rows. Automatic recovery
+serializes admission and claims. Admission uses zero wait; a full/busy queue never
+postpones settlement. The renderer recovers missed preview admissions from committed human
+awards every five seconds when idle and every quarter-second during a burst.
+At most 192 jobs are pending/working, enough for the 144-preview/36-download
+classroom burst without repeated overflow admission. Rendering concurrency stays
+at three; retained terminal metadata is at most three rows per award plus three
+sample rows. Automatic recovery
 does not repeatedly render evicted terminal jobs. An authorized image request
 requeues a missing/stale artifact or admits display/PNG work on demand.
+Retries for an existing pending/working job use a read-only lookup, leaving
+admission available to new requests and the renderer. Claims may wait up to
+250 ms for admission traffic, preventing idle children during a burst; financial
+admission still uses zero wait. Each claim batch expires leases, checks the three-job
+ceiling and assigns distinct tokens to available children in one SQL batch. It
+returns immutable award snapshots with the jobs, avoiding a second connection per
+render. Preview recovery also batches
+its capacity check and insertion.
 
-One SQL lease permits one render across all workers. Claims prefer previews over
-display/PNG, expire after 30 seconds and stop after three failed attempts. Each
-job runs in a child process with a 20-second timeout and an environment stripped
-of SQL/app credentials. Unsupported name glyphs remain a permanent image error
+SQL permits three active leases across all workers, including accidental duplicate
+renderer services. Claims prefer previews over display/PNG, expire after 30 seconds
+and stop after three failed attempts. Three reusable child processes have a
+20-second per-job timeout and environments stripped of SQL/app credentials.
+A failed/timed-out child is replaced; each child is recycled after 256 jobs.
+Unsupported name glyphs remain a permanent image error
 with accessible saved text; other terminal failures require a request after a
 60-second cooldown. Every publish checks the current unexpired lease token.
 Late workers cannot publish, complete a replacement job, or change money.
@@ -732,11 +757,15 @@ and the dependency lock. Source/style changes invalidate images without schema
 versions for artwork. Files are written to a token-specific temporary name and
 atomically renamed before readiness is committed. Crashes leave either a complete
 unreferenced artifact or a recoverable job, never a partially served image.
-Each file is limited to 16 MiB; eviction reserves space within a 256 MiB/256-file
-cache and removes expired temporary files. Only derived filenames are removed.
+Each file is limited to 16 MiB; eviction reserves three maximum-sized in-flight
+files within a 512 MiB/256-file cache and removes expired temporary files.
+Only derived filenames are removed.
 Award/source history remains intact. Every image response rechecks current
 ownership (or administrator status for the sample), including cache hits, and
 retains `Cache-Control: no-store`. Open file handles survive Linux cache eviction.
+Saved-award image authorization joins the active customer directly to their
+immutable award. It does not acquire the current room lock or require current
+event participation; foreign ownership and deactivated accounts still fail.
 
 Production Compose runs `gruk.auction.deed_worker run` as non-root with restricted
 `gruk_renderer` SQL credentials. It can read saved human awards and manage jobs;
@@ -744,28 +773,51 @@ it cannot read passwords or change accounts, bids, balances, ownership or catalo
 Its health check combines a worker heartbeat with SQL access. Renderer failure
 degrades images/text fallback without shutting down bidding. Release records pin
 web, scheduler and renderer images and stop all three before backup/migration.
+The supervisor waits for child completion, waking at least every 250 ms, rather
+than polling SQL every 20 ms while other children render.
 
-Production and the disposable topology allocate 512 MiB to the renderer. Earlier
-checks rendered all nine designs in three formats within 256 MiB; the largest PNG
-was about 9 MB. Current SQL/web/scheduler/renderer/tunnel ceilings total 6,528 MiB.
+The image build compiles the nine public deed layouts at full and preview sizes
+as uncompressed BMP backgrounds, avoiding repeated PNG decompression during a burst.
+No account names or awards enter these layers. Each child keeps two layouts and
+two personalized outputs in memory; custom saved content is painted on demand.
+Only ownership/date/price/deed-ID regions are redrawn and resampled. PNG pixels
+and metadata remain unchanged with faster lossless encoding; preview WebP retains
+quality 90 at thumbnail resolution with the faster encoder setting. Full-page
+WebP remains 2048 x 3072 at quality 96.
+
+Production and the disposable topology allocate 768 MiB each to web and renderer.
+Current SQL/web/scheduler/renderer/tunnel ceilings total 6,528 MiB.
 Local capacity checks share logical CPUs 0-3, matching the upgraded four-CPU/8-GB
 host budget. Container limits and local results do not establish actual host capacity.
 
-The origin uses Gunicorn 27.0.1 with two workers, two threads each, 32 connections
-per worker and zero keepalive. Version 23 could stop reading accepted sockets when
+The origin uses Gunicorn 27.0.1 with two workers, 64 threads each, 512 connections
+per worker and two-second keepalive. Version 23 could stop reading accepted sockets when
 a burst reached the connection cap, leaving a worker spinning despite low SQL
 latency. The capped-connection regression sends delayed headers to every accepted
 socket; it fails on 23 and passes on 27.0.1. Keep this regression and the mixed
 gallery/bidding check when changing the server version or connection settings.
 The optional Gunicorn control socket is disabled; Docker handles service control
 and the non-root runtime filesystem remains read-only.
+Before accepting traffic, each SQL-mode web worker primes its existing ODBC pool
+with one session per request thread and hashes the public deed revision once.
+This moves initial SQL login cost and duplicate concurrent artwork hashing out of
+the first gallery burst. Sessions remain idle-pooled for ten minutes; a later
+pool expiry or SQL restart still requires fresh logins. Authentication strength
+and connection/session reset behavior are unchanged.
+Loot closes its shop-order connection before reading auction winnings and rendering
+the page, so simultaneous galleries do not hold one SQL session while borrowing another.
 
-Loot retains its two-request visible-gallery loader. The winner popup and full
-deed page now fetch private image bytes with up to four attempts, honor Retry-After
+Loot retains its two-request visible-gallery loader. Previews allow six attempts;
+full-page images and PNG downloads allow four. These private requests honor Retry-After
 on 503/429, pause new attempts while hidden and cancel on navigation. Full-page
 failure reveals the saved deed text and a retry button. PNG links use the same
 bounded preparation flow before downloading; no persistent browser image cache
 is introduced. Authentication/ownership failures are never automatically retried.
+Queued or working full-size images return a four-second retry delay, keeping the
+four bounded attempts useful throughout a cold burst instead of exhausting them
+while rendering is still underway.
+Pending previews retry after two seconds and working previews after one second,
+so a ready thumbnail does not wait through a longer export-oriented retry delay.
 
 Disposable SQL checks cover atomic award/job rollback, concurrent requests and
 claims, expired lease fencing, timeout exhaustion/cooldown, cache eviction and
@@ -1726,9 +1778,18 @@ Read administrator credentials from ignored private configuration. Fresh setup
 and reset require `GRUK_PASSWORD`; normal startup preserves credentials. Explicit
 credential updates revoke old sessions when account credentials/access change.
 Use Argon2id helpers; supported legacy hashes upgrade after successful login.
+Each process permits at most two concurrent password hash/verification operations,
+including legacy scrypt, so additional web threads do not multiply the 64-MiB
+Argon2 memory cost. Excess hash calls wait; password strength and login allowances
+are unchanged.
 Never restore a public administrator password or put secrets in source/tests.
 
 Read role, active status and account version from SQL for protected requests.
+SQL auction state polls pass only the signed session's customer ID and account
+version into the backend. Its existing participant query checks that version,
+active status and current role inside the state transaction, removing a duplicate
+authentication connection. It never trusts the session's display name or role;
+revoked or malformed identities return 401 and clear the obsolete login keys.
 Require administrator access for sales, shipping and database tools; regular
 customers see only their own orders. Both order history and the account's recent
 orders are bounded to 25 entries. Tools is available to every visitor on store
@@ -1755,13 +1816,12 @@ workers. Browser limits are checked before network limits, with larger ceilings
 for a classroom sharing one address. Clearing cookies does not evade network
 limits. There is no account-wide login lockout. Counter keys use HMACs and expired
 rows are pruned; unavailable counters reject protected actions with 503.
-Browser and network counters now share one short transaction/connection. Each
-check uses a parameterized SQL batch, with its timestamp taken after acquiring
-the counter lock. Browser rejection stops before the network counter; a network
+Browser and network counters share one short transaction in a single parameterized
+SQL batch, including commit. Each timestamp is taken after acquiring its counter
+lock. Browser rejection stops before the network counter; a network
 rejection retains the browser attempt, while a database failure rolls back the
-pair and fails closed. Limits, HMAC identities and the bounded pre-SQL guard are
-unchanged. This removes repeated round trips and commits from frequent presence
-requests; both 35-browser shared-IP scenarios and concurrent allowance checks
+pair and fails closed. The batch uses repeated bound statements instead of a
+temporary SQL table. Both 35-browser shared-IP scenarios and concurrent allowance checks
 remain required regression coverage.
 
 | Action | Browser / network requests per 60 seconds |
@@ -1775,6 +1835,7 @@ remain required regression coverage.
 | SQL auction presence | 240 / 24,000 |
 | SQL auction host actions | 60 / 600 |
 | SQL auction deed images | 12 / 1200 |
+| SQL auction deed previews | 60 / 6000 |
 
 SQL auction mode raises the login and registration network ceilings to 300;
 their browser ceilings stay unchanged. Auction action counters use the same SQL
@@ -1881,3 +1942,109 @@ adds production startup/HTTP checks; reserve the full recovery rehearsal for
 deployment/schema changes and pre-demonstration readiness.
 Record completed checks in the commit/PR and provenance when relevant; do not
 treat old test results as evidence for new code.
+
+## Local verification commands
+
+For an early SQL contention measurement, run
+`docker compose exec -T app python scripts/probe-auction-sql.py --customers 100 --seconds 30 --host --npcs`.
+Add `--history-batches 30` to include a full recent
+adjustment history. These short probes do not establish classroom capacity.
+It creates/removes its own database and measures state reads, presence, bids and
+scheduler work, including queue delay. It defaults to two threads in one process;
+use `--profile` for connection/query timings. Pooling settings come from the
+running image, so an older container will not test the new image configuration.
+This bypasses HTTP, production limits and browser graphics; it
+does not establish classroom capacity on the 4-CPU/8-GB Droplet.
+
+For disposable production integration, build the current image and start its
+isolated SQL/web/scheduler/renderer stack:
+
+```powershell
+docker build -t gruk-auction-production .
+node scripts/rehearse-auction-production.cjs start
+# Use the generated manifest path printed by start:
+node scripts/rehearse-auction-production.cjs check tmp/gruk-auction-check-ID/manifest.json
+node scripts/preview-auction-production.cjs tmp/gruk-auction-check-ID/manifest.json
+# In another terminal, for an HTTP diagnostic:
+node scripts/probe-auction-http.cjs tmp/gruk-auction-check-ID/manifest.json 20 30
+node scripts/rehearse-auction-production.cjs remove tmp/gruk-auction-check-ID/manifest.json
+```
+
+The harness creates private synthetic credentials, its own SQL volume and an
+automatically assigned loopback port. It verifies a per-stack endpoint marker
+before any HTTP account writes. The optional browser bridge serves
+`https://localhost:5443` with a temporary self-signed localhost certificate. Accept
+that local certificate only for this rehearsal. Use separate browser profiles for
+two customers and Gruk; find the generated private `GRUK_PASSWORD` in this run's
+`.env.production`. Ctrl+C stops the bridge while retaining its SQL data. Removing
+the rehearsal stack deletes that disposable data. The `demo` command above wraps
+these same services with your private local Gruk password. This is also a local demo
+fallback while public hosting is unavailable; it does not provide remote class
+access or prove the public tunnel.
+After restarting its web container, run
+`node scripts/rehearse-auction-production.cjs refresh <manifest>` to verify and
+save Docker's possibly changed port before another probe.
+The probe uses production limits and restricted
+roles, but excludes browser graphics and the actual public tunnel. Its current
+resource limits total 6,528 MiB including the renderer and tunnel reservation,
+with all services sharing four CPUs. This is an integration check, not the complete
+classroom acceptance run. `remove` deletes only that generated stack, its database
+and derived-image volumes, and temporary credentials.
+
+For the repeatable browser check (requires Microsoft Edge), install its pinned
+test dependency into ignored temporary storage, then use a fresh stack manifest:
+
+```powershell
+npm install --prefix tmp/browser-tools --no-save --package-lock=false playwright@1.58.2
+node scripts/auction-renderer-browser.cjs tmp/gruk-auction-check-ID/manifest.json
+```
+
+This check uses three isolated sessions, controlled short rounds, real customer
+bids, private deeds and worker restarts. It changes only that disposable room's
+settings. After it finishes (and after other checks using that SQL server finish),
+test automatic scheduler recovery on the same disposable stack:
+
+```powershell
+node scripts/check-auction-watchdog.cjs tmp/gruk-auction-check-ID/manifest.json
+```
+
+This freezes the actual scheduler child, checks Docker's automatic restart and
+exactly-once settlement of a saved bid, then pauses SQL for 15 seconds and checks
+recovery with balances and manual pause preserved. It writes
+`tmp/auction-watchdog-recovery.json`. Stop the stack afterward; use fresh stacks
+for capacity measurement.
+
+For five-minute backend checkpoint checks, obtain the exact built image ID and run:
+
+```powershell
+docker image inspect gruk-auction-production --format '{{.Id}}'
+# Replace sha256:IMAGE with the complete ID printed above:
+$env:GRUK_CHECK_PREFIX = 'auction-capacity-4cpu'
+$env:GRUK_PROBE_DEEDS = '1' # Include 35 galleries and one noisy downloader
+node scripts/run-auction-capacity-cycles.cjs sha256:IMAGE
+node scripts/summarize-auction-capacity.cjs auction-capacity-4cpu
+Remove-Item Env:GRUK_PROBE_DEEDS
+```
+
+The runner creates and removes a separate stack for each five-minute 50/100-customer
+run, verifies the approved rehearsal defaults without changing them, and retains
+HTTP/resource/SQL/scheduler evidence under `tmp/`. Helpers are
+`run-renderer-load.cjs`, `measure-auction-scheduler.py`,
+`observe-auction-capacity.py` and `finish-auction-capacity.py` in `scripts/`.
+The HTTP client permits up to four connections per customer and honours the
+server's connection-close policy. Set `GRUK_PROBE_FRESH_CONNECTIONS=1` only
+for a separate connection-churn stress diagnostic; its results are labelled.
+To isolate Docker Desktop port forwarding, set `GRUK_PROBE_NETWORK=linux` before
+running the same command. This uses the pinned Node 26.4.0 helper image in the
+verified disposable app's network namespace, with the generator on CPUs 4-5 and
+the backend still on CPUs 0-3. It requires at least six Docker logical CPUs;
+the helper's 256-MiB limit is external load-generator overhead, not server capacity.
+Only scripts and generated fixture files are mounted; endpoint identity is checked
+before account writes. Remove the environment variable to return to the host path.
+Avoid concurrent load tests on this machine. A nonzero exit preserves the failed
+result; the report is backend evidence, not laptop graphics or public-network
+acceptance. Five minutes does not guarantee a complete ten-item cycle or prove
+long-duration stability. For an explicitly requested longer soak, run
+`run-renderer-load.cjs <manifest> <customers> <seconds>` on a fresh stack.
+Current results and remaining gates belong in the
+[auction plan](auction-plan.md#current-verification-evidence).

@@ -9,6 +9,7 @@ def grant_web(cursor):
     for table in ('auction_room', 'auction_host_operation', 'auction_adjustment_batch', 'auction_adjustment_row'):
         cursor.execute(f'GRANT UPDATE ON dbo.{table} TO [gruk_app]')
     cursor.execute('GRANT DELETE ON dbo.auction_presence TO [gruk_app]')
+    cursor.execute('GRANT UPDATE ON dbo.auction_presence (expiresAt) TO [gruk_app]')
     for table, columns in (
             ('auction_participant', 'balance,seat,isEligible'),
             ('auction_npc_participant', 'balance,isEligible'),

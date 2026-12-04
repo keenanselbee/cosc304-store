@@ -24,7 +24,7 @@
     job.readyAt = Date.now() + delay(response, job.attempts);
     // A busy server or shared-IP limit pauses this whole gallery, not just one image.
     if (response) resumeAt = Math.max(resumeAt, job.readyAt);
-    if (job.attempts >= 4) { failed(job, 'Preview unavailable. You can still open the deed.', true); return; }
+    if (job.attempts >= 6) { failed(job, 'Preview unavailable. You can still open the deed.', true); return; }
     job.state = 'queued'; job.status.textContent = 'Gruk is busy. Retrying preview...';
   }
   async function load(job) {

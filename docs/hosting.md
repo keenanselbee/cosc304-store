@@ -11,8 +11,8 @@ The user verified four CPUs, 7.8 GiB usable RAM and healthy app/SQL containers
 in the server console. A read-only request through normal DNS/HTTPS returned the
 shop page with HTTP 200 on December 4 after the resize. These checks do not verify
 live login or the new auction's capacity. Production Compose budgets SQL at 4,608 MiB
-(with a 4,096-MiB SQL memory limit), web at 1,024 MiB, scheduler at 256 MiB,
-renderer at 512 MiB and tunnel at 128 MiB: 6,528 MiB total. The new Compose
+(with a 4,096-MiB SQL memory limit), web at 768 MiB, scheduler at 256 MiB,
+renderer at 768 MiB and tunnel at 128 MiB: 6,528 MiB total. The new Compose
 limits require the approved release; resizing the host does not apply them.
 The live SQL container currently has no Docker memory cap. App activation does
 not recreate SQL or the tunnel, so their resource settings need a deliberate
@@ -332,13 +332,13 @@ an uninterrupted demo against every denial-of-service attempt.
 Before the demonstration, check normal HTTPS access and the audiovisual flow from
 another network. Run the 35-browser shared-IP scenarios after authentication or
 request-limit changes, and the recovery rehearsal after schema/deployment changes.
-Neither check establishes capacity for future live bidding.
+These checks do not replace mixed-load or actual-host capacity testing.
 
 Before enabling the SQL auction publicly, verify the
 [production deed queue/cache handoff](architecture.md#production-deed-queue-and-cache).
-The current two-worker/two-thread Gunicorn configuration does not turn Python
-semaphores, caches, or rehearsal counters into shared server limits. The candidate
-now packages a separate supervised renderer and private shared artifact volume,
+The two Gunicorn processes have independent Python semaphores, caches and guards;
+shared action quotas remain in SQL. The candidate packages a separate
+supervised renderer and private shared artifact volume,
 preserving the web container's read-only filesystem and cached-image authorization.
 It defines disk/queue quotas, restricted job permissions and restart recovery.
 Exercise cold and cached deed galleries and PNG requests alongside bidding under

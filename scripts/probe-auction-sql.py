@@ -24,7 +24,7 @@ def main():
     parser.add_argument('--seconds', type=int, default=30)
     parser.add_argument('--npcs', action='store_true', help='Include saved Hard NPC policy, round funding and scheduler work')
     parser.add_argument('--workers', type=int, default=2,
-                        help='Threads in this probe process; production uses two threads per web worker')
+                        help='Threads in this probe process; production uses 64 threads per web worker')
     parser.add_argument('--profile', action='store_true', help='Measure connection/query/commit time without logging parameters')
     parser.add_argument('--host', action='store_true', help='Include host state/presence reads and private control previews')
     parser.add_argument('--history-batches', type=int, default=0, help='Prepare up to 30 recorded grants to exercise host history')

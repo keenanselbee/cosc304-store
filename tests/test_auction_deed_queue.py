@@ -42,7 +42,7 @@ class DeedQueueTests(unittest.TestCase):
         result = self.win()
         before = self.core.snapshot()
         self.assertEqual(self.core.sql('SELECT variant,status FROM auction_deed_render'), [('preview', 'pending')])
-        for variant, size, format_name in [('preview', (1024, 1536), 'WEBP'),
+        for variant, size, format_name in [('preview', (512, 768), 'WEBP'),
                                            ('display', (2048, 3072), 'WEBP'), ('png', (2048, 3072), 'PNG')]:
             self.queued(result, variant)
             job = queue.claim(); self.assertEqual(job['variant'], variant)
@@ -58,7 +58,7 @@ class DeedQueueTests(unittest.TestCase):
         result = self.win()
         with ThreadPoolExecutor(max_workers=8) as pool:
             list(pool.map(lambda _: self.queued(result, 'preview'), range(8)))
-            jobs = [job for job in pool.map(lambda _: queue.claim(), range(8)) if job]
+            jobs = [job for batch in pool.map(lambda _: queue.claim_jobs(2), range(8)) for job in batch]
         self.assertEqual(len(jobs), 1)
         old = jobs[0]
         self.core.sql('UPDATE auction_deed_render SET leaseExpiresAt=DATEADD(second,-1,SYSUTCDATETIME())')
@@ -84,6 +84,53 @@ class DeedQueueTests(unittest.TestCase):
         self.assertEqual(self.core.snapshot(), before)
         self.assertEqual(self.core.sql('SELECT COUNT(*) FROM auction_deed_render'), [(1,)])
 
+    def test_parallel_claims_respect_global_slots_and_expired_slot_is_fenced(self):
+        for _ in range(queue.MAX_WORKING + 2):
+            backend.perform_action(self.core.admin, self.core.payload('grant_item', slug='thundergrumble'))
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            jobs = [job for batch in pool.map(lambda _: queue.claim_jobs(2), range(8)) for job in batch]
+        self.assertEqual(len(jobs), queue.MAX_WORKING)
+        self.assertEqual(len({job['token'] for job in jobs}), queue.MAX_WORKING)
+        self.assertEqual([queue.source(job)['award_id'] for job in jobs], [job['award_id'] for job in jobs])
+        self.assertIsNone(queue.claim())
+        old = jobs[0]
+        self.core.sql('UPDATE auction_deed_render SET leaseExpiresAt=DATEADD(second,-1,SYSUTCDATETIME()) WHERE jobId=?', old['id'])
+        replacement = queue.claim()
+        self.assertNotEqual(replacement['token'], old['token'])
+        self.assertEqual(self.core.sql("SELECT COUNT(*) FROM auction_deed_render WHERE status='working'"), [(queue.MAX_WORKING,)])
+        self.assertFalse(queue.finish(old, '0' * 64, error='render_failed'))
+
+    def test_warm_child_preserves_distinct_owner_metadata_and_recovers_after_timeout(self):
+        first = self.win()
+        child = worker.RenderChild()
+        self.addCleanup(child.close)
+        original = subprocess.Popen
+        processes = []
+        def hung(*args, **kwargs):
+            process = original([worker.sys.executable, '-c', 'import sys,time; sys.stdin.readline(); time.sleep(60)'], **kwargs)
+            processes.append(process)
+            return process
+        with patch.object(worker.subprocess, 'Popen', side_effect=hung), patch.object(worker, 'RENDER_TIMEOUT', .1):
+            with self.assertRaises(subprocess.TimeoutExpired):
+                child.request(first, 'png', Path(self.cache.name) / 'timeout.png')
+        self.assertIsNotNone(processes[0].poll())
+        self.assertFalse(child.reader.is_alive())
+        self.assertIsNone(child.process)
+        pid = None
+        owner_regions = []
+        for index, owner in enumerate(('Saved Alice', 'Saved Bob')):
+            result = dict(first, winner_name=owner, deed_id=f'GRUK-{index:032d}')
+            output = Path(self.cache.name) / f'owner-{index}.png'
+            self.assertEqual(child.request(result, 'png', output), 'ok')
+            if pid is not None:
+                self.assertEqual(child.process.pid, pid)
+            pid = child.process.pid
+            with Image.open(output) as image:
+                self.assertIn('owner: ' + owner, image.info['Description'])
+                self.assertNotIn('owner: ' + ('Saved Bob' if index == 0 else 'Saved Alice'), image.info['Description'])
+                owner_regions.append(image.crop((784, 1074, 1858, 1204)).tobytes())
+        self.assertNotEqual(*owner_regions)
+
     def test_completed_render_publishes_while_gallery_admission_is_busy(self):
         result = self.win()
         job = queue.claim()
@@ -103,7 +150,7 @@ class DeedQueueTests(unittest.TestCase):
 
     def test_timeout_attempts_are_bounded_and_manual_retry_waits(self):
         result = self.win()
-        with patch.object(worker.subprocess, 'run', side_effect=subprocess.TimeoutExpired('renderer', 20)):
+        with patch.object(worker.RenderChild, 'request', side_effect=subprocess.TimeoutExpired('renderer', 20)):
             for _ in range(3):
                 worker.render(queue.claim())
         self.assertIsNone(queue.claim())
@@ -141,12 +188,12 @@ class DeedQueueTests(unittest.TestCase):
     def test_actual_queue_cap_keeps_all_gifts_and_recovers_overflow(self):
         for _ in range(queue.MAX_PENDING + 3):
             backend.perform_action(self.core.admin, self.core.payload('grant_item', slug='thundergrumble'))
-        self.assertEqual(self.core.sql('SELECT COUNT(*) FROM auction_deed_render'), [(32,)])
+        self.assertEqual(self.core.sql('SELECT COUNT(*) FROM auction_deed_render'), [(queue.MAX_PENDING,)])
         before = self.core.snapshot()
-        self.assertEqual(len(backend.get_winnings(self.core.admin)), 35)
+        self.assertEqual(len(backend.get_winnings(self.core.admin)), min(100, queue.MAX_PENDING + 3))
         worker.render(queue.claim())
         queue.recover_previews()
-        self.assertEqual(self.core.sql("SELECT COUNT(*) FROM auction_deed_render WHERE status IN ('pending','working')"), [(32,)])
+        self.assertEqual(self.core.sql("SELECT COUNT(*) FROM auction_deed_render WHERE status IN ('pending','working')"), [(queue.MAX_PENDING,)])
         self.assertEqual(self.core.snapshot(), before)
 
     def test_preview_job_and_award_roll_back_together(self):
@@ -164,11 +211,11 @@ class DeedQueueTests(unittest.TestCase):
         before = self.core.snapshot()
         with queue.transaction() as cursor:
             queue.admit(cursor, None, 'preview')
-        run = subprocess.run
+        run = subprocess.Popen
         def checked(*args, **kwargs):
             self.assertFalse(any('PASSWORD' in key or key.startswith('DB_') for key in kwargs['env']))
             return run(*args, **kwargs)
-        with patch.object(worker.subprocess, 'run', side_effect=checked):
+        with patch.object(worker.subprocess, 'Popen', side_effect=checked):
             worker.render(queue.claim())
         with queue.image(queue.sample_result(), variant='preview', sample=True) as image:
             self.assertGreater(len(image.read()), 1000)
@@ -181,9 +228,9 @@ class DeedQueueTests(unittest.TestCase):
         keep = root / 'keep.txt'; keep.write_text('not a derived image')
         partial = root / ('00000000-0000-0000-0000-000000000000.partial')
         partial.write_bytes(b'interrupted'); os.utime(partial, (0, 0))
-        with patch.object(worker, 'CACHE_FILES', 3):
+        with patch.object(worker, 'CACHE_FILES', queue.MAX_WORKING + 1):
             worker.prune()
-        self.assertEqual(len(list(root.glob('*.image'))), 2)
+        self.assertEqual(len(list(root.glob('*.image'))), 1)
         self.assertTrue(keep.exists()); self.assertFalse(partial.exists())
         with self.assertRaises(ValueError):
             queue.artifact('../outside')
@@ -192,7 +239,7 @@ class DeedQueueTests(unittest.TestCase):
         root = Path(self.cache.name)
         partial = root / '00000000-0000-0000-0000-000000000000.partial'
         partial.write_bytes(b'recent incomplete render')
-        with patch.object(worker, 'CACHE_BYTES', queue.MAX_BYTES + 5):
+        with patch.object(worker, 'CACHE_BYTES', queue.MAX_WORKING * queue.MAX_BYTES + 5):
             with self.assertRaises(OSError):
                 worker.prune()
             self.assertTrue(partial.exists())

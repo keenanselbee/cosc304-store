@@ -106,6 +106,12 @@ def list_orders():
 
             output.append("<hr>")
 
+        # The order rows are fully read. Release this session before winnings
+        # and template context open their own SQL reads; simultaneous galleries
+        # should not need two pooled connections per request.
+        close_connection(connection, cursor)
+        connection = cursor = None
+
         if page > 1:
             output.append(f'<p><a href="{escape_html(url_for("listorder.list_orders", page=page-1, mine=int(own_orders)))}">Previous orders</a></p>')
         if has_next:
@@ -125,7 +131,7 @@ def list_orders():
                     preview = award_url(win, 'deed_preview')
                     gallery.append(f'<div class="auction-deed-card"><a href="{escape_html(link)}" '
                                    f'aria-label="Open {label} deed, award {win.get("award_id", win["round_id"])}">'
-                                   f'<img data-deed-preview="{escape_html(preview)}" width="1024" height="1536" '
+                                   f'<img data-deed-preview="{escape_html(preview)}" width="512" height="768" '
                                    f'decoding="async" alt="{label} deed" hidden>'
                                    '<span class="deed-preview-status" role="status">Open deed</span></a>'
                                    '<button class="deed-preview-retry" type="button" hidden>Retry preview</button></div>')

@@ -86,25 +86,23 @@ def consume(scope, identity, maximum, seconds=60):
 def consume_limits(limits, seconds=60):
     """Check ordered counters in one short transaction; stop at the first denial."""
     keys = [(limit_key(scope, identity), maximum) for scope, identity, maximum in limits]
+    if not keys:
+        return 0
     connection = get_connection(autocommit=True)
     cursor = None
     try:
         cursor = connection.cursor()
-        # Bounded maintenance outside the counter transaction avoids lock cycles.
-        cursor.execute('''DELETE TOP (100) FROM request_limit WITH (ROWLOCK, READPAST)
-            WHERE expiresAt < DATEADD(day, -1, SYSUTCDATETIME())''')
-        # Begin separately: ODBC prepares parameterized batches through a stored
-        # procedure, which must not change the transaction nesting count.
-        cursor.execute('SET XACT_ABORT ON; BEGIN TRANSACTION')
-        retry = 0
-        for key, maximum in keys:
-            # Keep the clock after lock acquisition. One parameterized batch avoids
-            # holding the shared-network lock across several driver round trips.
-            # All action pairs acquire visitor before network; no reverse lock path.
-            retry = cursor.execute('''SET NOCOUNT ON;
-                DECLARE @result int,@key char(64)=?,@maximum int=?,@seconds int=?,
-                    @now datetime2,@hits int,@expires datetime2,@retry int=0;
-                EXEC @result=sys.sp_getapplock @Resource=?, @LockMode='Exclusive',
+        # Keep the complete ordered pair in one batch. In particular, release
+        # the classroom network lock without waiting for another driver trip.
+        # Browser denial still stops before touching the shared network counter.
+        # Repeat parameterized statements for the ordered counters rather than
+        # allocating a temporary SQL table for every presence/image request.
+        counter = '''IF @retry=0
+              BEGIN
+                SET @key=?; SET @maximum=?;
+                SET @resource='gruk-limit-'+@key;
+                SET @hits=NULL; SET @expires=NULL;
+                EXEC @result=sys.sp_getapplock @Resource=@resource, @LockMode='Exclusive',
                     @LockOwner='Transaction', @LockTimeout=3000;
                 IF @result < 0 THROW 51000, 'Request counter lock unavailable', 1;
                 SET @now=SYSUTCDATETIME();
@@ -121,14 +119,23 @@ def consume_limits(limits, seconds=60):
                 END
                 ELSE
                     UPDATE request_limit SET hits=hits+1 WHERE limitKey=@key;
-                SELECT @retry;''', key, maximum, seconds, 'gruk-limit-' + key).fetchone()[0]
-            if retry:
-                break
-        cursor.execute('COMMIT TRANSACTION')
-        return retry
-    except Exception:
-        connection.cursor().execute('IF @@TRANCOUNT>0 ROLLBACK TRANSACTION')
-        raise
+              END;'''
+        parameters = [value for key, maximum in keys for value in (key, maximum)]
+        return cursor.execute(f'''SET NOCOUNT ON; SET XACT_ABORT ON;
+            DELETE TOP (100) FROM request_limit WITH (ROWLOCK, READPAST)
+                WHERE expiresAt < DATEADD(day, -1, SYSUTCDATETIME());
+            DECLARE @result int,@key char(64),@maximum int,@seconds int=?,
+                @resource varchar(75),@now datetime2,@hits int,@expires datetime2,@retry int=0;
+            BEGIN TRY
+              BEGIN TRANSACTION;
+              {counter * len(keys)}
+              COMMIT TRANSACTION;
+            END TRY
+            BEGIN CATCH
+              IF @@TRANCOUNT>0 ROLLBACK TRANSACTION;
+              THROW;
+            END CATCH;
+            SELECT @retry;''', seconds, *parameters).fetchone()[0]
     finally:
         close_connection(connection, cursor)
 
@@ -141,7 +148,8 @@ def require_limit(action):
     individual, network = {'login': (10, 120), 'register': (5, 120), 'order': (10, 300),
                            'entry': (60, 600), 'cart': (120, 1200),
                            'auction_bid': (30, 4000), 'auction_presence': (240, 24000),
-                           'auction_admin': (60, 600), 'auction_deed': (12, 1200)}[action]
+                           'auction_admin': (60, 600), 'auction_deed': (12, 1200),
+                           'auction_deed_preview': (60, 6000)}[action]
     if current_app.config.get('AUCTION_BACKEND') == 'sql' and action in ('login', 'register'):
         network = 300
     try:

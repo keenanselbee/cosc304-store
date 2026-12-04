@@ -44,8 +44,11 @@ async function load(file,customers){
    const containers=[];
    for(const service of ['sqlserver','app','scheduler','renderer']){
     const data=JSON.parse(await command('docker',['inspect',fixture.project+'-'+service+'-1','--format','{{json .}}']));
-    containers.push({service,image:data.Image,cpu_set:data.HostConfig.CpusetCpus,memory_limit:data.HostConfig.Memory,
-     status:data.State.Status,health:data.State.Health?.Status,oom_killed:data.State.OOMKilled,restarts:data.RestartCount});
+    const record={service,image:data.Image,cpu_set:data.HostConfig.CpusetCpus,memory_limit:data.HostConfig.Memory,
+     status:data.State.Status,health:data.State.Health?.Status,oom_killed:data.State.OOMKilled,restarts:data.RestartCount};
+    if(service==='renderer')record.resources=JSON.parse(await command('docker',['exec',fixture.project+'-renderer-1','python','-c',
+     "import json; from pathlib import Path; c=Path('/sys/fs/cgroup'); files=list(Path('/var/cache/gruk-deeds').glob('*.image')); print(json.dumps(dict(peak_bytes=int((c/'memory.peak').read_text()),swap_bytes=int((c/'memory.swap.current').read_text()),memory_stat=(c/'memory.stat').read_text(),events=(c/'memory.events').read_text(),cache_files=len(files),cache_bytes=sum(f.stat().st_size for f in files))))"]));
+    containers.push(record);
    }
    fs.writeFileSync(`tmp/${prefix}-sustained-${customers}-services.json`,JSON.stringify({image,probe_exit:code,containers},null,2));
    const logs=await execute('docker',['logs',fixture.project+'-app-1'],{maxBuffer:8*1024*1024});

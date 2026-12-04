@@ -141,7 +141,7 @@ class AuctionDeedTests(unittest.TestCase):
         self.assertEqual(response.headers['Cache-Control'], 'no-store')
         self.assertNotIn('attachment', response.headers.get('Content-Disposition', ''))
         with Image.open(BytesIO(response.get_data())) as image:
-            self.assertEqual(image.size, (1024, 1536))
+            self.assertEqual(image.size, (512, 768))
             self.assertEqual(image.format, 'WEBP')
         self.assertLess(len(response.get_data()), 1000000)
         self.assertEqual(response.get_data(), deeds.render_deed(before, variant='preview'))
@@ -303,7 +303,7 @@ class AuctionDeedTests(unittest.TestCase):
                         self.assertNotIn('Retrieval pending', image.info['Description'])
                         self.assertIn('Gruk will find them', image.info['Description'])
                 with Image.open(BytesIO(deeds.render_deed(award, variant='preview'))) as image:
-                    self.assertEqual(image.size, (1024, 1536))
+                    self.assertEqual(image.size, (512, 768))
                 if 'delivery' in item['deed']:
                     item['deed']['delivery']['status'] = 'Later edit'
                     saved = self.room.owned_deed(self.admin, award['round_id'])

@@ -6,13 +6,15 @@ import json
 import os
 from pathlib import Path
 import re
-from uuid import uuid4
 
 from gruk.auction.contracts import AuctionError
 from gruk.auction.deeds import STATIC, deed_details
 from gruk.database.connection import get_connection, close_connection
 
-MAX_PENDING = 32
+# Fit the approved 144-preview/36-download burst without repeated admission
+# retries. Waiting rows are small; the three rendering/memory slots stay fixed.
+MAX_PENDING = 192
+MAX_WORKING = 3
 MAX_BYTES = 16 * 1024 * 1024
 LEASE_SECONDS = 30
 VARIANTS = ('preview', 'display', 'png')
@@ -121,6 +123,13 @@ def image(result, *, variant='png', sample=False):
     key = render_key(result, variant)
     with transaction() as cursor:
         job = row(cursor, award_id, variant)
+    if job and job['status'] in ('pending', 'working'):
+        # Retrying an admitted job must not compete with the renderer's claim
+        # lock. Lease recovery belongs to the worker; the request is read-only.
+        # A full PNG can still need more than one second under classroom load.
+        # Do not spend its final bounded retry early just because work started.
+        retry = (1 if job['status'] == 'working' else 2) if variant == 'preview' else 4
+        raise AuctionError('deed_busy', 'Gruk is preparing this deed. Try again shortly.', 503, retry)
     if job and job['status'] == 'ready' and job['key'] == key:
         try:
             # Open before eviction can unlink the path; send_file owns the handle.
@@ -136,46 +145,72 @@ def image(result, *, variant='png', sample=False):
         if not job['retry']:
             raise AuctionError('deed_busy', 'The deed needs another attempt. Its full text is available.', 503, 60)
     with transaction() as cursor:
-        admitted = admit(cursor, award_id, variant, replace=True)
-    raise AuctionError('deed_busy', 'Gruk is preparing this deed. Try again shortly.', 503, 2 if admitted else 5)
+        admit(cursor, award_id, variant, replace=True)
+        pending = cursor.execute("SELECT COUNT(*) FROM auction_deed_render WHERE status IN ('pending','working')").fetchone()[0]
+    # Bounded browser attempts must span a cold classroom burst, while an
+    # ordinary single-image request can retry promptly.
+    retry = 1 if pending <= MAX_WORKING else 2 if variant == 'preview' else 4
+    raise AuctionError('deed_busy', 'Gruk is preparing this deed. Try again shortly.', 503, retry)
+
+
+def claim_jobs(maximum):
+    if type(maximum) is not int or not 1 <= maximum <= MAX_WORKING:
+        raise ValueError('Use the available bounded renderer slots')
+    with transaction() as cursor:
+        # Keep claim/recovery under the same global lock, without holding it
+        # across several driver trips while otherwise-free children wait.
+        # Unlike settlement/admission, the background claimant can briefly wait
+        # its turn rather than starve while new gallery requests arrive.
+        jobs = cursor.execute('''SET NOCOUNT ON;
+            DECLARE @result int,@slots int;
+            DECLARE @claimed TABLE(jobId bigint,awardId bigint,variant varchar(16),leaseToken uniqueidentifier);
+            EXEC @result=sys.sp_getapplock @Resource='auction-deed-queue', @LockMode='Exclusive',
+                @LockOwner='Transaction', @LockTimeout=250;
+            IF @result>=0
+            BEGIN
+                UPDATE auction_deed_render SET status=CASE WHEN attempts>=3 THEN 'failed' ELSE 'pending' END,
+                    leaseToken=NULL,leaseExpiresAt=NULL,errorCode='lease_expired',updatedAt=SYSUTCDATETIME()
+                    WHERE status='working' AND leaseExpiresAt<=SYSUTCDATETIME();
+                SELECT @slots=?-COUNT(*) FROM auction_deed_render WHERE status='working';
+                IF @slots>? SET @slots=?;
+                IF @slots>0
+                BEGIN
+                    WITH next_jobs AS (
+                        SELECT TOP (@slots) * FROM auction_deed_render WHERE status='pending'
+                        ORDER BY CASE WHEN variant='preview' THEN 0 ELSE 1 END,createdAt,jobId)
+                    UPDATE next_jobs SET status='working',attempts=attempts+1,
+                        leaseToken=NEWID(),leaseExpiresAt=DATEADD(second,?,SYSUTCDATETIME()),updatedAt=SYSUTCDATETIME()
+                        OUTPUT INSERTED.jobId,INSERTED.awardId,INSERTED.variant,INSERTED.leaseToken INTO @claimed;
+                END;
+            END;
+            SELECT j.jobId,j.awardId,j.variant,j.leaseToken,a.resultSnapshot FROM @claimed j
+                LEFT JOIN auction_award a ON a.awardId=j.awardId
+                    AND a.customerId IS NOT NULL AND a.deedId IS NOT NULL
+                ORDER BY j.jobId;''', MAX_WORKING, maximum, maximum, LEASE_SECONDS).fetchall()
+        return [dict(id=job[0], award_id=job[1], variant=job[2], token=str(job[3]), snapshot=job[4]) for job in jobs]
 
 
 def claim():
-    with transaction() as cursor:
-        if not lock(cursor):
-            return None
-        cursor.execute('''UPDATE auction_deed_render SET status=CASE WHEN attempts>=3 THEN 'failed' ELSE 'pending' END,
-            leaseToken=NULL,leaseExpiresAt=NULL,errorCode='lease_expired',updatedAt=SYSUTCDATETIME()
-            WHERE status='working' AND leaseExpiresAt<=SYSUTCDATETIME()''')
-        if cursor.execute("SELECT TOP (1) jobId FROM auction_deed_render WHERE status='working'").fetchone():
-            return None  # One rendering slot across processes, not one per web worker.
-        job = cursor.execute('''SELECT TOP (1) jobId,awardId,variant FROM auction_deed_render
-            WHERE status='pending' ORDER BY CASE WHEN variant='preview' THEN 0 ELSE 1 END,createdAt,jobId''').fetchone()
-        if not job:
-            return None
-        token = str(uuid4())
-        cursor.execute('''UPDATE auction_deed_render SET status='working',attempts=attempts+1,
-            leaseToken=?,leaseExpiresAt=DATEADD(second,?,SYSUTCDATETIME()),updatedAt=SYSUTCDATETIME()
-            WHERE jobId=?''', token, LEASE_SECONDS, job[0])
-        return dict(id=job[0], award_id=job[1], variant=job[2], token=token)
+    jobs = claim_jobs(1)
+    return jobs[0] if jobs else None
 
 
 def source(job):
     if job['award_id'] is None:
         return sample_result()
-    with transaction() as cursor:
-        saved = cursor.execute('''SELECT resultSnapshot FROM auction_award
-            WHERE awardId=? AND customerId IS NOT NULL AND deedId IS NOT NULL''', job['award_id']).fetchone()
+    # Immutable award content travels with the claim, avoiding a second SQL
+    # checkout for every child. Parse outside the claim transaction.
+    saved = job['snapshot']
     if not saved:
         raise ValueError('Missing supported human award')
-    return dict(json.loads(saved[0]), award_id=job['award_id'])
+    return dict(json.loads(saved), award_id=job['award_id'])
 
 
 def finish(job, key, temporary=None, error=None):
     with transaction() as cursor:
         # Completing a claimed job cannot increase the queue or claim a second
         # slot. Lock its row, not admission: a busy gallery must not discard a
-        # finished image and leave the only rendering slot idle until lease expiry.
+        # finished image and leave a rendering slot idle until lease expiry.
         active = cursor.execute('''SELECT attempts FROM auction_deed_render WITH (UPDLOCK,ROWLOCK) WHERE jobId=?
             AND status='working' AND leaseToken=? AND leaseExpiresAt>SYSUTCDATETIME()''', job['id'], job['token']).fetchone()
         if not active:
@@ -197,12 +232,17 @@ def recover_previews():
     # Overflow admission never blocks a financial transaction. Recover its
     # committed preview intent from the immutable award, without a time cutoff.
     with transaction() as cursor:
-        if not lock(cursor):
-            return
-        room = MAX_PENDING - cursor.execute("SELECT COUNT(*) FROM auction_deed_render WHERE status IN ('pending','working')").fetchone()[0]
-        if room > 0:
-            cursor.execute('''INSERT INTO auction_deed_render(awardId,variant,status)
-                SELECT TOP (?) a.awardId,'preview','pending' FROM auction_award a
-                WHERE a.customerId IS NOT NULL AND a.deedId IS NOT NULL AND NOT EXISTS
-                    (SELECT 1 FROM auction_deed_render j WHERE j.awardId=a.awardId AND j.variant='preview')
-                ORDER BY a.awardId DESC''', room)
+        cursor.execute('''SET NOCOUNT ON;
+            DECLARE @result int,@room int;
+            EXEC @result=sys.sp_getapplock @Resource='auction-deed-queue', @LockMode='Exclusive',
+                @LockOwner='Transaction', @LockTimeout=0;
+            IF @result>=0
+            BEGIN
+                SELECT @room=?-COUNT(*) FROM auction_deed_render WHERE status IN ('pending','working');
+                IF @room>0
+                    INSERT INTO auction_deed_render(awardId,variant,status)
+                        SELECT TOP (@room) a.awardId,'preview','pending' FROM auction_award a
+                        WHERE a.customerId IS NOT NULL AND a.deedId IS NOT NULL AND NOT EXISTS
+                            (SELECT 1 FROM auction_deed_render j WHERE j.awardId=a.awardId AND j.variant='preview')
+                        ORDER BY a.awardId DESC;
+            END;''', MAX_PENDING)

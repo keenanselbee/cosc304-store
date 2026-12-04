@@ -506,7 +506,7 @@ Every award displays the saved winner, item title/subtitle and art, unique deed
 number in the small footer, round/lot, actual charge, and settlement date formatted
 like "December 3, 2026" (UTC). Repeated wins get separate
 deeds. Later name/content edits or room resets must not rewrite earlier awards.
-Rehearsal exports remain visibly labelled simulated. Popups use 1024 x 1536 WebP
+Rehearsal exports remain visibly labelled simulated. Popups use 512 x 768 WebP
 previews; the deed and sample pages use full 2048 x 3072 quality-96 WebP images.
 Downloads retain the full lossless PNG. An optional
 matching PDF can follow. Keep rendering separate from settlement and preserve
@@ -519,19 +519,19 @@ manual retry, and usable deed links on failure. Four real cold renders now load
 successfully without exceeding two concurrent requests. Server protection remains
 unchanged; this browser queue does not coordinate the whole classroom.
 
-For the SQL-backed class demo, commit the award and a small preview-job record
-together, then render outside settlement. Recommend one supervised renderer for
-the deployment, with a private cache shared by the web workers. Generate each
+The SQL-backed class demo commits the award and a small preview-job record
+together, then renders outside settlement. One supervised renderer runs three
+bounded children, with a private cache shared by the web workers. Generate each
 winner's small WebP once and reuse it in the popup/gallery. Generate and cache the
 full WebP when the deed page opens, and the PNG when downloaded.
 Rendering must not occupy all bid-serving threads, delay the room,
 or depend on the winner keeping a tab open. Ownership checks apply to cache hits.
-Production currently permits only the showcase; neither queued rendering nor live
-auction SQL is connected yet.
+SQL auctions and queued rendering are implemented and checked in disposable
+production-mode stacks. The deployed site still runs the older showcase release.
 The [production queue/cache handoff](architecture.md#production-deed-queue-and-cache)
 assigns SQL and application responsibilities, restart recovery, and bounded work.
-Choose the private cache quota, queue cap, and production request budgets from
-the actual host and classroom measurements before deployment.
+Keep the private cache quota, queue cap and request budgets bounded, and verify
+them against classroom measurements before deployment.
 
 **Immediate host test:** Auction controls can grant a selected collectible to the
 authenticated administrator, defaulting to Thundergrumble. The free gift
@@ -1299,6 +1299,8 @@ Implemented SQL-mode settings, still requiring full classroom acceptance:
 | Registration | 5 per minute across workers | 300 per minute across workers |
 | Bids | 30 per minute across workers | 4,000 per minute across workers |
 | Presence | 240 per minute across workers | 24,000 per minute across workers |
+| Small deed previews | 60 per minute across workers | 6,000 per minute across workers |
+| Full-page deeds and PNG exports | 12 per minute across workers | 1,200 per minute across workers |
 
 Classify polling by the exact endpoint and method, not a browser-submitted flag;
 charge it to its own guarded budget rather than both general and polling budgets.
@@ -1543,110 +1545,94 @@ listening review are not reasons to hand unfinished implementation back to the u
 
 ### Current verification evidence
 
-The previous schema-18 watchdog checkpoint is
-sha256:8e9e82fd992a7ce5fe3ffa7f812ae9f2a108c7e8989ec5bac91f094761893469.
-Its platform manifest is
-sha256:c2fec014e626ef1faed89816158c373d740c4c2d3c1cfba6a9c35f2ee82d2d4a.
-It adds the scheduler's bounded worker supervisor, invalid-deadline detection,
-and browser presence/body-timeout recovery. No schema or auction timing changes
-are required.
-Those capacity/browser checks pair that application image with the connection
-settings in `compose.production.yaml`. The final committed release bundle still
-requires its own verification before deployment.
+The release candidate is still undergoing verification. Its full mixed-load,
+built-image suite and committed-bundle recovery checks must pass before live
+release approval. Earlier ordinary-load passes do not establish gallery capacity.
 
-Release preparation subsequently exposed a Gunicorn 23 gthread admission deadlock
-under mixed gallery/download traffic, despite the ordinary-load pass. The capped
-connection regression reproduces it on 23 and passes on pinned Gunicorn 27.0.1.
-Gallery contention also could discard a completed deed and leave its slot idle
-until lease expiry; completion now locks its own job row instead of the shared
-admission lock. A real-SQL regression checks completion during busy admission and
-duplicate publishers. The updated candidate and unified SQL release workflow
-are undergoing verification; the older ordinary-load results below are not mixed
-gallery acceptance for these changes.
-The December 4 four-CPU browser check passes 14 cases: first-poll failure recovery, real customer bids,
-single-charge settlement, private Loot/deed access, cold image/PNG retries,
-text/keyboard fallback and renderer/web restart recovery. Normal/reduced-motion
-sessions report no JavaScript errors. It uses local HTTPS with simulated proxy
-headers, not the actual public tunnel. All 410 Python tests passed in 468.328
-seconds with no skips, including both 35-client shared-IP scenarios, worker
-hang/crash/shutdown checks, invalid-deadline rollback, sleep/wake/manual pause and
-exactly-once settlement. Built-image packaging passed. All nine JavaScript tests
-passed, including initial-poll recovery, timeout through body consumption and
-one renewal loop through visibility changes.
+Release preparation found and addressed three concrete bottlenecks: Gunicorn 23
+could stall capped socket admission; deed completion could lose its output while
+competing for the admission lock; and rebuilding/encoding every public deed layer
+made cold galleries too slow. The candidate pins Gunicorn 27.0.1, locks only the
+claimed job at publication, compiles public deed stationery in the image, and
+uses three bounded reusable renderer children. It retains the same artwork,
+full-size dimensions, saved ownership and lossless PNG pixels/metadata. Previews
+use 512 x 768 pixels at quality 90; full-page WebP remains 96. The renderer caches
+two layouts and two personalized outputs per child;
+web and renderer each have a 768-MiB limit, preserving the 6,528-MiB combined ceiling.
 
-The built-image fault check froze the actual scheduler worker with SIGSTOP;
-its parent stayed alive, detected the missing progress, killed the worker and
-exited. Docker restarted it automatically, and fresh SQL health returned in
-41.4 seconds including health-check observation. During the stall, a new bid
-was rejected. The already accepted five-ear bid then settled to one award and
-one charge (balance 100 to 95). A separate 15-second SQL-container pause
-recovered without another scheduler restart, duplicate award or debit; manual
-pause remained set. This verifies a concrete worker hang and temporary database
-interruption, not automatic repair of invalid financial data or a host outage.
+Mixed-load diagnostics still fail the complete acceptance gate. The candidate
+batches request counters and room-lock/clock setup, preserving transaction and
+clock ordering. Active-tab renewals extend only their existing lease under a
+shared room lock; arrivals/departures and financial writes retain exclusive
+locking. State polling verifies the signed account version in its existing SQL
+transaction. Saved-deed ownership reads do not lock the live room, and retries
+for already queued images do not reacquire the admission lock. Web workers use
+64 threads each, with password hashing separately bounded to two concurrent
+operations per worker. The origin keeps connections alive for two seconds, capped
+at 512 per worker. Startup primes the SQL pool and public deed hash, and Loot
+releases its order-read connection before querying winnings. Final mixed-load
+verification remains required.
+The latest 90-second thumbnail diagnostic delivered all 140 ordinary previews and
+35 ordinary PNGs without image failures, missed polls/heartbeats or API errors.
+State/bid p95 were 327/162 ms and the maximum accepted-update delay was 1,080 ms.
+Warm preview p95 was 494 ms and PNG p95 was 13.50 seconds. Cold-preview p95 still
+failed at 11.29 seconds. The subsequent two-second preview retry interval and six
+bounded attempts require fresh final measurement; this is not an acceptance pass.
+Claims batch the available rendering slots with their immutable source snapshots.
+The waiting queue is bounded at 192 jobs for the 144-preview/36-download burst,
+while rendering concurrency stays at three. Cold history is seeded after
+presence setup to prevent setup time from quietly warming the gallery.
+Keep failed runs in the private evidence archive; they are diagnostics, not passes.
+The acceptance targets remain unchanged: 50 and 100 customers, five minutes each,
+with 35 simultaneous galleries/144 saved deeds, duplicate PNG requests and one
+noisy downloader. State/bid p95 must remain below one second, accepted updates
+within two seconds, cold-preview p95 below ten seconds and PNG p95 below fifteen.
+No scheduled polls/heartbeats, accepted updates or ordinary requests may fail.
 
-| Current local load | Duration | State / bid p95 | Maximum accepted-update delay | Result |
-| --- | --- | --- | --- | --- |
-| 50 customers plus host and seven NPCs (previous checkpoint) | 5 minutes | 27 / 70 ms | 1,034 ms | Pass; all 15,000 scheduled customer polls completed, no request errors and all 60 accepted human bids observed. |
-| 100 customers plus host and seven NPCs (current image) | 5 minutes | 409 / 435 ms | 1,539 ms | Pass; all 30,000 scheduled customer polls completed, no request errors and all 57 accepted human bids observed. |
+Focused checks pass 15 queue/child tests, 18 deed tests and 14 limiter tests,
+including both 35-browser shared-IP scenarios. They cover timeout replacement,
+three global leases, stale-worker fencing, ownership isolation, atomic publication,
+and independent preview/export allowances. All twelve JavaScript tests pass.
+Pixel comparisons preserve all nine approved PNG designs and metadata; the
+preview-region composition also matches whole-canvas resizing with the same
+encoder settings. All 33 core SQL tests and ten production-boundary tests pass
+after transaction batching and active-tab renewal changes, including blocked-lock
+clock ordering, concurrent read/renewal, revoked account versions and stale-health
+rejection. Seven gift tests cover saved ownership, including reads during a held
+room lock and rejection of foreign or disabled accounts. These focused results do not replace
+the final image suite.
 
-The current production configuration uses two workers/two threads, **32 worker
-connections and zero origin keepalive**. The five-minute 100-customer check through
-the original Windows-to-Docker path passes: state p95 409 ms, bid p95 435 ms,
-maximum accepted-update delay 1,539 ms, no missed polls/heartbeats, no request errors
-or unavailable states, and all 57 accepted human bids observed by every client.
-Mean CPU was 33.5% of the four-CPU budget; web memory averaged 79 MiB, with a
-325-MiB lifetime peak including registration. No OOM, swap or service restart
-occurred. Scheduler tick p95 was 33 ms, due-action lag p95 233 ms and sampled
-positive SQL wait p95 26 ms. The oldest sampled deed job was 0.88 seconds, with
-no failed jobs or scheduler ticks; the maximum sampled heartbeat age was 307 ms.
-The previous 50-customer result belongs to image 200b51868036, before the watchdog;
-the 100-customer check was repeated on the current image. This is ordinary backend load evidence, not live/graphics,
-long-duration stability or the entire classroom acceptance matrix.
+The previous watchdog image
+sha256:8e9e82fd992a7ce5fe3ffa7f812ae9f2a108c7e8989ec5bac91f094761893469
+passed 410 Python tests, nine JavaScript tests, 14 local HTTPS browser cases and
+an ordinary five-minute 100-customer check (state/bid p95 409/435 ms, maximum
+accepted-update delay 1,539 ms, no missed polls or errors). Its actual scheduler
+worker was frozen with SIGSTOP; the parent detected the hang, exited and recovered
+through Docker restart in 41.4 seconds including health-check observation. Bids
+were rejected during the stall; the accepted five-ear bid settled once, charging
+exactly five ears. A 15-second SQL pause also recovered without duplicate money
+changes, and manual pause remained set. These checks do not repair invalid
+financial data or a host outage. The new candidate needs its own final checks.
 
-The old connection settings failed with 27 missed polls using fresh connections,
-and 54 missed polls/update maximum 2,698 ms with client reuse. Four threads per
-worker did not improve the latency tail and were reverted. A five-minute
-Linux-network comparison also failed (state p95 968 ms, update maximum 2,229 ms,
-20 missed polls), ruling out published-port forwarding as the sole cause.
-Timing inside Gunicorn then measured state queue delay at 615 ms p95 versus
-17 ms application time; one worker handled about 88% of sampled requests. A
-32-connection cap with idle keepalive stalled admission and was rejected. Bounding
-connections while closing each completed origin response removed missed polls in
-the full check. The browser-facing HTTPS/tunnel connection is unchanged. Preserve
-the rejected measurements; do not reintroduce the low cap with idle keepalive
-without testing it. Neither application SQL nor the approved auction settings
-changed for this fix.
+Existing SQL coverage includes all ten items, human/NPC outcomes, patron credits,
+ownership, rollback and migration preservation. The focused history-growth check
+passes with 100 customers: growing from 30 to 300 saved grants creates 30,000 audit
+rows while customer polling stays at five driver calls/111 returned rows and admin
+polling at seven calls/249 rows. This is bounded adjustment-history evidence, not
+every possible history-growth case. Native ODBC connection/cursor regressions
+remain in the full suite; the 3,000-read reproduction held RSS at 42,268 KiB.
 
-Existing disposable SQL coverage includes all ten items, human/NPC outcomes,
-patron decisions and exactly-once credits, shared presentation, ownership,
-rollback, migration preservation and both 35-client shared-IP scenarios.
-The focused history-growth check also passes with 100 customers: 30 to 300 saved
-grants produce 30,000 audit rows while customer polling remains at five driver
-calls/111 returned rows and admin polling at seven calls/249 rows. It exercises
-real grants and SQL reads; it establishes bounded adjustment-history polling,
-not every possible form of saved-history growth.
-Working-image recovery previously passed failed-release detection, rollback,
-pending/abandoned render-job recovery and a real backup restoration with matching
-table counts/content digests. These checks are distinct from live verification.
+The final workload uses approved defaults and independent 1-Hz polling plus
+five-second presence updates. All runtime services share local CPUs 0-3. The
+64-MiB read-only telemetry helper uses part of the absent tunnel reservation.
+Local CPU limits cannot reproduce DigitalOcean shared-CPU contention or classroom
+network latency. No public deployment or actual tunnel acceptance is implied.
 
-Earlier two-CPU capacity runs failed with web-worker memory growth. Two native
-causes were reproduced and fixed: unixODBC 2.3.11 connection growth and returning
-pooled connections before closing retained cursors. The final 3,000-room-read
-reproduction held RSS at 42,268 KiB. These targeted fixes do not replace sustained
-capacity evidence; retain failed measurements in the private evidence archive.
-
-The final workload uses the approved defaults, the actual production worker
-configuration and independent 1 Hz polling plus five-second presence updates.
-All runtime services share CPUs 0-3 in the local harness; service ceilings total
-6,528 MiB including the absent tunnel reservation. The read-only telemetry helper
-shares those CPUs and uses 64 MiB of that reservation. Local CPU limits cannot
-reproduce DigitalOcean shared-CPU contention or classroom network latency.
-
-The presentation computer is undecided and the user will test their laptop later.
-Graphics optimization/device validation and Lab 10 submission preparation are
-deferred by the user. Do not treat this workstation's graphics measurements as
-presentation-device acceptance. The local fallback requires Docker and Node;
-their availability on the eventual presentation machine is not established.
+The presentation computer is undecided; the user will test their laptop later.
+Graphics/device validation and Lab 10 submission preparation remain deferred,
+apart from the explicitly requested cold-gallery server optimization. The local
+fallback requires Docker with four logical CPUs/8 GB and Node; availability on
+the presentation machine has not been established.
 
 ### Remaining engineering work
 
@@ -1657,9 +1643,9 @@ their availability on the eventual presentation machine is not established.
 | 3 | Perform the separately approved live release | Take and preserve verified backups, migrate/deploy the approved revision, then check normal public HTTPS and real customer flows. |
 | 4 | User's later presentation-device and graphics pass | Verify the actual laptop, network and usable fallback; prepare Lab 10 submission separately. |
 
-Repository consolidation and local functional checks are complete for this
-checkpoint: reusable helpers live in `scripts/`, the full suite and browser check
-pass, and current documentation records both passing and failing capacity evidence.
+Reusable helpers live in `scripts/`. The local demo and release preparation use
+production SQL mode with restricted workers. Final candidate verification is
+still required; documentation must record its exact image and measured results.
 
 Keep Flask, explicit SQL and short transactions. Do not reopen completed feature
 design or add infrastructure without a demonstrated need. The four-CPU/8-GB host

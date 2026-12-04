@@ -52,7 +52,7 @@ services:
     build: .
     image: gruk-production
     user: '10001:10001'
-    mem_limit: 1024m
+    mem_limit: 768m
     environment:
       <<: *app-environment
       DB_USER: gruk_app
@@ -61,7 +61,7 @@ services:
       TRUSTED_HOSTS: ${PUBLIC_HOST:?Set PUBLIC_HOST}
       TRUST_CLOUDFLARE_TUNNEL: '1'
       PYTHONDONTWRITEBYTECODE: '1'
-    command: [sh, -c, 'python -m gruk.deployment check && exec gunicorn --bind 0.0.0.0:5000 --workers 2 --threads 2 --worker-connections 32 --keep-alive 0 --timeout 30 --no-control-socket --forwarded-allow-ips="" app:app']
+    command: [sh, -c, 'python -m gruk.deployment check && exec gunicorn --config python:gruk.gunicorn_conf --bind 0.0.0.0:5000 --workers 2 --threads 64 --worker-connections 512 --keep-alive 2 --timeout 30 --no-control-socket --forwarded-allow-ips="" app:app']
     depends_on:
       sqlserver:
         condition: service_healthy
@@ -112,7 +112,7 @@ services:
     image: gruk-production
     profiles: [auction]
     user: '10001:10001'
-    mem_limit: 512m
+    mem_limit: 768m
     environment:
       <<: *app-environment
       AUCTION_BACKEND: sql

@@ -27,6 +27,15 @@ def main():
     check_packaging(Path('/app'))
     assert SCHEMA.is_file()
     assert sum(url is not None for url, _ in load_pictures().values()) == sum(bool(item[5]) for item in CATALOGUE)
+    from gruk.auction.deeds import LAYOUTS
+    from gruk.database.auction_catalogue import load_catalogue
+    from PIL import Image
+    layers = list(LAYOUTS.glob('*.bmp'))
+    assert len(layers) == 2 * sum(bool(item.get('deed')) for item in load_catalogue())
+    for file in layers:
+        with Image.open(file) as image:
+            assert image.size == ((512, 768) if file.name.endswith('-preview.bmp') else (2048, 3072))
+            image.verify()
     # The shipped Linux image must exercise real session reuse and the native
     # memory regression, even if a developer's local driver does not pool.
     os.environ['REQUIRE_ODBC_POOL'] = '1'

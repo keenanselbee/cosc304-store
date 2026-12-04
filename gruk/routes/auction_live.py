@@ -16,7 +16,7 @@ from gruk.auction.audio import voice_durations
 from gruk.database.auction import HOST_STARTING_EARS, participant
 from gruk.database.auction_catalogue import STATIC, load_catalogue
 from gruk.presentation import html_page
-from gruk.security.auth import current_user
+from gruk.security.auth import clear_identity, current_user
 from gruk.security.config import csrf_token, require_csrf
 from gruk.security.limits import visitor_id
 from gruk.security.limits import require_limit
@@ -32,7 +32,7 @@ class ActionGuard:
     def consume(self, action, visitor, network):
         now = monotonic()
         individual, shared = {'bid': (30, 4000), 'presence': (240, 24000),
-                              'admin': (60, 600), 'deed': (12, 1200)}[action]
+                              'admin': (60, 600), 'deed': (12, 1200), 'deed_preview': (60, 6000)}[action]
         with self.lock:
             updates = []
             for key, maximum in (((action, 'browser', visitor), individual),
@@ -79,11 +79,19 @@ def live_context():
         is_admin=bool(user and user['is_admin'])))
 
 
-def access(*, ownership_read=False):
+def access(*, ownership_read=False, state_read=False):
     if not enabled():
         abort(404)
     if current_app.extensions.get('auction_scheduler_failed'):
         raise AuctionError('unavailable', 'The auction scheduler stopped. Restart the auction server.', 503)
+    if state_read and current_app.config['AUCTION_BACKEND'] == 'sql':
+        customer, version = session.get('customer_id'), session.get('auth_version')
+        if type(customer) is not int or not 1 <= customer <= 2147483647 or type(version) is not int or version < 1:
+            raise AuctionError('unauthenticated', 'Sign in again to use the auction.', 401)
+        # The signed session supplies identity only. SQL person() checks the
+        # active account, auth version and current role in the state transaction,
+        # avoiding a duplicate connection/auth query for every one-second poll.
+        return current_app.extensions['auction_backend'], dict(id=f'customer:{customer}', auth_version=version)
     user = current_user()
     if not user:
         raise AuctionError('unauthenticated', 'Sign in again to use the auction.', 401)
@@ -126,6 +134,8 @@ def limit(kind):
 @bp.errorhandler(Exception)
 def error_response(error):
     if isinstance(error, AuctionError):
+        if error.code == 'unauthenticated':
+            clear_identity()
         response = jsonify(error=str(error), code=error.code, retry_after=error.retry_after)
         response.status_code = error.status
         if error.retry_after:
@@ -145,7 +155,7 @@ def private_response(response):
 
 @bp.get('/state')
 def state():
-    backend, actor = access()
+    backend, actor = access(state_read=True)
     return jsonify(backend.get_room_state(actor))
 
 
@@ -226,7 +236,7 @@ def deed_png(round_id=None, award_id=None):
 @bp.get('/winnings/<int:round_id>/deed.webp')
 @bp.get('/awards/<int:award_id>/deed.webp', endpoint='award_deed_preview')
 def deed_preview(round_id=None, award_id=None):
-    limit('deed')
+    limit('deed_preview')
     backend, actor = access(ownership_read=True)
     result = owned_result(backend, actor, round_id, award_id, require_deed=True)
     return send_file(deed_image(result, variant='preview'), mimetype='image/webp',

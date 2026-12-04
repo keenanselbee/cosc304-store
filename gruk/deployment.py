@@ -134,9 +134,11 @@ def check_production(*, scheduler=False, renderer=False):
             raise ValueError('Run production setup to disable unused sample logins')
         if os.getenv('AUCTION_BACKEND') == 'sql':
             allowed = cursor.execute("""SELECT HAS_PERMS_BY_NAME('dbo.auction_bid','OBJECT','INSERT'),
+                HAS_PERMS_BY_NAME('dbo.auction_presence','OBJECT','UPDATE','expiresAt','COLUMN'),
+                HAS_PERMS_BY_NAME('dbo.auction_presence','OBJECT','UPDATE','tabId','COLUMN'),
                 HAS_PERMS_BY_NAME('dbo.auction_scheduler_state','OBJECT','UPDATE'),
                 HAS_PERMS_BY_NAME('dbo.customer','OBJECT','UPDATE','isAdmin','COLUMN')""").fetchone()
-            if allowed[0] != 1 or allowed[1] or allowed[2]:
+            if allowed[0] != 1 or allowed[1] != 1 or any(allowed[2:]):
                 raise ValueError('Auction web SQL grants are missing or too broad')
     finally:
         close_connection(connection, cursor)

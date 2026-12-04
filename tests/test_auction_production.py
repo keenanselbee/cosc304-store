@@ -38,8 +38,8 @@ class ProductionAuctionTests(unittest.TestCase):
             raise ValueError('Unknown fixture role')
 
         class Connection:
-            def __init__(self):
-                self.connection = get_connection()
+            def __init__(self, **options):
+                self.connection = get_connection(**options)
                 self.connection.execute(f"EXECUTE AS USER='{user}'")
 
             def close(self):
@@ -61,6 +61,8 @@ class ProductionAuctionTests(unittest.TestCase):
         round_id = self.core.open_round()
         with self.role('gruk_app'):
             self.assertTrue(backend.get_room_state(self.core.alice)['available'])
+            renewed = self.core.presence(self.core.alice)['state']
+            self.assertTrue(renewed['available'])
             self.core.bid(self.core.alice, 5, round_id)
         self.core.close_bidding()
         with self.role('gruk_scheduler'):
@@ -77,6 +79,7 @@ class ProductionAuctionTests(unittest.TestCase):
             self.assertFalse(backend.get_room_state(self.core.alice)['available'])
             self.assertEqual(backend.get_winnings(self.core.alice), [])
             self.core.assert_error('unavailable', self.core.bid, self.core.alice, 5, round_id)
+            self.core.assert_error('unavailable', self.core.presence, self.core.alice)
         with self.role('gruk_scheduler'):
             backend.tick()
         with self.role('gruk_app'):
@@ -98,6 +101,7 @@ class ProductionAuctionTests(unittest.TestCase):
                 ('gruk_scheduler', ('SELECT password FROM customer', 'UPDATE customer SET isAdmin=1 WHERE 1=0',
                                     'UPDATE auction_award SET charge=0 WHERE 1=0')),
                 ('gruk_app', ('UPDATE auction_scheduler_state SET heartbeatAt=SYSUTCDATETIME()',
+                              "UPDATE auction_presence SET tabId='forbidden-change' WHERE 1=0",
                               'UPDATE customer SET isAdmin=1 WHERE 1=0',
                               'UPDATE auction_award SET charge=0 WHERE 1=0',
                               'UPDATE auction_patron_history SET misses=2 WHERE 1=0',

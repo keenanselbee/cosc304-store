@@ -65,6 +65,20 @@ class SqlGiftTests(unittest.TestCase):
         self.assertEqual(backend.perform_action(self.host, payload)['award'], award)
         self.assertEqual(self.core.sql('SELECT COUNT(*) FROM auction_award WHERE eventId=?', self.core.event), [(1,)])
 
+    def test_saved_ownership_does_not_wait_for_room_and_rechecks_active_account(self):
+        _, award = self.gift()
+        # Keep the executor outside the transaction so a regression releases
+        # its lock before waiting for the timed-out worker to shut down.
+        with ThreadPoolExecutor(max_workers=1) as workers:
+            with backend.transaction(True):
+                result = workers.submit(backend.owned_award, self.host, award['award_id']).result(timeout=2)
+                self.assertEqual(result, award)
+        self.core.assert_error('not_owned', backend.owned_award, self.alice, award['award_id'])
+        self.core.sql('UPDATE customer SET isActive=0 WHERE customerId=?', int(self.host['id'].split(':')[1]))
+        self.core.assert_error('unauthenticated', backend.owned_award, self.host, award['award_id'])
+        for identity in ('customer:0', 'customer:2147483648', 'npc:1'):
+            self.core.assert_error('unauthenticated', backend.owned_award, dict(id=identity), award['award_id'])
+
     def test_gift_uses_saved_catalogue_and_sql_name_after_edits(self):
         payload, award = self.gift()
         changed = load_catalogue()

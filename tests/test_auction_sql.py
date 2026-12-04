@@ -101,6 +101,29 @@ class SqlAuctionTests(unittest.TestCase):
             function(*args)
         self.assertEqual(caught.exception.code, code)
 
+    def test_transaction_clock_is_read_after_waiting_for_room_lock(self):
+        def read_clock():
+            with backend.transaction(True) as (_, _, now):
+                return now
+        blocker = get_connection()
+        try:
+            blocker.execute('SELECT eventId FROM auction_room WITH (XLOCK,HOLDLOCK) WHERE eventId=?', self.event).fetchone()
+            with ThreadPoolExecutor(max_workers=1) as workers:
+                future = workers.submit(read_clock)
+                try:
+                    until = time.monotonic() + 3
+                    while not blocker.execute('''SELECT COUNT(*) FROM sys.dm_exec_requests
+                        WHERE database_id=DB_ID() AND session_id<>@@SPID AND wait_type LIKE 'LCK%' ''').fetchone()[0]:
+                        self.assertLess(time.monotonic(), until, 'The transaction did not wait for the room lock')
+                        time.sleep(.01)
+                    self.assertFalse(future.done())
+                    released = blocker.execute('SELECT SYSUTCDATETIME()').fetchone()[0]
+                finally:
+                    blocker.rollback()
+                self.assertGreaterEqual(future.result(timeout=5), released)
+        finally:
+            blocker.close()
+
     def snapshot(self):
         return [self.sql(f'SELECT * FROM {table} WHERE eventId=?', self.event) for table in
                 ('auction_patron_decision', 'auction_patron_history', 'auction_npc_cap', 'auction_npc_round', 'auction_adjustment_row', 'auction_adjustment_batch', 'auction_host_operation', 'auction_award', 'auction_room', 'auction_round', 'auction_bid', 'auction_participant', 'auction_npc_participant',
@@ -204,6 +227,69 @@ class SqlAuctionTests(unittest.TestCase):
                                  self.event, customer, tab), [('b' * 64,)])
         self.assertEqual(self.sql('SELECT COUNT(*) FROM auction_presence WHERE eventId=? AND customerId=?', self.event, customer), [(4,)])
         self.assertEqual(backend.get_room_state(self.alice)['me']['balance'], 100)
+
+    def test_active_tab_renewal_can_share_room_read_lock_without_changing_revision(self):
+        self.presence(self.alice)
+        before = backend.get_room_state(self.alice)
+        customer = int(self.alice['id'].split(':')[1])
+        expiry = self.sql('SELECT expiresAt FROM auction_presence WHERE eventId=? AND customerId=?', self.event, customer)[0][0]
+        with ThreadPoolExecutor(max_workers=1) as workers:
+            with backend.transaction():
+                future = workers.submit(backend.update_presence, self.alice,
+                    dict(tab_id='test-tab-123', visible=True, generation=before['generation']), 'a' * 64)
+                renewed = future.result(timeout=2)['state']
+        self.assertEqual(renewed['revision'], before['revision'])
+        self.assertEqual(renewed['me'], before['me'])
+        self.assertGreater(self.sql('SELECT expiresAt FROM auction_presence WHERE eventId=? AND customerId=?', self.event, customer)[0][0], expiry)
+        self.assert_error('stale_generation', backend.update_presence, self.alice,
+            dict(tab_id='test-tab-123', visible=True, generation=0), 'a' * 64)
+        self.sql('UPDATE customer SET isActive=0 WHERE customerId=?', customer)
+        self.assert_error('unauthenticated', backend.update_presence, self.alice,
+            dict(tab_id='test-tab-123', visible=True, generation=before['generation']), 'a' * 64)
+
+    def test_expired_tab_rejoins_and_departure_still_changes_room_revision(self):
+        self.presence(self.alice)
+        before = backend.get_room_state(self.alice)['revision']
+        self.sql('UPDATE auction_presence SET expiresAt=DATEADD(second,-1,SYSUTCDATETIME()) WHERE eventId=?', self.event)
+        resumed = self.presence(self.alice)['state']
+        self.assertGreater(resumed['revision'], before)
+        departed = self.presence(self.alice, visible=False)['state']
+        self.assertGreater(departed['revision'], resumed['revision'])
+        self.assertEqual(self.sql('SELECT COUNT(*) FROM auction_presence WHERE eventId=?', self.event), [(0,)])
+
+    def test_state_poll_authentication_is_fresh_and_uses_the_signed_identity(self):
+        from app import app
+        customer = int(self.alice['id'].split(':')[1])
+        with patch.dict(app.config, AUCTION_BACKEND='sql'), patch.dict(app.extensions, auction_backend=backend), \
+                patch('gruk.routes.auction_live.current_user', side_effect=AssertionError('Duplicate poll authentication')):
+            client = app.test_client()
+            with client.session_transaction() as saved:
+                saved.update(customer_id=customer, auth_version=1, authenticatedUser='gruk')
+            state = client.get('/auction/live/state')
+            self.assertEqual(state.status_code, 200)
+            self.assertEqual(state.json['me']['id'], self.alice['id'])
+            self.assertFalse(state.json['me']['is_admin'])
+            self.assertNotIn('admin', state.json)
+            self.sql('UPDATE customer SET authVersion=authVersion+1 WHERE customerId=?', customer)
+            self.assertEqual(client.get('/auction/live/state').status_code, 401)
+            with client.session_transaction() as saved:
+                self.assertNotIn('customer_id', saved)
+                saved.update(customer_id=customer, auth_version=2)
+            self.assertEqual(client.get('/auction/live/state').status_code, 200)
+            self.sql('UPDATE customer SET isActive=0 WHERE customerId=?', customer)
+            self.assertEqual(client.get('/auction/live/state').status_code, 401)
+            host = int(self.admin['id'].split(':')[1])
+            with client.session_transaction() as saved:
+                saved.update(customer_id=host, auth_version=1)
+            self.assertTrue(client.get('/auction/live/state').json['me']['is_admin'])
+            self.sql('UPDATE customer SET isAdmin=0 WHERE customerId=?', host)
+            self.assertFalse(client.get('/auction/live/state').json['me']['is_admin'])
+            for identity, version in ((True, 1), ('1', 1), (2147483648, 1), (host, True), (host, None)):
+                with client.session_transaction() as saved:
+                    saved.update(customer_id=identity, auth_version=version)
+                self.assertEqual(client.get('/auction/live/state').status_code, 401)
+        self.assertEqual(self.sql('SELECT balance FROM auction_participant WHERE eventId=? AND customerId=?',
+                                 self.event, customer), [(100,)])
 
     def test_real_process_restart_recovers_once_and_http_ownership_survives(self):
         password = secrets.token_urlsafe(24)

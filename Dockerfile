@@ -17,11 +17,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Reuse SQL sessions for classroom polling. get_connection resets session state
 # and isolation before every checkout; callers still commit/rollback and close.
-RUN python -c "import configparser; p='/etc/odbcinst.ini'; c=configparser.ConfigParser(); c.optionxform=str; c.read(p); c['ODBC']={'Pooling':'Yes'}; c['ODBC Driver 18 for SQL Server']['CPTimeout']='60'; f=open(p,'w'); c.write(f); f.close()"
+RUN python -c "import configparser; p='/etc/odbcinst.ini'; c=configparser.ConfigParser(); c.optionxform=str; c.read(p); c['ODBC']={'Pooling':'Yes'}; c['ODBC Driver 18 for SQL Server']['CPTimeout']='600'; f=open(p,'w'); c.write(f); f.close()"
 
 COPY requirements.txt requirements.lock ./
 RUN pip install --no-cache-dir -r requirements.txt -r requirements.lock && pip check
 COPY . .
+RUN python -m gruk.auction.deeds
 RUN mkdir -p /var/cache/gruk-deeds && chown 10001:10001 /var/cache/gruk-deeds
 
 CMD ["sh", "-c", "python -m gruk.database.setup && exec python app.py"]

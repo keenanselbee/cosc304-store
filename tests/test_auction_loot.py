@@ -23,7 +23,14 @@ class RehearsalLootTests(unittest.TestCase):
                              charge=10, item={'name': 'Someone else prize'})]
         connection = Mock()
         connection.cursor.return_value.execute.return_value.fetchall.return_value = []
+        winnings = room.get_winnings
+        def read_winnings(actor):
+            # A gallery must release its shop session before an auction read
+            # checks out another session from the production pool.
+            connection.close.assert_called_once()
+            return winnings(actor)
         with patch.dict(app.config, AUCTION_BACKEND=mode, PRODUCTION=False), \
+                patch.object(room, 'get_winnings', side_effect=read_winnings), \
                 patch.dict(app.extensions, auction_backend=room), \
                 patch('gruk.routes.listorder.get_connection', return_value=connection), \
                 patch('gruk.routes.listorder.require_login', return_value=None), \
