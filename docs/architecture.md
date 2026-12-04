@@ -757,6 +757,8 @@ a burst reached the connection cap, leaving a worker spinning despite low SQL
 latency. The capped-connection regression sends delayed headers to every accepted
 socket; it fails on 23 and passes on 27.0.1. Keep this regression and the mixed
 gallery/bidding check when changing the server version or connection settings.
+The optional Gunicorn control socket is disabled; Docker handles service control
+and the non-root runtime filesystem remains read-only.
 
 Loot retains its two-request visible-gallery loader. The winner popup and full
 deed page now fetch private image bytes with up to four attempts, honor Retry-After
@@ -1772,7 +1774,7 @@ remain required regression coverage.
 | SQL auction bids | 30 / 4,000 |
 | SQL auction presence | 240 / 24,000 |
 | SQL auction host actions | 60 / 600 |
-| SQL auction deed images | 12 / 240 |
+| SQL auction deed images | 12 / 1200 |
 
 SQL auction mode raises the login and registration network ceilings to 300;
 their browser ceilings stay unchanged. Auction action counters use the same SQL

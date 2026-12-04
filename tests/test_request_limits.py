@@ -3,10 +3,12 @@ from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 import re
 from unittest.mock import patch
+from flask import session
+from werkzeug.exceptions import HTTPException
 
 from app import app
 from gruk.database.connection import get_connection
-from gruk.security.limits import BurstGuard, consume, consume_limits, limit_key
+from gruk.security.limits import BurstGuard, consume, consume_limits, limit_key, require_limit
 from support import DatabaseTest, read_rows
 
 
@@ -118,6 +120,29 @@ class RequestLimitTests(DatabaseTest):
             consume_limits([(visitor_scope, 'one', 5), (network_scope, self.network, 5)])
         for key in (visitor_key, network_key):
             self.assertEqual(read_rows('SELECT hits FROM request_limit WHERE limitKey=?', [key]), [])
+
+    def test_gallery_classmates_keep_browser_limits_without_exhausting_shared_ip(self):
+        def request(visitor):
+            with app.test_request_context('/auction/live/awards/1/deed.png',
+                    environ_base={'REMOTE_ADDR': self.network}):
+                session['rate_visitor'] = self.token + str(visitor)
+                require_limit('auction_deed')
+        for visitor in range(35):
+            for _ in range(8):
+                request(visitor)
+        for _ in range(12):
+            request('noisy')
+        for _ in range(3):
+            with self.assertRaises(HTTPException) as denied:
+                request('noisy')
+            self.assertEqual(denied.exception.get_response().status_code, 429)
+        network_key = self.key('auction_deed-network', self.network)
+        self.assertEqual(read_rows('SELECT hits FROM request_limit WHERE limitKey=?', [network_key]), [(292,)])
+        request('another-browser')
+        self.execute('UPDATE request_limit SET hits=1200 WHERE limitKey=?', [network_key])
+        with self.assertRaises(HTTPException) as denied:
+            request('fresh-cookie')
+        self.assertEqual(denied.exception.get_response().status_code, 429)
 
     def test_failed_logins_limit_one_browser_without_locking_other_users_out(self):
         username = read_rows('SELECT userid FROM customer WHERE customerId=?', [self.customer_id])[0][0]

@@ -32,7 +32,7 @@ class ActionGuard:
     def consume(self, action, visitor, network):
         now = monotonic()
         individual, shared = {'bid': (30, 4000), 'presence': (240, 24000),
-                              'admin': (60, 600), 'deed': (12, 240)}[action]
+                              'admin': (60, 600), 'deed': (12, 1200)}[action]
         with self.lock:
             updates = []
             for key, maximum in (((action, 'browser', visitor), individual),

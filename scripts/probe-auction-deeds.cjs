@@ -22,6 +22,7 @@ exports.prepare = async function(host, people, fixture, file, run) {
   const evidence = {gallery_customers: 35, noisy_customers: 1, seeded_awards: 144,
     requests: {}, bytes: 0, ready_previews: [], ready_pngs: [], unexpected: []};
   const previews = new Set(), pngs = new Set();
+  const readyTimes = {preview: [], png: []};
   async function request(person, award, suffix) {
     const response = await person.request('/auction/live/awards/' + award + suffix, undefined, false, undefined, true);
     const noisy = person === selected[35];
@@ -30,6 +31,7 @@ exports.prepare = async function(host, people, fixture, file, run) {
     evidence.bytes += response.bytes || 0;
     if (response.status === 200) {
       (suffix === '/deed.png' ? pngs : previews).add(award);
+      if (!noisy) readyTimes[suffix === '/deed.png' ? 'png' : 'preview'].push(response.ms);
       assert(response.bytes > 0);
     } else if (!(noisy && response.status === 429 || response.status === 503 && response.json?.code === 'deed_busy')) {
       evidence.unexpected.push({status: response.status, code: response.json?.code});
@@ -43,7 +45,7 @@ exports.prepare = async function(host, people, fixture, file, run) {
       while (performance.now() < end - 4000) {
         if (index === 35) {
           // One deliberate noisy downloader; 429 is expected only for this lane.
-          await Promise.all(Array.from({length: 4}, () => request(person, ids[0], '/deed.png')));
+          await Promise.all(Array.from({length: 2}, () => request(person, ids[0], '/deed.png')));
           await sleep(1000);
           continue;
         }
@@ -52,11 +54,17 @@ exports.prepare = async function(host, people, fixture, file, run) {
         await Promise.all(ids.map(id => request(person, id, '/deed.webp')));
         if (cycle % 2 === 0) await Promise.all([request(person, ids[0], '/deed.png'), request(person, ids[0], '/deed.png')]);
         cycle++;
-        await sleep(Math.min(15000, Math.max(0, end - performance.now())));
+        // Normal galleries remain within the 12-image/browser/minute budget:
+        // four previews and two duplicate downloads, then four previews.
+        await sleep(Math.min(45000, Math.max(0, end - performance.now())));
       }
     }));
     evidence.ready_previews = [...previews];
     evidence.ready_pngs = [...pngs];
+    evidence.ready_response_ms = Object.fromEntries(Object.entries(readyTimes).map(([variant, times]) => {
+      times.sort((a,b) => a-b);
+      return [variant, {count: times.length, p95: times[Math.ceil(times.length*.95)-1] ?? null, max: times.at(-1) ?? null}];
+    }));
     evidence.passed = evidence.unexpected.length === 0 && previews.size === 140 && pngs.size === 36;
   }};
 };

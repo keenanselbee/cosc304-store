@@ -141,7 +141,7 @@ def require_limit(action):
     individual, network = {'login': (10, 120), 'register': (5, 120), 'order': (10, 300),
                            'entry': (60, 600), 'cart': (120, 1200),
                            'auction_bid': (30, 4000), 'auction_presence': (240, 24000),
-                           'auction_admin': (60, 600), 'auction_deed': (12, 240)}[action]
+                           'auction_admin': (60, 600), 'auction_deed': (12, 1200)}[action]
     if current_app.config.get('AUCTION_BACKEND') == 'sql' and action in ('login', 'register'):
         network = 300
     try:
