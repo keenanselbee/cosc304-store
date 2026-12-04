@@ -188,6 +188,8 @@ class AuctionLiveTests(unittest.TestCase):
     def test_backend_failure_has_json_error_and_no_simulation_fallback(self):
         self.app.extensions['auction_backend'] = sql_backend
         self.app.config['AUCTION_BACKEND'] = 'sql'
+        with self.client.session_transaction() as saved:
+            saved.update(customer_id=self.user['id'], auth_version=1)
         with patch.object(sql_backend, 'get_connection', side_effect=RuntimeError('offline')), \
                 patch.object(self.app.logger, 'exception'):
             self.assert_error(self.client.get('/auction/live/state'), 503, 'unavailable')
