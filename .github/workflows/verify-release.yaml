@@ -31,15 +31,15 @@ jobs:
       - name: Build and test this commit
         env:
           EXPORT_RELEASE: ${{ github.event_name == 'workflow_dispatch' }}
+          CHECK_RECOVERY: ${{ inputs.rehearse }}
         run: |
           if [ "$EXPORT_RELEASE" = true ]; then
-            python3 scripts/release.py verify --revision "$GITHUB_SHA"
+            flags=(--auction)
+            if [ "$CHECK_RECOVERY" = true ]; then flags+=(--recovery); fi
+            python3 scripts/release.py verify --revision "$GITHUB_SHA" "${flags[@]}"
           else
             python3 scripts/release.py verify --revision "$GITHUB_SHA" --check-only
           fi
-      - name: Rehearse release and recovery with disposable data
-        if: github.event_name == 'workflow_dispatch' && inputs.rehearse
-        run: python3 scripts/rehearse-release.py "tmp/releases/$GITHUB_SHA"
       - name: Keep the tested image for a deliberate release
         if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -53,3 +53,4 @@ jobs:
             tmp/releases/${{ github.sha }}/compose.production.yaml
             tmp/releases/${{ github.sha }}/release-server.py
             tmp/releases/${{ github.sha }}/release.json
+            tmp/releases/${{ github.sha }}/source/scripts/rehearse-auction-recovery.py

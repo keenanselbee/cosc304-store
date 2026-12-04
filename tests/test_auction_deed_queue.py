@@ -84,6 +84,23 @@ class DeedQueueTests(unittest.TestCase):
         self.assertEqual(self.core.snapshot(), before)
         self.assertEqual(self.core.sql('SELECT COUNT(*) FROM auction_deed_render'), [(1,)])
 
+    def test_completed_render_publishes_while_gallery_admission_is_busy(self):
+        result = self.win()
+        job = queue.claim()
+        key = queue.render_key(result, 'preview')
+        before = self.core.snapshot()
+        partials = [Path(self.cache.name) / f'fixture-{index}.partial' for index in range(2)]
+        for partial in partials:
+            partial.write_bytes(b'finished image')
+        with queue.transaction() as cursor:
+            self.assertTrue(queue.lock(cursor))
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                results = [pool.submit(queue.finish, job, key, partial) for partial in partials]
+                self.assertEqual(sorted(task.result(timeout=5) for task in results), [False, True])
+        self.assertEqual(self.core.sql('SELECT status,attempts FROM auction_deed_render'), [('ready', 1)])
+        self.assertEqual(queue.artifact(key).read_bytes(), b'finished image')
+        self.assertEqual(self.core.snapshot(), before)
+
     def test_timeout_attempts_are_bounded_and_manual_retry_waits(self):
         result = self.win()
         with patch.object(worker.subprocess, 'run', side_effect=subprocess.TimeoutExpired('renderer', 20)):

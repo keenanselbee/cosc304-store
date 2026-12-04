@@ -1476,7 +1476,7 @@ tested local fallback before the release checkpoint.
 
 | Gate | Completion evidence | Current status |
 | --- | --- | --- |
-| A. Complete local candidate | All agreed behavior runs against disposable SQL in the production topology, including patron recovery, durable item presentation and background deed rendering. Existing shop/account flows remain correct. All ten items, customer/NPC wins, unsold/vanished outcomes, private Loot/deeds, host actions and restart/reconnect pass. | Implemented and locally verified: the current image passes all 403 tests, packaging, and the fresh 13-case production-browser check. Prior all-ten-item browser and recovery evidence is described below. |
+| A. Complete local candidate | All agreed behavior runs against disposable SQL in the production topology, including patron recovery, durable item presentation and background deed rendering. Existing shop/account flows remain correct. All ten items, customer/NPC wins, unsold/vanished outcomes, private Loot/deeds, host actions and restart/reconnect pass. | The watchdog checkpoint passed 410 tests, packaging and 14 production-browser cases. Mixed gallery load exposed web admission and renderer completion issues; the updated candidate must complete the same checks. |
 | B. Verified demo capacity and review package | The same candidate passes the measurable acceptance table below, 35-browser identity/limit scenarios, sustained 50/100-customer runs, backup restoration and release/recovery rehearsal. Provide exact source/image identity, SQL walkthrough, private demo access, fallback and unresolved human decisions. | Not complete. The revised connection settings pass five-minute 50- and 100-customer ordinary-load checks. Broader download/noisy-client scenarios, final release-bundle recovery, presentation-laptop validation and consolidated review remain. |
 | C. Approved live release | After manual review and separately authorized release actions, deploy the exact verified image with backup/recovery safeguards. Verify shop regression and two real customer entry/bid/settlement/private Loot/deed/reconnect flows through normal `gruk.bid` HTTPS/DNS and the actual tunnel; confirm scheduler/renderer health and host resources. | Pending release. Read-only SSH preflight verified the server fingerprint, running image, schema 4, healthy services and available disk/RAM; see hosting. The schema-18 candidate still needs final release rehearsal, approved migration/deployment and public verification. |
 
@@ -1543,16 +1543,26 @@ listening review are not reasons to hand unfinished implementation back to the u
 
 ### Current verification evidence
 
-The schema-18 runtime candidate is
+The previous schema-18 watchdog checkpoint is
 sha256:8e9e82fd992a7ce5fe3ffa7f812ae9f2a108c7e8989ec5bac91f094761893469.
 Its platform manifest is
 sha256:c2fec014e626ef1faed89816158c373d740c4c2d3c1cfba6a9c35f2ee82d2d4a.
 It adds the scheduler's bounded worker supervisor, invalid-deadline detection,
 and browser presence/body-timeout recovery. No schema or auction timing changes
 are required.
-Current capacity/browser checks pair that application image with the connection
+Those capacity/browser checks pair that application image with the connection
 settings in `compose.production.yaml`. The final committed release bundle still
 requires its own verification before deployment.
+
+Release preparation subsequently exposed a Gunicorn 23 gthread admission deadlock
+under mixed gallery/download traffic, despite the ordinary-load pass. The capped
+connection regression reproduces it on 23 and passes on pinned Gunicorn 27.0.1.
+Gallery contention also could discard a completed deed and leave its slot idle
+until lease expiry; completion now locks its own job row instead of the shared
+admission lock. A real-SQL regression checks completion during busy admission and
+duplicate publishers. The updated candidate and unified SQL release workflow
+are undergoing verification; the older ordinary-load results below are not mixed
+gallery acceptance for these changes.
 The December 4 four-CPU browser check passes 14 cases: first-poll failure recovery, real customer bids,
 single-charge settlement, private Loot/deed access, cold image/PNG retries,
 text/keyboard fallback and renderer/web restart recovery. Normal/reduced-motion

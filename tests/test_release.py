@@ -26,6 +26,7 @@ class ReleaseTests(unittest.TestCase):
         self.server.root = self.root
         self.server.state_path = self.root / 'state.json'
         self.server.private = True
+        self.server.auction = False
         self.server.current = Mock(return_value=dict(current=self.old, previous=None, pending=None))
         self.server.container = Mock(side_effect=lambda service, **kw: 'app-id' if service == 'app' else None)
         for name in ('compose', 'start', 'check'):
@@ -127,6 +128,41 @@ class ReleaseTests(unittest.TestCase):
         self.server.backup.assert_not_called()
         self.server.activate(self.target, migrate=True)
         self.server.compose.assert_any_call(self.target, 'run', '--rm', '--no-deps', '-T', 'setup')
+
+    def test_bootstrap_records_actual_showcase_even_when_sql_is_requested(self):
+        self.server.auction = True
+        self.server.releases = self.root / 'releases'
+        self.server.releases.mkdir()
+        (self.root / 'compose.production.yaml').write_text('services:\n  app: {}\n')
+        self.runner.side_effect = ['old-image', '4']
+        state = release.Server.current(self.server)
+        self.assertEqual(state['current']['workers'], [])
+        self.assertEqual(state['current']['schema'], 4)
+
+    def test_sql_deployment_rejects_showcase_only_verification_before_loading(self):
+        self.server.private = False
+        self.server.auction = True
+        bundle = self.root / 'bundle'
+        bundle.mkdir()
+        release.write_json(bundle / 'release.json', dict(verified=True, smoke_checked=True,
+            commit='a' * 40, checked_backend='showcase'))
+        with self.assertRaisesRegex(ValueError, 'verified with --auction'):
+            self.server.candidate(bundle)
+        self.runner.assert_not_called()
+
+    def test_recorded_backend_overrides_new_environment_during_rollback(self):
+        self.server.releases = self.root / 'releases'
+        folder = self.server.releases / 'old'
+        folder.mkdir(parents=True)
+        compose = folder / 'compose.production.yaml'
+        compose.write_text('services:\n  app: {}\n')
+        self.server.env_file = self.root / '.env.production'
+        self.server.environment = {'AUCTION_BACKEND': 'sql'}
+        self.server.project = 'gruk-demo'
+        release.Server.compose(self.server, dict(id='old', image='old-image', workers=[],
+            compose_sha256=release.digest(compose)), 'config', '--quiet')
+        override = json.loads((folder / 'image.json').read_text())
+        self.assertEqual(override['services']['app']['environment']['AUCTION_BACKEND'], 'showcase')
 
     def test_only_one_release_can_hold_the_lock(self):
         with release.release_lock(self.root):

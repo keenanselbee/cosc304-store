@@ -19,6 +19,7 @@ def main():
     manifest = json.loads((args.bundle / 'release.json').read_text())
     manifest.pop('rehearsed', None)
     manifest.pop('smoke_checked', None)
+    manifest.pop('checked_backend', None)
     # A failed repeat must not retain the successful result from an earlier run.
     (args.bundle / 'release.json').write_text(json.dumps(manifest, indent=2) + '\n')
     control = args.bundle / 'release-server.py'
@@ -58,9 +59,33 @@ def main():
         else:
             with release.release_lock(root):
                 before = server.current()['current']
+                recovery = None
+                if args.auction:
+                    # Reuse the working-image drill's SQL fixture and digest
+                    # checks against the exact source packaged in this bundle.
+                    fixture_path = args.bundle / 'source/scripts/rehearse-auction-recovery.py'
+                    spec = importlib.util.spec_from_file_location('auction_recovery', fixture_path)
+                    recovery = importlib.util.module_from_spec(spec)
+                    spec.loader.exec_module(recovery)
+                    server.stop(before)
+                    fixture = json.loads(server.sql(before, recovery.FIXTURE, True))
+                    assert fixture['jobs'] == {'pending': 1, 'working': 1}
+                    snapshot = json.loads(server.sql(before, recovery.snapshot(), True))
                 first = server.candidate(args.bundle)
                 server.activate(first)
+                first_backup = server.current()['backup']
                 server.check()
+                if recovery:
+                    import time
+                    until = time.monotonic() + 60
+                    while True:
+                        jobs = json.loads(server.sql(first,
+                            "import json\nwith get_connection() as c:\n print(json.dumps(dict(c.execute('SELECT status,COUNT(*) FROM auction_deed_render GROUP BY status'))))\n", True))
+                        if jobs == {'ready': 2}:
+                            break
+                        if time.monotonic() >= until:
+                            raise AssertionError('Saved deed jobs did not recover')
+                        time.sleep(2)
                 # Real running-image failure: login health is OK, but a required room asset is missing.
                 release.run('docker', 'tag', manifest['image'], base_tag)
                 release.run('docker', 'build', '-t', bad_tag, '-', input=
@@ -79,8 +104,15 @@ def main():
                 server.activate(before)
                 server.check()
                 assert server.current()['current'] == before
+                if recovery:
+                    server.stop(before)
+                    after = json.loads(server.sql(before, recovery.snapshot(), True))
+                    for table in ('customer', 'ordersummary', 'orderproduct', 'auction_participant',
+                                  'auction_bid', 'auction_award', 'auction_round',
+                                  'auction_request_receipt', 'auction_host_operation'):
+                        assert snapshot[table] == after[table], 'Recovery changed durable data: ' + table
                 # Verify a real backup can be restored to a separate database, not just checksummed.
-                backup = server.current()['backup']
+                backup = first_backup
                 restore = 'test_restore_' + uuid4().hex
                 server.sql(before,
                     f"with get_connection('master', autocommit=True) as c:\n"
@@ -89,8 +121,11 @@ def main():
                     f" for n,row in enumerate(rows):\n  moves.append(\"MOVE N'\"+row[0].replace(\"'\",\"''\")+\"' TO N'/var/opt/mssql/data/{restore}_\"+str(n)+\".dat'\")\n"
                     f" cur=c.execute(\"RESTORE DATABASE [{restore}] FROM DISK='/var/opt/mssql/{backup}' WITH \"+', '.join(moves))\n"
                     " while cur.nextset(): pass\n"
-                    f" assert c.execute('SELECT COUNT(*) FROM [{restore}].dbo.product').fetchone()[0] == c.execute('SELECT COUNT(*) FROM orders.dbo.product').fetchone()[0]\n"
-                    f" c.execute('DROP DATABASE [{restore}]')\n")
+                    f" assert c.execute('SELECT COUNT(*) FROM [{restore}].dbo.product').fetchone()[0] == c.execute('SELECT COUNT(*) FROM orders.dbo.product').fetchone()[0]\n")
+                if recovery:
+                    restored = json.loads(server.sql(before, recovery.snapshot(restore), True))
+                    assert snapshot == restored, 'Restored backup differs from the stopped-writer snapshot'
+                server.sql(before, f"with get_connection('master', autocommit=True) as c:\n c.execute('DROP DATABASE [{restore}]')\n")
     finally:
         # The unique project owns only disposable containers and volumes. Production is never selected.
         if not project.startswith('gruk-rehearsal-'):
@@ -102,6 +137,7 @@ def main():
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         env_file.unlink(missing_ok=True)
     manifest['smoke_checked'] = True
+    manifest['checked_backend'] = 'sql' if args.auction else 'showcase'
     if not args.smoke_only:
         manifest['rehearsed'] = True
     release.write_json(args.bundle / 'release.json', manifest)

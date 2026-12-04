@@ -27,7 +27,9 @@ def sha256(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
-def verify(revision, check_only=False):
+def verify(revision, check_only=False, *, auction=False, recovery=False):
+    if check_only and recovery:
+        raise ValueError('--recovery requires an exported release bundle')
     commit = run('git', 'rev-parse', '--verify', revision + '^{commit}', capture=True, cwd=ROOT)
     if not re.fullmatch(r'[0-9a-f]{40}', commit):
         raise ValueError('Expected a full Git commit')
@@ -79,7 +81,12 @@ def verify(revision, check_only=False):
                     sha256={name: sha256(output / name) for name in
                             ('image.tar', 'compose.production.yaml', 'release-server.py')})
     (output / 'release.json').write_text(json.dumps(manifest, indent=2) + '\n')
-    run(sys.executable, str(source / 'scripts/rehearse-release.py'), str(output), '--smoke-only', cwd=ROOT)
+    rehearsal = [sys.executable, str(source / 'scripts/rehearse-release.py'), str(output)]
+    if auction:
+        rehearsal.append('--auction')
+    if not recovery:
+        rehearsal.append('--smoke-only')
+    run(*rehearsal, cwd=ROOT)
     print(f'Verified release: {output}\nDeploy this bundle; do not rebuild it on the server.')
 
 
@@ -133,6 +140,8 @@ def main():
     check = sub.add_parser('verify', help='Build/test committed source; creates a deployable bundle')
     check.add_argument('--revision', default='HEAD')
     check.add_argument('--check-only', action='store_true', help='Test the image without exporting a release archive')
+    check.add_argument('--auction', action='store_true', help='Verify the SQL auction, scheduler and renderer')
+    check.add_argument('--recovery', action='store_true', help='Include rollback and backup restoration in the same rehearsal')
     for action in ('deploy', 'status', 'rollback'):
         command = sub.add_parser(action)
         command.add_argument('--host', required=True)
@@ -144,7 +153,7 @@ def main():
             command.add_argument('--to', required=True, help='Recorded release ID from status')
     args = parser.parse_args()
     if args.action == 'verify':
-        verify(args.revision, args.check_only)
+        verify(args.revision, args.check_only, auction=args.auction, recovery=args.recovery)
     else:
         remote(args)
 

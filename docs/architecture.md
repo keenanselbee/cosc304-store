@@ -721,6 +721,10 @@ of SQL/app credentials. Unsupported name glyphs remain a permanent image error
 with accessible saved text; other terminal failures require a request after a
 60-second cooldown. Every publish checks the current unexpired lease token.
 Late workers cannot publish, complete a replacement job, or change money.
+Completion locks only the claimed job row while checking its lease and publishing.
+It does not compete for the nonblocking admission lock: gallery requests previously
+could make a completed render discard its output and leave the slot occupied until
+the 30-second lease expired. Admission and settlement still never wait for that lock.
 
 The renderer writes to a private named volume; web workers mount it read-only.
 Keys hash saved deed fields, variant, renderer source, preserved artwork/fonts
@@ -746,6 +750,13 @@ checks rendered all nine designs in three formats within 256 MiB; the largest PN
 was about 9 MB. Current SQL/web/scheduler/renderer/tunnel ceilings total 6,528 MiB.
 Local capacity checks share logical CPUs 0-3, matching the upgraded four-CPU/8-GB
 host budget. Container limits and local results do not establish actual host capacity.
+
+The origin uses Gunicorn 27.0.1 with two workers, two threads each, 32 connections
+per worker and zero keepalive. Version 23 could stop reading accepted sockets when
+a burst reached the connection cap, leaving a worker spinning despite low SQL
+latency. The capped-connection regression sends delayed headers to every accepted
+socket; it fails on 23 and passes on 27.0.1. Keep this regression and the mixed
+gallery/bidding check when changing the server version or connection settings.
 
 Loot retains its two-request visible-gallery loader. The winner popup and full
 deed page now fetch private image bytes with up to four attempts, honor Retry-After

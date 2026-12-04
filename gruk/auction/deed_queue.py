@@ -173,9 +173,10 @@ def source(job):
 
 def finish(job, key, temporary=None, error=None):
     with transaction() as cursor:
-        if not lock(cursor):
-            return False
-        active = cursor.execute('''SELECT attempts FROM auction_deed_render WHERE jobId=?
+        # Completing a claimed job cannot increase the queue or claim a second
+        # slot. Lock its row, not admission: a busy gallery must not discard a
+        # finished image and leave the only rendering slot idle until lease expiry.
+        active = cursor.execute('''SELECT attempts FROM auction_deed_render WITH (UPDLOCK,ROWLOCK) WHERE jobId=?
             AND status='working' AND leaseToken=? AND leaseExpiresAt>SYSUTCDATETIME()''', job['id'], job['token']).fetchone()
         if not active:
             return False  # A late/duplicate worker can never publish or change a new lease.

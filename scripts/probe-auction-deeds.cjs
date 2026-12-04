@@ -1,0 +1,62 @@
+// Optional gallery/download pressure for the existing isolated capacity probe.
+const path = require('node:path'), assert = require('node:assert/strict');
+const {execFileSync} = require('node:child_process');
+const {performance} = require('node:perf_hooks');
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+exports.prepare = async function(host, people, fixture, file, run) {
+  assert(people.length >= 36, 'Mixed load needs 35 gallery customers plus one noisy customer');
+  const root = path.dirname(file), awards = [];
+  for (const slug of ['thundergrumble', 'affectionate-cube', 'holy-grail', 'wabbajack']) {
+    const response = await host.action('grant_item', {slug});
+    assert.equal(response.status, 200);
+    awards.push(response.json.award.award_id);
+  }
+  const selected = people.slice(0, 36);
+  const customers = selected.map(person => Number(person.state.me.id.split(':')[1]));
+  const owned = JSON.parse(execFileSync('docker', ['compose', '-p', fixture.project, '--profile', 'auction',
+    '--env-file', path.join(root, '.env.production'), '-f', 'compose.production.yaml', '-f', path.join(root, 'override.json'),
+    'run', '--rm', '--no-deps', '-T', '-e', 'GRUK_REHEARSAL_ID=' + fixture.project,
+    '-v', path.resolve('scripts/seed-auction-gallery.py') + ':/checks/gallery.py:ro', 'setup', 'python', '/checks/gallery.py'],
+    {input: JSON.stringify({run, customers, awards}), encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe']}));
+  const evidence = {gallery_customers: 35, noisy_customers: 1, seeded_awards: 144,
+    requests: {}, bytes: 0, ready_previews: [], ready_pngs: [], unexpected: []};
+  const previews = new Set(), pngs = new Set();
+  async function request(person, award, suffix) {
+    const response = await person.request('/auction/live/awards/' + award + suffix, undefined, false, undefined, true);
+    const noisy = person === selected[35];
+    const key = (noisy ? 'noisy' : 'normal') + suffix + ':' + response.status;
+    evidence.requests[key] = (evidence.requests[key] || 0) + 1;
+    evidence.bytes += response.bytes || 0;
+    if (response.status === 200) {
+      (suffix === '/deed.png' ? pngs : previews).add(award);
+      assert(response.bytes > 0);
+    } else if (!(noisy && response.status === 429 || response.status === 503 && response.json?.code === 'deed_busy')) {
+      evidence.unexpected.push({status: response.status, code: response.json?.code});
+    }
+    return response;
+  }
+  return {evidence, async run(end) {
+    await Promise.all(selected.map(async (person, index) => {
+      const ids = owned[String(customers[index])];
+      let cycle = 0;
+      while (performance.now() < end - 4000) {
+        if (index === 35) {
+          // One deliberate noisy downloader; 429 is expected only for this lane.
+          await Promise.all(Array.from({length: 4}, () => request(person, ids[0], '/deed.png')));
+          await sleep(1000);
+          continue;
+        }
+        const gallery = await person.request('/listorder');
+        if (gallery.status !== 200) evidence.unexpected.push({route: 'gallery', status: gallery.status});
+        await Promise.all(ids.map(id => request(person, id, '/deed.webp')));
+        if (cycle % 2 === 0) await Promise.all([request(person, ids[0], '/deed.png'), request(person, ids[0], '/deed.png')]);
+        cycle++;
+        await sleep(Math.min(15000, Math.max(0, end - performance.now())));
+      }
+    }));
+    evidence.ready_previews = [...previews];
+    evidence.ready_pngs = [...pngs];
+    evidence.passed = evidence.unexpected.length === 0 && previews.size === 140 && pngs.size === 36;
+  }};
+};

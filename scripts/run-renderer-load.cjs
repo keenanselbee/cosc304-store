@@ -59,6 +59,23 @@ async function sample(){
   finally{running=false;}
 }
 const probeArgs=[file,process.argv[3]||'100',String(seconds),process.argv[5]||'4'];
+if(process.env.GRUK_PROBE_DEEDS==='1'){
+  // Explain any competition between image responses and bidding without
+  // changing production thread/connection limits or adding SQL work.
+  const app=JSON.parse(execFileSync('docker',['inspect',fixture.project+'-app-1','--format','{{json .}}'],{encoding:'utf8'}));
+  if(app.Config.Labels['com.docker.compose.project']!==fixture.project||app.Image!==fixture.image)throw Error('Unexpected diagnostic app');
+  const root=path.dirname(file),overrideFile=path.join(root,'override.json');
+  const override=JSON.parse(fs.readFileSync(overrideFile,'utf8'));
+  const command=[...app.Config.Cmd];
+  if(command[0]!=='sh'||command[1]!=='-c'||!command[2].includes('exec gunicorn'))throw Error('Unexpected production launcher');
+  command[2]+=' --config /checks/measure-web.py';
+  Object.assign(override.services.app,{command,environment:{GRUK_REHEARSAL_ID:fixture.project}});
+  override.services.app.volumes.push(path.resolve('scripts/measure-auction-web.py')+':/checks/measure-web.py:ro');
+  fs.writeFileSync(overrideFile,JSON.stringify(override,null,2));
+  execFileSync('docker',['compose','-p',fixture.project,'--profile','auction','--env-file',path.join(root,'.env.production'),
+    '-f','compose.production.yaml','-f',overrideFile,'up','-d','--no-build','--wait','app'],{stdio:'pipe'});
+  execFileSync('node',['scripts/rehearse-auction-production.cjs','refresh',file],{stdio:'pipe'});
+}
 let binary='node',args=['scripts/probe-auction-http.cjs',...probeArgs];
 if(probeNetwork==='linux'){
   // Only the generated app namespace is permitted; the HTTP identity marker is

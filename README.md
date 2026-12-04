@@ -3,16 +3,15 @@
 Fantasy shop and auction house\
 Team: **Mathijs Deelen and Keenan Selbee**\
 Stack: Python 3.12, Flask, SQL Server and plain JavaScript/CSS\
-Local requirement: **Docker Desktop**
+Local SQL demo requirements: **Docker Desktop and Node.js**
 
-Shopping, accounts and shipping are implemented. The auction entrance and
-animated cellar run locally. An isolated development rehearsal now connects shared
-bidding, results, NPCs, and host controls. A separate local SQL mode now persists
+Shopping, accounts and shipping are implemented. The local SQL demo runs the
+same auction backend and service configuration intended for the live site. SQL persists
 human and NPC bids, settlement, winnings, host gifts, audited balance grants/resets,
 NPC round funding and Karr counters, queued room resets, empty-room recovery,
 private patron gifts, shared dialogue and saved crowd/item effects.
-The complete production auction remains in
-progress. See the [live SQL delivery plan](docs/auction-plan.md#live-sql-goal-and-completion-boundary).
+Local functional, recovery and ordinary-load checks pass; release preparation and
+public verification are tracked in the [delivery plan](docs/auction-plan.md#live-sql-goal-and-completion-boundary).
 
 The last recorded deployment at https://gruk.bid contains the shop and original
 entrance. The account-backed cellar awaits deployment; see
@@ -24,7 +23,33 @@ With **Docker Desktop** running, copy `.env.example` to `.env` and set
 `GRUK_PASSWORD` to the private password supplied in `login_credentials.md`.
 Keep both files private and use the same Gruk password locally and live.
 
-**Start application from project root:**
+**Start the SQL class demo from project root:**
+
+```powershell
+node scripts/rehearse-auction-production.cjs demo
+```
+
+This builds the current source, starts an isolated production-mode SQL/web/scheduler/
+renderer stack and serves **https://localhost:5443**. Accept its temporary localhost
+certificate. Gruk uses the private password from `.env`; customers register normally.
+The working shop database is untouched. The terminal prints the generated manifest
+path: keep it to reopen this particular demo. Ctrl+C closes browser access while
+retaining the services and saved data.
+
+```powershell
+# Replace MANIFEST with the generated tmp/gruk-auction-check-.../manifest.json path:
+node scripts/rehearse-auction-production.cjs pause MANIFEST   # Stop services, keep data
+node scripts/rehearse-auction-production.cjs resume MANIFEST  # Restart the same demo
+node scripts/rehearse-auction-production.cjs preview MANIFEST # Open HTTPS access again
+node scripts/rehearse-auction-production.cjs remove MANIFEST  # Delete this disposable demo
+```
+
+Running `demo` again creates a new isolated demo; use `resume`/`preview` for existing
+accounts and winnings. To try an already built release, pass its exact image ID to
+`demo`; it uses that image without rebuilding. Publishing is a separate operation;
+see [the live release workflow](docs/hosting.md#release-an-update).
+
+**Shop/showcase development only:**
 
 ```powershell
 docker compose up -d --build
@@ -61,16 +86,16 @@ reports and use shipping tools.
    in the popup; signed-in visitors skip it. Descend into the cellar with Gruk,
    seven NPCs and your seated character. The administrator appears as Gruk at the
    podium instead of taking an audience seat. Returning participants enter directly.
-   Gruk's upper-left **Auction controls → Preview item → Show** previews the SQL
-   lineup: Thundergrumble, Affectionate Cube, Seven Wish Orbs, Holy Grail, Ronni,
+   The shared lineup contains Thundergrumble, Affectionate Cube, Seven Wish Orbs, Holy Grail, Ronni,
    Unobtainium, Demon Fruit, Necronomicon, Big Friendly Greeting Device and Wabbajack.
    Each has artwork, effects and Gruk dialogue; Ronni and the Necronomicon also speak.
-   Try **Preview dragon summon**, **Preview disappearance** and **Preview transformation**
-   on their respective items. Their reset/restore controls cancel the effects.
-   These previews do not charge anyone or create winnings.
-   SQL preserves auction access and starting funds across logins. The normal app
-   retains this showcase. Use the separate rehearsal below to exercise simulated
-   bidding, settlement, and winnings. See the [auction plan](docs/auction-plan.md).
+   In SQL mode, Gruk can pause and select the next item. The shop-only showcase
+   also offers **Preview item**, **Preview dragon summon**, **Preview disappearance**
+   and **Preview transformation** without charging anyone or creating winnings.
+   The SQL class demo starts real shared bidding when the first person joins and
+   saves settlement and winnings. The shop-only development command retains the
+   item showcase. The optional simulation below keeps auction state in memory.
+   See the [auction plan](docs/auction-plan.md).
 
 JavaScript is required for the dialogue. **Mute**, transition skip and reduced
 motion are supported. Rejection closes the shop until reload; all visitors
@@ -94,9 +119,10 @@ artwork, and preserves prices, orders and stock. Fresh setup already includes it
 The seven additions need a separate stock allocation before shipping them.
 See [shop content](docs/shop-content.md#catalogue-import-and-stock).
 
-**Rehearse the development auction simulation:**
+**Optional creative simulation:**
 
-With the normal local services running, start the isolated rehearsal:
+Use this for creative iteration on the earlier simulator. For class-demo and
+release checks, use the SQL demo above. With shop development services running:
 
 ```powershell
 docker compose -f docker-compose.yml -f docker-compose.rehearsal.yml up -d --no-deps auction-rehearsal
@@ -217,7 +243,8 @@ The deed gallery loads up to two nearby previews at a time and retries temporary
 busy responses, retaining clickable deeds and manual retry on failure. The
 [production rendering handoff](docs/architecture.md#production-deed-queue-and-cache)
 covers background jobs, a private shared cache, and classroom-load verification;
-background jobs and the cache are implemented locally; classroom capacity and live deployment remain unverified.
+background jobs and the cache are implemented and locally tested; public deployment
+and presentation-device acceptance remain separate checks.
 
 **Common commands from project root:**
 
@@ -263,7 +290,7 @@ node scripts/rehearse-auction-production.cjs check tmp/gruk-auction-check-ID/man
 node scripts/preview-auction-production.cjs tmp/gruk-auction-check-ID/manifest.json
 # In another terminal, for an HTTP diagnostic:
 node scripts/probe-auction-http.cjs tmp/gruk-auction-check-ID/manifest.json 20 30
-node scripts/rehearse-auction-production.cjs stop tmp/gruk-auction-check-ID/manifest.json
+node scripts/rehearse-auction-production.cjs remove tmp/gruk-auction-check-ID/manifest.json
 ```
 
 The harness creates private synthetic credentials, its own SQL volume and an
@@ -273,7 +300,8 @@ before any HTTP account writes. The optional browser bridge serves
 that local certificate only for this rehearsal. Use separate browser profiles for
 two customers and Gruk; find the generated private `GRUK_PASSWORD` in this run's
 `.env.production`. Ctrl+C stops the bridge while retaining its SQL data. Removing
-the rehearsal stack deletes that disposable data. This is also a local demo
+the rehearsal stack deletes that disposable data. The `demo` command above wraps
+these same services with your private local Gruk password. This is also a local demo
 fallback while public hosting is unavailable; it does not provide remote class
 access or prove the public tunnel.
 After restarting its web container, run
@@ -283,7 +311,7 @@ The probe uses production limits and restricted
 roles, but excludes browser graphics and the actual public tunnel. Its current
 resource limits total 6,528 MiB including the renderer and tunnel reservation,
 with all services sharing four CPUs. This is an integration check, not the complete
-classroom acceptance run. `stop` removes only that generated stack, its database
+classroom acceptance run. `remove` deletes only that generated stack, its database
 and derived-image volumes, and temporary credentials.
 
 For the repeatable browser check (requires Microsoft Edge), install its pinned
@@ -315,8 +343,10 @@ For five-minute backend checkpoint checks, obtain the exact built image ID and r
 docker image inspect gruk-auction-production --format '{{.Id}}'
 # Replace sha256:IMAGE with the complete ID printed above:
 $env:GRUK_CHECK_PREFIX = 'auction-capacity-4cpu'
+$env:GRUK_PROBE_DEEDS = '1' # Include 35 galleries and one noisy downloader
 node scripts/run-auction-capacity-cycles.cjs sha256:IMAGE
 node scripts/summarize-auction-capacity.cjs auction-capacity-4cpu
+Remove-Item Env:GRUK_PROBE_DEEDS
 ```
 
 The runner creates and removes a separate stack for each five-minute 50/100-customer

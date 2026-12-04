@@ -164,7 +164,9 @@ class Server:
         if digest(directory / 'compose.production.yaml') != release['compose_sha256']:
             raise RuntimeError('Recorded Compose file has changed')
         write_json(directory / 'image.json', {'services': {
-            name: {'image': release['image']} for name in ('app', 'setup', *release.get('workers', []))}})
+            name: {'image': release['image'], 'environment': {
+                'AUCTION_BACKEND': 'sql' if release.get('workers') else 'showcase'}}
+            for name in ('app', 'setup', *release.get('workers', []))}})
         return run('docker', 'compose', '-p', self.project, '--env-file', str(self.env_file),
                    '-f', str(directory / 'compose.production.yaml'), '-f', str(directory / 'image.json'),
                    *args, env=self.environment, **kwargs)
@@ -193,7 +195,9 @@ class Server:
         directory = self.releases / name
         directory.mkdir()
         shutil.copy2(self.root / 'compose.production.yaml', directory / 'compose.production.yaml')
-        workers = self.workers(directory / 'compose.production.yaml')
+        # Capture the services that actually exist, not the mode requested for
+        # the next release. The live schema-4 showcase has no auction workers.
+        workers = [name for name in ('scheduler', 'renderer') if self.container(name, required=False)]
         release = dict(id=name, image=image, schema=version, workers=workers,
                        compose_sha256=digest(directory / 'compose.production.yaml'))
         write_json(directory / 'release.json', release)
@@ -208,6 +212,8 @@ class Server:
             raise ValueError('Expected a verified commit bundle')
         if not self.private and not manifest.get('smoke_checked'):
             raise ValueError('Bundle must pass production startup/HTTP checks')
+        if self.auction and not self.private and manifest.get('checked_backend') != 'sql':
+            raise ValueError('SQL auction deployment requires a bundle verified with --auction')
         if not re.fullmatch(r'sha256:[a-f0-9]{64}', manifest['image']) or type(manifest['schema']) is not int:
             raise ValueError('Invalid image or schema in bundle')
         for name in ('image.tar', 'compose.production.yaml', 'release-server.py'):

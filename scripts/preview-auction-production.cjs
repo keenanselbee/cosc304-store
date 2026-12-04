@@ -80,7 +80,9 @@ function cleanup() {
   await new Promise((resolve, reject) => { proxy.once('error', reject); proxy.listen(port, '127.0.0.1', resolve); });
   console.log(`Local production review: https://localhost:${port}`);
   console.log('This temporary localhost certificate is self-signed. It is not used for gruk.bid.');
-  console.log('Register separate customers in browser profiles. The generated private Gruk password is in the rehearsal .env.production file.');
+  console.log(fixture.purpose === 'local-demo'
+    ? 'Register customers normally. Gruk uses your existing private .env password.'
+    : 'Register separate customers in browser profiles. The generated private Gruk password is in the rehearsal .env.production file.');
   console.log('Ctrl+C stops only this bridge; the disposable SQL data stays until the rehearsal stack is removed.');
   for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => {
     for (const session of sessions) session.destroy();

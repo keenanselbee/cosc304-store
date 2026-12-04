@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const {execFile} = require('node:child_process');
+const {execFile, spawn} = require('node:child_process');
 const {promisify} = require('node:util');
 const execute = promisify(execFile);
 const repository = path.resolve(__dirname, '..');
@@ -23,6 +23,18 @@ async function docker(args) {
   }
 }
 
+async function preview(file) {
+  const keepParent = () => {};
+  process.on('SIGINT', keepParent);
+  try {
+    await new Promise((resolve, reject) => {
+      const child = spawn(process.execPath, [path.join(__dirname, 'preview-auction-production.cjs'), file], {stdio: 'inherit'});
+      child.on('error', reject);
+      child.on('exit', code => code === 0 ? resolve() : reject(Error('Demo browser bridge stopped; the stack is retained.')));
+    });
+  } finally { process.removeListener('SIGINT', keepParent); }
+}
+
 function load(file) {
   const absolute = path.resolve(file);
   const data = JSON.parse(fs.readFileSync(absolute, 'utf8'));
@@ -32,7 +44,10 @@ function load(file) {
   const root = path.dirname(absolute);
   const envPath = path.join(root, '.env.production');
   if (fs.existsSync(envPath)) privateValues = fs.readFileSync(envPath, 'utf8').split('\n')
-    .filter(line => /PASSWORD=|SECRET_KEY=/.test(line)).map(line => line.slice(line.indexOf('=') + 1));
+    .filter(line => /PASSWORD=|SECRET_KEY=/.test(line)).map(line => {
+      const value = line.slice(line.indexOf('=') + 1);
+      return value.startsWith("'") && value.endsWith("'") ? value.slice(1, -1).replaceAll("\\'", "'") : value;
+    });
   return {...data, root, envPath};
 }
 
@@ -68,9 +83,23 @@ async function refreshEndpoint(data) {
 }
 
 async function main() {
-  const [action, argument] = process.argv.slice(2);
+  const [requested, argument] = process.argv.slice(2);
+  const demo = requested === 'demo';
+  const action = demo ? 'start' : requested;
   if (action === 'start') {
     const image = argument || 'gruk-auction-production';
+    let demoPassword;
+    if (demo) {
+      // Let Compose parse the existing private .env, including quoting. Capture
+      // its configuration in memory; never print or log the resolved secrets.
+      const local = JSON.parse(await docker(['compose', '-f', 'docker-compose.yml', 'config', '--format', 'json']));
+      demoPassword = local.services.app.environment.GRUK_PASSWORD;
+      if (!demoPassword || /^replace|^change/i.test(demoPassword) || /[\r\n]/.test(demoPassword)) throw Error('Set a private single-line GRUK_PASSWORD in .env first');
+      if (!argument) {
+        console.log('Building the current source for the local SQL demo.');
+        await docker(['build', '-t', image, repository]);
+      }
+    }
     const imageId = await docker(['image', 'inspect', image, '--format', '{{.Id}}']);
     const project = 'gruk-auction-check-' + crypto.randomBytes(6).toString('hex');
     // Retain the exact image even when a later build moves the caller's tag.
@@ -82,9 +111,11 @@ async function main() {
     for (const key of ['DB_ADMIN_PASSWORD','DB_APP_PASSWORD','DB_SCHEDULER_PASSWORD','DB_RENDERER_PASSWORD','GRUK_PASSWORD','FLASK_SECRET_KEY']) {
       settings[key] = 'Fixture!' + crypto.randomBytes(30).toString('hex');
     }
-    privateValues = Object.values(settings).filter(value => value.startsWith('Fixture!'));
+    if (demo) settings.GRUK_PASSWORD = demoPassword;
+    privateValues = ['DB_ADMIN_PASSWORD','DB_APP_PASSWORD','DB_SCHEDULER_PASSWORD','DB_RENDERER_PASSWORD','GRUK_PASSWORD','FLASK_SECRET_KEY'].map(key => settings[key]);
     const envPath = path.join(root, '.env.production');
-    fs.writeFileSync(envPath, Object.entries(settings).map(([key,value])=>`${key}=${value}\n`).join(''), {mode: 0o600});
+    fs.writeFileSync(envPath, Object.entries(settings).map(([key,value])=>
+      `${key}=${demo && key === 'GRUK_PASSWORD' ? "'" + value.replaceAll("'", "\\'") + "'" : value}\n`).join(''), {mode: 0o600});
     const marker = path.join(root, 'rehearsal-identity.txt');
     fs.writeFileSync(marker, project);
     fs.writeFileSync(path.join(root, 'override.json'), JSON.stringify({services: {
@@ -98,6 +129,7 @@ async function main() {
     }, networks: {rehearsal: {internal: false}}}, null, 2));
     const file = path.join(root, 'manifest.json');
     fs.writeFileSync(file, JSON.stringify({project, image: imageId, image_tag: imageTag, port: null,
+      purpose: demo ? 'local-demo' : 'verification',
       cpu_budget: 'SQL, web, scheduler, renderer and tunnel share logical CPUs 0-3',
       cpu_count: 4,
       web_threads_per_worker: 2,
@@ -122,11 +154,29 @@ async function main() {
       await docker(['image', 'rm', imageTag]);
       throw error;
     }
+    if (demo) {
+      console.log('Gruk uses your existing private .env password. Register customers normally.');
+      console.log('Ctrl+C closes browser access and keeps this disposable demo for later.');
+      console.log('Reopen: node scripts/rehearse-auction-production.cjs preview ' + path.relative(repository, file));
+      console.log('Pause without losing data: node scripts/rehearse-auction-production.cjs pause ' + path.relative(repository, file));
+      console.log('Remove this demo and its data: node scripts/rehearse-auction-production.cjs remove ' + path.relative(repository, file));
+      await preview(file);
+    }
     return;
   }
-  if (!['status','refresh','check','stop'].includes(action) || !argument) throw Error('Usage: start [image] | status <manifest> | refresh <manifest> | check <manifest> | stop <manifest>');
+  if (!['status','refresh','check','pause','resume','preview','remove','stop'].includes(action) || !argument) throw Error('Usage: demo [image] | start [image] | status|refresh|check|pause|resume|preview|remove <manifest>');
   const data = load(argument), command = compose(data);
-  if (action === 'refresh') {
+  if (action === 'preview') {
+    await refreshEndpoint(data);
+    await preview(path.resolve(argument));
+  } else if (action === 'pause') {
+    await docker([...command, 'stop']);
+    console.log('Demo services stopped; accounts, bids and winnings retained. Use resume with this manifest.');
+  } else if (action === 'resume') {
+    await docker([...command, 'up', '-d', '--no-build', '--wait', '--wait-timeout', '180', 'sqlserver', 'scheduler', 'renderer', 'app']);
+    await refreshEndpoint(data);
+    console.log('Demo resumed with its saved data. Open it with preview and this manifest.');
+  } else if (action === 'refresh') {
     console.log(JSON.stringify(await refreshEndpoint(data)));
   } else if (action === 'status') {
     console.log(await docker([...command, 'ps', '--format', 'json']));

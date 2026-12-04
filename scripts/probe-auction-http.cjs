@@ -8,6 +8,7 @@ const [file,customerArgument='20',secondsArgument='30',registrationArgument='4']
 const customers=Number(customerArgument),seconds=Number(secondsArgument);
 const registrationConcurrency=Number(registrationArgument);
 const freshConnections=process.env.GRUK_PROBE_FRESH_CONNECTIONS==='1';
+const mixedDeeds=process.env.GRUK_PROBE_DEEDS==='1';
 assert(file&&Number.isInteger(customers)&&customers>=1&&customers<=100,'Use manifest, 1–100 customers and duration');
 assert(Number.isInteger(seconds)&&seconds>=10&&seconds<=1800,'Duration must be 10–1800 seconds');
 assert(Number.isInteger(registrationConcurrency)&&registrationConcurrency>=1&&registrationConcurrency<=20,'Use 1–20 concurrent registrations');
@@ -38,7 +39,7 @@ class Client {
     // server's two-second expiry. Honour Connection: close from either config.
     this.agent=freshConnections?false:new http.Agent({keepAlive:true,maxSockets:4,maxFreeSockets:2,timeout:1500});
   }
-  request(route,data,form=false,csrf=this.csrf) {
+  request(route,data,form=false,csrf=this.csrf,deedTraffic=false) {
     const body=data===undefined?null:Buffer.from(form?new URLSearchParams(data).toString():JSON.stringify(data));
     const started=performance.now();
     const headers={Host:'localhost','CF-Connecting-IP':'192.0.2.70','X-Forwarded-Proto':'https',
@@ -53,16 +54,19 @@ class Client {
           const pair=cookie.split(';')[0],at=pair.indexOf('=');this.cookies.set(pair.slice(0,at),pair.slice(at+1));
         }
         const chunks=[];
-        response.on('data',chunk=>chunks.push(chunk));
+        let bytes=0;
+        const binary=String(response.headers['content-type']||'').startsWith('image/');
+        response.on('data',chunk=>{bytes+=chunk.length;if(!binary)chunks.push(chunk);});
         response.on('error',failed);
         response.on('end',()=>{
           const text=Buffer.concat(chunks).toString();
           let value;try{value=JSON.parse(text);}catch{value=null;}
-          if(measuring&&response.statusCode>=400) {
+          const expectedDeedRetry=deedTraffic&&(response.statusCode===429||response.statusCode===503&&value?.code==='deed_busy');
+          if(measuring&&response.statusCode>=400&&!expectedDeedRetry) {
             const target=response.statusCode===409?business:errors;
             const key=response.statusCode+':'+(value?.code||route);target[key]=(target[key]||0)+1;
           }
-          resolve({status:response.statusCode,text,json:value,location:response.headers.location,ms:performance.now()-started});
+          resolve({status:response.statusCode,text,json:value,bytes,location:response.headers.location,ms:performance.now()-started});
         });
       });
       request.on('socket',socket=>{
@@ -154,6 +158,8 @@ function summarize(values) {
     }));
   }
   people.sort((a,b)=>a.index-b.index);
+  assert(!mixedDeeds||!linuxNetwork,'Run mixed gallery pressure from the host so its fixture can access local Docker');
+  const deeds=mixedDeeds?await require('./probe-auction-deeds.cjs').prepare(host,people,fixture,manifestPath,runId):null;
   await host.poll();
   // Exercise the approved fresh-room defaults without silently changing pacing.
   const expected={opening:5,increment:5,bid_seconds:20,bid_extension_seconds:5,bid_max_seconds:40,
@@ -211,7 +217,7 @@ function summarize(values) {
       }
     }
   })();
-  await Promise.all([...loops,bidding]);measuring=false;
+  await Promise.all([...loops,bidding,...(deeds?[deeds.run(end)]:[])]);measuring=false;
   for(const bid of accepted)for(const seen of observations.get(bid.id)?.values()||[]) {
     measurements.updates.push(Math.max(0,seen-bid.time));
   }
@@ -229,6 +235,7 @@ function summarize(values) {
     completed_rounds:[...completed].map(([round_id,result])=>({round_id,...result})),
     metrics:Object.fromEntries(Object.entries(measurements).map(([name,values])=>[name,summarize(values)])),
     missed_polls:missedPolls,missed_heartbeats:missedHeartbeats,overlapping_polls:overlappingPolls,unavailable_states:unavailable,errors,business_rejections:business,
+    deeds:deeds?.evidence||null,
     accepted_human_bids:accepted.length,missing_update_observations:accepted.reduce((sum,bid)=>sum+customers+1-(observations.get(bid.id)?.size||0),0)};
   const completedSlugs=new Set(result.completed_rounds.map(round=>round.slug));
   result.complete_ten_item_cycle=['thundergrumble','affectionate-cube','seven-wish-orbs','holy-grail',
@@ -236,7 +243,7 @@ function summarize(values) {
     .every(slug=>completedSlugs.has(slug));
   const destination=path.join(root,linuxNetwork?'evidence':'tmp',`auction-production-http-${customers}-${runId}.json`);
   fs.writeFileSync(destination,JSON.stringify(result,null,2));console.log(JSON.stringify(result));
-  if(Object.keys(errors).length||unavailable||missedPolls||missedHeartbeats||result.missing_update_observations
+  if(Object.keys(errors).length||unavailable||missedPolls||missedHeartbeats||result.missing_update_observations||deeds&&!deeds.evidence.passed
       ||seconds>=600&&!result.complete_ten_item_cycle
       ||result.metrics.state.p95_ms>=1000||result.metrics.bid.p95_ms>=1000||result.metrics.updates.max_ms>2000)process.exitCode=1;
 })().catch(error=>{console.error(error.message);process.exitCode=1;});

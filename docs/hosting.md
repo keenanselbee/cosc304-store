@@ -14,6 +14,12 @@ live login or the new auction's capacity. Production Compose budgets SQL at 4,60
 (with a 4,096-MiB SQL memory limit), web at 1,024 MiB, scheduler at 256 MiB,
 renderer at 512 MiB and tunnel at 128 MiB: 6,528 MiB total. The new Compose
 limits require the approved release; resizing the host does not apply them.
+The live SQL container currently has no Docker memory cap. App activation does
+not recreate SQL or the tunnel, so their resource settings need a deliberate
+one-time update as part of the approved maintenance window. Preserve their
+existing volumes and image identities, take the verified backup first, and
+inspect the resulting limits before the live load check. Do not assume that
+copying the new Compose file applies those limits.
 Measure the complete stack under the [classroom scenarios](auction-plan.md#classroom-traffic-and-acceptance).
 
 Read-only SSH preflight on December 4 verified the console-provided ED25519
@@ -27,6 +33,9 @@ The schema-18 auction therefore needs an explicitly approved 4-to-18 upgrade and
 new restricted scheduler/renderer credentials. Disposable 4-to-current migration
 preservation is covered by `test_checkout_migration_preserves_orders_and_enforces_unique_requests`;
 this does not substitute for the live backup and final release rehearsal.
+Production Compose pins SQL to the existing live engine digest
+`sha256:05644dad1266ca3d445d1e8f6d2ebb9a6a03df9a39376e0f7b48917356dca9d9`.
+The local release checks use that same engine; no SQL engine upgrade is intended.
 
 The deployed version contains the shop and original auction entrance; the newer
 auction room remains local. The `gruk-demo` tunnel routes `gruk.bid` to
@@ -46,21 +55,24 @@ Verification and rehearsal run locally. `deploy` and `rollback` change the live 
 `status` only inspects it.
 
 ```powershell
-python scripts/release.py verify --revision HEAD
+python scripts/release.py verify --revision HEAD --auction --recovery
 ```
 
 Replace `COMMIT` with the full commit printed by verification. Commit intended
 changes first: verification uses a Git archive and ignores uncommitted work. It
 builds for Linux/amd64, tests the actual image with disposable SQL, checks packaged
-files, then checks production startup and real HTTP with restricted SQL credentials
-in a separate local stack. It exports a bundle only eligible for deployment after
-those checks pass. No public domain, tunnel token or production secrets are needed.
+files, then performs one SQL-mode production rehearsal with restricted credentials,
+scheduler and renderer. That same rehearsal verifies startup/HTTP, failed-release
+recovery, explicit rollback, saved bids/awards, abandoned render jobs and a real
+backup restoration with matching table digests. No public domain, tunnel token
+or production secrets are needed. The resulting `release.json` records the exact
+commit/image, checksums, `checked_backend: sql`, `smoke_checked` and `rehearsed`.
 
-For deployment-script or schema changes, and before the classroom demonstration,
-also run the full recovery rehearsal:
+The command above includes recovery; do not immediately repeat the same drill.
+To rerun only recovery against an existing verified bundle:
 
 ```powershell
-python scripts/rehearse-release.py tmp/releases/COMMIT
+python scripts/rehearse-release.py tmp/releases/COMMIT --auction
 ```
 
 That explicitly exercises a broken release, recovery, rollback and a backup restore
@@ -68,30 +80,31 @@ in disposable containers. Routine application or artwork releases do not need to
 repeat this drill. The tool requires successful image/startup checks for every
 bundle; the person preparing the release selects the recovery drill when relevant.
 
-For the SQL auction candidate, use `--auction` on that rehearsal. It starts the
-restricted scheduler and renderer alongside two web workers. SQL mode requires
+For a routine application-only check, omit `--recovery` but retain `--auction`;
+this performs SQL-mode startup/HTTP only. `--check-only` is the image/test-only CI
+path and cannot be combined with `--recovery`. Showcase-only verification cannot
+authorize a SQL auction deployment. SQL mode requires
 `AUCTION_BACKEND=sql`, private `DB_SCHEDULER_PASSWORD` and `DB_RENDERER_PASSWORD`;
 keep the live default as showcase until acceptance and release approval. Release
 records pin all three services to one image and stop them before backup/migration
 or failed-release recovery. Changing the worker set/grants requires explicit
 `--migrate` setup authorization even if the schema version already matches.
 The private deed-cache volume is derived, rebuildable data; SQL backups preserve
-awards and jobs. The uncommitted working image has passed local activation,
-broken-image recovery, rollback and a real backup restore with all known SQL
-table digests checked. `scripts/rehearse-auction-recovery.py` performs this drill
-only in a fresh local `gruk-rehearsal-*` project, using an exact image ID and a
-Linux Python/Docker CLI helper. It does not manufacture a commit or approve a
-release bundle. After an authorized commit, repeat the bundle verification and
-`--auction` release rehearsal above before live authorization.
+awards and jobs. The existing working-image recovery helper supplies the SQL
+fixture and digest checks to the committed-bundle rehearsal, keeping both checks
+consistent. A first managed release captures the workers actually installed in
+the old release, and rollback restores that release's recorded backend even if
+the environment now requests SQL mode.
 
 When that exact release is approved to go live:
 
 ```powershell
-python scripts/release.py deploy tmp/releases/COMMIT --host root@SERVER_IP
+python scripts/release.py deploy tmp/releases/COMMIT --host root@SERVER_IP --migrate
 python scripts/release.py status --host root@SERVER_IP
 ```
 
-The server directory defaults to `/opt/gruk`; use `--root` if the existing
+The first schema-4-to-18 SQL release needs `--migrate`; omit it on later releases
+that change neither schema nor worker grants. The server directory defaults to `/opt/gruk`; use `--root` if the existing
 installation is elsewhere. Its `.env.production` stays private on the server with
 mode 600. The release process loads the tested image, records the existing release
 on first use, stops the tunnel/app, takes a SQL checksum backup and runs
@@ -141,6 +154,9 @@ startup/HTTP check. Select **rehearse** for the full recovery drill when relevan
 Successful manual runs retain the bundle for 14 days. Download and extract it,
 then pass its directory to `deploy`. CI uses no production secrets and never
 deploys. The workflow becomes active after an authorized push to GitHub.
+Manual builds use `--auction`; selecting **rehearse** adds `--recovery` to that
+same command instead of starting a second rehearsal. The artifact also retains
+the committed SQL recovery fixture for a deliberate later rerun.
 
 During development, use [focused tests](architecture.md#development-and-deployment). A successful CI
 release bundle can be deployed directly; do not rebuild/retest the same source
