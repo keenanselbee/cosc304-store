@@ -67,13 +67,16 @@ tables, session context, SET options, rollback, database selection and committed
 data. Test-only `EXECUTE AS` fixtures must `REVERT` before closing; production
 connects directly using restricted runtime credentials.
 
-Production retains two web workers with two threads each. A four-thread experiment
-did not improve the 100-customer latency tail and was reverted. Keep transport
-connection time separate from backend response time when diagnosing HTTP results;
-do not infer a worker bottleneck from spare CPU alone. Earlier direct-SQL probes
-at eight threads in one process also showed row-fetch contention. Further worker
-changes require evidence. Local probes do not establish actual Droplet or
-classroom-network capacity.
+Production retains two web workers with two threads each. The candidate limits
+each worker to 32 connections and disables origin keepalive. Timing diagnostics
+found a highly uneven connection distribution and hundreds of milliseconds waiting
+for a worker thread despite state handling around 17 ms p95. A low connection cap
+with idle keepalive stalled socket admission and was rejected; the two settings
+must be evaluated together. The browser's HTTPS connection terminates at Cloudflare;
+these flags govern HTTP connections to the application origin. The configured
+browser/IP request allowances remain unchanged. A four-thread experiment did not
+improve the tail and was reverted. See the auction plan for completed measurements
+and remaining acceptance; local probes do not establish Droplet/network capacity.
 
 The production HTTP path avoids a second entrance lookup: SQL backend operations
 recheck participation under their transaction, while current account/version

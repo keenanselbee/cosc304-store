@@ -22,7 +22,7 @@ winnings, room lifecycle, NPC difficulty, and admin controls using in-memory sta
 and disposable SQL accounts. SQL mode implements the ten-item auction, NPCs,
 patron recovery, durable presentation, saved winnings and host controls. Production
 integration includes the scheduler and queued deed renderer. The normal app remains
-the showcase. **Remaining work:** resolve the measured 100-customer latency tail,
+the showcase. **Remaining work:** finish classroom edge-case acceptance,
 verify the live release and complete presentation-device review. Simulation
 does not establish SQL correctness or capacity. The recorded public release predates
 the atmospheric room; see [hosting](hosting.md) for its verification scope.
@@ -42,7 +42,7 @@ The [preparation and review workflow](#autonomous-preparation-and-manual-review)
 defines how to finish local work before requesting manual review.
 
 1. Preserve the verified SQL entry, competing bids, settlement, private Loot/deeds
-   and restart behavior while resolving the measured capacity limitation.
+   and restart behavior while completing classroom acceptance.
 2. Validate the implemented ten items, seven item-sensitive NPCs including Karr,
    audited funding, patron recovery and shared presentation with 50-100 customer
    sessions. Seat artwork is not evidence of server capacity.
@@ -1329,8 +1329,8 @@ choosing final settings. Do not rely on even distribution across Gunicorn worker
 The seven NPCs run on the server and add no browser polling traffic.
 
 Release acceptance requires the existing 35-browser shared-IP identity/limit tests
-plus 50- and 100-customer scenarios with production limits enabled. Run a sustained
-session of at least ten minutes and one complete enabled-lineup cycle, including:
+plus 50- and 100-customer scenarios with production limits enabled. Use the agreed
+five-minute capacity checks, with separate complete enabled-lineup coverage, including:
 
 - Registration/login arrivals, simultaneous offers, last-second rejection, duplicate
   submissions, two tabs per selected customer and one noisy browser. Other customers
@@ -1477,8 +1477,8 @@ tested local fallback before the release checkpoint.
 | Gate | Completion evidence | Current status |
 | --- | --- | --- |
 | A. Complete local candidate | All agreed behavior runs against disposable SQL in the production topology, including patron recovery, durable item presentation and background deed rendering. Existing shop/account flows remain correct. All ten items, customer/NPC wins, unsold/vanished outcomes, private Loot/deeds, host actions and restart/reconnect pass. | Implemented and locally verified: the current image passes all 403 tests, packaging, and the fresh 13-case production-browser check. Prior all-ten-item browser and recovery evidence is described below. |
-| B. Verified demo capacity and review package | The same candidate passes the measurable acceptance table below, 35-browser identity/limit scenarios, sustained 50/100-customer runs, backup restoration and release/recovery rehearsal. Provide exact source/image identity, SQL walkthrough, private demo access, fallback and unresolved human decisions. | Not passed. The 50-customer run passes; five-minute 100-customer runs miss polling/update targets despite stable memory and no service restarts. Isolate the request-admission/transport delay before changing worker counts. Presentation-laptop validation and consolidated review remain. The SQL walkthrough, recovery tooling and local fallback procedure are prepared. |
-| C. Approved live release | After manual review and separately authorized release actions, deploy the exact verified image with backup/recovery safeguards. Verify shop regression and two real customer entry/bid/settlement/private Loot/deed/reconnect flows through normal `gruk.bid` HTTPS/DNS and the actual tunnel; confirm scheduler/renderer health and host resources. | Pending: live schema/revision and SSH host identity are not yet verified. Gate C is required for overall completion. |
+| B. Verified demo capacity and review package | The same candidate passes the measurable acceptance table below, 35-browser identity/limit scenarios, sustained 50/100-customer runs, backup restoration and release/recovery rehearsal. Provide exact source/image identity, SQL walkthrough, private demo access, fallback and unresolved human decisions. | Not complete. The revised connection settings pass five-minute 50- and 100-customer ordinary-load checks. Broader download/noisy-client scenarios, final release-bundle recovery, presentation-laptop validation and consolidated review remain. |
+| C. Approved live release | After manual review and separately authorized release actions, deploy the exact verified image with backup/recovery safeguards. Verify shop regression and two real customer entry/bid/settlement/private Loot/deed/reconnect flows through normal `gruk.bid` HTTPS/DNS and the actual tunnel; confirm scheduler/renderer health and host resources. | Pending release. Read-only SSH preflight verified the server fingerprint, running image, schema 4, healthy services and available disk/RAM; see hosting. The schema-18 candidate still needs final release rehearsal, approved migration/deployment and public verification. |
 
 Track each requirement as **implemented**, **verified for a named environment**,
 or **blocked by a named dependency**, with its test/log/image evidence. A passing
@@ -1551,41 +1551,59 @@ identical to the earlier 7a2091d1 image used for the full suite, browser check a
 50-customer measurement. Only build attestation changed, so those runtime results
 remain applicable; no repeat of the full suite was needed after reverting the
 worker-thread experiment.
+Current capacity/browser checks pair that application image with the connection
+settings in `compose.production.yaml`. The final committed release bundle still
+requires its own verification before deployment.
 The December 4 four-CPU browser check passes 13 cases: real customer bids,
 single-charge settlement, private Loot/deed access, cold image/PNG retries,
 text/keyboard fallback and renderer/web restart recovery. Normal/reduced-motion
 sessions report no JavaScript errors. It uses local HTTPS with simulated proxy
-headers, not the actual public tunnel. All 403 tests passed in 454.837 seconds,
+headers, not the actual public tunnel. The browser check was repeated successfully
+with the bounded/no-keepalive settings, followed by all 12 request-limit tests,
+including both 35-client shared-IP scenarios. All 403 baseline tests passed in 454.837 seconds,
 with no skips, and built-image packaging passed. The first full-suite invocation
 inherited the SQL-only launcher mode and failed module imports; the corrected
 invocation uses the intended base app mode and passes the complete suite.
 
-| Local load | Duration | State / bid p95 | Maximum accepted-update delay | Result |
+| Current local load | Duration | State / bid p95 | Maximum accepted-update delay | Result |
 | --- | --- | --- | --- | --- |
-| 50 customers, fresh connections | 15 minutes | 112 / 174 ms | 1,489 ms | Pass; full ten-item cycle, no missed polls or request errors. This run was already underway when five-minute checks were agreed. |
-| 100 customers, fresh connections | 5 minutes | 689 / 754 ms | 1,803 ms | Fail: 27 missed polling slots; no request errors or lost accepted updates. |
-| 100 customers, four threads per worker | 5 minutes | 809 / 757 ms | 1,865 ms | Fail: 17 missed polling slots. No useful latency improvement; reverted to two threads per worker. |
-| 100 customers, bounded connection reuse, two threads per worker | 5 minutes | 990 / 682 ms | 2,698 ms | Fail: 54 missed polling slots and update delay above two seconds. All 56 accepted human bids observed; no request errors or unavailable states. |
+| 50 customers plus host and seven NPCs | 5 minutes | 27 / 70 ms | 1,034 ms | Pass; all 15,000 scheduled customer polls completed, no request errors and all 60 accepted human bids observed. |
+| 100 customers plus host and seven NPCs | 5 minutes | 503 / 534 ms | 1,544 ms | Pass; all 30,000 scheduled customer polls completed, no request errors and all 57 accepted human bids observed. |
 
-The final 100-customer run averaged 42.8% of the four-CPU budget. Web memory stayed
-between approximately 75 and 82 MiB during measurement (324 MiB lifetime peak,
-including registration); no OOM, swap or service restart occurred. Scheduler tick
-p95 was 40 ms, due-action lag p95 297 ms and sampled positive SQL wait p95 66 ms.
-The oldest sampled deed job was 1.03 seconds; no failed render jobs were observed.
-These results do not establish longer-duration memory stability or 100-customer
-acceptance. Connection policies differ between rows; retain each raw measurement.
+The current production configuration uses two workers/two threads, **32 worker
+connections and zero origin keepalive**. The five-minute 100-customer check through
+the original Windows-to-Docker path passes: state p95 503 ms, bid p95 534 ms,
+maximum accepted-update delay 1,544 ms, no missed polls/heartbeats, no request errors
+or unavailable states, and all 57 accepted human bids observed by every client.
+Mean CPU was 40.7% of the four-CPU budget; web memory averaged 79 MiB, with a
+325-MiB lifetime peak including registration. No OOM, swap or service restart
+occurred. Scheduler tick p95 was 46 ms, due-action lag p95 316 ms and sampled
+positive SQL wait p95 16 ms. The oldest sampled deed job was 1.09 seconds, with
+no failed jobs. This is ordinary backend load evidence, not live/graphics,
+long-duration stability or the entire classroom acceptance matrix.
 
-A separate 30-second diagnostic found state handling inside Gunicorn at about
-20 ms p95 while client state latency was 639 ms p95 and connection establishment
-was about 2 ms p95. This points to time before application handling, but does not
-identify whether request admission, local transport or another queue is responsible.
-Connection reuse did not resolve the tail. Reproduce on a disposable Linux-hosted
-stack or compare an in-network generator before further application tuning; never
-run this destructive fixture against the working database.
+The old connection settings failed with 27 missed polls using fresh connections,
+and 54 missed polls/update maximum 2,698 ms with client reuse. Four threads per
+worker did not improve the latency tail and were reverted. A five-minute
+Linux-network comparison also failed (state p95 968 ms, update maximum 2,229 ms,
+20 missed polls), ruling out published-port forwarding as the sole cause.
+Timing inside Gunicorn then measured state queue delay at 615 ms p95 versus
+17 ms application time; one worker handled about 88% of sampled requests. A
+32-connection cap with idle keepalive stalled admission and was rejected. Bounding
+connections while closing each completed origin response removed missed polls in
+the full check. The browser-facing HTTPS/tunnel connection is unchanged. Preserve
+the rejected measurements; do not reintroduce the low cap with idle keepalive
+without testing it. Neither application SQL nor the approved auction settings
+changed for this fix.
 
 Existing disposable SQL coverage includes all ten items, human/NPC outcomes,
 patron decisions and exactly-once credits, shared presentation, ownership,
 rollback, migration preservation and both 35-client shared-IP scenarios.
+The focused history-growth check also passes with 100 customers: 30 to 300 saved
+grants produce 30,000 audit rows while customer polling remains at five driver
+calls/111 returned rows and admin polling at seven calls/249 rows. It exercises
+real grants and SQL reads; it establishes bounded adjustment-history polling,
+not every possible form of saved-history growth.
 Working-image recovery previously passed failed-release detection, rollback,
 pending/abandoned render-job recovery and a real backup restoration with matching
 table counts/content digests. These checks are distinct from live verification.
@@ -1613,9 +1631,9 @@ their availability on the eventual presentation machine is not established.
 
 | Order | Work | Completion evidence |
 | --- | --- | --- |
-| 1 | Resolve the 100-customer request-latency tail | Compare client, admission and application timing on disposable Linux networking; repeat the five-minute check after a demonstrated fix. Retain the 100-customer target and failed evidence. |
-| 2 | Complete remaining classroom acceptance | Verify the broader noisy-client/history-growth matrix and final recovery candidate; ordinary-load results alone do not complete gate B. |
-| 3 | Prepare and verify the separately approved live release | Confirm SSH identity, live baseline, backup and migration route; deploy the verified revision, then check normal public HTTPS and real customer flows. |
+| 1 | Complete remaining classroom acceptance | Verify simultaneous galleries/download noise alongside bidding and other saved-history growth; ordinary-load results alone do not complete gate B. |
+| 2 | Prepare the final release bundle and recovery rehearsal | Build the committed candidate, verify the schema-4 upgrade path and restricted roles, and rehearse backup/restore with that exact bundle. SSH identity and the live baseline are now verified. |
+| 3 | Perform the separately approved live release | Take and preserve verified backups, migrate/deploy the approved revision, then check normal public HTTPS and real customer flows. |
 | 4 | User's later presentation-device and graphics pass | Verify the actual laptop, network and usable fallback; prepare Lab 10 submission separately. |
 
 Repository consolidation and local functional checks are complete for this

@@ -101,6 +101,8 @@ async function main() {
       cpu_budget: 'SQL, web, scheduler, renderer and tunnel share logical CPUs 0-3',
       cpu_count: 4,
       web_threads_per_worker: 2,
+      web_worker_connections: 32,
+      web_keepalive_seconds: 0,
       memory_budget_mib: 6528,
       scope: 'Disposable production topology; not final classroom capacity'}, null, 2));
     const data = load(file), command = compose(data);

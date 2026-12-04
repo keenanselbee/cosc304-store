@@ -1,5 +1,5 @@
 const fs=require('node:fs'),path=require('node:path');
-const {spawn,execFile}=require('node:child_process');
+const {spawn,execFile,execFileSync}=require('node:child_process');
 const {promisify}=require('node:util');
 const execute=promisify(execFile);
 const file=path.resolve(process.argv[2]);
@@ -8,6 +8,8 @@ const seconds=Number(process.argv[4]||300);
 if(!Number.isInteger(seconds)||seconds<10||seconds>1800)throw Error('Use a 10-1800 second check');
 const fixture=JSON.parse(fs.readFileSync(file,'utf8'));
 if(!/^gruk-auction-check-[a-f0-9]{12}$/.test(fixture.project)||path.dirname(file)!==path.resolve('tmp',fixture.project))throw Error('Use a generated disposable manifest');
+const probeNetwork=process.env.GRUK_PROBE_NETWORK||'host';
+if(!['host','linux'].includes(probeNetwork))throw Error('GRUK_PROBE_NETWORK must be host or linux');
 const services=['sqlserver','app','scheduler','renderer'];
 const samples=[];
 let measured=false,running=false,finished=false,output='';
@@ -56,8 +58,27 @@ async function sample(){
   }catch(error){record({error:error.code||'stats failed'});}
   finally{running=false;}
 }
+const probeArgs=[file,process.argv[3]||'100',String(seconds),process.argv[5]||'4'];
+let binary='node',args=['scripts/probe-auction-http.cjs',...probeArgs];
+if(probeNetwork==='linux'){
+  // Only the generated app namespace is permitted; the HTTP identity marker is
+  // checked again before any account writes. Never accept an arbitrary host.
+  const app=JSON.parse(execFileSync('docker',['inspect',fixture.project+'-app-1','--format','{{json .}}'],{encoding:'utf8'}));
+  if(app.Config.Labels['com.docker.compose.project']!==fixture.project||app.Image!==fixture.image||!app.State.Running)throw Error('Disposable app identity mismatch');
+  const evidence=path.resolve('tmp',fixture.project,'http-evidence');fs.mkdirSync(evidence,{recursive:true});
+  const linuxRoot='/checks/tmp/'+fixture.project;
+  binary='docker';args=['run','--rm','--name',fixture.project+'-load','--network','container:'+app.Id,
+    '--cpuset-cpus','4-5','--memory','256m','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges',
+    '--mount','type=bind,source='+path.resolve('scripts')+',target=/checks/scripts,readonly',
+    '--mount','type=bind,source='+path.dirname(file)+',target='+linuxRoot+',readonly',
+    '--mount','type=bind,source='+evidence+',target=/checks/evidence',
+    '-e','GRUK_PROBE_LINUX_PROJECT='+fixture.project,
+    '-e','GRUK_PROBE_FRESH_CONNECTIONS='+(process.env.GRUK_PROBE_FRESH_CONNECTIONS||''),
+    'node:26.4.0-bookworm-slim@sha256:ec82d089a8ae2cf02628da7b34ea57dc357b24db724d557fe2d240e6beb659c1',
+    'node','/checks/scripts/probe-auction-http.cjs',linuxRoot+'/manifest.json',...probeArgs.slice(1)];
+}
 const timer=setInterval(sample,5000);
-const child=spawn('node',['scripts/probe-auction-http.cjs',file,process.argv[3]||'100',String(seconds),process.argv[5]||'4'],{stdio:['ignore','pipe','pipe']});
+const child=spawn(binary,args,{stdio:['ignore','pipe','pipe']});
 child.stdout.on('data',data=>{const text=data.toString();output+=text;process.stdout.write(text);if(text.includes('Measuring ')){measured=true;sample();observe();}});
 child.stderr.on('data',data=>process.stderr.write(data));
 child.on('exit',async code=>{

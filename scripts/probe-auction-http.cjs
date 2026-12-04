@@ -16,6 +16,12 @@ assert(/^gruk-auction-check-[a-f0-9]{12}$/.test(fixture.project));
 assert.equal(path.dirname(manifestPath),path.join(root,'tmp',fixture.project));
 assert.equal(path.basename(manifestPath),'manifest.json');
 assert(Number.isInteger(fixture.port)&&fixture.port>0);
+const linuxNetwork=process.env.GRUK_PROBE_LINUX_PROJECT;
+if(linuxNetwork){
+  assert.equal(process.platform,'linux');
+  assert.equal(linuxNetwork,fixture.project,'Linux probe must name the disposable project');
+}
+const endpointPort=linuxNetwork?5000:fixture.port;
 const settings=Object.fromEntries(fs.readFileSync(path.join(path.dirname(manifestPath),'.env.production'),'utf8')
   .trim().split('\n').map(line=>{const at=line.indexOf('=');return [line.slice(0,at),line.slice(at+1)];}));
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -28,8 +34,8 @@ let measuring=false,missedPolls=0,missedHeartbeats=0,overlappingPolls=0,unavaila
 class Client {
   constructor(index) {
     this.index=index;this.cookies=new Map();this.tab=crypto.randomUUID();this.busy=false;
-    // Retire idle sockets before Gunicorn's two-second keepalive expiry. This
-    // avoids reusing a server-closed socket while modelling browser/proxy reuse.
+    // Permit bounded client reuse, retiring idle sockets before the baseline
+    // server's two-second expiry. Honour Connection: close from either config.
     this.agent=freshConnections?false:new http.Agent({keepAlive:true,maxSockets:4,maxFreeSockets:2,timeout:1500});
   }
   request(route,data,form=false,csrf=this.csrf) {
@@ -41,7 +47,7 @@ class Client {
       'Content-Length':body.length,'X-CSRF-Token':csrf||''});
     return new Promise((resolve,reject)=>{
       let connectedAt=started;
-      const request=http.request({hostname:'127.0.0.1',port:fixture.port,path:route,method:body?'POST':'GET',headers,agent:this.agent},response=>{
+      const request=http.request({hostname:'127.0.0.1',port:endpointPort,path:route,method:body?'POST':'GET',headers,agent:this.agent},response=>{
         if(measuring)measurements.response_wait.push(performance.now()-connectedAt);
         for(const cookie of response.headers['set-cookie']||[]) {
           const pair=cookie.split(';')[0],at=pair.indexOf('=');this.cookies.set(pair.slice(0,at),pair.slice(at+1));
@@ -211,11 +217,14 @@ function summarize(values) {
   }
   await host.poll();await host.action('pause');
   const result={scope:'Production HTTP probe; no browser graphics or public tunnel, not complete capacity acceptance',
-    connection_policy:freshConnections?'Fresh HTTP connection per request (connection-churn stress)':'Per-client keepalive, max four sockets/two idle; idle timeout 1500ms below Gunicorn 2000ms',
+    generator:{platform:process.platform,node:process.version,network:linuxNetwork?'Disposable app network namespace; no Docker Desktop published-port forwarding':'Host through Docker Desktop published port'},
+    connection_policy:freshConnections?'Fresh HTTP connection per request (connection-churn stress)':'Client permits keepalive, max four sockets/two idle, 1500ms idle timeout; honours server Connection: close',
     workload:'Independent open-loop 1 Hz state and 5-second presence schedules, maximum two in-flight requests per client/schedule; heartbeat phases concentrated into one second; updates observed from state, presence and action replies',
     update_clock:'SQL acceptedAt to local observation; server and load generator share the local machine clock',
     project:fixture.project,image:fixture.image,resource_budget:fixture.cpu_budget||'Original partitioned CPU allocation',customers,seconds,rounds_seen:rounds.size,
     web_threads_per_worker:fixture.web_threads_per_worker||fixture.experimental_web_threads_per_worker||2,
+    web_worker_connections:fixture.web_worker_connections??1000,
+    web_keepalive_seconds:fixture.web_keepalive_seconds??2,
     registration_concurrency:registrationConcurrency,auction_settings:expected,
     completed_rounds:[...completed].map(([round_id,result])=>({round_id,...result})),
     metrics:Object.fromEntries(Object.entries(measurements).map(([name,values])=>[name,summarize(values)])),
@@ -225,7 +234,7 @@ function summarize(values) {
   result.complete_ten_item_cycle=['thundergrumble','affectionate-cube','seven-wish-orbs','holy-grail',
     'ronni-the-witch','unobtainium','devil-fruit','necronomicon','big-friendly-greeting-device','wabbajack']
     .every(slug=>completedSlugs.has(slug));
-  const destination=path.join(root,'tmp',`auction-production-http-${customers}-${runId}.json`);
+  const destination=path.join(root,linuxNetwork?'evidence':'tmp',`auction-production-http-${customers}-${runId}.json`);
   fs.writeFileSync(destination,JSON.stringify(result,null,2));console.log(JSON.stringify(result));
   if(Object.keys(errors).length||unavailable||missedPolls||missedHeartbeats||result.missing_update_observations
       ||seconds>=600&&!result.complete_ten_item_cycle

@@ -16,6 +16,18 @@ renderer at 512 MiB and tunnel at 128 MiB: 6,528 MiB total. The new Compose
 limits require the approved release; resizing the host does not apply them.
 Measure the complete stack under the [classroom scenarios](auction-plan.md#classroom-traffic-and-acceptance).
 
+Read-only SSH preflight on December 4 verified the console-provided ED25519
+fingerprint `SHA256:yxI4/xsr6WvivLZwjmQev/5FIrJd9iBCh0B/OXJcmU8` for
+`root@165.227.52.171`. The running app image is
+`sha256:7aab9151397e519cc33bb4e35655834d3bc3fa4797c9cb1c0271ac71c7eb3282`,
+the project directory is `/opt/gruk`, and the live database is schema **4** with
+showcase mode. The host reported 6,694 MiB available RAM and 71 GB free disk;
+app and SQL containers were healthy. No migration or service change was performed.
+The schema-18 auction therefore needs an explicitly approved 4-to-18 upgrade and
+new restricted scheduler/renderer credentials. Disposable 4-to-current migration
+preservation is covered by `test_checkout_migration_preserves_orders_and_enforces_unique_requests`;
+this does not substitute for the live backup and final release rehearsal.
+
 The deployed version contains the shop and original auction entrance; the newer
 auction room remains local. The `gruk-demo` tunnel routes `gruk.bid` to
 `http://app:5000`, and Always Use HTTPS redirects unencrypted requests.

@@ -313,9 +313,16 @@ run, verifies the approved rehearsal defaults without changing them, and retains
 HTTP/resource/SQL/scheduler evidence under `tmp/`. Helpers are
 `run-renderer-load.cjs`, `measure-auction-scheduler.py`,
 `observe-auction-capacity.py` and `finish-auction-capacity.py` in `scripts/`.
-The HTTP client reuses up to four connections per customer and retires idle
-connections before the web server does. Set `GRUK_PROBE_FRESH_CONNECTIONS=1` only
+The HTTP client permits up to four connections per customer and honours the
+server's connection-close policy. Set `GRUK_PROBE_FRESH_CONNECTIONS=1` only
 for a separate connection-churn stress diagnostic; its results are labelled.
+To isolate Docker Desktop port forwarding, set `GRUK_PROBE_NETWORK=linux` before
+running the same command. This uses the pinned Node 26.4.0 helper image in the
+verified disposable app's network namespace, with the generator on CPUs 4-5 and
+the backend still on CPUs 0-3. It requires at least six Docker logical CPUs;
+the helper's 256-MiB limit is external load-generator overhead, not server capacity.
+Only scripts and generated fixture files are mounted; endpoint identity is checked
+before account writes. Remove the environment variable to return to the host path.
 Avoid concurrent load tests on this machine. A nonzero exit preserves the failed
 result; the report is backend evidence, not laptop graphics or public-network
 acceptance. Five minutes does not guarantee a complete ten-item cycle or prove
