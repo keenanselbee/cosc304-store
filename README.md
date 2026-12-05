@@ -15,9 +15,13 @@ pass. The extreme cold-gallery burst remains an optional diagnostic, separate
 from the normal release gate. Results and public release steps are in the
 [delivery plan](docs/auction-plan.md#current-verification-evidence).
 
-The last recorded deployment at https://gruk.bid contains the shop and original
-entrance. The account-backed cellar awaits deployment; see
-[hosting](docs/hosting.md) for verification status.
+The shop and account-backed SQL auction are live at https://gruk.bid. Public
+two-customer bidding, winner deeds, Loot, reconnect and private Gruk login passed;
+see [hosting](docs/hosting.md) for the deployed image and verification limits.
+
+Class-demo data is disposable. Publishing uses `--skip-backup`; database backups
+and restoration drills are optional. Normal setup retains records, and a clean
+reset is a deliberate maintenance action. See the [release commands](docs/hosting.md#release-an-update).
 
 **Set up from project root:**
 
@@ -246,8 +250,8 @@ The deed gallery loads up to two nearby previews at a time and retries temporary
 busy responses, retaining clickable deeds and manual retry on failure. The
 [production rendering handoff](docs/architecture.md#production-deed-queue-and-cache)
 covers background jobs, a private shared cache, and classroom-load verification;
-background jobs and the cache are implemented and locally tested; public deployment
-and presentation-device acceptance remain separate checks.
+background jobs and the cache are deployed and publicly checked. Classroom-load
+evidence remains local; presentation-device acceptance is still separate.
 
 **Shop/showcase service commands:**
 

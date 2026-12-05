@@ -510,10 +510,11 @@ explain, then restore Hard to demonstrate NPC competition. Use fictional ears.
    decisions and deed jobs. A separate renderer claims up to three leased jobs and writes
    a derived image. Its SQL role cannot change balances or ownership. Bidding
    does not wait for image rendering; saved deed text remains available.
-7. **Recovery:** pause before maintenance, preserve SQL with a checked backup,
-   and restart the exact image with both background workers. Restoring an older
-   image does not restore an older database. A database restore is a separate,
-   explicitly approved recovery action; rehearse it on disposable data first.
+7. **Recovery:** stop writers before maintenance and restart the exact image with
+   both background workers. Demo publishing uses `--skip-backup`; database backup
+   and restoration drills are optional. Restoring an older image does not restore
+   an older schema. A deliberate maintenance reset can discard demo records;
+   worker recovery never resets balances or ownership automatically.
 
 The deadline is checked when SQL validates the bid under the lock. Clicking just
 before zero does not reserve acceptance while a request waits in transit or for
@@ -825,8 +826,8 @@ style invalidation, queue pressure, restricted roles and cached account isolatio
 Three production browsers verify pending work across renderer/web restarts,
 customer bidding and one charge, prepared winner/Loot previews, cold full-size
 and PNG retries, sample rendering and cross-account cache denial. Complete
-[classroom acceptance](auction-plan.md#classroom-traffic-and-acceptance), backup
-restoration and the live release remain separate gates.
+[classroom acceptance](auction-plan.md#classroom-traffic-and-acceptance) and the
+live release remain separate gates. Backup restoration is not a demo requirement.
 
 ### Adapter contracts
 
@@ -1689,11 +1690,10 @@ refresh was also checked after the final browser-code adjustment. Test browser
 sessions and disposable databases were cleaned up.
 
 These checks establish rehearsal behavior, not real auction SQL rollback,
-cross-process scheduling, restart durability, or 50-100-person capacity. Basic SQL
-has separate disposable-database tests; remaining operations fail closed pending
-implementation and the full fixture-backed acceptance suite. The existing private Gruk password, working
-shop, and public deployment remain unchanged. Rehearsal screenshots/results are
-not submission evidence of completed SQL auction features.
+cross-process scheduling, restart durability, or 50-100-person capacity. SQL has
+separate disposable-database, production-topology and public functional evidence;
+see the [current verification record](auction-plan.md#current-verification-evidence).
+Rehearsal screenshots alone are not evidence of completed SQL auction features.
 
 ## Local database maintenance
 
@@ -1736,8 +1736,9 @@ administrator receives 56,723 once per event. Migration 9 permits that exact hos
 allowance and adjusts existing administrators in the open event once, preserving
 ears already spent. Rejoining, dialogue resets and later restarts never refill it.
 Changing accounts replaces auction ownership; logging out removes access. Dialogue
-reset clears only presentation state. Basic bidding and settlement now use SQL
-in local and disposable production modes; complete production acceptance remains outstanding.
+reset clears only presentation state. Bidding and settlement use SQL locally and
+on the live site. Public two-customer checks pass; the local 100-customer result
+does not establish classroom-network or presentation-device performance.
 
 Loot retains bounded purchase history and an empty winnings section until settlement.
 Purchased artwork previews check customer ownership; paths are restricted to local
@@ -1916,7 +1917,7 @@ Recovery resumes durable deadlines, bids and idempotent settlement. It does not
 reset financial records, ignore manual pause, or infer failure merely because a
 room is empty or a phase has not changed. Persistent invalid data or unavailable
 SQL still requires diagnosis; restarting cannot repair arbitrary corruption.
-Release handling stops web, scheduler and renderer before backup/migration and
+Release handling stops web, scheduler and renderer before migration and
 pins all three to the verified image. Rendering remains a separate supervised
 service with its existing job deadline and recovery rules.
 
@@ -1938,8 +1939,10 @@ security or limiter changes, retain rollback/concurrency/ownership checks and
 the 35-browser shared-IP scenarios. Use disposable records/databases. Check the
 actual browser for presentation changes and the built image for packaging changes.
 Routine CI checks the image once without exporting it. Manual release preparation
-adds production startup/HTTP checks; reserve the full recovery rehearsal for
-deployment/schema changes and pre-demonstration readiness.
+adds production activation/startup/HTTP checks without taking a database backup.
+The normal demo deploy command uses `--skip-backup`; omission retains the optional
+backup/download behavior. Failures never trigger automatic database restoration
+or reset. The full backup/recovery rehearsal remains optional diagnostics.
 Record completed checks in the commit/PR and provenance when relevant; do not
 treat old test results as evidence for new code.
 

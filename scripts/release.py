@@ -97,10 +97,12 @@ def remote(args):
         raise ValueError('Use an absolute server directory without spaces or traversal')
     ssh = ['ssh', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes', args.host]
     scp = ['scp', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes']
-    upload = '/tmp/gruk-release-' + uuid4().hex
-    run(*ssh, 'umask 077 && mkdir ' + shlex.quote(upload))
     bundle = Path(args.bundle).resolve() if args.action == 'deploy' else None
     script = bundle / 'release-server.py' if bundle else ROOT / 'scripts/release-server.py'
+    if getattr(args, 'skip_backup', False) and '--skip-backup' not in script.read_text():
+        raise ValueError('This bundle predates --skip-backup; prepare and check an updated release helper first')
+    upload = '/tmp/gruk-release-' + uuid4().hex
+    run(*ssh, 'umask 077 && mkdir ' + shlex.quote(upload))
     if bundle:
         manifest = json.loads((bundle / 'release.json').read_text())
         if not manifest.get('verified') or not manifest.get('smoke_checked'):
@@ -117,13 +119,15 @@ def remote(args):
         command += ['--bundle', upload]
     if args.action == 'deploy' and args.migrate:
         command += ['--migrate']
+    if getattr(args, 'skip_backup', False):
+        command += ['--skip-backup']
     if args.action == 'rollback':
         command += ['--to', args.to]
     try:
         run(*ssh, shlex.join(command))
     finally:
         # Copy verified SQL backups off the server even if activation failed.
-        if args.action in ('deploy', 'rollback'):
+        if args.action in ('deploy', 'rollback') and not args.skip_backup:
             destination = ROOT / 'tmp/release-backups'
             destination.mkdir(parents=True, exist_ok=True)
             run(*scp, '-r', args.host + ':' + shlex.quote(args.root.rstrip('/') + '/backups'), str(destination))
@@ -146,6 +150,9 @@ def main():
         command = sub.add_parser(action)
         command.add_argument('--host', required=True)
         command.add_argument('--root', default='/opt/gruk')
+        if action in ('deploy', 'rollback'):
+            command.add_argument('--skip-backup', action='store_true',
+                                 help='Disposable demo data: skip SQL backup and download; does not reset data')
         if action == 'deploy':
             command.add_argument('bundle')
             command.add_argument('--migrate', action='store_true', help='Authorize a forward schema upgrade')

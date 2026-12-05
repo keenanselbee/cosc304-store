@@ -55,7 +55,13 @@ def main():
         release.run(*compose, 'up', '-d', '--no-deps', '--no-build', '--wait', '--wait-timeout', '120', *workers, 'app', env=environment)
         server = release.Server(root, project, private=True)
         if args.smoke_only:
-            server.check()
+            # Exercise the ordinary demo release path, including stopping and
+            # restarting the workers, without backup/restore drills.
+            with release.release_lock(root):
+                target = server.candidate(args.bundle)
+                server.activate(target, skip_backup=True)
+                assert server.current()['backup'] is None
+                assert not (root / 'backups').exists()
         else:
             with release.release_lock(root):
                 before = server.current()['current']

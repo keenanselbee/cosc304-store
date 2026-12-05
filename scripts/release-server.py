@@ -16,6 +16,8 @@ import urllib.error
 import urllib.request
 from uuid import uuid4
 
+RELEASE_USER_AGENT = 'Gruk-Release-Check/1.0'
+
 
 def run(*args, capture=False, **kwargs):
     result = subprocess.run(args, text=True, stdout=subprocess.PIPE, check=True, **kwargs)
@@ -57,7 +59,8 @@ def smoke(url, internal_host=None, room=True):
     cookies = SimpleCookie()
 
     def request(path, expected=200, payload=None, token=None):
-        headers = {'Cookie': '; '.join(f'{key}={value.value}' for key, value in cookies.items())}
+        headers = {'User-Agent': RELEASE_USER_AGENT,
+                   'Cookie': '; '.join(f'{key}={value.value}' for key, value in cookies.items())}
         if internal_host:
             headers.update(Host=internal_host, **{'CF-Connecting-IP': '127.0.0.1', 'X-Forwarded-Proto': 'https'})
         if token:
@@ -112,7 +115,8 @@ def wait_for_public(url, timeout=60):
     deadline = time.monotonic() + timeout
     while True:
         try:
-            with urllib.request.urlopen(url + '/login', timeout=5) as response:
+            request = urllib.request.Request(url + '/login', headers={'User-Agent': RELEASE_USER_AGENT})
+            with urllib.request.urlopen(request, timeout=5) as response:
                 if response.status == 200:
                     return
         except urllib.error.HTTPError as error:
@@ -283,7 +287,7 @@ class Server:
             print(error.stderr, file=sys.stderr)
             raise RuntimeError('Smoke check failed in the running image') from error
 
-    def activate(self, target, migrate=False):
+    def activate(self, target, migrate=False, *, skip_backup=False):
         state = self.current()
         old = state['current']
         actual = run('docker', 'inspect', self.container('app'), '--format', '{{.Image}}', capture=True)
@@ -310,7 +314,8 @@ class Server:
             if tunnel_running:
                 run('docker', 'stop', tunnel)
             self.stop(old)
-            state['pending']['backup'] = self.backup(old)
+            if not skip_backup:
+                state['pending']['backup'] = self.backup(old)
             state['backup'] = state['pending']['backup']
             write_json(self.state_path, state)
             if schema < target['schema'] or workers_changed:
@@ -338,7 +343,8 @@ class Server:
                 write_json(self.state_path, state)
                 print('Previous image restored; database was not restored.', file=sys.stderr)
             else:
-                print('Schema changed: access remains stopped. Inspect pending release and backup.', file=sys.stderr)
+                print('Schema changed: access remains stopped. Inspect the pending release; '
+                      'no database is restored automatically.', file=sys.stderr)
             raise
 
 
@@ -349,6 +355,8 @@ def main():
     parser.add_argument('--bundle')
     parser.add_argument('--to')
     parser.add_argument('--migrate', action='store_true')
+    parser.add_argument('--skip-backup', action='store_true',
+                        help='Disposable demo data: skip SQL backup; does not reset data')
     parser.add_argument('--project', default='gruk-demo')
     parser.add_argument('--private', action='store_true', help='Disposable local rehearsal only')
     args = parser.parse_args()
@@ -362,12 +370,12 @@ def main():
         if args.action == 'deploy':
             if not args.bundle:
                 parser.error('deploy requires --bundle')
-            server.activate(server.candidate(args.bundle), args.migrate)
+            server.activate(server.candidate(args.bundle), args.migrate, skip_backup=args.skip_backup)
         else:
             if not args.to or not re.fullmatch(r'(?:bootstrap-[a-f0-9]{12}|[a-f0-9]{40}-[a-f0-9]{8})', args.to):
                 parser.error('rollback requires a recorded release ID')
             target = json.loads((server.releases / args.to / 'release.json').read_text())
-            server.activate(target)
+            server.activate(target, skip_backup=args.skip_backup)
     print(server.state_path.read_text())
 
 

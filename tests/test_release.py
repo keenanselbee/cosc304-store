@@ -1,5 +1,6 @@
 """Release failure handling must preserve data and refuse incompatible rollback."""
 import importlib.util
+from argparse import Namespace
 import json
 from pathlib import Path
 import tempfile
@@ -13,6 +14,9 @@ from unittest.mock import Mock, patch
 spec = importlib.util.spec_from_file_location('release_server', Path(__file__).resolve().parents[1] / 'scripts/release-server.py')
 release = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(release)
+client_spec = importlib.util.spec_from_file_location('release_client', Path(__file__).resolve().parents[1] / 'scripts/release.py')
+client = importlib.util.module_from_spec(client_spec)
+client_spec.loader.exec_module(client)
 
 
 class ReleaseTests(unittest.TestCase):
@@ -53,6 +57,7 @@ class ReleaseTests(unittest.TestCase):
                 patch.object(release.time, 'sleep'):
             release.wait_for_public('https://test.invalid')
             self.assertEqual(request.call_count, 2)
+            self.assertEqual(request.call_args.args[0].get_header('User-agent'), release.RELEASE_USER_AGENT)
         with patch.object(release.urllib.request, 'urlopen', side_effect=urllib.error.URLError('offline')), \
                 patch.object(release.time, 'monotonic', side_effect=[0, 61]):
             with self.assertRaisesRegex(RuntimeError, 'did not become ready'):
@@ -97,6 +102,83 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'backup failed'):
             self.server.activate(self.target)
         self.server.start.assert_called_once_with(self.old)
+
+    def test_demo_release_skips_backup_but_stops_workers_and_applies_authorized_setup(self):
+        self.target.update(schema=18, workers=['scheduler', 'renderer'])
+        self.server.activate(self.target, migrate=True, skip_backup=True)
+        self.server.backup.assert_not_called()
+        self.assertEqual(self.server.compose.call_args_list[0].args, (self.old, 'stop', 'app'))
+        self.server.compose.assert_any_call(self.target, 'run', '--rm', '--no-deps', '-T', 'setup')
+        self.server.start.assert_called_once_with(self.target)
+        self.server.check.assert_called_once_with(self.target)
+        state = json.loads(self.server.state_path.read_text())
+        self.assertEqual(state['current'], self.target)
+        self.assertIsNone(state['backup'])
+        self.assertIsNone(state['pending'])
+
+    def test_demo_failed_health_still_recovers_compatible_image_without_backup(self):
+        self.server.check.side_effect = RuntimeError('bad health')
+        with self.assertRaisesRegex(RuntimeError, 'bad health'):
+            self.server.activate(self.target, skip_backup=True)
+        self.server.backup.assert_not_called()
+        self.assertEqual([call.args[0] for call in self.server.start.call_args_list], [self.target, self.old])
+        self.assertIsNone(json.loads(self.server.state_path.read_text())['pending'])
+
+    def test_demo_failed_migration_keeps_changed_schema_closed_without_backup(self):
+        self.target['schema'] = 18
+        self.server.schema.side_effect = [4, 18]
+        self.server.start.side_effect = RuntimeError('new app failed')
+        with self.assertRaisesRegex(RuntimeError, 'new app failed'):
+            self.server.activate(self.target, migrate=True, skip_backup=True)
+        self.server.backup.assert_not_called()
+        self.server.start.assert_called_once_with(self.target)
+        self.server.compose.assert_any_call(self.target, 'stop', 'app')
+        state = json.loads(self.server.state_path.read_text())
+        self.assertEqual(state['pending'], {'target': 'new', 'backup': None})
+
+    def test_demo_option_does_not_authorize_migration(self):
+        self.target['schema'] = 18
+        with self.assertRaisesRegex(RuntimeError, '--migrate'):
+            self.server.activate(self.target, skip_backup=True)
+        self.server.compose.assert_not_called()
+
+    def test_demo_client_forwards_option_and_does_not_download_backups_even_on_failure(self):
+        bundle = self.root / 'bundle'
+        bundle.mkdir()
+        for name in ('image.tar', 'compose.production.yaml', 'release-server.py'):
+            (bundle / name).write_text('--skip-backup')
+        release.write_json(bundle / 'release.json', dict(verified=True, smoke_checked=True,
+            sha256={name: client.sha256(bundle / name) for name in
+                    ('image.tar', 'compose.production.yaml', 'release-server.py')}))
+        args = Namespace(action='deploy', bundle=str(bundle), host='demo.invalid', root='/opt/gruk',
+                         migrate=True, skip_backup=True)
+        for fail in (False, True):
+            with self.subTest(fail=fail), patch.object(client, 'run') as run:
+                def remote_result(*command, **kwargs):
+                    if fail and command[-1].startswith('python3 '):
+                        raise RuntimeError('activation failed')
+                run.side_effect = remote_result
+                if fail:
+                    with self.assertRaisesRegex(RuntimeError, 'activation failed'):
+                        client.remote(args)
+                else:
+                    client.remote(args)
+                calls = [call.args for call in run.call_args_list]
+                activation = next(call[-1] for call in calls if call[-1].startswith('python3 '))
+                self.assertIn('--skip-backup', activation)
+                self.assertIn('--migrate', activation)
+                self.assertFalse(any('/backups' in str(arg) for call in calls for arg in call))
+
+    def test_old_bundle_cannot_silently_ignore_demo_option(self):
+        bundle = self.root / 'bundle'
+        bundle.mkdir()
+        (bundle / 'release-server.py').write_text('old helper')
+        args = Namespace(action='deploy', bundle=str(bundle), host='demo.invalid', root='/opt/gruk',
+                         migrate=True, skip_backup=True)
+        with patch.object(client, 'run') as run:
+            with self.assertRaisesRegex(ValueError, 'predates --skip-backup'):
+                client.remote(args)
+        run.assert_not_called()
 
     def test_auction_workers_stop_before_backup_and_recover_with_web_image(self):
         self.old['workers'] = ['scheduler', 'renderer']
@@ -196,11 +278,13 @@ class ReleaseTests(unittest.TestCase):
         self.runner.assert_not_called()
 
     def test_legacy_release_smoke_does_not_require_new_room_assets(self):
+        agents = []
         class LegacyHandler(BaseHTTPRequestHandler):
             def log_message(self, *args):
                 pass
 
             def do_GET(self):
+                agents.append(self.headers.get('User-Agent'))
                 status = 404 if self.path.startswith('/static/') else 200
                 if self.path == '/auction' and 'accepted=1' not in self.headers.get('Cookie', ''):
                     status = 302
@@ -209,6 +293,7 @@ class ReleaseTests(unittest.TestCase):
                 self.wfile.write(b'<dialog id="auction-name-dialog" data-csrf="test-token"></dialog>')
 
             def do_POST(self):
+                agents.append(self.headers.get('User-Agent'))
                 self.rfile.read(int(self.headers.get('Content-Length', 0)))
                 self.send_response(200 if self.headers.get('X-CSRF-Token') == 'test-token' else 403)
                 self.send_header('Set-Cookie', 'accepted=1')
@@ -221,6 +306,8 @@ class ReleaseTests(unittest.TestCase):
             release.smoke(url, room=False)
             with self.assertRaisesRegex(RuntimeError, '404'):
                 release.smoke(url, room=True)
+            self.assertTrue(agents)
+            self.assertEqual(set(agents), {release.RELEASE_USER_AGENT})
         finally:
             server.shutdown()
             server.server_close()

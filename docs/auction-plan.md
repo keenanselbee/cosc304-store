@@ -10,7 +10,7 @@ Each customer's accepted dialogue answer determines their random starting balanc
 Dozens gives 40-60 ears, Hundreds 200-400, and Lost count 400-1000, inclusive.
 Gruk's administrator account receives 56,723 ears once per event.
 
-**Implemented locally:** Gruk conversation, moderated registration/sign-in, SQL account/event
+**Implemented and deployed:** Gruk conversation, moderated registration/sign-in, SQL account/event
 participation, shutter/footstep transition, the approved room, four swinging
 lanterns, two brazier flames, the centered bidding-bar waiting state and the stylized audience: seven named NPCs plus the current visitor, with
 Gruk behind the desk. Artwork and seats accommodate 100 guests; local capacity results and their limits are recorded below.
@@ -21,11 +21,12 @@ development rehearsal now connects shared bidding, settlement/results, private
 winnings, room lifecycle, NPC difficulty, and admin controls using in-memory state
 and disposable SQL accounts. SQL mode implements the ten-item auction, NPCs,
 patron recovery, durable presentation, saved winnings and host controls. Production
-integration includes the scheduler and queued deed renderer. The normal app remains
-the showcase. **Remaining work:** finish classroom edge-case acceptance,
-verify the live release and complete presentation-device review. Simulation
-does not establish SQL correctness or capacity. The recorded public release predates
-the atmospheric room; see [hosting](hosting.md) for its verification scope.
+integration includes the scheduler and queued deed renderer, now live at `gruk.bid`.
+The normal local Compose setup remains a separate development database.
+**Remaining work:** the user's presentation-device/graphics pass and later Lab 10
+submission. Local 100-customer capacity and public two-customer functional checks
+pass; simulation alone does not establish SQL correctness or public capacity.
+See [hosting](hosting.md) for the deployed image and verification scope.
 
 Use [architecture](architecture.md) for code, database and security conventions.
 This plan records current and agreed future behavior; previous branch milestones
@@ -114,7 +115,7 @@ remain outstanding; production integration is implemented and tested locally.
 - Preserve the current products and filter values when returning to browsing. Search/category submission returns to the corresponding catalogue results.
 - Support keyboard activation, Escape to close, visible focus, a selected-question indicator and a polite announcement of explicit replies. Decorative idle quotes remain unannounced.
 - A wooden board with a closed padlock covers **Auction**, replacing the earlier seven-question-mark teaser. Clicking it gives the exact reply **Not sure Gruk trust you yet.** Links from other pages return to the shop with the same message.
-- The trust sequence grants access to the atmospheric room locally. The last recorded public release has the original entrance destination. Shared bidding is available through the separate rehearsal and basic local SQL launchers.
+- The trust sequence grants access to the atmospheric room locally and on the live site. Shared SQL bidding is deployed; the separate development rehearsal remains available.
 
 | Prompt | Gruk's reply |
 | --- | --- |
@@ -1472,7 +1473,7 @@ special-item behavior. Retain current artwork and voices. Fix demonstrated demo
 blockers while leaving broad graphics/code optimization for the user's later pass.
 
 **Planning checkpoints:** target A and B plus consolidated review on December 6,
-and approved release/recovery rehearsal on December 7, leaving December 8 for the
+and approved live release on December 7, leaving December 8 for the
 class demo. These are planning targets, not completion claims. The demo's exact
 time is still unspecified. If a checkpoint is at risk, report the specific failed
 gate, remaining work and a concrete recovery or scope decision; do not silently
@@ -1482,8 +1483,8 @@ tested local fallback before the release checkpoint.
 | Gate | Completion evidence | Current status |
 | --- | --- | --- |
 | A. Complete local candidate | All agreed behavior runs against disposable SQL in the production topology, including patron recovery, durable item presentation and background deed rendering. Existing shop/account flows remain correct. All ten items, customer/NPC wins, unsold/vanished outcomes, private Loot/deeds, host actions and restart/reconnect pass. | Verified locally on the release candidate: 424 Python tests, 12 JavaScript tests, packaging and 14 production-browser cases. The exact bundle also passed activation, rollback and backup restoration. |
-| B. Verified demo capacity and review package | The same candidate passes the measurable acceptance table below, 35-browser identity/limit scenarios, the normal one-minute 100-customer workload (50 selectable), backup restoration and release/recovery rehearsal. Provide exact source/image identity, SQL walkthrough, private demo access, fallback and unresolved human decisions. | Normal traffic, functional checks and recovery pass. The mandatory 100-customer winner-popup check also passed: the image was decoded before opening, with 0 ms observed wait. The verified bundle is prepared; actual public access and the deferred presentation laptop remain separate checks. |
-| C. Approved live release | After manual review and separately authorized release actions, deploy the exact verified image with backup/recovery safeguards. Verify shop regression and two real customer entry/bid/settlement/private Loot/deed/reconnect flows through normal `gruk.bid` HTTPS/DNS and the actual tunnel; confirm scheduler/renderer health and host resources. | Pending release. Read-only SSH preflight verified the server fingerprint, running image, schema 4, healthy services and available disk/RAM; see hosting. The schema-18 candidate passed release rehearsal; approved migration/deployment and public verification remain. |
+| B. Verified demo capacity and review package | The same candidate passes the measurable acceptance table below, 35-browser identity/limit scenarios, the normal one-minute 100-customer workload (50 selectable) and production activation/startup checks. Provide exact source/image identity, SQL walkthrough, private demo access, fallback and unresolved human decisions. Database backup/restoration is optional. | Normal traffic, functional checks and recovery pass. The mandatory 100-customer winner-popup check also passed: the image was decoded before opening, with 0 ms observed wait. The verified image is deployed and public functional checks pass; the deferred presentation laptop remains a separate check. |
+| C. Approved live release | After manual review and separately authorized release actions, deploy the exact verified image using the disposable-data demo path. Verify shop regression and two real customer entry/bid/settlement/private Loot/deed/reconnect flows through normal `gruk.bid` HTTPS/DNS and the actual tunnel; confirm scheduler/renderer health and host resources. | Complete December 5: schema 18 and tested image deployed without backup/reset, current catalogue and approved settings applied, all services healthy with resource caps. Public two-customer bids, one charge, ready-at-opening deed, private Loot/PNG, reconnect, shop and private Gruk login passed. Public 100-user load and the presentation laptop are not established by this check. |
 
 Track each requirement as **implemented**, **verified for a named environment**,
 or **blocked by a named dependency**, with its test/log/image evidence. A passing
@@ -1501,8 +1502,10 @@ the separate TA agreement described in [Lab 10 TODO](lab10-todo.md).
 This plan authorizes no deployment or working-database migration. Implementation
 can prepare and verify the complete release on disposable data; public push,
 commit and live activation follow the user's explicit authorization. Deployment
-approval must identify an exact tested revision, migration, backup and recovery
-route. Do not reset the working database to make the demonstration pass.
+approval must identify the exact tested image, setup/migration and failure path.
+Class-demo records are disposable: use `--skip-backup` and permit a deliberate
+maintenance reset when needed. Backup/restoration is outside the required scope.
+Do not automatically reset after a failure or use reset to hide auction bugs.
 
 ### Autonomous preparation and manual review
 
@@ -1538,7 +1541,7 @@ while those checks are pending.
 | Keenan's SQL and functional review | Working local candidate, transaction/lock/rollback explanation, migration preservation evidence, test results and a short two-customer demonstration. | No routine intermediate approval; review the integrated candidate before release. |
 | Final appearance, voices and mix | All ten item outcomes, deed variants and a repeatable audition through the existing Voice review controls, including Ronni's five new lines and crowd levels at 7/25/50/100. | No; technical timing, cancellation and fallback checks proceed with the selected assets. Subjective approval remains pending. |
 | TA credit and student contributions | Proposed bidding/settlement feature descriptions, code references and demonstration evidence from Lab 10 TODO. | Not a technical dependency. Seek TA agreement early because course-credit risk remains; do not contact anyone without explicit instruction. |
-| Commit, public push, working-database migration and deployment | Reviewed diff and checks, then the exact committed/image-verified release, schema upgrade, backup and recovery procedure. | These actions require explicit authorization; disposable development and rehearsals can finish first. Permission for one action does not imply the others. |
+| Commit, public push, working-database migration and deployment | Reviewed diff and checks, then the exact image-verified release, setup/schema upgrade and failure procedure. Backups are optional for disposable demo data. | These actions require explicit authorization; disposable development and rehearsals can finish first. Permission for one action does not imply the others. |
 
 Ask earlier only for a decision that changes agreed behavior or scope, spends
 money, lowers the capacity target, replaces approved creative work, or requires
@@ -1554,8 +1557,21 @@ schema 18. The exported bundle in `tmp/releases/025e5872a154d6b7e13dd3b914ee2d8b
 passed **424 Python tests**, packaging, SQL activation, deliberately broken-release
 rejection, compatible-image recovery, explicit rollback and actual backup
 restoration with matching table digests. Its manifest records SQL smoke and
-recovery verification. Deploy this bundle without rebuilding it. Later changes
-to documentation and excluded test tools do not change this runtime image.
+recovery verification. The current demo publishing bundle is the sibling
+`tmp/releases/025e5872a154d6b7e13dd3b914ee2d8bfc80e560-demo`: same image and Compose,
+updated release helper for `--skip-backup`. That helper passed 24 focused release
+tests and an actual disposable SQL activation/startup check without creating a
+backup. The original bundle remains intact. These publishing-tool changes do
+not require rebuilding the application or repeating the capacity trial.
+
+The same image is now live as release
+`025e5872a154d6b7e13dd3b914ee2d8bfc80e560-9f72b57c`, schema 18. Public two-customer
+checks passed with **0 ms observed winner-popup wait**, WebP decoded **0.84 seconds
+before opening**, one charge, private Loot/deeds/PNG, reconnect and private Gruk
+login. The catalogue and approved defaults were explicitly applied after the old
+schema upgrade; schema setup alone preserves legacy content/settings. The release
+checker now identifies its HTTP requests, resolving Cloudflare's rejection of
+Python's default client. See [hosting](hosting.md) for current health and evidence.
 
 All **12 JavaScript tests** and **14 local HTTPS browser cases** pass. Browser
 checks cover real competing bids and one winner charge, pending images across
@@ -1690,8 +1706,7 @@ on the presentation machine has not been established.
 
 | Order | Work | Completion evidence |
 | --- | --- | --- |
-| 1 | Perform the separately approved live release | Take and preserve verified backups, migrate schema 4 to 18, apply resource caps and deploy the tested bundle; then verify normal public HTTPS and real customer flows, including winner-popup readiness. |
-| 2 | User's later presentation-device and graphics pass | Verify the actual laptop, network and usable fallback; prepare Lab 10 submission separately. |
+| 1 | User's later presentation-device and graphics pass | Verify the actual laptop, classroom network and usable fallback; prepare Lab 10 submission separately. The live release and public functional checks are complete. |
 
 Reusable helpers live in `scripts/`. The local demo and release preparation use
 production SQL mode with restricted workers. Use the verified image above for
@@ -1699,8 +1714,8 @@ review and release; documentation/test-tool changes need no runtime rebuild.
 
 Keep Flask, explicit SQL and short transactions. Do not reopen completed feature
 design or add infrastructure without a demonstrated need. The four-CPU/8-GB host
-upgrade is complete; local Compose limits still need deployment before they apply
-to the live services. Broader graphics/code optimization remains the user's later
+upgrade is complete and the production resource limits are applied to the live
+services. Broader graphics/code optimization remains the user's later
 pass. Preserve the approved automatic start, looping lineup and existing artwork.
 
 ### Schema decisions for implementation
@@ -1820,14 +1835,15 @@ approval and a new capacity run; do not quietly relax acceptance thresholds.
 Inspect the actual live schema/revision read-only early if access is available
 within the task's authorization. If unavailable, continue local work against
 known supported versions; do not guess the live baseline or claim its upgrade
-verified. Before activation, also verify available disk/resources, backup
-destination and environment configuration without exposing secrets.
+verified. Before activation, also verify available disk/resources and environment
+configuration without exposing secrets. No backup destination is required.
 
 Local acceptance does not require an unauthorized commit. Identify the candidate
 by its base revision, exact source manifest (including intended untracked files)
 and built image ID; exclude secrets and unrelated user changes. Rehearse the
-forward migration, restricted production startup, HTTP flow and full backup
-recovery on disposable containers using [hosting](hosting.md#release-an-update).
+forward migration, restricted production startup and HTTP flow on disposable
+containers using [hosting](hosting.md#release-an-update). Backup restoration
+drills are optional and need not be repeated for the class demo.
 After review and commit authorization, build and verify the final committed
 release with the existing release checks; deploy that same tested image. Record
 its revision, image identity and schema version. Changed code, assets or build
@@ -1846,7 +1862,7 @@ instructions. Do not create another chronological status document.
   results, Loot/deeds, host controls and restart/reconnect. Supply private demo
   access separately from tracked documentation and logs.
 - The candidate identity, schema/upgrade paths, tested commands and results,
-  measured 50/100-customer performance, rollback/restart/restore evidence, and
+  measured 50/100-customer performance, restart and failure-handling evidence, and
   an explicit list of failed, skipped or unrun checks. Distinguish real browser
   checks, synthetic load and public DNS/tunnel checks.
 - A concise SQL walkthrough: identity and foreign keys, lock order, deadline
@@ -1855,7 +1871,7 @@ instructions. Do not create another chronological status document.
 - Prepared visual/audio review cases and screenshots, including all ten item
   outcomes, nine collectible deeds, short viewports and accessibility fallbacks.
   Identify subjective choices still awaiting approval without calling them bugs.
-- The proposed release steps, expected outage, exact migration and backup/restore
+- The proposed release steps, expected outage, exact migration and failure/reset
   path, plus the remaining human decisions. If live access is unavailable, list
   the missing preflight evidence rather than claiming deployment readiness.
 
@@ -1866,18 +1882,18 @@ work. A green basic suite or a working rehearsal alone does not reach this point
 
 ### Deployment and recovery approval
 
-The deployment approval describes outage expectations, exact migration, checksum
-backup/verification, off-server copy and failure path. Stop tunnel, web and auction
-background writers before the backup/migration. Update release/recovery tooling
-to include scheduler and renderer services. Do not let an old scheduler write
+The deployment approval describes outage expectations, exact image, setup/migration
+and failure path. Demo publishing uses `--skip-backup`; backups and off-server
+copies are optional. Stop tunnel, web and auction background writers before
+migration. Release tooling includes scheduler and renderer services. Do not let an old scheduler write
 against a new schema. Restore service only after candidate health and internal
 smoke checks succeed, then verify the normal public hostname from a browser.
 
 Code rollback is allowed only for a compatible schema. After a schema-changing
-failure, hold access and background writes for a forward fix or separately approved
-backup restoration; never auto-restore over newly accepted user activity. Preserve
-verified backups under `Z:\backup\grukdemo`. No routine reset or implicit funds
-refill is a recovery method.
+failure, hold access and background writes for a forward fix or deliberate demo
+reset. Reset discards accounts, orders, balances and winnings; it is a maintenance
+choice, never automatic watchdog behavior. Auction recovery during the running
+demo must preserve settlement correctness and must not implicitly refill funds.
 
 For classroom use, retain automatic start on the first eligible arrival and the
 looping lineup. Manual pause is an optional recovery/control action, not a required
