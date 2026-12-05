@@ -215,7 +215,7 @@
   function planItemSpeech() {
     const round = state.round;
     if (!round || stopped || document.hidden || !connected || failures || Date.now() - lastReceived > 4000) return;
-    const visible = room.classList.contains('is-ready') && !room.classList.contains('is-result') &&
+    const visible = room.classList.contains('is-ready') && !room.classList.contains('is-result') && !room.classList.contains('is-item-loading') &&
       Number(getComputedStyle(room.querySelector('.room-scene')).opacity) === 1;
     room.classList.toggle('is-dialogue-ready', visible);
     if (dialogue && now() >= dialogue.until) clearSpeech();
@@ -616,8 +616,16 @@
   }
   function prepareLotArt(template) {
     const run = ++lotArtRun;
+    window.auctionRoom?.holdLot();
+    // Extend an existing results blackout, but never interrupt a room that is
+    // already fading in or visible just because another state response arrives.
+    if (room.classList.contains('is-result')) room.classList.add('is-item-blackout');
     room.classList.add('is-item-loading');
-    const reveal = () => { if (run === lotArtRun) room.classList.remove('is-item-loading'); };
+    const reveal = () => {
+      if (run !== lotArtRun) return;
+      room.classList.remove('is-item-loading', 'is-item-blackout');
+      window.auctionRoom?.lotReady();
+    };
     // Keep a failed/slow asset from stranding the room or changing server timing.
     const timeout = setTimeout(reveal, 3000);
     const current = preloadLotArt(template);
@@ -713,6 +721,7 @@
     if (state.phase !== previous?.phase && ['settlement_pending', 'results'].includes(state.phase)) cancelCues(true);
     if (result) presentResultCue(result);
     room.classList.toggle('is-result', state.phase === 'results');
+    window.auctionRoom?.phaseChanged();
     if (state.phase === 'results' && result) showResult(result);
     else if ($('#auction-result').open && !$('#auction-result').lootAward) $('#auction-result').close();
     planItemSpeech(); positionSpeech();
@@ -740,7 +749,7 @@
   function renderClock() {
     if (!room || !state) return;
     if (pendingEntrance && !document.hidden && connected && !failures && Date.now() - lastReceived < 4000 &&
-        room.classList.contains('is-ready') && !room.classList.contains('is-result') &&
+        room.classList.contains('is-ready') && !room.classList.contains('is-result') && !room.classList.contains('is-item-loading') &&
         Number(getComputedStyle(room.querySelector('.room-scene')).opacity) === 1) {
       const entrance = pendingEntrance; pendingEntrance = null;
       if (state.round?.id === entrance.roundId) {

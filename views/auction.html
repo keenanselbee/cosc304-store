@@ -92,7 +92,7 @@
   <section class="auction-room is-loading" id="auction-room" data-live="{{ 'true' if auction_live else 'false' }}" data-guest-id="{{ auction_guest.id }}" data-guest-name="{{ auction_guest.name }}" data-auction-host="{{ 'true' if auction_host else 'false' }}" aria-labelledby="room-title">
     <h1 class="sr-only" id="room-title">Gruk’s Auction House</h1>
     <p class="sr-only">Your auction name: {{ auction_guest.name }}. {% if auction_live %}{% if auction_simulation %}Development rehearsal - simulated bids and balances.{% endif %}{% else %}The room is open to explore. Live bidding is not available yet.{% endif %}</p>
-    {% if auction_item %}
+    {% if auction_item and not auction_live %}
     <p class="sr-only">On display: {{ auction_item.name }}. {{ auction_item.description }}</p>
     {% endif %}
     {% if auction_admin and auction_items and not auction_live %}
@@ -145,7 +145,7 @@
       {% if auction_host or auction_live %}
       <span class="audience-name auction-host-name">Gruk</span>
       {% endif %}
-      <div id="auction-stage" class="auction-stage">{{ lot_art(auction_item) }}</div>
+      <div id="auction-stage" class="auction-stage">{% if not auction_live %}{{ lot_art(auction_item) }}{% endif %}</div>
       {% for depth in ['near', 'far'] %}
       <div class="lantern-layer lantern-layer--{{ depth }}">
         {% for side in ['left', 'right'] %}
@@ -179,8 +179,8 @@
   </section>
   <section class="auction-hud" aria-label="Auction controls">
     <div class="hud-item-group">
-      <small>{{ auction_item.kind ~ ' on display' if auction_item else 'On the block' }}</small>
-      <strong>{{ auction_item.name if auction_item else 'Awaiting auction' }}</strong>
+      <small>{{ 'Live auction' if auction_live else auction_item.kind ~ ' on display' if auction_item else 'On the block' }}</small>
+      <strong>{{ 'Connecting to auction...' if auction_live else auction_item.name if auction_item else 'Awaiting auction' }}</strong>
       <span class="hud-current">Highest bid: -</span>
     </div>
     <div class="hud-action-group">

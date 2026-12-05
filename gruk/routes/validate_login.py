@@ -20,7 +20,7 @@ def authenticate(username, password):
         if 1 <= len(username) <= 24 and 1 <= len(password) <= 128:
             connection = get_connection()
             rows = connection.cursor().execute(
-                'SELECT customerId, userid, password, isActive, authVersion FROM customer WHERE userid=?', username).fetchall()
+                'SELECT customerId, userid, password, isActive, authVersion FROM customer WHERE userid=? AND isGuest=0', username).fetchall()
             # Reject ambiguous legacy usernames rather than choosing an arbitrary account.
             row = rows[0] if len(rows) == 1 else None
         valid = verify_password(row[2] if row else _DUMMY_HASH, password[:128])

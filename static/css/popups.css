@@ -1,0 +1,46 @@
+/* Shared parchment and brass frame; each dialog keeps its own layout. */
+.auction-lock svg { transform-origin: 50% 20%; transform-box: fill-box; }
+body .gold-popup, body.auction-view dialog.gold-popup {
+  color: var(--ink, #3e230e); background: #f9e6b6 url('/static/images/parchment-background.png') center/600px;
+  border: 5px solid #a77a30; border-radius: 10px;
+  box-shadow: 0 9px 35px #10070299, inset 0 0 0 2px #ffe3a0, 0 0 0 1px #68471f;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+body .gold-popup::backdrop { background: #10070270; }
+body.auction-view dialog.gold-popup a { color: #4e5900; }
+body.auction-view dialog.gold-popup button { color: #fff4d4; background: #4a5900; border-color: #8b8e2b; }
+body.auction-view dialog.gold-popup a.auction-deed-download { color: #fff4d4; background: #4a5900; }
+body .gold-popup :is(input,button,a):focus-visible { outline: 3px solid #aa6b00; outline-offset: 3px; }
+.auction-name-dialog.gold-popup { width: min(980px, calc(100vw - 32px)); padding: 24px 30px 18px; max-height: calc(100dvh - 24px); overflow-y: auto; }
+.auction-name-dialog > h2 { text-align: center; font-size: clamp(24px, 3vw, 34px); margin: 0 0 22px; }
+.signup-columns { display: grid; grid-template-columns: 1.15fr 1fr; gap: 26px; }
+.signup-columns h3 { margin: 0 0 16px; font-size: 24px; }
+.quick-signup { padding-right: 26px; border-right: 1px solid #bc8b38; }
+.quick-choices { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.quick-choices .quick-character { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px; border: 1px solid #bc8b38; border-radius: 8px; background: #fff7df33; color: var(--ink); text-align: left; font: inherit; }
+.quick-character[aria-pressed=true] { outline: 3px solid #6b7c17; outline-offset: -3px; background: #e8e6a680; }
+.quick-character strong { display: block; font-size: 20px; overflow-wrap: anywhere; }
+.quick-character small { display: block; font-style: italic; text-transform: capitalize; font-size: 14px; }
+.quick-portrait { flex: none; width: 62px; height: 62px; border: 2px solid #bc8b38; border-radius: 50%; background-image: url('/static/images/auction/characters/quick-portraits.webp'); background-size: 200% 300%; }
+.portrait-goblin { background-position: 0 0; } .portrait-orc { background-position: 100% 0; }
+.portrait-troll { background-position: 0 50%; } .portrait-ogre { background-position: 100% 50%; }
+.portrait-tiefling { background-position: 0 100%; } .portrait-dragonborn { background-position: 100% 100%; }
+#quick-roll { display: block; margin: 8px auto; }
+#quick-join { display: block; margin: 0 auto 14px; }
+.quick-signup p { text-align: center; }
+#cancel-auction-name { display: block; margin: 12px auto 0; }
+.account-keep { max-width: 560px; margin: 24px auto; padding: 26px; }
+.account-keep label { display: block; font-weight: bold; }
+.account-keep input { width: 100%; margin: 8px 0 16px; }
+.account-keep button { margin-right: 12px; }
+@media (max-width: 720px) {
+  .signup-columns { grid-template-columns: 1fr; gap: 22px; }
+  .quick-signup { padding: 0 0 18px; border-right: 0; border-bottom: 1px solid #bc8b38; }
+  .auction-name-dialog.gold-popup { padding: 20px 16px; }
+}
+@media (max-width: 420px) {
+  .quick-choices .quick-character { flex-direction: column; text-align: center; gap: 4px; }
+  .quick-character strong { font-size: 18px; }
+  .quick-character small { font-size: 13px; }
+  .quick-portrait { width: 56px; height: 56px; }
+}

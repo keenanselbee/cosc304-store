@@ -124,6 +124,18 @@ class AccountsAndLootTests(DatabaseTest):
         self.assertIn(f'data-guest-name="{name}"', page)
         self.assertNotIn('auction-host-name', page)
 
+    def test_returning_customer_enters_automatically_without_new_allowance(self):
+        customer = self.create_customer()
+        self.login_client(customer)
+        self.assertTrue(self.entrance().json['enter'])
+        before = read_rows('SELECT * FROM auction_participant WHERE customerId=?', [customer])
+        self.client.get('/')
+        returning = self.choose('start').json
+        self.assertEqual(returning['speech'], 'Gruk remembers you. Come around back.')
+        self.assertTrue(returning['enter'])
+        self.assertEqual(self.client.get('/auction').status_code, 200)
+        self.assertEqual(read_rows('SELECT * FROM auction_participant WHERE customerId=?', [customer]), before)
+
     def test_allowance_is_once_per_event_even_with_concurrent_entry(self):
         user = {'id':self.customer_id,'username':'Concurrent','is_admin':False}
         def enter(_):

@@ -1,0 +1,17 @@
+<section class="gold-popup account-keep">
+  <h1>Keep this account</h1>
+  {% if user.is_guest %}
+  <p>Keep <strong>{{ user.username }}</strong>, your ears and your Loot. Add a password to sign in on another browser or after signing out.</p>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="keep-password">Password</label>
+    <input id="keep-password" name="password" type="password" minlength="4" maxlength="128" autocomplete="new-password" required>
+    <p>At least 4 characters. Use a password you do not use elsewhere.</p>
+    <label for="keep-confirmation">Confirm password</label>
+    <input id="keep-confirmation" name="confirmation" type="password" minlength="4" maxlength="128" autocomplete="new-password" required>
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    <button type="submit">Keep this account</button>
+    <a href="{{ url_for('customer.customer_information') }}">Cancel</a>
+  </form>
+  {% else %}<p>This account already has a password.</p><a href="{{ url_for('customer.customer_information') }}">My Account</a>{% endif %}
+</section>

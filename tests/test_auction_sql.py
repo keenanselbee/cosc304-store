@@ -202,6 +202,23 @@ class SqlAuctionTests(unittest.TestCase):
         backend.tick()
         self.assertEqual(backend.get_room_state(self.alice)['phase'], 'waiting')
 
+    def test_two_host_sessions_share_one_host_and_one_departure_keeps_room_awake(self):
+        before = backend.get_room_state(self.admin)['me']['balance']
+        self.presence(self.admin, 'host-browser-one', session='a' * 64)
+        self.presence(self.admin, 'host-browser-two', session='b' * 64)
+        state = backend.get_room_state(self.admin)
+        hosts = [person for person in state['roster'] if person['kind'] == 'admin']
+        self.assertEqual(len(hosts), 1)
+        self.assertTrue(hosts[0]['present'])
+        self.assertEqual(state['me']['balance'], before)
+        backend.tick()
+        self.assertEqual(backend.get_room_state(self.admin)['phase'], 'gathering')
+        self.presence(self.admin, 'host-browser-one', visible=False, session='a' * 64)
+        backend.tick()
+        state = backend.get_room_state(self.admin)
+        self.assertIsNone(state['empty_deadline'])
+        self.assertTrue(next(person for person in state['roster'] if person['kind'] == 'admin')['present'])
+
     def test_concurrent_presence_caps_tabs_and_keeps_session_departures_isolated(self):
         def enter(index):
             try:

@@ -182,6 +182,13 @@ class AccountSecurityTests(DatabaseTest):
         self.assertEqual(self.client.get('/admin').status_code, 302)
         self.assertEqual(other_browser.get('/admin').status_code, 200)
 
+    def test_failed_second_browser_login_does_not_sign_out_existing_host(self):
+        username, _ = self.login_client()
+        other_browser = app.test_client()
+        self.assertEqual(self.post_login(username, 'wrong-password', other_browser).location, '/login')
+        self.assertEqual(other_browser.get('/admin').status_code, 302)
+        self.assertEqual(self.client.get('/admin').status_code, 200)
+
     def test_production_browser_reset_disabled_even_for_admin(self):
         self.login_client()
         with patch.dict(app.config, ALLOW_DATABASE_RESET=False), patch('gruk.routes.loaddata.setup_database') as reset:

@@ -108,7 +108,7 @@ def access(*, ownership_read=False, state_read=False):
     if not guest:
         raise AuctionError('not_joined', 'Speak to Gruk before entering the auction.', 403)
     actor = dict(id=f'customer:{user["id"]}', name=user['username'], is_admin=user['is_admin'],
-                 balance=guest['balance'], starting_ears=guest['starting_ears'])
+                 balance=guest['balance'], starting_ears=guest['starting_ears'], race=user.get('race'))
     return current_app.extensions['auction_backend'], actor
 
 

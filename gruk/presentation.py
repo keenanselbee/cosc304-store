@@ -22,7 +22,7 @@ def html_page(title, body, *, shop=False, auction=False):
     user = current_user()
     return render_template("page.html", title=title, body=body, shop=shop, auction=auction,
                            endpoint=request.endpoint or "", user_name=user['username'] if user else None,
-                           is_admin=bool(user and user['is_admin']))
+                           is_admin=bool(user and user['is_admin']), is_guest=bool(user and user.get('is_guest')))
 
 
 def image_source(image_url):

@@ -7,6 +7,7 @@ from werkzeug.exceptions import HTTPException
 from gruk.security.auth import current_user, renew_session
 from gruk.security.names import validate_name
 from gruk.security.registration import RegistrationError, register_customer
+from gruk.security.guests import choices, register_guest
 from gruk.routes.validate_login import authenticate
 from gruk.database.auction import participant, join_event, showcase_items
 from gruk.security.limits import require_limit
@@ -84,13 +85,15 @@ def entry():
     stage = session.get("auction_stage", "idle")
     if stage == "rejected":
         return jsonify(error="The shop is closed. Reload to try again."), 409
+    if action == 'suggest' and stage == 'name' and not current_user():
+        return jsonify(choices=choices())
     if action == "start":
         guest = participant()
         if guest:
             speech = _HOST_WELCOME if current_user()['is_admin'] else "Gruk remembers you. Come around back."
             return state_reply("accepted", speech,
                                name=guest["name"], starting_ears=guest.get("starting_ears"),
-                               enter=bool(current_user()['is_admin']))
+                               enter=True)
         session.pop("auction_count", None)
         return state_reply("elf", "You not an elf, are you?")
     if action == "elf" and stage == "elf":
@@ -108,18 +111,20 @@ def entry():
             session["auction_count"] = answer
             if current_user():
                 return accept_entry(answer)
-            return state_reply("name", _COUNT_OPTIONS[answer][0])
+            return state_reply("name", _COUNT_OPTIONS[answer][0], choices=choices())
     if action == "name" and stage == "name":
         count = session.get("auction_count")
         if count not in _COUNT_OPTIONS:
             return jsonify(error="Reload the shop and answer Gruk's questions again."), 409
         if not current_user():
             mode = data.get('mode', 'register')
-            if mode not in ('register', 'login'):
+            if mode not in ('register', 'login', 'guest'):
                 return jsonify(error='Choose sign in or create account.'), 400
-            require_limit('register' if mode == 'register' else 'login')
+            require_limit('login' if mode == 'login' else 'register')
             try:
-                if mode == 'register':
+                if mode == 'guest':
+                    row = register_guest(data.get('choice'))
+                elif mode == 'register':
                     row = register_customer(data.get('name'), data.get('password'))
                 else:
                     row = authenticate(data.get('name'), data.get('password'))

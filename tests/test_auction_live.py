@@ -58,7 +58,7 @@ class AuctionLiveTests(unittest.TestCase):
         self.assertTrue(response.json['simulation'])
         self.assertEqual(response.headers['Cache-Control'], 'no-store')
         self.backend.get_room_state.assert_called_once_with(dict(
-            id='customer:12', name='Actual account', balance=40, starting_ears=40, is_admin=False))
+            id='customer:12', name='Actual account', balance=40, starting_ears=40, is_admin=False, race=None))
 
     def test_posts_require_csrf_and_json_before_backend_mutation(self):
         for path in ('action', 'presence'):
