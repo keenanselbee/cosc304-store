@@ -22,7 +22,7 @@ def current_user():
     try:
         connection = get_connection()
         row = connection.cursor().execute(
-            'SELECT customerId, userid, isAdmin, isActive, authVersion FROM customer WHERE customerId=?',
+            'SELECT customerId, userid, isAdmin, isActive, authVersion, isGuest, characterRace FROM customer WHERE customerId=?',
             customer_id).fetchone()
     except Exception:
         current_app.logger.exception('Unable to verify account access')
@@ -33,7 +33,8 @@ def current_user():
     if row is None or not row[3] or row[4] != session.get('auth_version'):
         clear_identity()
         return None
-    g.store_user = {'id': row[0], 'username': row[1], 'is_admin': bool(row[2])}
+    g.store_user = {'id': row[0], 'username': row[1], 'is_admin': bool(row[2]),
+                    'is_guest': bool(row[5]), 'race': row[6]}
     return g.store_user
 
 

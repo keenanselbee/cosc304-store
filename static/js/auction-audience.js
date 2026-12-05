@@ -397,6 +397,24 @@
   }
   let sharedRoster = room.dataset.live === 'true' ? [] : null;
 
+  function customerAppearances(roster) {
+    const available = [...liveSeatOrder], assigned = new Map();
+    // Reserve absent customers too. Monotonic SQL seat numbers keep everyone's
+    // assignment stable across arrivals, departures and separate browsers.
+    for (const person of [...roster].filter(p => p.kind === 'customer').sort((a, b) => a.seat - b.seat)) {
+      let index = person.race ? available.findIndex(p => p.race === person.race) : 0;
+      if (index < 0) index = available.reduce((best, p, i) => p.seat.space > available[best].seat.space ? i : best, 0);
+      const appearance = available.splice(index, 1)[0];
+      if (!appearance) continue;
+      if (person.race && person.race !== appearance.race && races[person.race]) {
+        const asset = guestArt.find(a => a.race === person.race);
+        assigned.set(person.id, {...appearance, race: person.race, replacementArt: asset.id,
+          widthLimit: appearance.seat.space * .95});
+      } else assigned.set(person.id, appearance);
+    }
+    return assigned;
+  }
+
   function render() {
     stopIdleMotion();
     stopBounces();
@@ -405,12 +423,13 @@
     // This affects presentation only; SQL identity and funds remain unchanged.
     const visitors = room.dataset.auctionHost === 'true' ? [] : [
       {...chooseVisitor(), id: room.dataset.guestId, name: room.dataset.guestName}];
+    const assigned = sharedRoster === null ? null : customerAppearances(sharedRoster);
     const people = sharedRoster === null ? [...npcs, ...visitors] : sharedRoster
       .filter(person => person.present && person.kind !== 'admin')
       .map(person => {
         const appearance = person.kind === 'npc'
           ? npcs.find(npc => npc.name === person.name) || npcs[person.seat]
-          : liveSeatOrder[person.seat - 7];
+          : assigned.get(person.id);
         return appearance ? {...appearance, id: person.id, name: person.name, latestBid: person.latest_bid} : null;
       }).filter(Boolean);
     attendees = people.map(person => {
@@ -428,6 +447,7 @@
           body *= (asset.hipY - asset.bounds[1]) / (asset.hipY - crown);
         }
       }
+      if (person.widthLimit && asset) body = Math.min(body, person.widthLimit * (asset.hipY - asset.bounds[1]) / asset.bounds[2]);
       const y = rows[person.seat.row].clipY + benchOverlap;
       const seat = {...person.seat, body, y, head: y - body};
       if (!asset) return {...person, seat};
@@ -756,7 +776,7 @@
     },
     update(roster, leader, visitorId, result = null, celebrationEnd = null, serverTime = Date.now(), appearanceSeed = '') {
       const layoutRoster = people => (people || []).filter(person => person.present && person.kind !== 'admin')
-        .map(({id, kind, seat}) => [id, kind, seat]);
+        .map(({id, kind, seat, race}) => [id, kind, seat, race]);
       const shuffled = shuffleLiveSeats(appearanceSeed);
       const changed = shuffled || JSON.stringify(layoutRoster(sharedRoster)) !== JSON.stringify(layoutRoster(roster));
       sharedRoster = roster;

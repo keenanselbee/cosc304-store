@@ -3792,5 +3792,13 @@
     }
   ],
   "location_manifest": "docs/history/artifact-locations-2026-12-01.json",
-  "inspiration_index": "PROVENANCE.md#item-inspirations"
+  "inspiration_index": "PROVENANCE.md#item-inspirations",
+  "quick_account_portraits": {
+    "date": "2026-12-05",
+    "tool": "OpenAI built-in image_gen",
+    "source": "assets/design/quick-accounts/portraits-source.png",
+    "runtime": "static/images/auction/characters/quick-portraits.webp",
+    "prompt_summary": "Six front-facing head-and-shoulder portraits in a 2-column, 3-row atlas: goblin, orc, troll, ogre, tiefling, dragonborn. Match existing stylized audience sprites, stitched brown/plum clothing, warm rim lighting and distinctive race anatomy. No text or frames; dark brown background. Existing goblin-cowl, troll-wrap-tusks, tiefling-cowl and dragonborn-slate used as references.",
+    "validation": "Inspected all six frontal portraits and grid positions; WebP format conversion only, original preserved in design sources."
+  }
 }

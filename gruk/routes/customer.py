@@ -1,11 +1,35 @@
 """Lab 8/9: show information and order history for the currently logged-in customer."""
 
-from flask import Blueprint, current_app, session
+from flask import Blueprint, current_app, session, request, render_template, redirect, url_for
 from gruk.database.connection import get_connection
 from gruk.presentation import escape_html, format_currency, html_page
-from gruk.security.auth import current_user, require_login
+from gruk.security.auth import current_user, require_login, renew_session
+from gruk.security.config import require_csrf
+from gruk.security.limits import require_limit
+from gruk.security.guests import claim_guest
+from gruk.security.registration import RegistrationError
 
 bp = Blueprint("customer", __name__)
+
+
+@bp.route('/customer/keep', methods=['GET', 'POST'])
+def keep_account():
+    if request.method == 'POST':
+        require_csrf()
+    response = require_login()
+    if response is not None:
+        return response
+    user = current_user()
+    error = None
+    if request.method == 'POST':
+        require_limit('register')
+        try:
+            row = claim_guest(user['id'], request.form.get('password'), request.form.get('confirmation'))
+            renew_session(row)
+            return redirect(url_for('customer.customer_information', saved=1), code=303)
+        except RegistrationError as exc:
+            error = str(exc)
+    return html_page('Keep this account', render_template('keep-account.html', user=user, error=error)), 422 if error else 200
 
 
 def _format_order_date(order_date):
@@ -63,7 +87,13 @@ def customer_information():
             "Customer ID", "First name", "Last name", "Email", "Phone",
             "Address", "City", "State or province", "Postal code", "Country", "User ID"
         ]
-        parts = ['<h1>Customer Information</h1><table border="1">']
+        parts = ['<h1>Customer Information</h1>']
+        if current_user().get('is_guest'):
+            parts.append('<p>This quick account is available in this browser while you stay signed in. '
+                         '<a href="/customer/keep">Keep this account</a> by adding a password.</p>')
+        elif request.args.get('saved') == '1':
+            parts.append('<p role="status">Account saved. Use your username and password to sign in again. Your ears and Loot are kept.</p>')
+        parts.append('<table border="1">')
         for label, value in zip(labels, customer):
             parts.append(f"<tr><th>{label}</th><td>{escape_html(value)}</td></tr>")
         parts.append("</table>")

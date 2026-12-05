@@ -32,7 +32,7 @@ def grant_runtime_permissions(cursor):
     for table, column in (('customer', 'password'), ('ordersummary', 'totalAmount'), ('productinventory', 'quantity')):
         cursor.execute(f'GRANT UPDATE ON dbo.{table} ({column}) TO [gruk_app]')
     cursor.execute('GRANT INSERT,UPDATE,DELETE ON dbo.request_limit TO [gruk_app]')
-    cursor.execute('GRANT UPDATE ON dbo.customer (address,city,state,postalCode,country) TO [gruk_app]')
+    cursor.execute('GRANT UPDATE ON dbo.customer (address,city,state,postalCode,country,password,isGuest,guestKey,authVersion) TO [gruk_app]')
     grant_web(cursor)
 
 

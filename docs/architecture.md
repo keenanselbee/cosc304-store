@@ -1461,12 +1461,17 @@ Karr's artwork alone has a 1.10 seated-scale multiplier; Dragonborn names use wa
 red, with the winner's gold style taking precedence. The wish-orb deed's left-column
 stamp and both delivery paragraphs sit 40 template pixels higher beneath its art.
 
-The live room decodes each lot's table artwork before starting its reveal and
+The live room waits for its first accepted state and current lot's table artwork
+before the initial reveal; its initial HTML does not guess which item is on sale.
+Joining during results waits for the next lot. An update during the first fade
+does not restart it; only an existing results blackout extends for new artwork.
+The room decodes each lot's table artwork before starting its reveal and
 preloads only the next catalogue lot's table artwork at low priority, including
 Ronni's heads and the wish-orb sprite. Effects and audio are not part of this
-preload. A three-second cap releases the room if an image stalls; stale image
-callbacks cannot reveal a newer lot. This affects presentation only, leaving
-server phase deadlines unchanged, and also applies with reduced motion.
+preload. Image waits have a three-second cap, but that cap cannot bypass the
+initial state wait. Stale image callbacks cannot reveal a newer lot. This affects
+presentation only, leaving server phase deadlines unchanged, and also applies
+with reduced motion.
 
 Gruk's live entrance follows the server phases: hidden during waiting/gathering,
 with Thundergrumble already on the table, then a 700ms rise from below the desk
@@ -1746,6 +1751,9 @@ Regular customers receive the answer-dependent 40-1000-ear allowance; the
 administrator receives 56,723 once per event. Migration 9 permits that exact host
 allowance and adjusts existing administrators in the open event once, preserving
 ears already spent. Rejoining, dialogue resets and later restarts never refill it.
+After a returning customer requests the back room, "Gruk remembers you" uses the
+same automatic entrance transition as a new customer or the host, after the
+welcome finishes. This navigation response does not renew the allowance.
 Changing accounts replaces auction ownership; logging out removes access. Dialogue
 reset clears only presentation state. Bidding and settlement use SQL locally and
 on the live site. Public two-customer checks pass; the local 100-customer result
@@ -1815,6 +1823,43 @@ Login/logout rotate tokens while preserving the cart and browser allowance. Only
 successful authentication within the entry popup preserves the pending dialogue. Ordinary
 logout does not revoke another browser; a copied cookie remains usable until
 expiry or explicit account revocation.
+Quick customers use the same customer role and SQL ownership. Migration 19 adds
+`isGuest`, nullable `characterRace` and a unique nullable `guestKey`. Six signed,
+browser-bound character offers carry moderated first names and one of goblin,
+orc, troll, ogre, tiefling or dragonborn. They expire after four hours. Suggesting
+names creates no customers. Signup takes a short transaction lock on the hashed
+visit nonce, so concurrent/retried submissions return the same customer; the
+existing event participation key continues to enforce one allowance. A random
+Argon2id password is unusable for guest login, which also explicitly excludes
+unclaimed customers. Registration/entry limits and CSRF checks remain in force.
+
+`/customer/keep` accepts only the currently authenticated customer's new password
+and confirmation. An atomic conditional update claims an active non-admin guest
+once, clears the retry key and increments `authVersion`; the issuing browser gets
+a renewed session. It never accepts a target username/customer ID or changes
+participation, balance, race or awards. My Account and Loot link to this flow.
+Guest logout warns before discarding access, then clears the retry key and revokes
+old guest sessions; database records remain. No recovery by public name, account
+merge, email recovery or persistent guest-token service is implemented.
+
+The signup uses six front-facing portraits in one WebP atlas. SQL publishes the
+saved race with the roster; all browsers assign customers, including absent ones,
+in stable SQL seat order to available matching-race appearances. When one race
+fills its available seats, the largest remaining footprint gets that race's art
+with a bounded width. NPC positions and identity ownership remain unchanged.
+The locked navigation board opens the existing dialogue menu and speaks the
+distrust line without resetting active questions. Only its lock SVG shakes at
+random three-to-six-second idle intervals; unlock, hidden tabs and reduced motion
+cancel it. Account and auction dialogs share the parchment/gold frame.
+
+Separate browsers may log into the same account concurrently, including Gruk.
+They share one SQL participant, balance, winnings and permissions; login does not
+take over or revoke another session. A failed login in a separate browser also
+leaves the existing host signed in. Auction presence permits four active tabs per
+account across sessions, aggregates them as one participant, and isolates each
+session/tab's departure. An active host auction tab counts toward room activity;
+the shop or admin page alone does not keep the auction awake. Keep the private
+host credentials with the presenter; students use individual customer accounts.
 Read-only responses do not refresh the signed session cookie. This prevents
 delayed assets or polls from overwriting newer dialogue or authentication state.
 Session changes issue a new cookie with the existing four-hour lifetime.
@@ -1889,6 +1934,10 @@ cutouts and Gruk poses, with the existing three-second fallback.
 Local Flask development reloads edited templates without enabling the debugger,
 so replaced HTML effects do not remain cached alongside newer CSS. Production
 keeps normal template caching; deploy matching templates and browser assets together.
+Local CSS and JavaScript URLs include a content hash, so changed files receive new
+URLs without disabling browser or CDN caching. Production hashes once per worker
+at startup; development refreshes the hash after a file edit. Images and audio
+retain their existing URLs and caching behavior.
 
 Serve only runtime files from `static/`. Keep design sources and audio masters
 outside it. Record image prompts and source relationships in the lab asset logs;

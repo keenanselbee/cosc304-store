@@ -224,8 +224,17 @@ def auction_bid_tables(cursor):
         PRIMARY KEY (eventId,customerId,requestId));''')
 
 
+def quick_accounts(cursor):
+    cursor.execute('''ALTER TABLE customer ADD isGuest bit NOT NULL DEFAULT 0,
+        characterRace varchar(12) NULL,
+        guestKey char(64) NULL;''')
+    cursor.execute('''ALTER TABLE customer ADD CONSTRAINT CK_customer_characterRace CHECK
+            (characterRace IN ('goblin','orc','troll','ogre','tiefling','dragonborn'));
+        CREATE UNIQUE INDEX UX_customer_guestKey ON customer(guestKey) WHERE guestKey IS NOT NULL;''')
+
+
 MIGRATIONS = {2: secure_accounts, 3: request_counters, 4: shipment_orders, 5: checkout_requests,
               6: customer_auction_accounts, 7: auction_catalogue, 8: talking_collectibles,
               9: host_auction_allowance, 10: auction_rounds, 11: catalogue_and_awards,
               12: room_lifecycle, 13: balance_adjustments, 14: npc_bidding, 15: scheduler_health,
-              16: patron_recovery, 17: shared_presentation, 18: deed_jobs}
+              16: patron_recovery, 17: shared_presentation, 18: deed_jobs, 19: quick_accounts}

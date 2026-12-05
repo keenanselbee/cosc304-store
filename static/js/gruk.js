@@ -205,19 +205,28 @@
     history.replaceState(null, '', visitUrl.pathname + visitUrl.search + visitUrl.hash);
   }
   talk.classList.toggle('is-unseen', !talkedBefore);
-  talk.addEventListener('click', () => {
+  function openConversation(text = 'What you want to know?') {
     if (entryBusy()) return;
     talk.classList.remove('is-unseen');
     try { localStorage.setItem('gruk-talk-seen', 'true'); } catch (_) { /* Optional preference. */ }
-    if (conversationOpen) { closeConversation(); return; }
+    const wasOpen = conversationOpen;
     conversationOpen = true;
     products.hidden = true;
     dialogue.hidden = false;
     talk.setAttribute('aria-expanded', 'true');
-    document.dispatchEvent(new Event('gruk:reset'));
-    reply('What you want to know?');
-    choices[0].focus({preventScroll: true});
+    if (!wasOpen) document.dispatchEvent(new Event('gruk:reset'));
+    reply(text);
+    dialogue.querySelector('[data-dialogue-step]:not([hidden]) button')?.focus({preventScroll: true});
+  }
+  talk.addEventListener('click', () => {
+    if (conversationOpen) closeConversation(); else openConversation();
   });
+  document.addEventListener('gruk:locked', () => openConversation('Not sure Gruk trust you yet.'));
+  if (visitUrl.searchParams.get('gruk') === 'auction') {
+    visitUrl.searchParams.delete('gruk');
+    history.replaceState(null, '', visitUrl.pathname + visitUrl.search);
+    openConversation('Not sure Gruk trust you yet.');
+  }
   choices.forEach(choice => choice.addEventListener('click', () => {
     if (entryBusy()) return;
     choices.forEach(button => button.setAttribute('aria-pressed', String(button === choice)));

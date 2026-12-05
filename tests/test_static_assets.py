@@ -1,0 +1,44 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from flask import Flask, url_for
+from gruk.static_assets import configure_static_assets
+
+
+class StaticAssetTests(unittest.TestCase):
+    def test_new_content_changes_url_but_other_assets_keep_their_cache(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            css = root / 'shop.css'
+            css.write_text('old CSS')
+            (root / 'room.js').write_text('room JS')
+            app = Flask(__name__, static_folder=directory)
+            configure_static_assets(app)
+            with app.test_request_context('/'):
+                before = url_for('static', filename='shop.css')
+                script = url_for('static', filename='room.js')
+                self.assertIn('?v=', before)
+                self.assertIn('?v=', script)
+                self.assertNotIn('?v=', url_for('static', filename='picture.png'))
+                self.assertNotIn('?v=', url_for('static', filename='../missing.css'))
+                css.write_text('new, longer CSS')
+                after = url_for('static', filename='shop.css')
+                self.assertNotEqual(before, after)
+                self.assertEqual(script, url_for('static', filename='room.js'))
+                with app.test_client().get(after) as response:
+                    self.assertEqual(response.data, b'new, longer CSS')
+
+    def test_production_versions_are_stable_across_workers_and_change_with_build(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / 'room.js'
+            path.write_text('first build')
+            def build():
+                app = Flask(__name__, static_folder=directory)
+                app.config['PRODUCTION'] = True
+                configure_static_assets(app)
+                with app.test_request_context('/'):
+                    return url_for('static', filename='room.js')
+            first = build()
+            self.assertEqual(first, build())
+            path.write_text('second build')
+            self.assertNotEqual(first, build())

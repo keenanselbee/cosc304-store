@@ -197,6 +197,8 @@ def setup_database(database=None, *, reset=False, configure_admin=False):
             if VERSION >= 18:
                 cursor.execute('''SELECT TOP (0) jobId,awardId,variant,status,attempts,leaseToken,
                     leaseExpiresAt,renderKey,byteCount,errorCode,createdAt,updatedAt FROM auction_deed_render''')
+            if VERSION >= 19:
+                cursor.execute('SELECT TOP (0) isGuest,characterRace,guestKey FROM customer')
         if configure_admin:
             prepare_account(cursor, 'gruk', admin_password, True)
         cursor.execute('COMMIT TRANSACTION')

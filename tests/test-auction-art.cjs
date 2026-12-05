@@ -8,7 +8,8 @@ function fixture(){
   const classes=new Set(),loads=[],timers=new Map();let sequence=0;
   const templates=['first','second','orbs'].map(name=>({dataset:{itemImage:name+'.png'},content:{querySelectorAll:()=>[]}}));
   const context=vm.createContext({Promise,Array,Map,Set,
-    room:{classList:{add:name=>classes.add(name),remove:name=>classes.delete(name)}},
+    window:{},
+    room:{classList:{add:name=>classes.add(name),contains:name=>classes.has(name),remove:(...names)=>names.forEach(name=>classes.delete(name))}},
     document:{hidden:false,querySelectorAll:()=>templates},
     $:()=>({querySelectorAll:()=>[]}),
     Image:class {decode(){return new Promise((resolve,reject)=>loads.push({source:this.src,priority:this.fetchPriority,resolve,reject}));}},
@@ -36,4 +37,18 @@ test('CSS sprite artwork is fetched, and a stalled or failed image never holds t
   assert.equal(f.loads[0].source,'orbs.png');const timeout=[...f.timers.values()][0];
   assert.equal(timeout.ms,3000);timeout.fn();assert(!f.classes.has('is-item-loading'));
   f.loads[0].reject(Error('offline'));await flush();assert(!f.classes.has('is-item-loading'));
+});
+
+test('changing artwork does not black out an already-revealing room',async()=>{
+  const f=fixture();f.classes.add('is-ready');
+  f.context.prepare(f.templates[0]);assert(!f.classes.has('is-item-blackout'));
+  f.context.prepare(f.templates[1]);assert(!f.classes.has('is-item-blackout'));
+  f.loads[0].resolve();await flush();assert(f.classes.has('is-item-loading'));
+  f.loads[1].resolve();await flush();assert(!f.classes.has('is-item-loading'));
+});
+
+test('the next lot keeps a results blackout until its artwork is ready',async()=>{
+  const f=fixture();f.classes.add('is-result');f.context.prepare(f.templates[0]);
+  f.classes.delete('is-result');assert(f.classes.has('is-item-blackout'));
+  f.loads[0].resolve();await flush();assert(!f.classes.has('is-item-blackout'));
 });

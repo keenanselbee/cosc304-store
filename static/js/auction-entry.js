@@ -6,10 +6,34 @@
   const input = document.querySelector('#auction-name');
   const password = document.querySelector('#auction-password');
   const accountMode = document.querySelector('#auction-account-mode');
+  const quickChoices = document.querySelector('#quick-choices');
+  const quickJoin = document.querySelector('#quick-join');
+  let selectedChoice = null;
+  function showChoices(offers) {
+    selectedChoice = null;
+    quickChoices.replaceChildren();
+    for (const offer of offers || []) {
+      const button = document.createElement('button'); button.type = 'button';
+      button.className = 'quick-character'; button.setAttribute('aria-pressed', 'false');
+      const portrait = document.createElement('span'); portrait.className = `quick-portrait portrait-${offer.race}`; portrait.setAttribute('aria-hidden', 'true');
+      const text = document.createElement('span'), name = document.createElement('strong'), race = document.createElement('small');
+      name.textContent = offer.name; race.textContent = offer.race;
+      text.append(name, race); button.append(portrait, text);
+      button.addEventListener('click', () => {
+        selectedChoice = offer;
+        quickChoices.querySelectorAll('button').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+        quickJoin.textContent = `Join as ${offer.name}`; quickJoin.disabled = false;
+      });
+      quickChoices.append(button);
+    }
+    quickJoin.textContent = 'Choose a character'; quickJoin.disabled = true;
+  }
+  quickJoin.addEventListener('click', () => { if (selectedChoice) choose('name', null, 'guest'); });
+  document.querySelector('#quick-roll').addEventListener('click', () => choose('suggest'));
   let mode = 'register';
   accountMode.addEventListener('click', () => {
     mode = mode === 'register' ? 'login' : 'register';
-    document.querySelector('#auction-name-title').textContent = mode === 'register' ? 'Create your account' : 'Sign in';
+    document.querySelector('#auction-account-title').textContent = mode === 'register' ? 'Create your account' : 'Sign in';
     accountMode.textContent = mode === 'register' ? 'Already registered? Sign in' : 'New here? Create an account';
     password.autocomplete = mode === 'register' ? 'new-password' : 'current-password';
     document.querySelector('#auction-password-help').hidden = mode === 'login';
@@ -50,9 +74,10 @@
     pending = value;
     document.body.dataset.entryBusy = String(value || terminal || entryScheduled);
     dialogue.setAttribute('aria-busy', String(value));
-    document.querySelectorAll('#gruk-dialogue button, .shop-filters button, .shop-filters input, #auction-name-form button, #auction-name-form input').forEach(control => {
+    document.querySelectorAll('#gruk-dialogue button, .shop-filters button, .shop-filters input, #auction-name-dialog button, #auction-name-dialog input').forEach(control => {
       control.disabled = value || entryScheduled;
     });
+    quickJoin.disabled = value || entryScheduled || !selectedChoice;
   }
   function step(name, focus = true) {
     document.querySelectorAll('[data-dialogue-step]').forEach(group => {
@@ -109,7 +134,7 @@
     document.querySelector('#shop-closed').hidden = false;
     document.querySelector('#reload-shop').focus();
   }
-  async function choose(action, answer) {
+  async function choose(action, answer, accountType = mode) {
     if (pending || terminal || entryScheduled) return;
     prepareAudio(); // Unlock sound within the click, before the server request or reading pause.
     setBusy(true);
@@ -119,7 +144,7 @@
       const response = await fetch(dialog.dataset.entryUrl, {
         method: 'POST', credentials: 'same-origin', signal: controller.signal,
         headers: {'Content-Type': 'application/json', 'X-CSRF-Token': dialog.dataset.csrf},
-        body: JSON.stringify(action === 'name' ? {action, name: input.value, password: password.value, mode} : {action, answer})
+        body: JSON.stringify(action === 'name' ? {action, name: input.value, password: password.value, mode: accountType, choice: selectedChoice?.token} : {action, answer})
       });
       const data = await response.json();
       if (data.csrf) dialog.dataset.csrf = data.csrf;
@@ -132,6 +157,8 @@
         return;
       }
       if (!response.ok) throw new Error(data.error || 'Unable to check that answer. Try again.');
+      if (data.choices) showChoices(data.choices);
+      if (action === 'suggest') return;
       if (data.stage === 'rejected') { await reject(data.speech); return; }
       if (data.stage === 'name') {
         openNameDialog();
@@ -348,7 +375,7 @@
     event.preventDefault();
     if (pending || terminal) return;
     if (nav.dataset.unlocked === 'true') enterAuction();
-    else { say('Not sure Gruk trust you yet.'); window.scrollTo({top: 0, behavior: 'instant'}); }
+    else { prepareAudio(); document.dispatchEvent(new Event('gruk:locked')); window.scrollTo({top: 0, behavior: 'instant'}); }
   });
   document.querySelector('#reload-shop').addEventListener('click', () => location.reload());
   document.querySelector('#skip-auction-transition').addEventListener('click', navigateToAuction);

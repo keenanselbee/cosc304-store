@@ -79,7 +79,7 @@ class RehearsalRoom:
                           eligible=True, is_admin=actor['is_admin'])
             self.people[actor['id']] = person
         # Authentication always comes from current SQL account state, not simulation.
-        person.update(name=actor['name'], is_admin=actor['is_admin'])
+        person.update(name=actor['name'], is_admin=actor['is_admin'], race=actor.get('race'))
         return person
 
     def update_presence(self, actor, data, session_id):

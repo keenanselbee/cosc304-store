@@ -110,7 +110,7 @@ def get_room_state(actor):
             SELECT * FROM auction_round WHERE eventId=? AND isCurrent=1;
             SELECT npcId,name,seat,isEligible,balance
                 FROM auction_npc_participant WHERE eventId=? ORDER BY npcId;
-            SELECT c.customerId,c.userid,c.isAdmin,p.seat,p.isEligible,p.balance,
+            SELECT c.customerId,c.userid,c.isAdmin,p.seat,p.isEligible,p.balance,c.characterRace,
                 CASE WHEN c.isActive=1 AND p.isEligible=1 AND EXISTS (
                     SELECT 1 FROM auction_presence live WHERE live.eventId=p.eventId
                     AND live.customerId=p.customerId AND live.expiresAt>?) THEN 1 ELSE 0 END AS online
@@ -135,9 +135,9 @@ def get_room_state(actor):
             if user['isAdmin']:
                 row.update(eligible=bool(eligible), balance=balance)
             roster.append(row)
-        for customer_id, name, admin, seat, eligible, balance, online in customer_rows:
+        for customer_id, name, admin, seat, eligible, balance, race, online in customer_rows:
             row = dict(id=f'customer:{customer_id}', name=name, kind='admin' if admin else 'customer',
-                       seat=seat, present=bool(online),
+                       seat=seat, present=bool(online), race=race,
                        leading=bool(lot and lot['leaderId'] == customer_id))
             if user['isAdmin']:
                 row.update(eligible=bool(eligible), balance=balance)

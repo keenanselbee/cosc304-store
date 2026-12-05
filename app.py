@@ -4,6 +4,7 @@ from flask import Flask
 from gruk.security.config import configure_security, csrf_token
 from gruk.security.limits import configure_request_limits
 from gruk.auction.runtime import configure_auction
+from gruk.static_assets import configure_static_assets
 
 from gruk.routes import addcart, checkout, listorder, listprod, loaddata, order, showcart
 from gruk.routes import admin, customer, display_image, login, logout, product, ship, validate_login
@@ -11,6 +12,7 @@ from gruk.routes import auction, auction_live, lab_tools, register, loot, credit
 
 app = Flask(__name__, template_folder="views")
 configure_security(app)
+configure_static_assets(app)
 configure_request_limits(app)
 configure_auction(app)
 app.extensions['auction_action_guard'] = auction_live.ActionGuard()

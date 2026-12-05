@@ -244,9 +244,9 @@ def _render_image(saved, variant):
     _text_box(draw, scale, 'Awarded: ' + details['awarded'], (392 + owner_offset, 678, 929 + owner_offset, 723), 33, 23)
     # Live deeds use the freed footer for their full reference. Rehearsal keeps
     # its explicit simulated-award line above the smaller reference.
-    reference_box = (160, 1483, 864, 1502) if details['simulation'] else (140, 1458, 884, 1505)
+    reference_box = (160, 1483, 864, 1502) if details['simulation'] else (160, 1464, 864, 1501)
     _text_box(draw, scale, 'Deed ' + details['deed_id'], reference_box,
-              17 if details['simulation'] else 28, 15 if details['simulation'] else 19)
+              17 if details['simulation'] else 24, 15 if details['simulation'] else 19)
     output = BytesIO()
     if variant in ('preview', 'display'):
         # Keep identical layout and award details across formats. Only popup/Loot

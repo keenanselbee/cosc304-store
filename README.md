@@ -68,6 +68,13 @@ store automatically; restarting preserves existing data. If startup fails, check
 
 **Demo accounts:**
 
+Customers can choose a generated first name and character in **A Seat at Gruk’s
+Secret Auction**, or register with their own username/password. Quick accounts
+keep individual SQL balances and Loot but depend on the current browser session.
+Use **My Account → Keep this account** to set a password before signing out;
+clearing cookies or session expiry otherwise loses access. Claiming keeps the same
+account, race, ears and winnings. Guest signup does not bypass Gruk’s questions.
+
 | Account | Username | Password |
 | --- | --- | --- |
 | Gruk administrator | `gruk` | Supplied separately in `login_credentials.md` |
