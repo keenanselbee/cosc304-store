@@ -6,46 +6,40 @@ without publishing app or database ports. The home computer can be switched off.
 The normal `docker compose up` setup remains local with a separate database volume.
 Workers, D1 and a separately managed database are not used.
 
-The live site is `https://gruk.bid`, running the SQL auction on the 4-vCPU/8-GB
-DigitalOcean Droplet. Deployment completed December 5, 2026, with schema **19**,
-release `ac073519d2ee6971416da3ab2942e6b4dab8b054-3d2050a3` and image
-`sha256:602bc69cdd6206e9b7fbe35a231e5722b60c7c1934c268059aedcc739427e6ce`.
-The ten-item catalogue, nine deed designs and approved auction settings are
-installed. The shop catalogue import is also applied: all fifteen active products
-appear across five categories, including two Magic & Curios and two Adventuring
-Gear items. The seven additions retain zero shipping stock; prices, inventory,
-orders and accounts were preserved. The first customer starts the looping auction; the six-second results
-interval and normal empty-room sleep/wake behavior remain enabled.
+The live site is https://gruk.bid, running the SQL auction on the 4-vCPU/8-GB
+DigitalOcean Droplet. Deployment was verified December 5, 2026, with schema **19**,
+release `67da9e67b17c2cbe99bcc610c998e1e996f5825b-83197982` and image
+`sha256:c68b7a86aeaffa693747de72510deb36328269cab5c3cb1e7db6f6ba0e2cab52`.
+The ten-item auction, nine deed designs, fifteen shop products and approved room
+settings remain installed. The first arrival starts the looping auction, with
+six-second intermissions and normal empty-room sleep/wake behavior.
 
-SQL, web, scheduler and renderer are healthy; the tunnel is running. Applied
-memory caps are SQL **4,608 MiB** (engine limit **4,096 MiB**), web **768 MiB**,
-scheduler **256 MiB**, renderer **768 MiB** and tunnel **128 MiB**. Final inspection
-reported roughly 6.1 GiB available RAM and no pending activation. The original
-database volume and SQL/tunnel image pins were retained. Deployment used
-`--skip-backup`; this presentation update required no migration or database reset.
+The old in-memory rehearsal engine, launcher and simulation-only controls are
+retired. Local auction demos use the production SQL topology. Shop/showcase
+development and a small shared NPC-policy sampler remain available.
 
-Normal public DNS/HTTPS and two real Edge customer sessions verified quick signup,
-entry, competing bids, one winner charge, private Loot, full deed/PNG download,
-cross-account denial and reconnect. The winner WebP decoded about **1.82 seconds
-before popup opening**, with **0 ms observed wait**. The shop and private Gruk
-administrator login/report passed with the existing password. The guest winner
-added a password, signed out/in and retained the same customer ID, balance and
-private deed; the other customer remained denied. All fifteen shop
-cards appear in five desktop columns. The winner price is 24px with a 36px ear
-icon; classroom captions are absent, and the deed page has Loot at left and PNG
-download centered. A real winning sale triggered all four lanterns and both flame
-bursts; fire cleared before the result popup while lanterns settle independently.
-The public 1280-by-620 browser check showed five aligned, gold-icon conversation
-choices with matching text sizes. Equipment and shop follow-ups, Something else
-and Escape return worked. The first option's text pulses from its normal size to
-102.5%; quick-account headers show their account type and lose that marker after
-password claiming. Host controls retain Actual and 25/50/75/100 browser-only
-audience previews. These are two-user
-public functional checks; the 100-user capacity result remains local evidence,
-and the presentation laptop/classroom network still needs its later check.
-Evidence is `tmp/release-conversation-live-browser-ready.json`, its conversation,
-winner/Loot/deed screenshots, `tmp/conversation-release-deploy.log` and
-`tmp/conversation-live-status.log`.
+SQL, web, scheduler and renderer are healthy; the tunnel is running. Memory caps
+remain SQL **4,608 MiB** (engine **4,096 MiB**), web **768 MiB**, scheduler **256 MiB**,
+renderer **768 MiB** and tunnel **128 MiB**. The database volume, SQL/tunnel image
+pins and private Gruk password were retained. Deployment used `--skip-backup`;
+no migration or database reset was needed. No activation remains pending.
+
+Normal public DNS/HTTPS and two real Edge customers verified quick signup, entry,
+competing bids, one winner charge, private Loot, full deed/PNG, cross-account denial
+and reconnect. The winner WebP showed **0 ms observed popup wait**, decoding **1.78 seconds before opening**.
+The guest winner added a password and signed out/in without losing identity,
+balance or ownership. The shop, five desktop product columns and private Gruk
+login/report passed. The winning sale triggered the lantern and brazier effects.
+
+The public 1280-by-620 check verified engraved-gold dialogue icons, stationary
+invitation text and a trailing unlocked padlock pulsing from 100% to 115%. Reduced
+motion disables that pulse. Conversation follow-ups, keyboard activation and Escape
+return passed. The SQL page omits retired rehearsal controls and showcase playback.
+These are two-customer functional checks, not public 100-user capacity evidence.
+The presentation laptop and classroom network remain separate checks.
+
+Evidence: `tmp/cleanup-release-verify.log`, `tmp/cleanup-release-deploy.log`,
+`tmp/cleanup-live-status.log` and `tmp/release-cleanup-live-browser-ready.json`.
 
 SSH is `root@165.227.52.171`, project `/opt/gruk`, with verified ED25519 fingerprint
 `SHA256:yxI4/xsr6WvivLZwjmQev/5FIrJd9iBCh0B/OXJcmU8`. The private environment contains
@@ -65,28 +59,23 @@ Normal setup preserves compatible records. If a clean reset becomes necessary,
 perform it deliberately during maintenance: it erases accounts, orders, balances
 and winnings. Do not reset automatically when activation fails.
 
-The current bundle is `tmp/releases/ac073519d2ee6971416da3ab2942e6b4dab8b054`.
-Its application image passed **443 tests**, packaging checks and the SQL-mode
-production startup/HTTP rehearsal. This includes 35-browser shared-network
-identity checks and quick-account signup, claiming, rollback and ownership tests.
-The existing JavaScript checks passed. Actual Edge checks covered all twelve
-conversation replies, their icons, shared typography and exact 100–102.5% pulse,
-keyboard focus/close/reset, reduced motion and the existing auction entrance
-handoff. Ordinary conversation sent no entrance requests. Desktop checks at
-1280-by-620, 1280-by-720 and 1920-by-1080 kept the bubble and choices visible;
-the 390-by-844 check retained horizontal bounds and working choices. Presentation
-laptop and classroom-network validation remains separate.
-Race preference remains unchanged. Catalogue checks run before entrance dialogue
-because visiting the shop resets an unfinished dialogue.
-Evidence is `tmp/conversation-release-verify.log` and `tmp/conversation-browser-results.json`.
-The bundle's `release.json` records
-`smoke_checked: true` and `checked_backend: sql`.
+The current bundle is `tmp/releases/67da9e67b17c2cbe99bcc610c998e1e996f5825b`.
+Its committed application image passed **381 Python tests**, packaging checks and
+the SQL production activation/startup/HTTP check. This includes the 35-client
+shared-network identity/limit scenarios and quick-account ownership checks.
+**20 JavaScript tests** passed. The lower Python count follows removal of duplicate
+simulator tests; uncovered behavior was preserved in SQL and pure helper tests.
 
-The one-minute 100-customer result belongs to an earlier verified image; it
-was not repeated for this presentation update. The current public winner check
-observed 0 ms deed wait, and the six-second results interval is unchanged.
-Recheck the public winner flow after deployment. The extreme cold-gallery burst is optional diagnostics.
-See [acceptance evidence](auction-plan.md#current-verification-evidence).
+Local browser checks also covered real competing bids, private deeds, renderer/web
+restart recovery, busy PNG retries, keyboard fallback and reduced motion. All nine
+collectibles rendered in PNG and both WebP sizes. Saved deeds have no simulation
+caption; explicit administrator samples say SAMPLE - NOT AN AWARD.
+The bundle records `smoke_checked: true` and `checked_backend: sql`.
+
+The one-minute 100-customer result belongs to an earlier verified image and was
+not repeated for this cleanup. The current public winner check is recorded above.
+The six-second results interval is unchanged; the extreme cold-gallery burst is
+optional diagnostics. See [acceptance evidence](auction-plan.md#current-verification-evidence).
 
 For a new application build, commit intended runtime changes, then verify once:
 

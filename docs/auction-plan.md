@@ -1488,8 +1488,8 @@ tested local fallback before the release checkpoint.
 
 | Gate | Completion evidence | Current status |
 | --- | --- | --- |
-| A. Complete local candidate | All agreed behavior runs against disposable SQL in the production topology, including patron recovery, durable item presentation and background deed rendering. Existing shop/account flows remain correct. All ten items, customer/NPC wins, unsold/vanished outcomes, private Loot/deeds, host actions and restart/reconnect pass. | Current release: 443 Python tests, 20 JavaScript tests, packaging and SQL production startup/HTTP checks passed. Desktop/mobile quick-account, claiming, race appearance and lock/reduced-motion browser checks passed. Earlier recovery and browser evidence is distinguished below. |
-| B. Verified demo capacity and review package | The same candidate passes the measurable acceptance table below, 35-browser identity/limit scenarios, the normal one-minute 100-customer workload (50 selectable) and production activation/startup checks. Provide exact source/image identity, SQL walkthrough, private demo access, fallback and unresolved human decisions. Database backup/restoration is optional. | Normal traffic, functional checks and recovery pass. The mandatory 100-customer winner-popup check also passed: the image was decoded before opening, with 0 ms observed wait. The verified image is deployed and public functional checks pass; the deferred presentation laptop remains a separate check. |
+| A. Complete local candidate | All agreed behavior runs against disposable SQL in the production topology, including patron recovery, durable item presentation and background deed rendering. Existing shop/account flows remain correct. All ten items, customer/NPC wins, unsold/vanished outcomes, private Loot/deeds, host actions and restart/reconnect pass. | Current release: 381 Python tests, 20 JavaScript tests, packaging and SQL production startup/HTTP checks passed. Desktop/mobile quick-account, claiming, race appearance and lock/reduced-motion browser checks passed. Earlier recovery and browser evidence is distinguished below. |
+| B. Verified demo capacity and review package | The same candidate passes the measurable acceptance table below, 35-browser identity/limit scenarios, the normal one-minute 100-customer workload (50 selectable) and production activation/startup checks. Provide exact source/image identity, SQL walkthrough, private demo access, fallback and unresolved human decisions. Database backup/restoration is optional. | An earlier image passed the normal 100-customer workload and winner-popup check with 0 ms observed wait. That load trial was not repeated for this cleanup. The current release passed SQL, startup/recovery and two-customer public checks; the presentation laptop remains a separate check. |
 | C. Approved live release | After manual review and separately authorized release actions, deploy the exact verified image using the disposable-data demo path. Verify shop regression and two real customer entry/bid/settlement/private Loot/deed/reconnect flows through normal `gruk.bid` HTTPS/DNS and the actual tunnel; confirm scheduler/renderer health and host resources. | Complete December 5: schema 19 and tested image deployed without backup/reset; all services healthy with resource caps. Public quick signup, two-customer bids, one charge, ready-at-opening deed, private Loot/PNG, guest password claiming/relogin, reconnect, shop and private Gruk login passed. Public 100-user load and the presentation laptop are not established by this check. |
 
 Track each requirement as **implemented**, **verified for a named environment**,
@@ -1557,24 +1557,25 @@ listening review are not reasons to hand unfinished implementation back to the u
 
 ### Current verification evidence
 
-Current source is `20e3a3e6bb0f51560fcb1051e5794ec1305687a4`, schema 19.
-The exported bundle passed **443 Python tests**, **20 JavaScript tests**, packaging
-and disposable SQL production startup/HTTP checks. Its manifest records SQL smoke
-verification. Quick-account checks cover 35 clients sharing one network,
-browser-bound signup, retry/concurrency, password claiming and ownership. Desktop
-and mobile Edge checks cover compact dialogue/signup, the shared guest reminder,
-auction controls, and cancellation/reduced-motion behavior for the new flame and
-lantern effects. Race preference remains unchanged. See [hosting](hosting.md) for the exact
-live image, release ID and evidence files.
+The deployed application source is `67da9e67b17c2cbe99bcc610c998e1e996f5825b`, schema 19.
+The exported image passed **381 Python tests**, **20 JavaScript tests**, packaging
+and disposable SQL production activation/startup/HTTP checks. Quick-account checks
+include 35 clients sharing one network, retry/concurrency, password claiming and
+ownership. The retired simulator and duplicate tests were replaced by focused SQL
+and pure helper coverage; local demos now use the production SQL topology.
 
-Public two-customer checks on this release passed with **0 ms observed winner-popup
-wait**, WebP decoded **2.09 seconds before opening**, one charge, private Loot/deeds/PNG,
-reconnect and private Gruk login. A guest winner added a password and signed out/in
-without changing customer ID, balance or deed ownership. The live winning outburst
-triggered all four lanterns and both flame bursts, ending before the result popup.
-At 1280-by-620 CSS pixels, the public dialogue and desktop signup fit the viewport.
-This release required no migration/reset; the catalogue and approved room defaults
-remain installed.
+Local Edge checks passed competing bids, one winner charge, pending images across
+renderer/web restarts, ownership isolation, busy PNG retries, keyboard/text fallback,
+Loot and reduced motion. All nine collectible designs rendered in all three formats.
+
+Public two-customer checks passed quick entry, bids, private Loot/deeds/PNG, reconnect,
+private Gruk login and guest password claiming without lost identity or ownership.
+The winner WebP showed **0 ms observed popup wait**, decoding **1.78 seconds before opening**. The winning outburst triggered lantern and flame effects.
+At 1280-by-620, dialogue choices fit and the trailing unlock icon pulses while
+the text stays still; reduced motion and conversation keyboard/return paths passed.
+No migration/reset was needed. See [hosting](hosting.md) for the exact live image,
+release ID and evidence files. Public 100-user load and presentation-device graphics
+remain separate from these functional checks.
 
 Earlier verification of `025e5872a154d6b7e13dd3b914ee2d8bfc80e560` established
 broken-release rejection, compatible-image recovery, explicit rollback and backup
