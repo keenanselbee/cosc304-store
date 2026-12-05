@@ -8,8 +8,8 @@ Workers, D1 and a separately managed database are not used.
 
 The live site is `https://gruk.bid`, running the SQL auction on the 4-vCPU/8-GB
 DigitalOcean Droplet. Deployment completed December 5, 2026, with schema **18**,
-release `025e5872a154d6b7e13dd3b914ee2d8bfc80e560-9f72b57c` and image
-`sha256:847ddaaf01cdca8846d3a78370cb070a7cccf2edadbae12f3f6ad711f71dd1a2`.
+release `50df3f4755f3db9c0831c08f4bfbd3f939b9996c-6d908c01` and image
+`sha256:177e053f39607fb1701e79ff7bc1f95d6601501259589f21dda5fecf966183b8`.
 The ten-item catalogue, nine deed designs and approved rehearsal settings are
 installed. The shop catalogue import is also applied: all fifteen active products
 appear across five categories, including two Magic & Curios and two Adventuring
@@ -20,19 +20,22 @@ interval and normal empty-room sleep/wake behavior remain enabled.
 SQL, web, scheduler and renderer are healthy; the tunnel is running. Applied
 memory caps are SQL **4,608 MiB** (engine limit **4,096 MiB**), web **768 MiB**,
 scheduler **256 MiB**, renderer **768 MiB** and tunnel **128 MiB**. Final inspection
-reported roughly 6.2 GiB available RAM and 69.4 GiB free disk, no OOM kills and no
-pending release/lock. The original database volume and SQL/tunnel image pins were
-retained. Deployment used `--skip-backup`; no database reset was performed.
+reported roughly 6.1 GiB available RAM and no pending activation. The original
+database volume and SQL/tunnel image pins were retained. Deployment used
+`--skip-backup`; no schema migration or database reset was performed.
 
 Normal public DNS/HTTPS and two real Edge customer sessions verified registration,
 entry, competing bids, one winner charge, private Loot, full deed/PNG download,
-cross-account denial and reconnect. The winner WebP decoded about **0.84 seconds
+cross-account denial and reconnect. The winner WebP decoded about **1.42 seconds
 before popup opening**, with **0 ms observed wait**. The shop and private Gruk
-administrator login/report passed with the existing password. These are two-user
+administrator login/report passed with the existing password. All fifteen shop
+cards appear in five desktop columns. The winner price is 24px with a 36px ear
+icon; classroom captions are absent, and the deed page has Loot at left and PNG
+download centered. These are two-user
 public functional checks; the 100-user capacity result remains local evidence,
 and the presentation laptop/classroom network still needs its later check.
-Evidence is `tmp/auction-live-browser-ready.json`, the winner/Loot screenshots and
-`tmp/auction-live-server-ready.json`.
+Evidence is `tmp/release-50df3f4-live-browser-ready.json`, its winner/Loot/deed
+screenshots and `tmp/release-50df3f4-deploy.log`.
 
 SSH is `root@165.227.52.171`, project `/opt/gruk`, with verified ED25519 fingerprint
 `SHA256:yxI4/xsr6WvivLZwjmQev/5FIrJd9iBCh0B/OXJcmU8`. The private environment contains
@@ -52,24 +55,20 @@ Normal setup preserves compatible records. If a clean reset becomes necessary,
 perform it deliberately during maintenance: it erases accounts, orders, balances
 and winnings. Do not reset automatically when activation fails.
 
-The prepared demo bundle is
-`tmp/releases/025e5872a154d6b7e13dd3b914ee2d8bfc80e560-demo`, using the previously
-tested application image
-`sha256:847ddaaf01cdca8846d3a78370cb070a7cccf2edadbae12f3f6ad711f71dd1a2`.
-Its release helper has been updated for `--skip-backup`; the application image
-and production Compose are unchanged. Keep the original bundle intact. Old
-bundles without this option are rejected before SSH rather than silently taking
-a backup. The updated helper passed **24 focused release tests** and actual
-SQL-mode activation/startup with the existing image. The release record has no
-pending activation and no backup; the disposable stack was removed afterward.
-Evidence is `tmp/auction-release-demo-smoke.log`. PowerShell labels Docker's
-progress on stderr as `NativeCommandError` in that log; the Python check reached
-PASS and wrote the successful SQL smoke manifest and completed release state.
+The current bundle is `tmp/releases/50df3f4755f3db9c0831c08f4bfbd3f939b9996c`.
+Its application image passed **431 tests** and packaging checks. The separately
+recorded helper commit `63595c5` passed **26 focused tests** and the SQL-mode
+startup/HTTP rehearsal. Catalogue checks run before the entrance dialogue because
+visiting the shop resets an unfinished dialogue. The bundle manifest records the
+helper commit and checksums; the tested application image was unchanged by that fix.
+Evidence is `tmp/release-50df3f4-verify.log` and `tmp/release-50df3f4-smoke.log`.
+PowerShell labels Docker's progress on stderr as `NativeCommandError`; the latter
+log reached PASS and the manifest records `smoke_checked: true` for SQL mode.
 
-The one-minute 100-customer check already passed on this image. The real winning
-browser's deed was decoded before its popup opened, with 0 ms observed wait;
-the six-second results interval remains unchanged. Recheck the public winner
-flow after deployment. The extreme cold-gallery burst is optional diagnostics.
+The one-minute 100-customer result belongs to the preceding verified image; it
+was not repeated for this presentation update. The current public winner check
+observed 0 ms deed wait, and the six-second results interval is unchanged.
+Recheck the public winner flow after deployment. The extreme cold-gallery burst is optional diagnostics.
 See [acceptance evidence](auction-plan.md#current-verification-evidence).
 
 For a new application build, commit intended runtime changes, then verify once:
