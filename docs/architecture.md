@@ -1855,6 +1855,13 @@ Explicit primary, secondary and warning button classes in `popups.css` keep
 account actions green, retry/close actions brass and sign-out/reset warnings
 rust-red across links, buttons and submit inputs. Dialogue and navigation retain
 their existing treatments; the back-room question is first in DOM/tab order.
+The shop's twelve preset conversation nodes live in `gruk.js`, with delegated
+button handling for dynamically rendered follow-ups. `gruk-dialogue-options.html`
+supplies the main menu, reusable button template and inline SVG symbols. Text uses
+`textContent`; icons and next-node IDs come only from the fixed table. A shared
+font and label-only 100–102.5% pulse keep the auction option's minimum text size
+identical to other choices. The existing entrance controller owns the protected
+elf/count/signup steps; ordinary conversation adds no API calls or saved state.
 My Account and Loot use the same guest reminder above their headings; claiming
 the account removes it. Short desktop windows (at most 800 CSS pixels high) use
 compact shop/auction headers. Conversation hides shop filters and reduces scene

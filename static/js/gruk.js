@@ -27,10 +27,33 @@
   const dialogue = document.querySelector('#gruk-dialogue');
   const products = document.querySelector('#shop-products');
   const announcement = document.querySelector('#gruk-announcement');
-  const choices = [...document.querySelectorAll('[data-gruk-topic]')];
-  const replies = {
-    gear: 'Axe for problems. Shield for problems with friends.',
-    elves: 'Elf called Gruk uncultured. Then asked for discount.'
+  // Ordinary conversation is local display state. Only backroom hands off to
+  // the existing server-validated entrance; these replies never grant access.
+  const conversations = {
+    gear: {line: 'Axe for problems. Shield for problems with friends.', choices: [
+      ['weapons', 'Something sharp.', 'gear'], ['protection', 'Something to keep me alive.', 'shield'], ['potions', 'What about your potions?', 'potion']]},
+    weapons: {line: 'Bigger Argument has two blades. Saves time explaining twice.', choices: [
+      ['protection', 'And if they argue back?', 'shield'], ['potions', 'Anything less heavy?', 'potion']]},
+    protection: {line: 'Dented shield already knows where attacks go. Very experienced.', choices: [
+      ['weapons', 'I prefer to hit first.', 'gear'], ['potions', 'And if the shield misses?', 'potion']]},
+    potions: {line: 'Red one for courage. Blue one for thinking. Gruk keeps them apart.', choices: [
+      ['weapons', 'An axe sounds safer.', 'gear'], ['stock', 'Where do you find this stuff?', 'shop']]},
+    elves: {line: 'Elf called Gruk uncultured. Then asked for discount.', choices: [
+      ['insult', 'Uncultured? You?', 'question'], ['discount', 'Did he get the discount?', 'coins'], ['forgive', 'Would you ever forgive him?', 'ear']]},
+    insult: {line: 'Gruk owns three spoons. One for special occasions. Very cultured.', choices: [
+      ['discount', 'So, about that discount...', 'coins'], ['forgive', 'Perhaps he was having a bad day?', 'ear']]},
+    discount: {line: 'Gruk doubled price. Then offered half off. Elf very pleased.', choices: [
+      ['forgive', 'Does that make you even?', 'ear'], ['gear', 'What do you recommend for me?', 'gear']]},
+    forgive: {line: 'Gruk willing to forgive. Written apology. Full price. In that order.', choices: [
+      ['place', 'Tell me about your shop instead.', 'shop'], ['gear', 'Let us talk equipment.', 'gear']]},
+    place: {line: 'Good gear in front. Interesting business in back. Mind the shelves.', choices: [
+      ['gruk', 'How did you become a merchant?', 'question'], ['stock', 'Where do you get your stock?', 'shop'], ['backroom', 'What is in the back room?', 'auction']]},
+    gruk: {line: 'Gruk carried too much loot. Opened shop. Now customers carry it.', choices: [
+      ['stock', 'Where does the loot come from?', 'shop'], ['gear', 'Help me choose some.', 'gear']]},
+    stock: {line: 'Previous owners very generous. Some knew about it.', choices: [
+      ['worried', 'Should I be worried?', 'question'], ['gear', 'Show me your recommendations.', 'gear']]},
+    worried: {line: 'Only if shelf whispers your name. Then fetch Gruk. Do not answer.', choices: [
+      ['potions', 'Perhaps I will stick to potions.', 'potion'], ['backroom', 'And the back room?', 'auction']]}
   };
   const goodbye = 'Browse away. Gruk will be here counting ears.';
   let timer;
@@ -188,7 +211,6 @@
     dialogue.hidden = true;
     products.hidden = false;
     talk.setAttribute('aria-expanded', 'false');
-    choices.forEach(choice => choice.setAttribute('aria-pressed', 'false'));
     document.dispatchEvent(new Event('gruk:reset'));
     talk.focus({preventScroll: true});
     reply(goodbye);
@@ -230,12 +252,36 @@
     history.replaceState(null, '', visitUrl.pathname + visitUrl.search);
     openConversation('Not sure Gruk trust you yet.');
   }
-  choices.forEach(choice => choice.addEventListener('click', () => {
+  function showConversation(topic) {
+    if (topic === 'main') {
+      document.dispatchEvent(new Event('gruk:reset'));
+      reply('What else you want to know?');
+      dialogue.querySelector('[data-dialogue-step=main] button')?.focus({preventScroll: true});
+      return;
+    }
+    const node = conversations[topic];
+    if (!node) return;
+    const group = dialogue.querySelector('[data-dialogue-step=conversation]');
+    const template = document.querySelector('#gruk-dialogue-option');
+    group.replaceChildren();
+    for (const [next, text, icon] of [...node.choices, ['main', 'Something else...', 'back']]) {
+      const button = template.content.firstElementChild.cloneNode(true);
+      button.dataset.grukTopic = next;
+      button.querySelector('use').setAttribute('href', `#gruk-icon-${icon}`);
+      button.querySelector('.dialogue-option-label').textContent = text;
+      group.append(button);
+    }
+    dialogue.querySelectorAll('[data-dialogue-step]').forEach(step => { step.hidden = step !== group; });
+    reply(node.line);
+    group.querySelector('button')?.focus({preventScroll: true});
+  }
+  dialogue.addEventListener('click', event => {
     if (entryBusy()) return;
-    choices.forEach(button => button.setAttribute('aria-pressed', String(button === choice)));
+    const choice = event.target.closest('[data-gruk-topic]');
+    if (!choice || choice.disabled) return;
     if (choice.dataset.grukTopic === 'backroom') document.dispatchEvent(new Event('gruk:backroom'));
-    else reply(replies[choice.dataset.grukTopic]);
-  }));
+    else showConversation(choice.dataset.grukTopic);
+  });
   document.querySelectorAll('[data-gruk-close]').forEach(button => {
     button.addEventListener('click', closeConversation);
   });

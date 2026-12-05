@@ -110,10 +110,11 @@ remain outstanding; production integration is implemented and tested locally.
 
 - Place a compact parchment speech-bubble button labelled **Talk to Gruk** at the far right of the search/category bar.
 - Until its first click, pulse the button with a noticeable gold glow and slight scale change. Remember that click in browser local storage. Reduced-motion users see a static highlight. Resetting Gruk through Tools clears the remembered click.
-- Opening conversation temporarily replaces the product area, including an empty search result, with centered text-only question buttons. Keep the welcome title, Gruk, counter and existing speech bubble in place. Ordinary conversation has no modal or separate background box; registration/sign-in is the only popup in this dialogue.
+- Opening conversation temporarily replaces the product area, including an empty search result, with a centered list of question buttons, aligned text and muted-gold icons on the left. Keep the welcome title, Gruk, counter and existing speech bubble in place. Ordinary conversation has no modal or separate background box; registration/sign-in is the only popup in this dialogue.
 - Gruk answers only through his existing speech bubble, using the existing typewriter effect when motion is allowed. Pause idle quote rotation and product pitches until conversation closes. Reduced-motion mode shows the complete answer immediately.
 - Preserve the current products and filter values when returning to browsing. Search/category submission returns to the corresponding catalogue results.
-- Support keyboard activation, Escape to close, visible focus, a selected-question indicator and a polite announcement of explicit replies. Decorative idle quotes remain unannounced.
+- Support keyboard activation, Escape to close, visible focus and a polite announcement of explicit replies. Focus moves to the next choices when a question opens a branch. Decorative idle quotes remain unannounced.
+- Equipment, elves and shop stories offer twelve short preset replies with shallow follow-ups; **Something else...** returns to the main menu. Ordinary conversation stays in browser memory and reuses the current voice. **Show me the good stuff** stays first and pulses from the shared text size to 102.5%; back-room follow-ups use the same protected entrance. See [shop conversations](shop-content.md#shop-conversations).
 - A wooden board with a closed padlock covers **Auction**, replacing the earlier seven-question-mark teaser. Clicking it gives the exact reply **Not sure Gruk trust you yet.** Links from other pages return to the shop with the same message.
 - The trust sequence grants access to the atmospheric room locally and on the live site. Shared SQL bidding is deployed; the separate development rehearsal remains available.
 
@@ -123,6 +124,7 @@ remain outstanding; production integration is implemented and tested locally.
 | Show me the good stuff. | You not an elf, are you? |
 | What gear do you recommend? | Axe for problems. Shield for problems with friends. |
 | Why do you hate elves? | Elf called Gruk uncultured. Then asked for discount. |
+| Tell me about this place. | Good gear in front. Interesting business in back. Mind the shelves. |
 | Just browsing / Back to products / close | Browse away. Gruk will be here counting ears. |
 
 ## Implemented trust dialogue

@@ -1,0 +1,29 @@
+{# Small shared line icons; dialogue text remains the accessible button name. #}
+<svg class="dialogue-icon-definitions" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <symbol id="gruk-icon-auction" viewBox="0 0 32 32"><path d="M5 28V12a11 11 0 0 1 22 0v16M2 28h28M10 28V13a6 6 0 0 1 12 0v15M12 24l10-10M17 11l6 6M14 14l6 6M12 27h11"/></symbol>
+    <symbol id="gruk-icon-gear" viewBox="0 0 32 32"><path d="M6 28L19 5M16 5c5-2 9 1 11 5l-6 5-7-4M8 16l-5 3c0 6 3 9 6 11 4-3 6-6 6-11z"/></symbol>
+    <symbol id="gruk-icon-ear" viewBox="0 0 32 32"><path d="M24 3C12 5 5 11 6 20c0 5 4 9 9 8 5-1 6-6 4-9 5-5 5-10 5-16zM20 9c-7 3-10 8-8 12m0 0 4-2"/></symbol>
+    <symbol id="gruk-icon-shop" viewBox="0 0 32 32"><path d="M7 29V3h20M7 8h22M13 8v5m12-5v5M10 13h18v13H10zM14 18h10m-10 4h7"/></symbol>
+    <symbol id="gruk-icon-leave" viewBox="0 0 32 32"><path d="M12 4c3 0 4 5 3 9l-6 1C7 9 8 4 12 4zM9 18l5-1 1 4-5 1zM23 12c3 0 4 5 3 9l-6 1c-2-5-1-10 3-10zM20 26l5-1 1 4-5 1z"/></symbol>
+    <symbol id="gruk-icon-shield" viewBox="0 0 32 32"><path d="M16 3L5 8v8c0 6 5 10 11 13 6-3 11-7 11-13V8zM16 8v15M10 14h12"/></symbol>
+    <symbol id="gruk-icon-potion" viewBox="0 0 32 32"><path d="M12 3h8M13 3v9L7 22c-2 4 0 7 4 7h10c4 0 6-3 4-7l-6-10V3M10 20h12M15 24h2"/></symbol>
+    <symbol id="gruk-icon-question" viewBox="0 0 32 32"><path d="M10 10a6 6 0 1 1 10 5c-3 2-4 3-4 6M16 26v1"/></symbol>
+    <symbol id="gruk-icon-coins" viewBox="0 0 32 32"><ellipse cx="13" cy="10" rx="9" ry="4"/><path d="M4 10v6c0 5 18 5 18 0v-6M4 16v6c0 5 18 5 18 0v-6M23 13c8 0 8 6 0 7m5-4v7c0 2-2 4-6 4"/></symbol>
+    <symbol id="gruk-icon-back" viewBox="0 0 32 32"><path d="M13 7L4 16l9 9M4 16h16c6 0 8 4 8 9"/></symbol>
+  </defs>
+</svg>
+{% macro option(topic, text, icon) -%}
+<button class="dialogue-option dialogue-option--icon" type="button" data-gruk-topic="{{ topic }}"><svg class="dialogue-option-icon" aria-hidden="true" focusable="false"><use href="#gruk-icon-{{ icon }}"/></svg><span class="dialogue-option-label">{{ text }}</span></button>
+{%- endmacro %}
+<div class="dialogue-options" data-dialogue-step="main">
+  {{ option('backroom', 'Show me the good stuff.', 'auction') }}
+  {{ option('gear', 'What gear do you recommend?', 'gear') }}
+  {{ option('elves', 'Why do you hate elves?', 'ear') }}
+  {{ option('place', 'Tell me about this place.', 'shop') }}
+  <button class="dialogue-option dialogue-option--icon" type="button" data-gruk-close><svg class="dialogue-option-icon" aria-hidden="true" focusable="false"><use href="#gruk-icon-leave"/></svg><span class="dialogue-option-label">Just browsing.</span></button>
+</div>
+<div class="dialogue-options" data-dialogue-step="conversation" hidden></div>
+<template id="gruk-dialogue-option">
+  <button class="dialogue-option dialogue-option--icon" type="button"><svg class="dialogue-option-icon" aria-hidden="true" focusable="false"><use/></svg><span class="dialogue-option-label"></span></button>
+</template>

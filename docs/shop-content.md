@@ -44,6 +44,23 @@ names, synthesized locally with no speech API. The existing sound button mutes i
 - Jokes about his stock and salesmanship more often than the customer.
 - Show one short quote at a time. The shop welcome bubble rotates through quotes; other page and event quotes stay fixed.
 - Navigation, form labels and error explanations use ordinary clear English.
+
+### Shop conversations
+
+The main menu keeps **Show me the good stuff** first, followed by equipment,
+elves, the shop, and **Just browsing**. Muted-gold line icons sit to the left in
+matching slots. The auction doorway/gavel icon identifies the secret entrance;
+its text pulses from its ordinary shared font size to 102.5%, never below it.
+
+Equipment offers weapons, protection and potions. The elf story offers the
+insult, discount and forgiveness follow-ups. The shop story covers Gruk's trade,
+stock, suspicious shelves and a route to the back room. Twelve short replies
+and their follow-up links live in the `conversations` table in
+`static/js/gruk.js`; **Something else...** returns to the main menu and
+**Back to products** ends the conversation. Each reply uses the existing speech
+bubble, caption-matched voice and mute behavior. These ordinary branches only
+change the local view; the back-room choices invoke the existing protected
+auction entrance. No conversation progress, rewards or trust are saved in SQL.
 - Product descriptions are flavour text, not promises of game mechanics.
 
 ## Current Catalogue

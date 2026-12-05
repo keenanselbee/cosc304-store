@@ -175,6 +175,9 @@ browser's room to 25, 50, 75 or 100 seated characters, including actual attendee
 and NPCs. Extras are visual only: no accounts, bids or auction-state changes.
 Choose **Actual** or reload to clear them. This checks crowd layout/rendering,
 not server capacity; crowded views may still hide some idle nameplates.
+In the shop, **Talk to Gruk** opens equipment, elf-story and shop-story branches
+with short follow-up choices. **Something else...** returns to the main menu;
+**Show me the good stuff** remains the first route to the protected auction.
 Try bidding from both customers, reconnecting, and opening
 Winnings or Loot after a sale. Gruk's **Auction controls** can pause/resume, change
 next-round settings, select an item while paused, grant/reset balances, restrict
