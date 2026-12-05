@@ -1,5 +1,6 @@
 // Entry presentation only. Flask validates the choices and grants signed-session access.
 (() => {
+  if (document.documentElement.classList.contains('is-renovations')) return;
   const dialog = document.querySelector('#auction-name-dialog');
   if (!dialog) return;
   const form = document.querySelector('#auction-name-form');

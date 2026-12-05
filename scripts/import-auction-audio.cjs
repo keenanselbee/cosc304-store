@@ -4,8 +4,9 @@ const fs = require('node:fs'), path = require('node:path'), crypto = require('no
 const root = path.resolve(__dirname, '..'), source = path.resolve(process.argv.slice(2).find(arg => !arg.startsWith('--')) || path.join(root, '../delay-orc'));
 const unsoldOnly = process.argv.includes('--unsold-only');
 const ronniOnly = process.argv.includes('--ronni-only');
-const partial = unsoldOnly || ronniOnly;
-assert(!(unsoldOnly && ronniOnly), 'Choose one partial import');
+const prismOnly = process.argv.includes('--prism-only');
+const partial = unsoldOnly || ronniOnly || prismOnly;
+assert([unsoldOnly, ronniOnly, prismOnly].filter(Boolean).length <= 1, 'Choose one partial import');
 const out = path.join(root, 'static/audio/auction'), masters = path.join(root, 'assets/audio/masters/auction');
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
 const sourceData = name => read(path.join(source, 'assets', name, 'manifest.json'));
@@ -70,6 +71,20 @@ function gruk(id, item, text, intent = 'casual') {
   manifest.lines.push({id, item_slug: item, speaker: 'Gruk', text, intent, gain: .85,
     url: save(id, audio, 'Approved Gruk bank and delay-orc/dist/speech-plan.js'), seconds: audio.length / rate,
     words: p.wordEvents.map(e => ({at: e.at, word: e.word}))});
+}
+if (prismOnly) {
+  const item = catalogue.find(item => item.slug === 'astral-prism');
+  manifest.lines = manifest.lines.filter(line => line.item_slug !== item.slug);
+  provenance.assets = provenance.assets.filter(asset => !path.basename(asset.file).startsWith('astral-prism-'));
+  gruk(item.slug + '-introduction', item.slug, item.introduction, 'casual');
+  gruk(item.slug + '-pitch', item.slug, item.sales_pitch, 'boastful');
+  gruk(item.slug + '-unsold', item.slug, item.unsold_comment, 'dismissive');
+  item.lines.forEach((line, i) => gruk(item.slug + '-line-' + i, item.slug, line.text, 'casual'));
+  gruk(item.slug + '-cracking', item.slug, 'That... should not open itself.', 'suspicious');
+  gruk(item.slug + '-panic', item.slug, 'Nobody touch the nothing!', 'excited');
+  writePartial();
+  console.log('Prepared Astral Prism performances; existing voices and effects preserved.');
+  process.exit(0);
 }
 if (unsoldOnly) {
   const ids = new Set(catalogue.map(item => item.slug + '-unsold'));

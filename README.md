@@ -143,6 +143,11 @@ drain the current lot before sleeping. Settings apply to the next round.
 
 Gruk can pause, select the next item, preview 25/50/75/100 audience characters,
 review voices, and grant a collectible to himself without replacing the live lot.
+**Queue Astral Prism finale** inserts one special lot after the current round.
+It is excluded from the normal ten-item loop. If sold, its plates open into the
+Sphere of Annihilation, the lights go out and everyone flees. The winner keeps an
+**Astral Prism** deed. Viewers land at the shuttered shop; refreshing reopens it.
+The queued finale can be cancelled before its lot starts. An unsold prism has no finale.
 **Sample deed** creates no award. Room resets preserve balances and Loot;
 balance changes are separate reviewed actions. Use the disposable SQL demo for
 these checks and resume its manifest to retain the same accounts and winnings.

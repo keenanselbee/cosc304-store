@@ -1,0 +1,37 @@
+/* A single bounded finale: reusable art, composited transforms, no particles loop. */
+.astral-prism { position: relative; height: 100%; aspect-ratio: 1; }
+.astral-prism > .auction-item-art { position: relative; width: 100%; height: 100%; object-fit: contain; }
+.prism-fragments, .prism-cracks, .annihilation-sphere { position: absolute; inset: 0; pointer-events: none; }
+.prism-fragments { opacity: 0; }
+.prism-fragment { position: absolute; inset: 0; background: var(--prism-art) center/100% 100% no-repeat; }
+.prism-cracks { opacity: 0; background: radial-gradient(ellipse, #d5ebff, #467cff 35%, transparent 67%); mix-blend-mode: screen; }
+.annihilation-sphere { opacity: 0; border-radius: 50%; background: radial-gradient(circle, #010108 0 38%, #050b29 46%, #4665b9 51%, #121b44 57%, transparent 68%); }
+.sphere-vortex { position: absolute; inset: 6%; border-radius: 50%; background: repeating-conic-gradient(from 25deg, transparent 0 19deg, #4578c866 23deg, #090e2d 35deg, transparent 44deg); mask-image: radial-gradient(circle, transparent 34%, #000 46% 59%, transparent 70%); }
+.sphere-stars { position: absolute; inset: 12%; border-radius: 50%; background: radial-gradient(circle at 30% 33%, #b7caff 0 1px, transparent 2px), radial-gradient(circle at 72% 65%, #8eaeff 0 1px, transparent 2px), radial-gradient(circle at 62% 26%, #4e67bb 0 1px, transparent 2px); background-size: 23px 27px, 31px 29px, 37px 41px; mask-image: radial-gradient(circle, #000 30%, transparent 70%); }
+.finale-dark-room { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: 0; pointer-events: none; }
+.room-lantern .finale-unlit-lantern { position: absolute; inset: 0; opacity: 0; }
+.is-finale-dark .room-background { filter: brightness(.25) saturate(.3); }
+.is-finale-dark .finale-dark-room { opacity: 1; }
+.is-finale-dark .room-lantern > img:not(.finale-unlit-lantern) { opacity: 0; }
+.is-finale-dark .room-lantern .finale-unlit-lantern { opacity: 1; }
+.is-finale-dark .brazier-fire { opacity: 0; }
+.is-finale-dark :is(.audience-character-art,.stage-clutter,.auction-live-juice) { filter: brightness(.38) saturate(.35); }
+.is-finale-dark .gruk-desk-mask { background-image: url('/static/images/auction/backgrounds/auction-room-dark.webp'); }
+.is-finale-dark .audience-person.is-winner { filter: none; }
+.is-finale-hiding :is(.auction-host-name,#auction-speech,#auction-item-speech) { visibility: hidden !important; }
+.is-finale-evacuating .audience-labels { opacity: 0; transition: opacity 300ms; }
+.is-finale-evacuating .room-audience { visibility: hidden; }
+.finale-escape-layer, .finale-wind { position: absolute; inset: 0; pointer-events: none; }
+.finale-escape-layer { z-index: 8; overflow: hidden; visibility: hidden; }
+.is-finale-evacuating .finale-escape-layer { visibility: visible; }
+.finale-escapee { position: absolute; transform-origin: 50% 85%; }
+.finale-escapee img { width: 100%; height: 100%; object-fit: contain; filter: brightness(.5) saturate(.45); }
+.finale-wind { z-index: 4; overflow: hidden; }
+.finale-wind i { position: absolute; width: 12%; height: 2px; border-radius: 50%; background: linear-gradient(90deg, transparent, #aecbff77, transparent); opacity: 0; }
+.finale-curtain { position: absolute; inset: 0; z-index: 12; background: #000; opacity: 0; pointer-events: none; }
+.is-finale .auction-item-float { animation: none; }
+.auction-panel:has(.is-finale) .hud-action-group { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .finale-escape-layer, .finale-wind { display: none; }
+  .is-finale-evacuating .audience-labels { transition: none; }
+}

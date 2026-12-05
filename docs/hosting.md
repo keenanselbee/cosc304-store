@@ -10,7 +10,7 @@ The live site is https://gruk.bid, running the SQL auction on the 4-vCPU/8-GB
 DigitalOcean Droplet. Deployment was verified December 5, 2026, with schema **19**,
 release `67da9e67b17c2cbe99bcc610c998e1e996f5825b-83197982` and image
 `sha256:c68b7a86aeaffa693747de72510deb36328269cab5c3cb1e7db6f6ba0e2cab52`.
-The ten-item auction, nine deed designs, fifteen shop products and approved room
+The ten-item rotation, manual Astral Prism finale, ten deed designs, fifteen shop products and approved room
 settings remain installed. The first arrival starts the looping auction, with
 six-second intermissions and normal empty-room sleep/wake behavior.
 
@@ -126,13 +126,14 @@ The public release checker identifies itself as `Gruk-Release-Check/1.0`.
 Cloudflare rejects Python's default client identification from this Droplet;
 the named checker and real browsers pass without relaxing Cloudflare settings.
 
-Setup preserves existing catalogue content and room settings. A schema upgrade
-alone does not adopt newer artwork/deed content or auction defaults. For this
-first release, the existing catalogue importer and lineup ordering were applied
-with writers stopped, and the previously unset room settings were explicitly set
-to the approved defaults. Saved accounts, bids and awards were preserved. Future
-content changes use `gruk.database.auction_catalogue`, not artwork migrations;
-verify settings and winner deeds after publishing rather than relying on health alone.
+Setup preserves existing catalogue content and room settings. During auction
+activation, the release helper runs the existing privileged catalogue importer
+with `--current-event`, while writers are stopped. This brings current item art
+and dialogue into the open event without changing saved rounds, awards, balances,
+settings or existing lineup order/enabled flags. The newly inserted Astral Prism
+is disabled in the automatic lineup and available through its dedicated queue
+control. No schema migration or reset is needed for content updates. Verify
+settings and winner deeds after publishing rather than relying on health alone.
 Shop content uses the separate `gruk.database.shop_catalogue` preview and `--apply`
 commands through the active release's privileged setup service. Use that release's
 Compose file and image override, not the older bootstrap Compose in `/opt/gruk`.

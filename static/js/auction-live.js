@@ -94,6 +94,7 @@
     room?.querySelector('.wish-scatter-layer')?.replaceChildren();
   }
   function resetEffects() {
+    window.auctionFinale?.clear();
     cancelCues();
     pendingEntrance = null;
     room?.classList.toggle('is-host-visible', Boolean(state?.round));
@@ -309,6 +310,9 @@
     if (seenCues.size > 200) seenCues.delete(seenCues.values().next().value);
     if (state.phase === 'celebration') emitCue(cue, 'settled_result', {outcome: result.outcome});
     clearSpeech();
+    if (result.finale_ends_at && connected && state.phase === 'celebration' && now() < result.post_sale_at) {
+      speak('Sold! Whatever is inside is now your problem.', {id: 'prism-sold', priority: 5});
+    }
     if (result.outcome === 'unsold') {
       window.auctionGruk?.play('waiting');
       const line = (result.item || state.round.item).unsold_comment, run = cueRun;
@@ -336,6 +340,7 @@
       // The financial result is already committed. Item reactions get their own
       // cue only after Gruk has ducked, peeked, and returned to his waiting pose.
       window.auctionAudience?.stopCelebration();
+      if (result.finale_ends_at) return; // The absolute server-timed finale owns its item sequence.
       if (result.outcome === 'vanished') {
         $('.auction-item')?.classList.add('is-vanished');
         playSound('unobtainium-vanish.wav');
@@ -736,11 +741,14 @@
     showBalance(state.me.balance);
     if (state.phase !== previous?.phase && ['settlement_pending', 'results'].includes(state.phase)) cancelCues(true);
     if (result) presentResultCue(result);
-    room.classList.toggle('is-result', state.phase === 'results');
+    const finale = Boolean(result?.finale_ends_at);
+    window.auctionFinale?.setMuted(muted);
+    window.auctionFinale?.update(state, {now, speak});
+    room.classList.toggle('is-result', state.phase === 'results' && !finale);
     // prepareLotArt transfers this hold to is-item-blackout before it is removed.
     room.classList.toggle('is-awaiting-lot', Boolean(awaitingLot));
     window.auctionRoom?.phaseChanged();
-    if (state.phase === 'results' && result) showResult(result);
+    if (state.phase === 'results' && result && !finale) showResult(result);
     else if ($('#auction-result').open && !$('#auction-result').lootAward) $('#auction-result').close();
     planItemSpeech(); positionSpeech();
     renderJuice(); renderBidders(); renderBid(); renderClock();
@@ -1045,6 +1053,7 @@
   }
   function renderAdmin() {
     if (!config.is_admin || !state) return;
+    message('#auction-finale-status', state.admin?.finale_queued ? 'Astral Prism queued for the next round.' : 'Finale is not queued.');
     const form = $('#auction-settings-form');
     if (form && !settingsLoaded) {
       for (const [key, value] of Object.entries(state.settings)) {
@@ -1231,6 +1240,7 @@
   }
   function syncSound() {
     window.auctionAudio?.setMuted(muted);
+    window.auctionFinale?.setMuted(muted);
     renderSound();
   }
   soundButton.addEventListener('click', () => {

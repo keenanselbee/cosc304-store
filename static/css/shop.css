@@ -147,6 +147,15 @@ input:not([type=submit]) { padding: 9px 13px; color: var(--ink); background: #ff
 }
 .shop-shutter::before { left: calc(10% - 16px); } .shop-shutter::after { right: calc(10% - 16px); }
 .shop-shutter.is-closed { transform: translateY(0); }
+.renovation-notice { display: none; }
+.is-renovations .shop-shutter { transform: translateY(0); transition: none; }
+.is-renovations .renovation-notice { display: block; position: absolute; z-index: 3; left: 50%; top: 46%; transform: translate(-50%,-50%) rotate(-3deg); width: min(75%,680px); padding: 24px; text-align: center; color: #321b0c; background: #fae9c7 url('/static/images/parchment-background.png') center/cover; border: 3px solid #a77c2e; box-shadow: 0 8px 22px #0008; }
+.renovation-notice h1 { font-size: clamp(24px,3vw,46px); margin: 0 0 12px; }
+.renovation-notice p { margin: 8px 0; }
+.renovation-loot { font-size: 16px; }
+.is-renovations :is(#talk-to-gruk,#gruk-dialogue,.speech-bubble) { display: none !important; }
+.is-renovations .auction-link .auction-lock { display: flex; animation: none; }
+.is-renovations .auction-lock svg { animation: none; }
 .shutter-handle { position: absolute; bottom: 32px; left: 50%; z-index: 2; transform: translateX(-50%); width: clamp(140px, 10vw, 180px); height: 60px; background: url('/static/images/auction/shutter-handle-v1.png') center/contain no-repeat; filter: drop-shadow(0 4px 3px #1f100caa); pointer-events: none; }
 .shutter-bottom-rail { position: absolute; bottom: -3px; left: 0; right: 0; z-index: 1; height: 32px; border-top: 3px solid #98622e; border-bottom: 5px solid #2c180d; background: #4d2b13 url('/static/images/wood-background.png') center bottom/650px; box-shadow: inset 0 3px 3px #d59b3c44, inset 0 -6px 5px #13090599, 0 -3px 4px #13090566; }
 .shutter-header-slot { position: absolute; top: 0; left: 0; right: 0; height: 12px; z-index: 8; pointer-events: none; background: linear-gradient(#160b05, #160b05e6 35%, #160b0500); }

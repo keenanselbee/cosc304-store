@@ -311,7 +311,7 @@ class Server:
             print(error.stderr, file=sys.stderr)
             raise RuntimeError('Smoke check failed in the running image') from error
 
-    def activate(self, target, migrate=False, *, skip_backup=False):
+    def activate(self, target, migrate=False, *, skip_backup=False, refresh_catalogue=False):
         state = self.current()
         old = state['current']
         actual = run('docker', 'inspect', self.container('app'), '--format', '{{.Image}}', capture=True)
@@ -344,6 +344,11 @@ class Server:
             write_json(self.state_path, state)
             if schema < target['schema'] or workers_changed:
                 self.compose(target, 'run', '--rm', '--no-deps', '-T', 'setup')
+            if self.auction and refresh_catalogue:
+                # Catalogue content is deployed with its artwork, outside schema
+                # migrations. Saved rounds/awards and existing lineup flags survive.
+                self.compose(target, 'run', '--rm', '--no-deps', '-T', 'setup',
+                             'python', '-m', 'gruk.database.auction_catalogue', '--current-event')
             self.start(target)
             self.check(target)
             if tunnel_running:
@@ -394,7 +399,8 @@ def main():
         if args.action == 'deploy':
             if not args.bundle:
                 parser.error('deploy requires --bundle')
-            server.activate(server.candidate(args.bundle), args.migrate, skip_backup=args.skip_backup)
+            server.activate(server.candidate(args.bundle), args.migrate, skip_backup=args.skip_backup,
+                            refresh_catalogue=True)
         else:
             if not args.to or not re.fullmatch(r'(?:bootstrap-[a-f0-9]{12}|[a-f0-9]{40}-[a-f0-9]{8})', args.to):
                 parser.error('rollback requires a recorded release ID')

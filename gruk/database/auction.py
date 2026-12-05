@@ -12,7 +12,7 @@ HOST_STARTING_EARS = 56723
 
 
 def showcase_items():
-    """Enabled SQL catalogue previews; these are not active bidding lots."""
+    """Enabled and manual-finale previews; these are not active bidding lots."""
     connection = get_connection()
     cursor = None
     try:
@@ -27,7 +27,7 @@ def showcase_items():
             FROM auction_event e
             JOIN auction_event_item q ON q.eventId=e.eventId
             JOIN auction_item i ON i.itemId=q.itemId
-            WHERE e.isOpen=1 AND q.isEnabled=1 ORDER BY q.position''').fetchall()
+            WHERE e.isOpen=1 AND (q.isEnabled=1 OR i.slug='astral-prism') ORDER BY q.position''').fetchall()
         items = []
         for row in rows:
             item = dict(zip(('id','slug','name','kind','description','image','effect','height',
@@ -48,7 +48,8 @@ def showcase_items():
         for item_id, cue, line in cursor.execute('''SELECT l.itemId,l.cue,l.lineText
                 FROM auction_item_line l JOIN auction_event_item q ON q.itemId=l.itemId
                 JOIN auction_event e ON e.eventId=q.eventId
-                WHERE e.isOpen=1 AND q.isEnabled=1 ORDER BY l.itemId,l.lineNumber'''):
+                JOIN auction_item i ON i.itemId=l.itemId
+                WHERE e.isOpen=1 AND (q.isEnabled=1 OR i.slug='astral-prism') ORDER BY l.itemId,l.lineNumber'''):
             by_id[item_id]['lines'].append({'cue': cue, 'text': line})
         return items
     finally:

@@ -108,9 +108,9 @@ def import_catalogue(cursor, items, event_id):
                            item_id, number, line['cue'], line['text'])
         if not cursor.execute('SELECT itemId FROM auction_event_item WHERE eventId=? AND itemId=?',
                               event_id, item_id).fetchone():
-            cursor.execute('''INSERT INTO auction_event_item(eventId,itemId,position)
-                SELECT ?,?,COALESCE(MAX(position),0)+1 FROM auction_event_item WHERE eventId=?''',
-                           event_id, item_id, event_id)
+            cursor.execute('''INSERT INTO auction_event_item(eventId,itemId,position,isEnabled)
+                SELECT ?,?,COALESCE(MAX(position),0)+1,? FROM auction_event_item WHERE eventId=?''',
+                           event_id, item_id, item['slug'] != 'astral-prism', event_id)
 
 
 def reorder_lineup(cursor, slugs, event_id):
@@ -137,7 +137,9 @@ def reorder_lineup(cursor, slugs, event_id):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--file', type=Path, default=CATALOGUE)
-    parser.add_argument('--event', type=int, required=True)
+    target = parser.add_mutually_exclusive_group(required=True)
+    target.add_argument('--event', type=int)
+    target.add_argument('--current-event', action='store_true', help='Import into the single open auction event')
     parser.add_argument('--reorder-only', action='store_true',
                         help='Apply file order to existing lineup; do not change item content or enabled flags')
     args = parser.parse_args()
@@ -147,6 +149,11 @@ def main():
     try:
         cursor = connection.cursor()
         cursor.execute('SET XACT_ABORT ON')
+        if args.current_event:
+            events = cursor.execute('SELECT eventId FROM auction_event WHERE isOpen=1').fetchall()
+            if len(events) != 1:
+                raise ValueError('Expected one open auction event')
+            args.event = events[0][0]
         if args.reorder_only:
             reorder_lineup(cursor, [item['slug'] for item in items], args.event)
         else:

@@ -1,5 +1,6 @@
 // Shop chatter and the customer's preset conversation share Gruk's speech bubble.
 (() => {
+  if (document.documentElement.classList.contains('is-renovations')) return;
   const quote = document.querySelector('#gruk-quote');
   if (!quote) return;
   const defaultQuote = quote.dataset.defaultQuote;

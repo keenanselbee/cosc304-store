@@ -753,6 +753,7 @@
     room.querySelector('.gruk-layer')?.classList.toggle('is-winner', Boolean(host && host.id === winner));
   }
   window.auctionAudience = {
+    stopForFinale() { stopIdleMotion(); stopBounces(); stopThrows(); stopDuck(); },
     duck(duration = 2750) {
       if (reducedMotion.matches || document.hidden || !attendees.length) return;
       stopDuck(); stopThrows(); stopIdleMotion(); stopBounces();

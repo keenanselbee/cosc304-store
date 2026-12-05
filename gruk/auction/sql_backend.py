@@ -172,6 +172,7 @@ def get_room_state(actor):
                     balance=user['balance'] or 0, eligible=bool(user['isEligible']), is_admin=bool(user['isAdmin'])))
         if user['isAdmin']:
             state['admin'] = dict(pending_actions=sql_balances.admin_history(cursor, room['eventId']),
+                                 finale_queued=bool(presentation.get('finale_queued')),
                                  balance_preview=sql_balances.preview(cursor, room['eventId']))
         if lot and room['phase'] == 'results':
             state['patron'] = sql_patron.view(cursor, room['eventId'], lot['roundId'], user['customerId'])
@@ -326,6 +327,16 @@ def admin_action(cursor, room, user, action, data, receipt, now):
             raise AuctionError('stale_settings', 'Settings changed. Reload before editing.')
         rules = validate_settings(room['rules'], changes)
         cursor.execute('UPDATE auction_room SET settings=?,settingsRevision=settingsRevision+1 WHERE eventId=?', encode(rules), event)
+    elif action in ('queue_finale', 'cancel_finale'):
+        lot = current_round(cursor, room)
+        if lot and json.loads(lot['itemSnapshot'])['slug'] == 'astral-prism':
+            raise AuctionError('round_busy', 'The Astral Prism round has already started.')
+        if action == 'queue_finale' and not catalogue_item(cursor, room, 'astral-prism'):
+            raise AuctionError('invalid_item', 'Import the Astral Prism catalogue before queuing it.', 422)
+        presentation = sql_presentation.room_state(room)
+        presentation['finale_queued'] = action == 'queue_finale'
+        sql_presentation.save_room(cursor, room, presentation)
+        receipt['status'] = 'queued' if action == 'queue_finale' else 'cancelled'
     elif action == 'patron_test':
         # Only this authenticated host is queued; client recipient/amount fields
         # never select a beneficiary or value. The existing receipt protects retries.
@@ -403,8 +414,9 @@ def catalogue_item(cursor, room, slug=None):
         i.salesPitch AS sales_pitch,i.presentation,i.speakerName AS speaker,q.position,
         i.deedContent,i.npcInterest AS npc_interest,i.unsoldComment AS unsold_comment
         FROM auction_event_item q JOIN auction_item i ON i.itemId=q.itemId
-        WHERE q.eventId=? AND q.isEnabled=1 AND (? IS NULL OR i.slug=?)
-        ORDER BY CASE WHEN q.position>=? THEN 0 ELSE 1 END,q.position''', room['eventId'], slug, slug, room['lineupPosition'])
+        WHERE q.eventId=? AND (q.isEnabled=1 OR (i.slug='astral-prism' AND ?='astral-prism'))
+        AND (? IS NULL OR i.slug=?) AND (i.slug<>'astral-prism' OR ?='astral-prism')
+        ORDER BY CASE WHEN q.position>=? THEN 0 ELSE 1 END,q.position''', room['eventId'], slug, slug, slug, slug, room['lineupPosition'])
     if not item:
         return
     deed = item.pop('deedContent')
@@ -416,16 +428,22 @@ def catalogue_item(cursor, room, slug=None):
 
 
 def new_round(cursor, room, now):
-    item = catalogue_item(cursor, room)
+    presentation = sql_presentation.room_state(room)
+    queued = presentation.get('finale_queued', False)
+    item = catalogue_item(cursor, room, 'astral-prism' if queued else None)
     if not item:
         cursor.execute("UPDATE auction_room SET phase='waiting',deadline=NULL WHERE eventId=?", room['eventId'])
         return
+    if queued:
+        presentation['finale_queued'] = False
+        sql_presentation.save_room(cursor, room, presentation)
     round_id = cursor.execute('''INSERT INTO auction_round(eventId,generation,itemId,itemSnapshot,settingsSnapshot,introStartedAt)
         OUTPUT INSERTED.roundId VALUES (?,?,?,?,?,?)''', room['eventId'], room['generation'], item['id'], encode(item), encode(room['rules']), now).fetchone()[0]
     sql_npcs.create_round(cursor, room, round_id, item, present(cursor, room['eventId'], now), now)
     sql_presentation.new_round(cursor, room, round_id, item)
     cursor.execute('''UPDATE auction_room SET phase='introduction',deadline=?,lineupPosition=?,hasStarted=1 WHERE eventId=?''',
-                   now + timedelta(seconds=room['rules']['intro_seconds']), item['position'], room['eventId'])
+                   now + timedelta(seconds=room['rules']['intro_seconds']),
+                   room['lineupPosition'] if queued else item['position'], room['eventId'])
 
 
 def save_result(cursor, room, lot, now):
@@ -539,13 +557,15 @@ def advance(cursor, room, now):
             return
         elif phase == 'celebration':
             deadline = now + timedelta(seconds=rules['result_seconds'])
-            sql_patron.plan(cursor, room, lot, now, deadline)
+            if json.loads(lot['itemSnapshot'])['slug'] != 'astral-prism':
+                sql_patron.plan(cursor, room, lot, now, deadline)
             cursor.execute("UPDATE auction_room SET phase='results',deadline=? WHERE eventId=?",
                            deadline, room['eventId'])
         elif phase == 'results':
             cursor.execute('UPDATE auction_round SET isCurrent=0 WHERE roundId=?', lot['roundId'])
             cursor.execute('''UPDATE auction_room SET phase='waiting',deadline=NULL,
-                lineupPosition=lineupPosition+1 WHERE eventId=?''', room['eventId'])
+                lineupPosition=lineupPosition+? WHERE eventId=?''',
+                0 if json.loads(lot['itemSnapshot'])['slug'] == 'astral-prism' else 1, room['eventId'])
             lifecycle.refresh(cursor, room)
             lifecycle.apply_pending(cursor, room, now, online)
     changed(cursor, room)

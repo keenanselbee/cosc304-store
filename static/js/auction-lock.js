@@ -1,5 +1,6 @@
 // Invite a visit without moving the wooden board or competing with the unlock.
 (() => {
+  if (document.documentElement.classList.contains('is-renovations')) return;
   const link = document.querySelector('[data-gruk-auction]');
   const icon = link?.querySelector('.auction-lock svg');
   if (!icon) return;

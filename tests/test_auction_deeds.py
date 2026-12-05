@@ -48,7 +48,7 @@ class DeedRenderingTests(unittest.TestCase):
 
     def test_all_collectibles_render_png_and_both_webp_sizes(self):
         items = [item for item in load_catalogue() if 'deed' in item]
-        self.assertEqual(len(items), 9)
+        self.assertEqual(len(items), 10)
         for item in items:
             with self.subTest(item=item['slug']):
                 award = saved_award(item['slug'])

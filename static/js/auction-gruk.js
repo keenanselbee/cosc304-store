@@ -154,6 +154,12 @@
     reset();
     if (!images.size) return;
     if (action === 'waiting') { idle(); return; }
+    if (action === 'hide') {
+      show('duck-a');
+      if (reduced.matches) motion.style.transform = `translateY(${hiddenOffset}%)`;
+      else move([{y: 0}, {y: hiddenOffset}], 550);
+      return true;
+    }
     if (action === 'entrance') {
       show(variant('presenting'));
       if (!reduced.matches) move([

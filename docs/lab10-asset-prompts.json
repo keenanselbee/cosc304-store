@@ -3904,5 +3904,37 @@
     "runtime": "static/images/auction/characters/quick-portraits.webp",
     "prompt_summary": "Six front-facing head-and-shoulder portraits in a 2-column, 3-row atlas: goblin, orc, troll, ogre, tiefling, dragonborn. Match existing stylized audience sprites, stitched brown/plum clothing, warm rim lighting and distinctive race anatomy. No text or frames; dark brown background. Existing goblin-cowl, troll-wrap-tusks, tiefling-cowl and dragonborn-slate used as references.",
     "validation": "Inspected all six frontal portraits and grid positions; WebP format conversion only, original preserved in design sources."
+  },
+  "astral_prism_finale": {
+    "date": "2026-12-05",
+    "item": {
+      "source": "User-supplied generated image 01a24779-5d22-7a42-a73b-2c8cf50302c7/exec-500ac465-abdb-4664-aaaf-c8d5037461e7.png",
+      "files": [
+        "static/images/auction/items/astral-prism.png",
+        "static/images/auction/items/astral-prism.webp",
+        "static/images/auction/deeds/astral-prism-v1.png"
+      ],
+      "process": "Original transparent PNG preserved unchanged, including versioned deed copy. Browser WebP uses the existing full-resolution optimizer; 317178 bytes. Original generation prompt was not supplied."
+    },
+    "generated": [
+      {
+        "tool": "OpenAI built-in image_gen",
+        "source": "assets/design/auction-room-dark.png",
+        "runtime": "static/images/auction/backgrounds/auction-room-dark.webp",
+        "reference": "static/images/auction/backgrounds/auction-room.png",
+        "prompt": "Edit this exact background for an auction game's lights-out state. Preserve the exact composition, perspective, all geometry and locations: beams, stone walls, barrels, benches, central aisle, red curtains and gold banners, empty brazier bowls, wooden auctioneer desk with book and purple item pedestal. Do not add remove or move anything. Remove all warm orange/yellow illumination and baked light pools: all lamps and braziers have gone out. Room now lit only by very faint cool blue ambient fill, dark moody near-black yet enough to read benches and curtains. No flames, no candles, no new sphere, no characters, no text. Matching camera is critical for aligned crossfade to original. Maintain original aspect ratio 1672:941 and full scene boundaries. Painterly game background matching original style.",
+        "process": "Full-resolution WebP quality 88, method 6, 64336 bytes. Original lit room remains lossless."
+      },
+      {
+        "tool": "OpenAI built-in image_gen",
+        "source": "assets/design/auction-lantern-unlit.png",
+        "runtime": "static/images/auction/lanterns/hanging-lantern-unlit.webp",
+        "reference": "static/images/auction/lanterns/hanging-lantern-candlelit.png",
+        "prompt": "Edit target: exact hanging lantern sprite. Create unlit counterpart for same game sprite. Preserve exact framing 1024x1536 portrait, entire chain links and lantern silhouette positions. Extinguish candle completely: black wick, no flame, no glow, remove all orange golden light halos and emissive glass. Dark clear smoky glass, faint cool blue ambient reflections on black iron. Transparent background with genuine alpha, no background or painted checkerboard. Same painterly texture and chain. Do not crop, move, resize lantern within canvas. Only change illumination.",
+        "process": "Full-resolution WebP quality 88, method 6, exact alpha, 81114 bytes."
+      }
+    ],
+    "code_art": "CSS gradients and masks create the blue-black vortex, rotating speckles and twelve wind streaks. Six clipped copies of the approved prism image animate as plates. Browser Web Audio synthesizes a bounded filtered wind bed. No additional external media.",
+    "validation": "Inspected supplied prism, generated room and lantern, and local production browser screenshots of opening, darkness, 100-character evacuation and shuttered shop. SQL tests preserve immutable Astral Prism deed ownership while display changes to Sphere of Annihilation. Reduced motion, late arrival, reload seeking and refresh restoration checked."
   }
 }

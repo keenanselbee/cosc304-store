@@ -212,6 +212,26 @@ overwrite catalogue edits. Initial setup follows the approved catalogue order:
 Thundergrumble, Suspiciously Affectionate Cube, Seven Orbs of Questionable Wishes,
 The Holy Grail, Ronni, Unobtainium, Demon Fruit, Necronomicon,
 Big Friendly Greeting Device and Wabbajack.
+Astral Prism is appended disabled and explicitly excluded from automatic selection.
+Accepted viewers receive its presentation template so an administrator can queue
+it using the existing action endpoint. `queue_finale`/`cancel_finale` use the room
+lock, CSRF, administrator check and request receipts; one saved presentation flag
+is consumed by the next round without advancing the ordinary lineup position.
+Reset clears the queue. Unsold prisms use the ordinary result path. A sold prism
+uses normal exactly-once settlement and an immutable **Astral Prism** deed, then
+publishes a 15-second `finale_ends_at` interval after the three-second sale.
+`auction-finale.js` seeks that server timeline on reconnect: cracks/plates, display
+name change to **Sphere of Annihilation**, unlit room/lamps, hiding Gruk and crowd
+evacuation. It uses six image fragments, twelve CSS wind streaks and at most 100
+transform-animated audience copies; no per-frame geometry reads. Reduced motion
+uses static beats. Navigation, reset and visibility changes cancel animations and
+wind audio. A one-use session marker opens the shuttered shop; refresh consumes
+that presentation state and restores normal access, without changing SQL identity,
+funds or unlocks. The normal scheduler resumes the saved lineup afterward.
+
+Auction releases refresh content using `--current-event` through privileged setup
+with writers stopped. This requires exactly one open event and preserves existing
+lineup flags and order. Rollback does not call the new importer in an older image.
 Character lines are replaced together with their item in the same import transaction.
 Migration 8 adds presentation fields and the dialogue table, seeding missing items
 without overwriting existing catalogue entries or participation.
@@ -581,7 +601,7 @@ remaining implementation scope.
 
 ### Dynamic ownership deeds
 
-All nine collectible items have a `deed` object in `gruk/database/auction-catalogue.json`:
+All ten collectible items have a `deed` object in `gruk/database/auction-catalogue.json`:
 `template`, preserved `artwork`, `title`, `subtitle`, `origin`, `contents`, and `care`.
 The catalogue loader validates bounded text and local assets. SQL saves that
 content in the round and award snapshots, with a unique `GRUK-` deed identity. The winner's saved display name, charge, UTC settlement date,
@@ -675,7 +695,7 @@ two; browser checks also covered busy/rate-limit retries, authentication failure
 manual retry, and navigation cleanup. This resolves the four-image gallery defect,
 but is not a server-wide queue or classroom-capacity verification.
 The host-only `/auction/live/deeds/sample` page uses explicit sample data, creates
-no award, and links from Auction controls. Sample exports say SAMPLE - NOT AN AWARD; saved awards use their durable ownership. All nine collectibles have deeds; historical awards without saved
+no award, and links from Auction controls. Sample exports say SAMPLE - NOT AN AWARD; saved awards use their durable ownership. All ten collectibles have deeds; historical awards without saved
 deed content retain inline image previews. Vanished/unsold outcomes never receive
 ownership deeds. PDF export remains optional future work.
 
@@ -2093,6 +2113,17 @@ test dependency into ignored temporary storage, then use a fresh stack manifest:
 npm install --prefix tmp/browser-tools --no-save --package-lock=false playwright@1.58.2
 node scripts/auction-renderer-browser.cjs tmp/gruk-auction-check-ID/manifest.json
 ```
+
+The manual finale has a separate focused browser check (Chrome by default;
+`BROWSER_CHANNEL=msedge` selects Edge). Run it only on a disposable stack:
+
+```powershell
+node scripts/auction-finale-browser.cjs tmp/gruk-auction-check-ID/manifest.json
+```
+
+It verifies a real sale, 100 preview audience characters, lights-out, unchanged
+deed title, late arrival, reduced motion, reload seeking and one-visit shop closure.
+Preview characters exercise graphics; they are not 100 concurrent SQL customers.
 
 This check uses three isolated sessions, controlled short rounds, real customer
 bids, private deeds and worker restarts. It changes only that disposable room's

@@ -469,6 +469,16 @@
       1254
     ]
   },
+  "images/auction/items/astral-prism.png": {
+    "file": "images/auction/items/astral-prism.webp",
+    "source_sha256": "afede3d814bbb47ccab18e66bb1558b59892998d32b06c1269da27fc27213ec0",
+    "sha256": "22ed3abf65150655fd37220c035a914e7ce37ffb7925682dfcd3f19627c3b3b2",
+    "lossless": false,
+    "size": [
+      1254,
+      1254
+    ]
+  },
   "images/auction/items/big-friendly-greeting-device.png": {
     "file": "images/auction/items/big-friendly-greeting-device.webp",
     "source_sha256": "8d1addfa7e648bbb5401eb4bc9d0a351186e9a67cd2aab7ffd43319895bd1c2c",

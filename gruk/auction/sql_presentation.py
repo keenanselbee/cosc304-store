@@ -56,7 +56,7 @@ def new_round(cursor, room, round_id, item):
 
 def reset(cursor, room):
     state = room_state(room)
-    state.update(juice=dict(level=0, available=False), older=[], previous=[], current=[])
+    state.update(juice=dict(level=0, available=False), older=[], previous=[], current=[], finale_queued=False)
     save_room(cursor, room, state)  # Preserve idle pools and the event's appearance seed.
 
 
@@ -151,6 +151,10 @@ def result(cursor, room, lot, outcome, online):
     if outcome['outcome'] == 'sold' and item['slug'] == 'seven-wish-orbs':
         state['juice'] = dict(level=0, available=True)
     save_room(cursor, room, state)
+    if outcome['outcome'] == 'sold' and item['slug'] == 'astral-prism':
+        # The server owns the cinematic deadline; clients never extend settlement.
+        outcome['finale_ends_at'] = outcome['post_sale_at'] + 15000
+        return 18
     if outcome['outcome'] == 'unsold':
         outcome['post_sale_at'] = None
         if item.get('unsold_comment'):

@@ -99,6 +99,22 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(json.loads(self.server.state_path.read_text())['current'], self.old)
         self.server.backup.assert_called_once_with(self.old)
 
+    def test_auction_deploy_imports_catalogue_after_stop_before_start(self):
+        self.server.auction = True
+        events = []
+        self.server.compose.side_effect = lambda *args: events.append(args[1:])
+        self.server.start.side_effect = lambda target: events.append(('start',))
+        self.server.activate(self.target, skip_backup=True, refresh_catalogue=True)
+        self.assertEqual(events, [('stop', 'app'),
+            ('run', '--rm', '--no-deps', '-T', 'setup', 'python', '-m',
+             'gruk.database.auction_catalogue', '--current-event'), ('start',)])
+
+    def test_rollback_does_not_require_new_catalogue_cli_in_old_image(self):
+        self.server.auction = True
+        self.server.activate(self.target, skip_backup=True)
+        self.assertFalse(any('gruk.database.auction_catalogue' in call.args
+                             for call in self.server.compose.call_args_list))
+
     def test_public_readiness_retries_transient_errors_but_is_bounded(self):
         response = Mock()
         response.__enter__ = Mock(return_value=Mock(status=200))

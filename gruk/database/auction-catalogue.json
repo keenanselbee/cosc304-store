@@ -314,5 +314,43 @@
       "care": "Point strange end away from self. If sheep, wait before complaining."
     },
     "unsold_comment": "Nobody? Fine. Gruk keeps mystery stick."
+  },
+  {
+    "slug": "astral-prism",
+    "name": "Astral Prism",
+    "kind": "Relic",
+    "description": "An intricately sealed astral relic. Whatever is inside is now your problem.",
+    "image": "images/auction/items/astral-prism.png",
+    "effect": "none",
+    "display_height": 150,
+    "introduction": "Astral Prism. Keeps something very powerful inside. Gruk assumes that is where it stays.",
+    "sales_pitch": "No opening it until you have paid.",
+    "speaker": "Gruk",
+    "presentation": "floating",
+    "npc_interest": "high",
+    "unsold_comment": "Good. Gruk was not sure about that one.",
+    "lines": [
+      {
+        "cue": "idle",
+        "text": "Very secure. Gruk counted all the corners."
+      },
+      {
+        "cue": "bid",
+        "text": "A wise investment. Probably."
+      },
+      {
+        "cue": "sold",
+        "text": "Sold! Whatever is inside is now your problem."
+      }
+    ],
+    "deed": {
+      "template": "royal-parchment-v1",
+      "artwork": "images/auction/deeds/astral-prism-v1.png",
+      "title": "Astral Prism",
+      "subtitle": "Contents May Exceed Container",
+      "origin": "Recovered from a locked chest inside another locked chest. Gruk took the hint and charged extra.",
+      "contents": "One Astral Prism. Contents, consequences and structural repairs belong to the bearer.",
+      "care": "Keep sealed. Do not feed it furniture. No refunds for missing rooms."
+    }
   }
 ]

@@ -27,6 +27,17 @@
             </span>
             {% endfor %}
           </div>
+          {% elif auction_item.slug == 'astral-prism' %}
+          <div class="astral-prism" style="--prism-art: url('{{ url_for('static', filename=auction_item.image) }}')">
+            <span class="annihilation-sphere"><i class="sphere-vortex"></i><i class="sphere-stars"></i></span>
+            <img class="auction-item-art" src="{{ url_for('static', filename=auction_item.image) }}" alt="" draggable="false">
+            <span class="prism-cracks"></span>
+            <span class="prism-fragments">
+              {% for polygon in ['50% 24%,73% 60%,50% 62%,28% 60%', '0 0,50% 0,50% 24%,28% 60%,0 34%', '50% 0,100% 0,100% 34%,73% 60%,50% 24%', '0 34%,28% 60%,50% 62%,18% 100%,0 100%', '100% 34%,100% 100%,82% 100%,50% 62%,73% 60%', '18% 100%,50% 62%,82% 100%'] %}
+              <i class="prism-fragment" style="clip-path:polygon({{ polygon }})"></i>
+              {% endfor %}
+            </span>
+          </div>
           {% elif auction_item.slug == 'wabbajack' %}
           <div class="wabbajack-art">
             <img class="auction-item-art" src="{{ url_for('static', filename=auction_item.image) }}" alt="" draggable="false">

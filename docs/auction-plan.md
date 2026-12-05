@@ -471,9 +471,20 @@ Keep critical text literal and readable; Gruk's jokes and later speech supplemen
 
 ## Item presentation and catalogue
 
+**Manual finale:** Astral Prism is an eleventh catalogue entry, outside the normal
+ten-item rotation. Gruk's queue control inserts it after the current lot; cancellation
+works until it starts. NPC interest is High, one tier below the Grail. Only a sale
+starts the 15-second transformation: glowing cracks, expanding plates, a growing
+blue-black vortex and plates sucked inward. The displayed name becomes **Sphere
+of Annihilation**; the winner's deed remains **Astral Prism**. Gruk reacts, hides,
+the room and lanterns go dark, and the audience files out. Viewers arrive at the
+closed shop with its auction entrance locked; refresh restores normal presentation.
+The queue, sale and deadline are saved in SQL, but the closure is browser-only and
+does not reset accounts, balances or Loot. An unsold prism has no catastrophe.
+
 ### Ownership deeds
 
-All nine collectible items have saved ownership deeds. The winner sees
+All ten collectible items, including the manual Astral Prism, have saved ownership deeds. The winner sees
 the lightweight WebP deed preview and **Download PNG deed** in the shared between-round result interval,
 after Gruk's sale animation and item effects finish. The winner's popup stays open
 until they close it, while the shared auction continues. Keep the saved deed and

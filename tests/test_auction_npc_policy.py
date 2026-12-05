@@ -16,7 +16,7 @@ class NpcPolicyTests(unittest.TestCase):
         self.assertEqual(actual, {'thundergrumble': 'high', 'affectionate-cube': 'low',
             'seven-wish-orbs': 'high', 'holy-grail': 'highest', 'ronni-the-witch': 'moderate',
             'unobtainium': 'moderate', 'devil-fruit': 'moderate', 'necronomicon': 'low',
-            'big-friendly-greeting-device': 'high', 'wabbajack': 'moderate'})
+            'big-friendly-greeting-device': 'high', 'wabbajack': 'moderate', 'astral-prism': 'high'})
         with TemporaryDirectory() as directory:
             path = Path(directory) / 'items.json'
             for value in ('unknown', [], True):
