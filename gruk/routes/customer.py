@@ -88,10 +88,7 @@ def customer_information():
             "Address", "City", "State or province", "Postal code", "Country", "User ID"
         ]
         parts = ['<h1>Customer Information</h1>']
-        if current_user().get('is_guest'):
-            parts.append('<p>This quick account is available in this browser while you stay signed in. '
-                         '<a href="/customer/keep">Keep this account</a> by adding a password.</p>')
-        elif request.args.get('saved') == '1':
+        if not current_user().get('is_guest') and request.args.get('saved') == '1':
             parts.append('<p role="status">Account saved. Use your username and password to sign in again. Your ears and Loot are kept.</p>')
         parts.append('<table border="1">')
         for label, value in zip(labels, customer):

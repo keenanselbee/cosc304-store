@@ -127,7 +127,9 @@ remain outstanding; production integration is implemented and tested locally.
 
 ## Implemented trust dialogue
 
-All preset choices use the existing conversation area in place of the products. This includes the Yes/No question and the elf-count answers. Gruk continues to speak through his existing bubble. **Only registration/sign-in opens a popup dialog; signed-in customers skip it.** Center it horizontally and as close to the viewport center as possible while keeping the entire speech bubble visible above it. The backdrop is lightly shaded. The popup contains neutral form labels and validation feedback; all visible Gruk dialogue stays in his original bubble. Focus is contained in the popup, with an invisible live announcement of Gruk's line for screen readers.
+All preset choices use the existing conversation area in place of the products. This includes the Yes/No question and the elf-count answers. Gruk continues to speak through his existing bubble. Search/category controls hide during conversation and return with the products. Desktop viewports at most 800 CSS pixels high use a shorter decorative header and shop scene, with tighter dialogue spacing, so the speech and choices fit together at normal browser zoom. Narrow screens retain readable scrolling layouts.
+
+**Only registration/sign-in opens a popup dialog; signed-in customers skip it.** Center it horizontally and as close to the viewport center as possible, keeping Gruk's bubble clear when space permits. The complete form takes priority on short screens; its content can scroll on mobile. The popup contains neutral form labels and validation feedback; all visible Gruk dialogue stays in his original bubble. Focus is contained in the popup, with an invisible live announcement of Gruk's line for screen readers.
 
 | Step | Gruk and the visitor | Result |
 | --- | --- | --- |
@@ -378,8 +380,11 @@ the hops run at a constant cadence from Gruk's hand impact until the server's
 sale, so the outburst lasts at most about 2.45 seconds (less with polling delay).
 It never extends into the dragon, staff transformation or closing dialogue.
 The winner glow remains until the next round. Reduced motion keeps
-the winner highlight without the jumping. Faster lanterns and larger flames
-remain future work.
+the winner highlight without the jumping. The same impact cue swings the four
+lanterns sharply with decreasing amplitude and erupts both braziers upward with
+a bright flame layer and a short warm glow. The effect ends within the existing
+outburst cutoff. It reuses the cached flame atlases; the extra layers pause when
+idle, and reconnects do not replay the effect.
 New actions cancel old timers. Hidden tabs cancel sequences; reduced motion uses
 static poses. Missing poses fall back to a decoded image. No controls, bids,
 settlement or balance mutations are introduced by this presentation layer.

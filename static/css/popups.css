@@ -33,6 +33,17 @@ body .gold-popup :is(input,button,a):focus-visible { outline: 3px solid #aa6b00;
 .account-keep label { display: block; font-weight: bold; }
 .account-keep input { width: 100%; margin: 8px 0 16px; }
 .account-keep button { margin-right: 12px; }
+@media (min-width: 721px) and (max-height: 760px) {
+  .auction-name-dialog.gold-popup { padding: 14px 22px; }
+  .auction-name-dialog > h2 { font-size: 26px; margin-bottom: 12px; }
+  .signup-columns h3 { font-size: 21px; margin-bottom: 10px; }
+  .quick-choices { gap: 6px; }
+  .quick-choices .quick-character { padding: 6px; }
+  .quick-portrait { width: 44px; height: 44px; }
+  .quick-character strong { font-size: 18px; }
+  #quick-join { margin-bottom: 8px; }
+  #cancel-auction-name { margin-top: 6px; }
+}
 @media (max-width: 720px) {
   .signup-columns { grid-template-columns: 1fr; gap: 22px; }
   .quick-signup { padding: 0 0 18px; border-right: 0; border-bottom: 1px solid #bc8b38; }

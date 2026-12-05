@@ -70,6 +70,7 @@
     window.auctionThrows?.clear();
     window.auctionAudio?.pause({fade: fadeAudio});
     window.auctionAudience?.stopCelebration();
+    window.auctionRoomEffects?.clear();
     cueTimers.forEach(clearTimeout); cueTimers = [];
     stopItemSpeech();
     stopSounds(); clearOrbFlights();
