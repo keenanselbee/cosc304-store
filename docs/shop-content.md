@@ -48,9 +48,10 @@ names, synthesized locally with no speech API. The existing sound button mutes i
 ### Shop conversations
 
 The main menu keeps **Show me the good stuff** first, followed by equipment,
-elves, the shop, and **Just browsing**. Muted-gold line icons sit to the left in
-matching slots. The auction doorway/gavel icon identifies the secret entrance;
-its text pulses from its ordinary shared font size to 102.5%, never below it.
+elves, the shop, and **Just browsing**. Engraved-gold SVG icons sit to the left in
+matching slots. The locked auction doorway identifies the secret entrance;
+the text stays still at the shared font size, with an unlocked gold padlock on its
+right pulsing gently from 100% to 115%. Reduced motion keeps the padlock still.
 
 Equipment offers weapons, protection and potions. The elf story offers the
 insult, discount and forgiveness follow-ups. The shop story covers Gruk's trade,

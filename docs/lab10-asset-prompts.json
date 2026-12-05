@@ -11,6 +11,14 @@
   ],
   "assets": [
     {
+      "file": "views/gruk-dialogue-options.html",
+      "date": "2026-12-05",
+      "tool": "Code-authored inline SVG; no image generation or external artwork",
+      "source": "Original SVG paths with shared colours in static/css/shop.css",
+      "prompt_summary": "Replace the thin dialogue icons with readable engraved-gold fantasy symbols: locked doorway, battle axe, pointed elf ear, hanging shop sign, magnifying glass for browsing, shield, potion, question bubble, coins and return arrow. Refine the axe with a broad curved blade and distinct handle. Add a trailing unlocked padlock to the main secret-auction choice; pulse only that icon while the text stays still. Preserve matching slots and decorative accessibility semantics.",
+      "validation": "Browser-checked the actual templates at 1280x620, 1280x720, 1920x1080 and 390x844. Existing conversation checks passed for all twelve replies, icon alignment, keyboard focus, reduced motion and entry handoff. Visually inspected desktop and mobile screenshots; existing mobile speech-bubble overlap is outside this icon change."
+    },
+    {
       "file": "static/images/auction/reactions/winner-mindblown-v1.webp",
       "source": "assets/design/auction/reactions/winner-mindblown-v1.png",
       "prompt": "Use case: stylized-concept. Transparent reaction emoji for a hand-painted medieval fantasy auction game. One warm GOLDEN YELLOW face, NOT red or orange or angry. Mind-blown amazement: wide cream eyes with dark round pupils, eyebrows raised in bewilderment, large open O mouth. The top of the head opens in an exaggerated cartoon zigzag rim, with a SMALL pale cream smoke puff rising like a miniature mushroom cloud and three tiny golden fragments. Whimsical nonviolent cartoon symbol, no injury, no anatomical interior. Painterly brush texture, dark brown outlines, clear expressive silhouette readable at 40px, vertically compact so cloud and face fit a square icon. Front view, centered, complete object within 8% margin, no text or question marks, no surface, no watermark, no large glow halo. True transparent background. Match the auction's richly painted fantasy style.",
