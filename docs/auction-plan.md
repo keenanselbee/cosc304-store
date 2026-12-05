@@ -13,7 +13,7 @@ Gruk's administrator account receives 56,723 ears once per event.
 **Implemented locally:** Gruk conversation, moderated registration/sign-in, SQL account/event
 participation, shutter/footstep transition, the approved room, four swinging
 lanterns, two brazier flames, the centered bidding-bar waiting state and the stylized audience: seven named NPCs plus the current visitor, with
-Gruk behind the desk. Artwork and seats accommodate 100 guests; server capacity still needs verification.
+Gruk behind the desk. Artwork and seats accommodate 100 guests; local capacity results and their limits are recorded below.
 Ten SQL-backed collectibles have artwork, effects and Gruk dialogue, with separate
 Ronni/Necronomicon speech and administrator previews for the dragon, disappearance
 and sheep gags. Thundergrumble is the default display. A separate, explicitly labelled
@@ -212,7 +212,7 @@ assisted rather than a self-service feature. These are class-demo limitations.
 
 - Use a **rectangular** room with clearly defined attendee positions, a central aisle and Gruk's auction stage. Circular amphitheatre concepts are superseded.
 - The room should feel like a large, secret high-fantasy black market. Gruk is the announcer. Attendees are shady cloaked trolls, ogres, orcs, horned tieflings and humanoid dragonborn. The distinctive elf wears a black hood with only a small purple ear tip visible. Match mockup 19's continuous benches, shadowy audience and perspective; keep horns and clothing anatomically consistent.
-- Keep an always-present cast of approximately seven NPCs with predetermined names, races, appearances and stable seats. Spread them across both banks, bench widths and the full room depth, including the foreground. Their rehearsal bids use item-interest caps, difficulty and crowd scaling; durable SQL NPC bidding remains outstanding.
+- Keep an always-present cast of seven NPCs with predetermined names, races, appearances and stable seats. Spread them across both banks, bench widths and the full room depth, including the foreground. Rehearsal and durable SQL bidding use the same item-interest caps, difficulty and crowd scaling.
 - Every attendee has a stable race, with matching name colour. Use mockup 19's varied crowd: broad ogres, tall trolls, orcs, horned tieflings, dragonborn and occasional hooded elves. Larger characters reserve more bench width; do not enlarge artwork into a neighbour's seat. Race also appears as text in the attendee list.
 - In the two rows nearest the stage, reserve the centre-facing seats for small goblins or similarly small creatures so they do not obscure Gruk, the desk or the item. Mix other races, including larger figures, into the outer ends. The prototype protects the central x=620..1080 sightline with separate seating zones. All names, including goblins, appear above heads rather than on bench rails. Morg is a goblin.
 - Each joining guest adds an audience character at a stable bench position, with their accepted name above their head. Keep seat assignment and appearance consistent across browsers and reconnects. Plan capacity for 100 guests in addition to the NPCs.
@@ -909,7 +909,7 @@ previews: no winner, charge, winnings or database writes. Reduced motion hides
 the ore immediately instead of flickering or shrinking, suppresses the flash and
 plays only the sound's impact/tail if unmuted; idle shimmer/hover stop.
 
-When live rounds are implemented, this is a deliberate no-charge exception:
+SQL rounds implement this deliberate no-charge exception:
 
 - Add a small validated item settlement behavior (`normal` by default,
   `vanish_no_charge` for Unobtainium) alongside the round/settlement schema work.
@@ -928,9 +928,9 @@ When live rounds are implemented, this is a deliberate no-charge exception:
 - Verify concurrent settlement, rollback, retries/reconnect, unchanged balance,
   no ownership/download and the unsold path before enabling the live exception.
 
-The current catalogue import adds only the artwork, metadata and ordinary Gruk
-lines. The settlement behavior, winner message and Loot receipt above remain
-planned until live bidding is built; the preview does not validate that backend.
+The catalogue import supplies artwork, metadata and ordinary Gruk lines. SQL
+settlement and its tests cover the vanished outcome, zero charge and absence of
+an owned award. The standalone visual preview does not validate that backend.
 
 ## Planned auction reactions
 
@@ -1332,7 +1332,7 @@ The seven NPCs run on the server and add no browser polling traffic.
 
 Release acceptance requires the existing 35-browser shared-IP identity/limit tests
 plus 50- and 100-customer scenarios with production limits enabled. Use the agreed
-five-minute capacity checks, with separate complete enabled-lineup coverage, including:
+one-minute capacity checks, with separate complete enabled-lineup coverage, including:
 
 - Registration/login arrivals, simultaneous offers, last-second rejection, duplicate
   submissions, two tabs per selected customer and one noisy browser. Other customers
@@ -1429,7 +1429,8 @@ space below the header and above the centered bidding bar. The 1672:941 scene sc
 to fill it without stretching; excess foreground is cropped while the stage stays
 anchored at the top. All overlays share its percentage coordinates.
 It retains the existing signed-session entry guard,
-reads the SQL item catalogue without writing during room requests and exposes no bidding API. Shared navigation
+reads the SQL item catalogue without writing during room requests. Showcase mode
+has no shared bidding; SQL mode uses the authenticated auction API. Shared navigation
 provides the return to Shop. There is no manual motion control; reduced motion
 disables animation/fading, and the visibility handler pauses hidden-tab effects.
 The initial HTML hides the room against black before scripts or characters load.
@@ -1478,9 +1479,9 @@ tested local fallback before the release checkpoint.
 
 | Gate | Completion evidence | Current status |
 | --- | --- | --- |
-| A. Complete local candidate | All agreed behavior runs against disposable SQL in the production topology, including patron recovery, durable item presentation and background deed rendering. Existing shop/account flows remain correct. All ten items, customer/NPC wins, unsold/vanished outcomes, private Loot/deeds, host actions and restart/reconnect pass. | The watchdog checkpoint passed 410 tests, packaging and 14 production-browser cases. Mixed gallery load exposed web admission and renderer completion issues; the updated candidate must complete the same checks. |
-| B. Verified demo capacity and review package | The same candidate passes the measurable acceptance table below, 35-browser identity/limit scenarios, sustained 50/100-customer runs, backup restoration and release/recovery rehearsal. Provide exact source/image identity, SQL walkthrough, private demo access, fallback and unresolved human decisions. | Not complete. The revised connection settings pass five-minute 50- and 100-customer ordinary-load checks. Broader download/noisy-client scenarios, final release-bundle recovery, presentation-laptop validation and consolidated review remain. |
-| C. Approved live release | After manual review and separately authorized release actions, deploy the exact verified image with backup/recovery safeguards. Verify shop regression and two real customer entry/bid/settlement/private Loot/deed/reconnect flows through normal `gruk.bid` HTTPS/DNS and the actual tunnel; confirm scheduler/renderer health and host resources. | Pending release. Read-only SSH preflight verified the server fingerprint, running image, schema 4, healthy services and available disk/RAM; see hosting. The schema-18 candidate still needs final release rehearsal, approved migration/deployment and public verification. |
+| A. Complete local candidate | All agreed behavior runs against disposable SQL in the production topology, including patron recovery, durable item presentation and background deed rendering. Existing shop/account flows remain correct. All ten items, customer/NPC wins, unsold/vanished outcomes, private Loot/deeds, host actions and restart/reconnect pass. | Verified locally on the release candidate: 424 Python tests, 12 JavaScript tests, packaging and 14 production-browser cases. The exact bundle also passed activation, rollback and backup restoration. |
+| B. Verified demo capacity and review package | The same candidate passes the measurable acceptance table below, 35-browser identity/limit scenarios, sustained 50/100-customer runs, backup restoration and release/recovery rehearsal. Provide exact source/image identity, SQL walkthrough, private demo access, fallback and unresolved human decisions. | User-facing targets pass in one-minute 50/100-customer mixed-load checks. Full gate remains open: the sampled SQL-wait target missed at 291 ms versus 250 ms, cold previews have little margin, and the actual laptop remains unverified. The review bundle and recovery rehearsal are ready. |
+| C. Approved live release | After manual review and separately authorized release actions, deploy the exact verified image with backup/recovery safeguards. Verify shop regression and two real customer entry/bid/settlement/private Loot/deed/reconnect flows through normal `gruk.bid` HTTPS/DNS and the actual tunnel; confirm scheduler/renderer health and host resources. | Pending release. Read-only SSH preflight verified the server fingerprint, running image, schema 4, healthy services and available disk/RAM; see hosting. The schema-18 candidate passed release rehearsal; performance-caveat review, approved migration/deployment and public verification remain. |
 
 Track each requirement as **implemented**, **verified for a named environment**,
 or **blocked by a named dependency**, with its test/log/image evidence. A passing
@@ -1545,107 +1546,109 @@ listening review are not reasons to hand unfinished implementation back to the u
 
 ### Current verification evidence
 
-The release candidate is still undergoing verification. Its full mixed-load,
-built-image suite and committed-bundle recovery checks must pass before live
-release approval. Earlier ordinary-load passes do not establish gallery capacity.
+Release source is `025e5872a154d6b7e13dd3b914ee2d8bfc80e560`, image
+`sha256:847ddaaf01cdca8846d3a78370cb070a7cccf2edadbae12f3f6ad711f71dd1a2`,
+schema 18. The exported bundle in `tmp/releases/025e5872a154d6b7e13dd3b914ee2d8bfc80e560`
+passed **424 Python tests**, packaging, SQL activation, deliberately broken-release
+rejection, compatible-image recovery, explicit rollback and actual backup
+restoration with matching table digests. Its manifest records SQL smoke and
+recovery verification. Deploy this bundle without rebuilding it. Later changes
+to documentation and excluded test tools do not change this runtime image.
 
-Release preparation found and addressed three concrete bottlenecks: Gunicorn 23
-could stall capped socket admission; deed completion could lose its output while
-competing for the admission lock; and rebuilding/encoding every public deed layer
-made cold galleries too slow. The candidate pins Gunicorn 27.0.1, locks only the
-claimed job at publication, compiles public deed stationery in the image, and
-uses three bounded reusable renderer children. It retains the same artwork,
-full-size dimensions, saved ownership and lossless PNG pixels/metadata. Previews
-use 512 x 768 pixels at quality 90; full-page WebP remains 96. The renderer caches
-two layouts and two personalized outputs per child;
-web and renderer each have a 768-MiB limit, preserving the 6,528-MiB combined ceiling.
+All **12 JavaScript tests** and **14 local HTTPS browser cases** pass. Browser
+checks cover real competing bids and one winner charge, pending images across
+worker restarts, ownership isolation, keyboard/text fallback, reconnect, Loot
+and reduced motion. The PNG regression forces five busy replies before a successful
+download. There were no JavaScript errors. The 512-pixel previews were visually
+inspected in the actual Loot gallery; all nine full-size PNG designs preserve
+their original pixels and metadata.
 
-Mixed-load diagnostics still fail the complete acceptance gate. The candidate
-batches request counters and room-lock/clock setup, preserving transaction and
-clock ordering. Active-tab renewals extend only their existing lease under a
-shared room lock; arrivals/departures and financial writes retain exclusive
-locking. State polling verifies the signed account version in its existing SQL
-transaction. Saved-deed ownership reads do not lock the live room, and retries
-for already queued images do not reacquire the admission lock. Web workers use
-64 threads each, with password hashing separately bounded to two concurrent
-operations per worker. The origin keeps connections alive for two seconds, capped
-at 512 per worker. Startup primes the SQL pool and public deed hash, and Loot
-releases its order-read connection before querying winnings. Final mixed-load
-verification remains required.
-The latest 90-second thumbnail diagnostic delivered all 140 ordinary previews and
-35 ordinary PNGs without image failures, missed polls/heartbeats or API errors.
-State/bid p95 were 327/162 ms and the maximum accepted-update delay was 1,080 ms.
-Warm preview p95 was 494 ms and PNG p95 was 13.50 seconds. Cold-preview p95 still
-failed at 11.29 seconds. The subsequent two-second preview retry interval and six
-bounded attempts require fresh final measurement; this is not an acceptance pass.
-Claims batch the available rendering slots with their immutable source snapshots.
-The waiting queue is bounded at 192 jobs for the 144-preview/36-download burst,
-while rendering concurrency stays at three. Cold history is seeded after
-presence setup to prevent setup time from quietly warming the gallery.
-Keep failed runs in the private evidence archive; they are diagnostics, not passes.
-The acceptance targets remain unchanged: 50 and 100 customers, five minutes each,
-with 35 simultaneous galleries/144 saved deeds, duplicate PNG requests and one
-noisy downloader. State/bid p95 must remain below one second, accepted updates
-within two seconds, cold-preview p95 below ten seconds and PNG p95 below fifteen.
-No scheduled polls/heartbeats, accepted updates or ordinary requests may fail.
+The optimized renderer compiles public stationery during the image build and
+uses three bounded reusable children. Private ownership stays in SQL, image
+publication is atomic, and duplicate requests share one job. Cold history is
+seeded after presence setup so account setup cannot quietly warm the gallery.
+Previews and PNG requests allow six bounded attempts; full-page images allow
+four. The existing rate limits, cancellation and ownership checks remain active.
+See [architecture](architecture.md#dynamic-ownership-deeds) for implementation.
 
-Focused checks pass 15 queue/child tests, 18 deed tests and 14 limiter tests,
-including both 35-browser shared-IP scenarios. They cover timeout replacement,
-three global leases, stale-worker fencing, ownership isolation, atomic publication,
-and independent preview/export allowances. All twelve JavaScript tests pass.
-Pixel comparisons preserve all nine approved PNG designs and metadata; the
-preview-region composition also matches whole-canvas resizing with the same
-encoder settings. All 33 core SQL tests and ten production-boundary tests pass
-after transaction batching and active-tab renewal changes, including blocked-lock
-clock ordering, concurrent read/renewal, revoked account versions and stale-health
-rejection. Seven gift tests cover saved ownership, including reads during a held
-room lock and rejection of foreign or disabled accounts. These focused results do not replace
-the final image suite.
+The final runtime change extends the bounded PNG retry window. The user approved
+**one-minute** final checks at 50 and 100 customers; longer repeated trials are
+not required for this fix. Each includes 35 simultaneous galleries, 144 cold
+saved deeds, duplicate exports, a noisy downloader and a warm reopen at 45 seconds.
 
-The previous watchdog image
-sha256:8e9e82fd992a7ce5fe3ffa7f812ae9f2a108c7e8989ec5bac91f094761893469
-passed 410 Python tests, nine JavaScript tests, 14 local HTTPS browser cases and
-an ordinary five-minute 100-customer check (state/bid p95 409/435 ms, maximum
-accepted-update delay 1,539 ms, no missed polls or errors). Its actual scheduler
-worker was frozen with SIGSTOP; the parent detected the hang, exited and recovered
-through Docker restart in 41.4 seconds including health-check observation. Bids
-were rejected during the stall; the accepted five-ear bid settled once, charging
-exactly five ears. A 15-second SQL pause also recovered without duplicate money
-changes, and manual pause remained set. These checks do not repair invalid
-financial data or a host outage. The new candidate needs its own final checks.
+| One-minute check | 50 customers | 100 customers | Target |
+| --- | ---: | ---: | ---: |
+| State response p95 | 43 ms | 545 ms | <1,000 ms |
+| Bid response p95 | 407 ms | 40 ms | <1,000 ms |
+| Maximum accepted-update delay | 1,039 ms | 1,638 ms | <=2,000 ms |
+| Cold preview p95, including gallery queue | 7.46 s | 9.99 s | <10 s |
+| PNG p95, including preparation | 8.69 s | 13.46 s | <15 s |
+| Successful preview response p95, cold and warm | 294 ms | 653 ms | <1,000 ms |
+| Average combined CPU / four-CPU budget | 24.2% | 51.0% | <85% |
+| Scheduler tick p95 | 35 ms | 226 ms | <500 ms |
 
-Existing SQL coverage includes all ten items, human/NPC outcomes, patron credits,
-ownership, rollback and migration preservation. The focused history-growth check
-passes with 100 customers: growing from 30 to 300 saved grants creates 30,000 audit
-rows while customer polling stays at five driver calls/111 returned rows and admin
-polling at seven calls/249 rows. This is bounded adjustment-history evidence, not
-every possible history-growth case. Native ODBC connection/cursor regressions
-remain in the full suite; the 3,000-read reproduction held RSS at 42,268 KiB.
+Both runs delivered all 140 normal previews and 35 normal PNGs, followed by all
+140 warm preview requests. No polls, heartbeats, accepted updates, ordinary API
+requests or normal image requests failed. Services stayed healthy without OOM
+kills or restarts. The queue drained; final SQL contained only ready jobs.
+At 100 customers, the oldest observed outstanding job was 9.54 seconds.
 
-The final workload uses approved defaults and independent 1-Hz polling plus
-five-second presence updates. All runtime services share local CPUs 0-3. The
+The 100-customer probe originally exited nonzero solely because it required the
+deliberately noisy downloader to receive a PNG after spending its minute's rate
+allowance. Expected 429s on that lane are not an ordinary-customer failure. The
+probe now requires all 35 normal downloads; saved raw results were reevaluated
+without another trial. Original logs remain intact alongside
+`tmp/auction-capacity-png-final-evaluation.json` and the service/SQL summaries.
+
+**Performance caveats remain:** the 100-customer cold-preview p95 has almost no
+margin below ten seconds. Sampled maximum SQL lock wait across all 125 snapshots
+had p95 **291 ms**, above the plan's **250-ms** target; restricting the population
+to snapshots with a wait gives 687 ms. No lock timeout or transaction error
+occurred. These are sampled waits, not exact per-transaction distributions.
+Do not mark the complete capacity gate passed or silently relax this diagnostic
+target. Review whether to accept that limited margin for release or perform a
+focused SQL/cold-burst optimization. Do not repeat long trials without a specific
+unresolved stability question.
+
+The full suite includes both 35-browser shared-IP identity/limit scenarios,
+concurrent bids and settlement, stale-worker fencing, queue bounds, all ten items,
+NPC outcomes, patron credits, ownership, rollback and migration preservation.
+Growing from 30 to 300 saved grants creates 30,000 audit rows while customer
+polling stays at three driver calls/111 returned rows and administrator polling
+at five calls/249 rows. This is bounded adjustment-history evidence, not every
+possible history-growth case. Native ODBC memory regressions remain in the suite.
+
+The unchanged backend's watchdog was verified on predecessor image
+`sha256:77718d5c001a71207b14efba1358a8b896a7cbb166f6b6ca241f3ccd78c4e307`.
+Freezing the actual scheduler child with SIGSTOP triggered automatic Docker
+recovery in **41.7 seconds**, including health-check observation. Bids were blocked
+while health was stale; the saved five-ear bid produced one award and one charge.
+A 15-second SQL pause recovered without another charge, and manual pause remained
+set. The final image changes only the browser's PNG retry bound; it has also passed
+the complete release/recovery rehearsal. A watchdog does not repair invalid
+financial data or a host outage.
+
+Capacity services share local CPUs 0-3 and the production memory ceilings. A
 64-MiB read-only telemetry helper uses part of the absent tunnel reservation.
-Local CPU limits cannot reproduce DigitalOcean shared-CPU contention or classroom
-network latency. No public deployment or actual tunnel acceptance is implied.
-
-The presentation computer is undecided; the user will test their laptop later.
-Graphics/device validation and Lab 10 submission preparation remain deferred,
-apart from the explicitly requested cold-gallery server optimization. The local
-fallback requires Docker with four logical CPUs/8 GB and Node; availability on
-the presentation machine has not been established.
+One-minute checks cover the burst and warm reopen, not long-duration stability
+or a complete ten-item cycle. Local CPU limits cannot reproduce DigitalOcean
+shared-CPU contention or classroom network latency. Public DNS/tunnel acceptance
+and actual presentation-laptop graphics remain separate checks. The user will
+test their laptop later; Lab 10 submission preparation remains their later task.
+The local fallback needs Docker with four logical CPUs/8 GB and Node; availability
+on the presentation machine has not been established.
 
 ### Remaining engineering work
 
 | Order | Work | Completion evidence |
 | --- | --- | --- |
-| 1 | Complete remaining classroom acceptance | Verify simultaneous galleries/download noise alongside bidding and other saved-history growth; ordinary-load results alone do not complete gate B. |
-| 2 | Prepare the final release bundle and recovery rehearsal | Build the committed candidate, verify the schema-4 upgrade path and restricted roles, and rehearse backup/restore with that exact bundle. SSH identity and the live baseline are now verified. |
-| 3 | Perform the separately approved live release | Take and preserve verified backups, migrate/deploy the approved revision, then check normal public HTTPS and real customer flows. |
-| 4 | User's later presentation-device and graphics pass | Verify the actual laptop, network and usable fallback; prepare Lab 10 submission separately. |
+| 1 | Review the measured capacity caveats | User-facing targets pass at 50/100; retain the failed sampled SQL-wait target and narrow cold-preview margin as explicit release decisions. The exact bundle, browser and recovery checks are complete. |
+| 2 | Perform the separately approved live release | Take and preserve verified backups, migrate schema 4 to 18, apply resource caps and deploy the tested bundle; then verify normal public HTTPS and real customer flows. |
+| 3 | User's later presentation-device and graphics pass | Verify the actual laptop, network and usable fallback; prepare Lab 10 submission separately. |
 
 Reusable helpers live in `scripts/`. The local demo and release preparation use
-production SQL mode with restricted workers. Final candidate verification is
-still required; documentation must record its exact image and measured results.
+production SQL mode with restricted workers. Use the verified image above for
+review and release; documentation/test-tool changes need no runtime rebuild.
 
 Keep Flask, explicit SQL and short transactions. Do not reopen completed feature
 design or add infrastructure without a demonstrated need. The four-CPU/8-GB host
@@ -1732,9 +1735,10 @@ against disposable data. Repeat the 35-browser ownership/limit checks after
 identity or limiter changes.
 
 Run 50 and 100 customer sessions plus the host and seven server-side NPCs using
-production limits and the intended worker configuration. The user shortened the
-local checkpoint checks to five minutes per size on December 4. Retain separate
-complete ten-item functional coverage; five minutes may not finish the lineup.
+production limits and the intended worker configuration. The user prefers
+one-minute local checkpoints; use longer runs only for a specific unresolved
+stability concern or an explicit request. Retain separate complete ten-item
+functional coverage; one minute does not finish the lineup or prove a long soak.
 Require p95 state/bid responses under one second,
 accepted state visible within two seconds, and no unexpected 429/5xx responses
 under ordinary traffic. Include cold/warm deeds, noisy clients, last-second bids,

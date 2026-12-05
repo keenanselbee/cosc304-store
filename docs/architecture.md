@@ -2014,7 +2014,7 @@ recovery with balances and manual pause preserved. It writes
 `tmp/auction-watchdog-recovery.json`. Stop the stack afterward; use fresh stacks
 for capacity measurement.
 
-For five-minute backend checkpoint checks, obtain the exact built image ID and run:
+For one-minute backend checkpoint checks, obtain the exact built image ID and run:
 
 ```powershell
 docker image inspect gruk-auction-production --format '{{.Id}}'
@@ -2026,7 +2026,7 @@ node scripts/summarize-auction-capacity.cjs auction-capacity-4cpu
 Remove-Item Env:GRUK_PROBE_DEEDS
 ```
 
-The runner creates and removes a separate stack for each five-minute 50/100-customer
+The runner creates and removes a separate stack for each one-minute 50/100-customer
 run, verifies the approved rehearsal defaults without changing them, and retains
 HTTP/resource/SQL/scheduler evidence under `tmp/`. Helpers are
 `run-renderer-load.cjs`, `measure-auction-scheduler.py`,
@@ -2043,7 +2043,7 @@ Only scripts and generated fixture files are mounted; endpoint identity is check
 before account writes. Remove the environment variable to return to the host path.
 Avoid concurrent load tests on this machine. A nonzero exit preserves the failed
 result; the report is backend evidence, not laptop graphics or public-network
-acceptance. Five minutes does not guarantee a complete ten-item cycle or prove
+acceptance. One minute does not cover a complete ten-item cycle or prove
 long-duration stability. For an explicitly requested longer soak, run
 `run-renderer-load.cjs <manifest> <customers> <seconds>` on a fresh stack.
 Current results and remaining gates belong in the

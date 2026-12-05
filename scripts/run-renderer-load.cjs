@@ -3,8 +3,8 @@ const {spawn,execFile,execFileSync}=require('node:child_process');
 const {promisify}=require('node:util');
 const execute=promisify(execFile);
 const file=path.resolve(process.argv[2]);
-// Default to the approved five-minute checkpoint; longer diagnostics are explicit.
-const seconds=Number(process.argv[4]||300);
+// Default to the approved one-minute checkpoint; longer diagnostics are explicit.
+const seconds=Number(process.argv[4]||60);
 if(!Number.isInteger(seconds)||seconds<10||seconds>1800)throw Error('Use a 10-1800 second check');
 const fixture=JSON.parse(fs.readFileSync(file,'utf8'));
 if(!/^gruk-auction-check-[a-f0-9]{12}$/.test(fixture.project)||path.dirname(file)!==path.resolve('tmp',fixture.project))throw Error('Use a generated disposable manifest');
@@ -14,7 +14,7 @@ const services=['sqlserver','app','scheduler','renderer'];
 const samples=[];
 let measured=false,running=false,finished=false,output='';
 let observer,observerOutput,observerDone,observerStarted=false;
-const observation=seconds>=90;
+const observation=seconds>=60;
 const evidencePrefix=process.env.GRUK_CHECK_PREFIX||'auction-capacity';
 if(!/^auction-capacity(?:-[a-z0-9-]+)?$/.test(evidencePrefix))throw Error('Invalid evidence prefix');
 const liveEvidence=fs.createWriteStream(`tmp/${evidencePrefix}-live-${process.argv[3]}-resources.jsonl`);

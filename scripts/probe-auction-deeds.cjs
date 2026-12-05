@@ -70,7 +70,9 @@ exports.prepare = async function(host, people, fixture, file, run) {
         cycle++;
         // Preview retries have their own bounded allowance. Full-size exports
         // retain twelve attempts per browser/minute, including duplicates.
-        await sleep(Math.min(45000, Math.max(0, end - performance.now())));
+        // Reopen 45 seconds after opening, so a one-minute check includes warm
+        // previews even when the first cold downloads take most of 15 seconds.
+        await sleep(Math.max(0, Math.min(opened + 45000, end) - performance.now()));
       }
     }));
     evidence.ready_previews = [...previews];
@@ -83,7 +85,9 @@ exports.prepare = async function(host, people, fixture, file, run) {
       return [variant, summarize(times)];
     }));
     evidence.first_ready_ms = Object.fromEntries(Object.entries(firstReady).map(([variant, times]) => [variant,summarize([...times.values()])]));
-    evidence.passed = evidence.unexpected.length === 0 && previews.size === 140 && pngs.size === 36
+    // The deliberately noisy lane may spend its entire minute's export allowance
+    // on preparation replies. Its expected 429s must not fail ordinary delivery.
+    evidence.passed = evidence.unexpected.length === 0 && previews.size === 140 && firstReady.png.size === 35
       && evidence.ready_response_ms.preview.p95 < 1000 && evidence.first_ready_ms.preview.p95 < 10000
       && evidence.first_ready_ms.png.p95 < 15000;
   }};

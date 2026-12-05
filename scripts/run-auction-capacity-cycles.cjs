@@ -4,6 +4,8 @@ const execute=promisify(execFile);
 const image=process.argv[2];
 const sizes=process.argv[3]?[Number(process.argv[3])]:[50,100];
 if(sizes.some(size=>![50,100].includes(size)))throw Error('Use an exact image ID and optional customer count 50 or 100');
+const seconds=Number(process.argv[4]||60);
+if(!Number.isInteger(seconds)||seconds<60||seconds>1800)throw Error('Use a 60-1800 second measurement');
 const prefix=process.env.GRUK_CHECK_PREFIX||'auction-capacity';
 if(!/^auction-capacity(?:-[a-z0-9-]+)?$/.test(prefix))throw Error('Invalid evidence prefix');
 if(!/^sha256:[a-f0-9]{64}$/.test(image))throw Error('Use the exact verified image');
@@ -11,14 +13,14 @@ async function command(binary,args){return (await execute(binary,args,{maxBuffer
 async function load(file,customers){
  return new Promise((resolve,reject)=>{
   const output=fs.createWriteStream(`tmp/${prefix}-sustained-${customers}.log`);
-  const child=spawn('node',['scripts/run-renderer-load.cjs',file,String(customers),'300'],{stdio:['ignore','pipe','pipe']});
+  const child=spawn('node',['scripts/run-renderer-load.cjs',file,String(customers),String(seconds)],{stdio:['ignore','pipe','pipe']});
   child.stdout.pipe(output,{end:false});child.stderr.pipe(output,{end:false});
   child.on('error',reject);child.on('exit',code=>{output.end(()=>resolve(code));});
  });
 }
 (async()=>{
  for(const customers of sizes){
-  console.log(`Starting ${customers}-customer, five-minute checkpoint measurement.`);
+  console.log(`Starting ${customers}-customer, ${seconds}-second checkpoint measurement.`);
   const output=await command('node',['scripts/rehearse-auction-production.cjs','start',image]);
   const file=path.resolve(output.match(/Manifest: (.+)$/m)[1]);
   const fixture=JSON.parse(fs.readFileSync(file,'utf8'));

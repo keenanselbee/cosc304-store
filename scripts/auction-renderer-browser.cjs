@@ -51,7 +51,8 @@ async function entry(page) {
     '-out','/tmp/check-cert.pem','-days','1','-subj','/CN=localhost','-addext','subjectAltName=DNS:localhost'],{stdio:'pipe'});
   for(const file of ['check-key.pem','check-cert.pem']) fs.writeFileSync(path.join(root,file),execFileSync('docker',['exec',app,'cat','/tmp/'+file],{stdio:'pipe'}));
   const proxy=https.createServer({key:fs.readFileSync(path.join(root,'check-key.pem')),cert:fs.readFileSync(path.join(root,'check-cert.pem'))},(request,response)=>{
-    const upstream=http.request({hostname:'127.0.0.1',port:fixture.port,path:request.url,method:request.method,
+    // Match the local demo bridge; do not reuse sockets across deliberate restarts.
+    const upstream=http.request({hostname:'127.0.0.1',port:fixture.port,agent:false,path:request.url,method:request.method,
       headers:{...request.headers,host:'localhost:5443','cf-connecting-ip':'192.0.2.55','x-forwarded-proto':'https'}},result=>{
       response.writeHead(result.statusCode,result.headers);result.pipe(response);
     });
@@ -116,14 +117,14 @@ async function entry(page) {
       'full deed page automatically retries cold display and renders shared private artifact');
     // A queued export can outlast four polls during a simultaneous gallery burst.
     let pngBusy=0;
-    await detail.route('**/deed.png',route=>++pngBusy<=5 ? route.fulfill({status:503,
+    await detail.route('**/deed.png?download=1',route=>++pngBusy<=5 ? route.fulfill({status:503,
       headers:{'Retry-After':'1'},contentType:'application/json',body:'{"code":"deed_busy"}'}) : route.continue());
     const download=detail.waitForEvent('download');
     await detail.locator('.deed-download').click();
     const file=await download; await file.saveAs('tmp/auction-renderer-download.png');
     assert.equal(await file.failure(),null);
     assert.equal(pngBusy,6,'PNG preparation must survive five busy replies');
-    await detail.unroute('**/deed.png');
+    await detail.unroute('**/deed.png?download=1');
     for(const suffix of ['/deed.webp','/deed-full.webp','/deed.png']) await json(bob,giftBase+suffix,null,404);
     await detail.screenshot({path:'tmp/auction-renderer-deed.png',fullPage:true});
     await detail.close();

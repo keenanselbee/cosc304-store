@@ -27,7 +27,7 @@ fingerprint `SHA256:yxI4/xsr6WvivLZwjmQev/5FIrJd9iBCh0B/OXJcmU8` for
 `root@165.227.52.171`. The running app image is
 `sha256:7aab9151397e519cc33bb4e35655834d3bc3fa4797c9cb1c0271ac71c7eb3282`,
 the project directory is `/opt/gruk`, and the live database is schema **4** with
-showcase mode. The host reported 6,694 MiB available RAM and 71 GB free disk;
+showcase mode. The latest check reported about 6.5 GiB available RAM and 70.9 GiB free disk;
 app and SQL containers were healthy. No migration or service change was performed.
 The schema-18 auction therefore needs an explicitly approved 4-to-18 upgrade and
 new restricted scheduler/renderer credentials. Disposable 4-to-current migration
@@ -229,8 +229,8 @@ nano .env.production
 Alternatively, transfer a completed private environment file over SSH and set its
 permissions to 600. Do not overwrite an existing configured file with the example.
 Set `PUBLIC_HOST` to your
-domain without `https://`. Replace all four password/key placeholders with
-different random values; keep the file private. It is excluded from Git and the
+domain without `https://`. Replace every password/key placeholder with a private
+value, using distinct values for the SQL logins and Flask key. It is excluded from Git and the
 Docker image. For example, generate each value with a local Python installation:
 
 ```bash

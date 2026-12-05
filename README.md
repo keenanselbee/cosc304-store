@@ -10,8 +10,10 @@ same auction backend and service configuration intended for the live site. SQL p
 human and NPC bids, settlement, winnings, host gifts, audited balance grants/resets,
 NPC round funding and Karr counters, queued room resets, empty-room recovery,
 private patron gifts, shared dialogue and saved crowd/item effects.
-Local functional, recovery and ordinary-load checks pass; release preparation and
-public verification are tracked in the [delivery plan](docs/auction-plan.md#live-sql-goal-and-completion-boundary).
+Local functional and recovery checks pass. One-minute 50/100-customer checks meet
+the user-facing response/image targets; a SQL-wait diagnostic and narrow cold-image
+margin remain for review. Results and public release steps are in the
+[delivery plan](docs/auction-plan.md#current-verification-evidence).
 
 The last recorded deployment at https://gruk.bid contains the shop and original
 entrance. The account-backed cellar awaits deployment; see
