@@ -1559,20 +1559,24 @@ listening review are not reasons to hand unfinished implementation back to the u
 
 ### Current verification evidence
 
-Current source is `37c161171baba1202a4579401751b03df2b06844`, schema 19.
+Current source is `20e3a3e6bb0f51560fcb1051e5794ec1305687a4`, schema 19.
 The exported bundle passed **443 Python tests**, **20 JavaScript tests**, packaging
 and disposable SQL production startup/HTTP checks. Its manifest records SQL smoke
-verification. The new quick-account checks cover 35 clients sharing one network,
+verification. Quick-account checks cover 35 clients sharing one network,
 browser-bound signup, retry/concurrency, password claiming and ownership. Desktop
-and mobile Edge checks cover signup, race appearance, claiming/relogin and the
-lock-only animation with reduced motion. See [hosting](hosting.md) for the exact
+and mobile Edge checks cover compact dialogue/signup, the shared guest reminder,
+auction controls, and cancellation/reduced-motion behavior for the new flame and
+lantern effects. Race preference remains unchanged. See [hosting](hosting.md) for the exact
 live image, release ID and evidence files.
 
 Public two-customer checks on this release passed with **0 ms observed winner-popup
-wait**, WebP decoded **1.74 seconds before opening**, one charge, private Loot/deeds/PNG,
+wait**, WebP decoded **2.09 seconds before opening**, one charge, private Loot/deeds/PNG,
 reconnect and private Gruk login. A guest winner added a password and signed out/in
-without changing customer ID, balance or deed ownership. The additive migration
-preserved the database; the catalogue and approved room defaults remain installed.
+without changing customer ID, balance or deed ownership. The live winning outburst
+triggered all four lanterns and both flame bursts, ending before the result popup.
+At 1280-by-620 CSS pixels, the public dialogue and desktop signup fit the viewport.
+This release required no migration/reset; the catalogue and approved room defaults
+remain installed.
 
 Earlier verification of `025e5872a154d6b7e13dd3b914ee2d8bfc80e560` established
 broken-release rejection, compatible-image recovery, explicit rollback and backup
