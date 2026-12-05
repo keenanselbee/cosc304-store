@@ -1,10 +1,10 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/auction-deed.css') }}">
+<nav class="deed-actions" aria-label="Deed navigation">
+  <a class="deed-back" href="{{ url_for('listorder.list_orders', _anchor='winnings') }}"><svg class="back-arrow" viewBox="0 0 36 30" width="36" height="30" aria-hidden="true" focusable="false"><path d="M2 15 15 3v7h19v10H15v7Z"/></svg>Loot</a>
+  <a class="deed-download" href="{{ download_url }}">Download PNG</a>
+</nav>
 <section class="deed-preview" aria-labelledby="deed-title">
   <h1 id="deed-title" class="sr-only">{{ deed.title }} deed</h1>
-  <div class="deed-actions">
-    <a class="deed-back" href="{{ url_for('listorder.list_orders', _anchor='winnings') }}"><svg class="back-arrow" viewBox="0 0 36 30" width="36" height="30" aria-hidden="true" focusable="false"><path d="M2 15 15 3v7h19v10H15v7Z"/></svg>Loot</a>
-    <a class="deed-download" href="{{ download_url }}">Download PNG</a>
-  </div>
   {% if background_deeds %}<p class="deed-status" role="status">Gruk is preparing your deed...</p>
   <button class="deed-retry" type="button" hidden>Retry image</button>{% endif %}
   <img class="deed-image" {% if background_deeds %}data-deed-image="{{ image_url }}" hidden{% else %}src="{{ image_url }}"{% endif %} width="2048" height="3072"
@@ -28,6 +28,6 @@
       {% endif %}
     </dl>
     <p>{% if deed.template == 'royal-parchment-v1' %}Gruk did fancy bits. {% endif %}Signed: Gruk Bargaintusk. Crossed-axes wax seal. No refunds.</p>
-    <p>{{ 'Rehearsal - simulated award.' if deed.simulation else 'Class auction - fictional ears, saved ownership.' }}</p>
+    {% if deed.simulation %}<p>Rehearsal - simulated award.</p>{% endif %}
   </div>
 </section>

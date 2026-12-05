@@ -31,8 +31,9 @@
   // the stationary row clip hides the overlap even while the character bounces.
   const benchOverlap = 1;
   // Presentation sizes only: keep allocation coordinates and identities stable.
-  // Increase stage-side figures smoothly without inflating the nearest rows.
-  const displayHeights = [62, 69, 77, 85, 101, 122, 160, 212];
+  // Row one's goblins match Morg's approved ~53px silhouette (~50.5px crown
+  // to hip). Grow through the middle rows; keep the nearest two rows unchanged.
+  const displayHeights = [72.2, 80, 90, 102, 118, 137, 160, 212];
   // Deliberately stagger the original cast across depth and bench width.
   // Positions use the whole room, not whichever rows happen to fit a viewport.
   const cast = [
@@ -416,9 +417,17 @@
       const key = person.npc ? person.name.toLowerCase()
         : appearanceKey(person);
       const asset = characterArt[key];
-      // Stage-side rows get a shared lift; individual design adjustments stack.
+      // Keep the approved foreground exactly as drawn. In rows 1–6, measure
+      // every race from crown to hip rather than inheriting NPC seat overrides.
       const rowScale = displayHeights[person.seat.row] / rows[person.seat.row].adultHeight;
-      const body = person.seat.body * rowScale * (asset?.seatedScale ?? 1);
+      let body = person.seat.body * rowScale * (asset?.seatedScale ?? 1);
+      if (person.seat.row < 6) {
+        body = displayHeights[person.seat.row] * races[person.race].height * (asset?.seatedScale ?? 1);
+        if (asset) {
+          const crown = npcShapes[person.npc ? person.name : '']?.crownY ?? asset.bounds[1];
+          body *= (asset.hipY - asset.bounds[1]) / (asset.hipY - crown);
+        }
+      }
       const y = rows[person.seat.row].clipY + benchOverlap;
       const seat = {...person.seat, body, y, head: y - body};
       if (!asset) return {...person, seat};

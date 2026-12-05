@@ -1,0 +1,39 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const source=fs.readFileSync(path.join(__dirname,'../static/js/auction-live.js'),'utf8');
+const helpers=source.slice(source.indexOf('  function preloadLotArt('),source.indexOf('  function render(previous)'));
+const flush=()=>new Promise(resolve=>setImmediate(resolve));
+function fixture(){
+  const classes=new Set(),loads=[],timers=new Map();let sequence=0;
+  const templates=['first','second','orbs'].map(name=>({dataset:{itemImage:name+'.png'},content:{querySelectorAll:()=>[]}}));
+  const context=vm.createContext({Promise,Array,Map,Set,
+    room:{classList:{add:name=>classes.add(name),remove:name=>classes.delete(name)}},
+    document:{hidden:false,querySelectorAll:()=>templates},
+    $:()=>({querySelectorAll:()=>[]}),
+    Image:class {decode(){return new Promise((resolve,reject)=>loads.push({source:this.src,priority:this.fetchPriority,resolve,reject}));}},
+    setTimeout(fn,ms){const id=++sequence;timers.set(id,{fn,ms});return id;},clearTimeout:id=>timers.delete(id)});
+  vm.runInContext(`const lotArtLoads=new Map();let lotArtRun=0;${helpers};globalThis.prepare=prepareLotArt;`,context);
+  return {context,templates,classes,loads,timers};
+}
+test('current artwork gates reveal; only the following lot is prefetched at low priority',async()=>{
+  const f=fixture();f.context.prepare(f.templates[0]);
+  assert(f.classes.has('is-item-loading'));assert.equal(f.loads.length,1);
+  f.loads[0].resolve();await flush();
+  assert(!f.classes.has('is-item-loading'));assert.equal(f.loads.length,2);
+  assert.equal(f.loads[1].source,'second.png');assert.equal(f.loads[1].priority,'low');
+  f.loads[1].resolve();await flush();f.context.prepare(f.templates[1]);await flush();
+  assert(!f.classes.has('is-item-loading'));assert.equal(f.loads.filter(x=>x.source==='second.png').length,1);
+});
+test('late completion and timeout from an old lot cannot reveal a newer unprepared lot',async()=>{
+  const f=fixture();f.context.prepare(f.templates[0]);const firstTimeout=[...f.timers.values()][0];
+  f.context.prepare(f.templates[2]);firstTimeout.fn();f.loads[0].resolve();await flush();
+  assert(f.classes.has('is-item-loading'));assert.equal(f.loads.length,2);
+  f.loads[1].resolve();await flush();assert(!f.classes.has('is-item-loading'));
+});
+test('CSS sprite artwork is fetched, and a stalled or failed image never holds the room indefinitely',async()=>{
+  const f=fixture();f.context.prepare(f.templates[2]);
+  assert.equal(f.loads[0].source,'orbs.png');const timeout=[...f.timers.values()][0];
+  assert.equal(timeout.ms,3000);timeout.fn();assert(!f.classes.has('is-item-loading'));
+  f.loads[0].reject(Error('offline'));await flush();assert(!f.classes.has('is-item-loading'));
+});

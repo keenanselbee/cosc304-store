@@ -29,6 +29,8 @@
   let pendingEntrance = null;
   let deedPreloadTimer;
   const deedPreviews = new Map();
+  const lotArtLoads = new Map();
+  let lotArtRun = 0;
   const spokenLines = new Set();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const adminControls = '[data-auction-action], .auction-live-admin form button, .auction-live-admin form input, .auction-live-admin form select, #auction-settlement-fault, #auction-throws-preview';
@@ -599,6 +601,32 @@
     }
     return true;
   }
+  function preloadLotArt(template, priority = 'auto') {
+    if (!template) return Promise.resolve();
+    // Only table artwork: do not fetch every item's effect/audio assets at once.
+    const sources = [template.dataset.itemImage,
+      ...Array.from(template.content.querySelectorAll('.auction-item-head'), image => image.getAttribute('src'))].filter(Boolean);
+    return Promise.allSettled(sources.map(source => {
+      if (!lotArtLoads.has(source)) {
+        const image = new Image(); image.fetchPriority = priority; image.src = source;
+        lotArtLoads.set(source, image.decode().catch(() => {}));
+      }
+      return lotArtLoads.get(source);
+    }));
+  }
+  function prepareLotArt(template) {
+    const run = ++lotArtRun;
+    room.classList.add('is-item-loading');
+    const reveal = () => { if (run === lotArtRun) room.classList.remove('is-item-loading'); };
+    // Keep a failed/slow asset from stranding the room or changing server timing.
+    const timeout = setTimeout(reveal, 3000);
+    const current = preloadLotArt(template);
+    const mounted = Array.from($('#auction-stage').querySelectorAll('.auction-item-art, .auction-item-head'), image => image.decode());
+    Promise.allSettled([current, ...mounted]).then(() => { clearTimeout(timeout); reveal(); });
+    const templates = Array.from(document.querySelectorAll('template[id^="auction-lot-"]'));
+    const next = templates[(templates.indexOf(template) + 1) % templates.length];
+    current.then(() => { if (run === lotArtRun && !document.hidden) preloadLotArt(next, 'low'); });
+  }
   function render(previous) {
     const round = state.round;
     if (state.phase !== previous?.phase && (state.phase === 'results' || previous?.phase === 'results')) {
@@ -614,6 +642,7 @@
       $('#auction-stage').replaceChildren(...(template ? [template.content.cloneNode(true)] : []));
       window.auctionRonni?.mount();
       $('#auction-stage').querySelectorAll('img').forEach(image => image.addEventListener('error', () => image.hidden = true, {once: true}));
+      prepareLotArt(template);
       if (round) {
         const itemBubble = $('#auction-item-speech');
         if (itemBubble) {

@@ -249,15 +249,16 @@ mode. The seven showcase NPCs remain fixed.
   the largest gaps, with a modest 1.4 score multiplier for six unique armored
   designs. Existing attendees never move when attendance changes.
 - Vesh is an elf, Durn a troll, Zug an orc, Morg a goblin, Thrak an ogre, Karr a red
-  dragonborn and Nix a tiefling. Their approved positions and stature stay fixed.
+  dragonborn and Nix a tiefling. Their approved seat assignments stay fixed.
   Small creatures occupy the inner half of the two stage-side rows.
 - Only the 30 approved stylized sprites are served: seven NPCs and 23 reusable
   guest designs. Hooded elves conceal their purple features; trolls have tusks.
   Unique armor designs are distributed across both banks and several depths.
-- One adult height per row supplies perspective, increasing from 46 source pixels
-  near the stage to 212 nearest the camera. Race proportions remain independent:
-  goblins use 70% of adult height, trolls are taller and ogres broader. Vesh keeps
-  his approved 172.64-pixel height; Morg uses 38 pixels near the stage.
+- Fixed allocation heights run from 46 source pixels near the stage to 212
+  nearest the camera; these reserve seats, not the final displayed stature.
+  Race proportions remain independent: goblins use 70% of adult height,
+  trolls are taller and ogres broader. Morg's approved displayed size (about
+  53 source pixels including his cowl) anchors the first row's goblin scale.
 - Fixed footprint measurements preserve the approved allocation while the live
   sprite anchors register heads and hips. Scale uniformly, clip lower fabric
   behind stationary bench rails and constrain silhouettes to their own bank.
@@ -266,10 +267,12 @@ mode. The seven showcase NPCs remain fixed.
   from allocation coordinates, so alignment edits do not change assigned seats.
   Hips overlap the hidden side of the rail by one source pixel. Sprite-specific
   `seatedScale` adjusts size around that anchor and moves the name with the head;
-  the bronze-lamellar orc uses 1.15. A tapered size increase across the stage-side
-  rows uses displayed adult heights of 62, 69, 77, 85, 101,
-  122, 160 and 212 source pixels from stage to camera, before race and individual
-  adjustments. Allocation footprints stay fixed; NPCs receive the same row scaling.
+  the bronze-lamellar orc uses 1.15. Rows 1–6 use crown-to-hip adult heights of
+  72.2, 80, 90, 102, 118 and 137 source pixels before race and individual
+  adjustments. Named NPC crown anchors exclude hair/horns; guest sprites use
+  their upper silhouette bounds. Morg retains his size while ordinary goblins
+  and larger races follow the same depth progression. Rows 7–8 retain their
+  existing displayed sizes, including Vesh. Allocation footprints stay fixed.
   Row clips allow room for the adjusted height; race proportions stay intact.
 - Names sit over heads and use race colours. Colliding idle labels are hidden,
   while an active bidder takes priority. A screen-reader roster includes every

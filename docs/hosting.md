@@ -11,7 +11,10 @@ DigitalOcean Droplet. Deployment completed December 5, 2026, with schema **18**,
 release `025e5872a154d6b7e13dd3b914ee2d8bfc80e560-9f72b57c` and image
 `sha256:847ddaaf01cdca8846d3a78370cb070a7cccf2edadbae12f3f6ad711f71dd1a2`.
 The ten-item catalogue, nine deed designs and approved rehearsal settings are
-installed. The first customer starts the looping auction; the six-second results
+installed. The shop catalogue import is also applied: all fifteen active products
+appear across five categories, including two Magic & Curios and two Adventuring
+Gear items. The seven additions retain zero shipping stock; prices, inventory,
+orders and accounts were preserved. The first customer starts the looping auction; the six-second results
 interval and normal empty-room sleep/wake behavior remain enabled.
 
 SQL, web, scheduler and renderer are healthy; the tunnel is running. Applied
@@ -125,6 +128,12 @@ with writers stopped, and the previously unset room settings were explicitly set
 to the approved defaults. Saved accounts, bids and awards were preserved. Future
 content changes use `gruk.database.auction_catalogue`, not artwork migrations;
 verify settings and winner deeds after publishing rather than relying on health alone.
+Shop content uses the separate `gruk.database.shop_catalogue` preview and `--apply`
+commands through the active release's privileged setup service. Use that release's
+Compose file and image override, not the older bootstrap Compose in `/opt/gruk`.
+The current release checker verifies the fifteen approved product IDs on All and
+the exact products in every category; an incomplete shop fails the release smoke
+check with an import instruction. It does not silently import content or reset SQL.
 
 Backups remain available by omitting `--skip-backup`: SQL checksum backup and
 `RESTORE VERIFYONLY` run before migration, then the local tool downloads and

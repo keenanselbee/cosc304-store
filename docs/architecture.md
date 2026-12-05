@@ -594,7 +594,8 @@ for this full WebP versus 9 MB for PNG; rendering and transfer time still depend
 on the host and connection. Keenan's supplied stationery is copied unchanged, with the
 crossed-axes wax seal, "Gruk did fancy bits.", and "Gruk Bargaintusk" signature,
 without a proprietor tagline. Three ownership rows leave the unique deed reference
-in a small footer; the UTC date reads "December 3, 2026". The PNG and accessible
+centered in the full live deed footer, with larger type fitted to the complete
+reference; the UTC date reads "December 3, 2026". The PNG and accessible
 screen-reader HTML text use the same saved fields. Section paragraphs start a fixed distance
 below their ribbons and share their horizontal center; the sword is centered in
 its art column. Names
@@ -605,7 +606,10 @@ silently substituting boxes; the full Unicode HTML text remains available to ass
 `GET /auction/live/winnings/<round_id>/deed` authorizes the current owner before
 showing the full image with screen-reader text. Its top row has a Loot back arrow
 and centered Download PNG action, without a visible title, simulation caption or
-text disclosure; the simulated-award marking stays on the deed itself.
+text disclosure. Only development rehearsal awards carry the simulated-award
+marking in their image, accessible text and PNG metadata. Live results, Winnings
+and deeds omit classroom/fictional-currency captions. Renderer source hashing
+invalidates derived deed images when this copy changes; saved awards are intact.
 The `/deed-full.webp` route serves the full-page image; `/deed.png` supplies the export.
 `?download=1` changes its disposition, not its content or ownership. Input query
 parameters cannot override the name, price, copy, or file paths. The popup uses
@@ -1456,6 +1460,13 @@ the movement. Reduced motion and reconnects can restore the static annoyed face.
 Karr's artwork alone has a 1.10 seated-scale multiplier; Dragonborn names use warm
 red, with the winner's gold style taking precedence. The wish-orb deed's left-column
 stamp and both delivery paragraphs sit 40 template pixels higher beneath its art.
+
+The live room decodes each lot's table artwork before starting its reveal and
+preloads only the next catalogue lot's table artwork at low priority, including
+Ronni's heads and the wish-orb sprite. Effects and audio are not part of this
+preload. A three-second cap releases the room if an image stalls; stale image
+callbacks cannot reveal a newer lot. This affects presentation only, leaving
+server phase deadlines unchanged, and also applies with reduced motion.
 
 Gruk's live entrance follows the server phases: hidden during waiting/gathering,
 with Thundergrumble already on the table, then a 700ms rise from below the desk

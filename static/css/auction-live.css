@@ -87,6 +87,7 @@
 .auction-view .auction-popup-title:focus { outline: none; }
 .auction-view dialog[id^=auction-] a { color: #f5d383; }
 #auction-result { text-align: center; }
+#auction-result-copy:has(.auction-result-amount) { font-size: 1.5em; }
 .auction-result-amount { white-space: nowrap; }
 .auction-result-amount .ear-icon { width: 1.5em; height: 1.5em; transform: translateY(-2px); }
 #auction-result-art { max-height: 180px; max-width: 100%; object-fit: contain; }
@@ -100,6 +101,7 @@
 #auction-result-next:empty { display: none; }
 #auction-bidders-list { padding-left: 22px; }
 .auction-room.is-result .room-scene, .auction-room.is-result .audience-labels { opacity: 0; animation: none; transition: opacity .35s; }
+.auction-room.is-item-loading .room-scene { opacity: 0; animation: none; }
 /* Gate live dialogue on the room's fade, not a new animation on every bubble. */
 .auction-room[data-live=true] :is(#auction-speech, #auction-item-speech) { animation: none; }
 .auction-room[data-live=true]:not(.is-dialogue-ready) :is(#auction-speech, #auction-item-speech) { visibility: hidden !important; }

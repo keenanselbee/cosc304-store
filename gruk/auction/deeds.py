@@ -212,8 +212,8 @@ def _paint_layout(saved):
         _text_box(draw, scale, details[field], (385, y + 56, 945, y + 131), 32, 24,
                  italic=True, top_aligned=True)
 
-    mode_label = 'REHEARSAL - SIMULATED AWARD' if details['simulation'] else 'CLASS AUCTION - FICTIONAL EARS'
-    _text_box(draw, scale, mode_label, (160, 1459, 864, 1480), 21, 18, weight=600)
+    if details['simulation']:
+        _text_box(draw, scale, 'REHEARSAL - SIMULATED AWARD', (160, 1459, 864, 1480), 21, 18, weight=600)
     canvas = canvas.convert('RGB')
     return canvas, canvas.resize((512, 768), Image.Resampling.LANCZOS)
 
@@ -230,7 +230,6 @@ def _render_image(saved, variant):
     scale, ink = 2, '#321411'
     compact = details['template'] == COMPACT_TEMPLATE
     delivery = details.get('delivery')
-    mode_label = 'REHEARSAL - SIMULATED AWARD' if details['simulation'] else 'CLASS AUCTION - FICTIONAL EARS'
     owner_font = ImageFont.truetype(str(STATIC / 'fonts/eb-garamond/EBGaramond.ttf'), 48)
     missing = bytes(owner_font.getmask('\uffff'))
     if any(not char.isspace() and bytes(owner_font.getmask(char)) == missing
@@ -243,7 +242,11 @@ def _render_image(saved, variant):
              f"Lot {details['lot']:02d}   |   Paid: {details['paid']} ears")
     _text_box(draw, scale, price, (392 + owner_offset, 617, 929 + owner_offset, 660), 35, 23)
     _text_box(draw, scale, 'Awarded: ' + details['awarded'], (392 + owner_offset, 678, 929 + owner_offset, 723), 33, 23)
-    _text_box(draw, scale, 'Deed ' + details['deed_id'], (160, 1483, 864, 1502), 17, 15)
+    # Live deeds use the freed footer for their full reference. Rehearsal keeps
+    # its explicit simulated-award line above the smaller reference.
+    reference_box = (160, 1483, 864, 1502) if details['simulation'] else (140, 1458, 884, 1505)
+    _text_box(draw, scale, 'Deed ' + details['deed_id'], reference_box,
+              17 if details['simulation'] else 28, 15 if details['simulation'] else 19)
     output = BytesIO()
     if variant in ('preview', 'display'):
         # Keep identical layout and award details across formats. Only popup/Loot
@@ -253,7 +256,7 @@ def _render_image(saved, variant):
             image = preview.copy()
             # Only personalized regions need resampling. Padding keeps the
             # Lanczos edge identical to resampling the complete canvas.
-            for left, top, right, bottom in ((384+owner_offset, 528, 936+owner_offset, 732), (152, 1476, 872, 1512)):
+            for left, top, right, bottom in ((384+owner_offset, 528, 936+owner_offset, 732), (132, 1450, 892, 1512)):
                 region = canvas.crop(((left-8)*2, (top-8)*2, (right+8)*2, (bottom+8)*2))
                 width, height = (right-left)//2, (bottom-top)//2
                 region = region.resize((width+8, height+8), Image.Resampling.LANCZOS)
@@ -262,7 +265,8 @@ def _render_image(saved, variant):
         return output.getvalue()
     metadata = PngImagePlugin.PngInfo()
     metadata.add_itxt('Description', '\n'.join([
-        "Gruk's Glorious Gear - Deed of Ownership", mode_label,
+        "Gruk's Glorious Gear - Deed of Ownership",
+        *(['REHEARSAL - SIMULATED AWARD'] if details['simulation'] else []),
         *[f'{key}: {details[key]}' for key in ('title', 'subtitle', 'owner', 'lot', 'paid',
                                              'awarded', 'deed_id', 'grant', 'origin', 'contents', 'care')],
         *([f'{key}: {value}' for key, value in details['delivery'].items() if key != 'status'] if delivery else []),

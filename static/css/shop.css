@@ -168,21 +168,21 @@ input:not([type=submit]) { padding: 9px 13px; color: var(--ink); background: #ff
 .sound-icon-button:focus-visible { outline: 2px solid #ffd36a; outline-offset: 3px; }
 .auction-transition button { padding: 10px 16px; border: 1px solid #b89962; border-radius: 5px; background: #241b12; color: #f4e0be; }
 .auction-transition button:hover { background: #49351f; }
-.product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.product-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
 .product-card { display: flex; flex-direction: column; align-items: center; padding: 14px 14px 18px; border: 1px solid #bd925a; border-radius: 12px; background: linear-gradient(#fff6df55, #f5d9a744); box-shadow: inset 0 0 10px #c38c3320; text-align: center; }
-.product-art { display: flex; justify-content: center; align-items: center; width: 100%; height: clamp(175px, 19vw, 275px); }
+.product-art { display: flex; justify-content: center; align-items: center; width: 100%; height: clamp(140px, 15vw, 220px); }
 .product-art img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 5px #51331622); transition: transform 150ms ease; }
 .product-art:hover img { transform: translateY(-3px); }
 .product-category { margin: 8px 0 5px; color: #866740; font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: 1.5px; }
-.product-card h2 { margin: 0 0 8px; font-size: clamp(19px, 1.8vw, 27px); min-height: 2.4em; display: flex; align-items: center; }
+.product-card h2 { margin: 0 0 8px; font-size: clamp(18px, 1.45vw, 23px); min-height: 2.4em; display: flex; align-items: center; }
 .product-card h2 a { color: var(--ink); text-decoration: none; }
 .product-card h2 a:hover { text-decoration: underline; }
 .price { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; color: var(--green); font-weight: bold; }
 .ear-icon { width: 32px; height: 32px; object-fit: contain; vertical-align: middle; }
-.product-card > .price { font-size: 32px; font-style: italic; margin: auto 0 10px; }
+.product-card > .price { font-size: 28px; font-style: italic; margin: auto 0 10px; }
 .button, button[type=submit]:not(.category-button), input[type=submit] { display: inline-block; background: linear-gradient(#506514, #334506); color: #fff7df; text-decoration: none; font-weight: bold; border: 1px solid #526319; border-radius: 7px; padding: 10px 22px; box-shadow: inset 0 1px 0 #a8ad5a55, 0 2px 1px #3b290b22; }
 .button:hover, button[type=submit]:not(.category-button):hover, input[type=submit]:hover { background: #526b12; color: #fff; }
-.product-card .button { width: 100%; font-size: 21px; padding: 9px 5px; }
+.product-card .button { width: 100%; font-size: 18px; padding: 8px 5px; }
 .add-cart-form { margin: 0; }
 .product-card .add-cart-form { width: 100%; }
 .content-panel { margin: 0 -30px; padding: 30px 42px 38px; min-height: 520px; border: 32px solid transparent; border-radius: 6px; background: url('/static/images/parchment-background.png') center/800px padding-box, url('/static/images/timber-post.png') left -13px top/60px 100% no-repeat border-box, url('/static/images/timber-post.png') right -13px top/60px 100% no-repeat border-box, url('/static/images/wood-background.png') center/650px border-box; box-shadow: inset 0 0 0 2px #a77943, inset 0 3px 12px #56301944, 0 6px 14px #16090499; overflow-x: auto; }
@@ -256,6 +256,9 @@ footer a { color: #f0d6a5; margin-left: 15px; } footer a:hover { color: white; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 .skip-link { position: absolute; left: 10px; top: -80px; z-index: 10; padding: 8px 15px; background: var(--paper); }
 .skip-link:focus { top: 10px; }
+@media (max-width: 1300px) {
+  .product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 @media (max-width: 1100px) {
   .shop-filters { flex-wrap: wrap; }
   .category-buttons { flex-basis: 100%; order: 3; padding-left: 0; border-left: 0; }

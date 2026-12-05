@@ -26,7 +26,7 @@ def checkout():
     if not address or not all(address):
         fields = ''.join(f'<p><label>{label} <input name="{field}" maxlength="{limit}" required></label></p>'
                          for field, label, limit in ADDRESS_FIELDS)
-        return html_page('Shipping details', '<h1>Shipping details</h1><p>Use fictional details for this class demo.</p>'
+        return html_page('Shipping details', '<h1>Shipping details</h1><p>Use fictional shipping details.</p>'
                          '<form method="post" action="/checkout/address">' + csrf_field() + fields +
                          '<button type="submit">Save and continue</button></form>')
     return html_page("Checkout", f"""

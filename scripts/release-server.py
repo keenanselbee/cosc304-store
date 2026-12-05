@@ -13,10 +13,31 @@ import subprocess
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from uuid import uuid4
 
 RELEASE_USER_AGENT = 'Gruk-Release-Check/1.0'
+
+# Approved shop selection, separate from the ten auction lots. Keep historical
+# products retired; a schema upgrade alone does not apply this content import.
+SHOP_PRODUCTS = {
+    'Weapons': {1, 2}, 'Armour': {3, 4, 5, 13, 15}, 'Potions': {6, 7, 8, 22},
+    'Adventuring Gear': {14, 25}, 'Magic & Curios': {18, 24},
+}
+
+
+def check_shop_catalogue(request):
+    """Read-only check of the complete shop and each category's rendered cards."""
+    selections = [('', set().union(*SHOP_PRODUCTS.values())), *SHOP_PRODUCTS.items()]
+    for category, expected in selections:
+        path = '/listprod' + ('?' + urllib.parse.urlencode({'category': category}) if category else '')
+        html = request(path).decode()
+        actual = {int(value) for value in re.findall(r'href="/product\?id=(\d+)"', html)}
+        if actual != expected:
+            raise RuntimeError(f'Shop catalogue mismatch for {category or "All"}: '
+                               f'expected {sorted(expected)}, got {sorted(actual)}. '
+                               'Validate/apply the shop catalogue content import; do not reset the database.')
 
 
 def run(*args, capture=False, **kwargs):
@@ -90,6 +111,8 @@ def smoke(url, internal_host=None, room=True):
                    {'action': 'count', 'answer': 'dozens'}):
         request('/auction/entry', payload=choice, token=token[1])
     account_entry = 'id="auction-password"' in shop
+    if account_entry:
+        check_shop_catalogue(request)
     request('/auction/entry', 422 if account_entry else 200,
             {'action': 'name', 'name': 'Release Check'}, token[1])
     room_html = request('/auction', 302 if account_entry else 200).decode()

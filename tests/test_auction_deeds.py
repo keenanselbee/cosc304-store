@@ -100,7 +100,8 @@ class AuctionDeedTests(unittest.TestCase):
         rendered = deeds.render_deed(saved)
         self.assertNotEqual(rendered, rehearsal)
         with Image.open(BytesIO(rendered)) as image:
-            self.assertIn('CLASS AUCTION - FICTIONAL EARS', image.info['Description'])
+            self.assertNotIn('CLASS AUCTION', image.info['Description'])
+            self.assertNotIn('FICTIONAL', image.info['Description'])
             self.assertNotIn('REHEARSAL', image.info['Description'])
         with Image.open(BytesIO(rehearsal)) as image:
             self.assertIn('REHEARSAL - SIMULATED AWARD', image.info['Description'])

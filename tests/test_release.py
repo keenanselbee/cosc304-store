@@ -20,6 +20,17 @@ client_spec.loader.exec_module(client)
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_shop_release_check_covers_all_fifteen_products_and_category_filters(self):
+        def request(path):
+            category = urllib.parse.parse_qs(urllib.parse.urlsplit(path).query).get('category', [''])[0]
+            ids = release.SHOP_PRODUCTS[category] if category else set().union(*release.SHOP_PRODUCTS.values())
+            return ''.join(f'<a href="/product?id={number}">Item</a>' for number in ids).encode()
+        release.check_shop_catalogue(request)
+        with self.assertRaisesRegex(RuntimeError, 'Shop catalogue mismatch for All'):
+            release.check_shop_catalogue(lambda path: b'<a href="/product?id=1">Only one</a>')
+        with self.assertRaisesRegex(RuntimeError, 'Magic & Curios'):
+            release.check_shop_catalogue(lambda path: b'No matches' if 'Magic' in path else request(path))
+
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)

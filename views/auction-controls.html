@@ -6,12 +6,12 @@
 </dialog>
 <dialog id="auction-winnings" aria-labelledby="auction-winnings-title">
   <h2 id="auction-winnings-title">Your {{ 'rehearsal ' if auction_simulation else '' }}winnings</h2>
-  <p>{{ 'Development rehearsal - simulated bids and balances' if auction_simulation else 'Class auction - fictional ears, saved winnings' }}</p>
+  {% if auction_simulation %}<p>Development rehearsal - simulated bids and balances</p>{% endif %}
   <div id="auction-winnings-list" role="status"></div>
   <form method="dialog"><button>Close</button></form>
 </dialog>
 <dialog id="auction-result" aria-labelledby="auction-result-title">
-  <p>{{ 'Development rehearsal - simulated bids and balances' if auction_simulation else 'Class auction - fictional ears, saved winnings' }}</p>
+  {% if auction_simulation %}<p>Development rehearsal - simulated bids and balances</p>{% endif %}
   <h2 id="auction-result-title" class="auction-popup-title" tabindex="-1" autofocus>Round result</h2>
   <img id="auction-result-art" alt="" hidden>
   <p id="auction-result-copy"></p>

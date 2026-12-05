@@ -82,7 +82,7 @@
     </header>
     {% if not shop %}<div class="inner-frame{{ ' inner-frame--auction' if auction else '' }}">{{ timber_rail('top-rail') }}{% endif %}
     <main id="content" class="{{ 'shop-page' if shop else 'auction-panel' if auction else 'content-panel' }}">
-      {% if not shop and not auction and endpoint not in ['auction_live.deed', 'auction_live.sample_deed'] %}<p class="shop-label"><a href="{{ url_for('index') }}" aria-label="Back to Gruk's Glorious Gear shop"><svg class="back-arrow" viewBox="0 0 36 30" width="36" height="30" aria-hidden="true" focusable="false"><path d="M2 15 15 3v7h19v10H15v7Z"/></svg>Gruk's Glorious Gear</a></p>{% endif %}
+      {% if not shop and not auction and endpoint not in ['auction_live.deed', 'auction_live.award_deed', 'auction_live.sample_deed'] %}<p class="shop-label"><a href="{{ url_for('index') }}" aria-label="Back to Gruk's Glorious Gear shop"><svg class="back-arrow" viewBox="0 0 36 30" width="36" height="30" aria-hidden="true" focusable="false"><path d="M2 15 15 3v7h19v10H15v7Z"/></svg>Gruk's Glorious Gear</a></p>{% endif %}
       {{ body|safe }}
       {% if shop %}{{ timber_rail('bottom-rail') }}{% endif %}
     </main>
@@ -106,7 +106,7 @@
         {% if auction_live %}
         <div id="auction-store-control">
           <script type="application/json" id="auction-live-config">{{ auction_live_config|tojson }}</script>
-          <p>{{ 'Development rehearsal - simulated bids and balances' if auction_simulation else 'Class auction - fictional ears, saved winnings' }}</p>
+          {% if auction_simulation %}<p>Development rehearsal - simulated bids and balances</p>{% endif %}
           <button type="button" class="tools-action" data-auction-action="reset_room">Reset auction room</button>
           <small>Restart the lineup after the current result. Balances and winnings are kept.</small>
           <p id="auction-admin-status" role="status"></p>

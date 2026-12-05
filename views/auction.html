@@ -91,7 +91,7 @@
 {% endmacro %}
   <section class="auction-room is-loading" id="auction-room" data-live="{{ 'true' if auction_live else 'false' }}" data-guest-id="{{ auction_guest.id }}" data-guest-name="{{ auction_guest.name }}" data-auction-host="{{ 'true' if auction_host else 'false' }}" aria-labelledby="room-title">
     <h1 class="sr-only" id="room-title">Gruk’s Auction House</h1>
-    <p class="sr-only">Your auction name: {{ auction_guest.name }}. {% if auction_live %}{{ 'Development rehearsal - simulated bids and balances.' if auction_simulation else 'Class auction - fictional ears, saved winnings.' }}{% else %}The room is open to explore. Live bidding is not available yet.{% endif %}</p>
+    <p class="sr-only">Your auction name: {{ auction_guest.name }}. {% if auction_live %}{% if auction_simulation %}Development rehearsal - simulated bids and balances.{% endif %}{% else %}The room is open to explore. Live bidding is not available yet.{% endif %}</p>
     {% if auction_item %}
     <p class="sr-only">On display: {{ auction_item.name }}. {{ auction_item.description }}</p>
     {% endif %}
@@ -206,7 +206,7 @@
       <button type="button" disabled>Bidders</button>
       {% if auction_live %}<button id="auction-live-sound" class="sound-icon-button" type="button" aria-pressed="true" aria-label="Enable sound" title="Enable sound" disabled>{% include 'sound-icon.html' %}</button>{% endif %}
       {% if auction_live %}
-      <small class="auction-rehearsal-note">{{ 'Rehearsal - simulated bids and balances' if auction_simulation else 'Class auction - fictional ears' }}</small>
+      {% if auction_simulation %}<small class="auction-rehearsal-note">Rehearsal - simulated bids and balances</small>{% endif %}
       {% endif %}
     </div>
   </section>
@@ -214,5 +214,5 @@
 {% if auction_live %}
 {% include "auction-controls.html" %}
 <script type="application/json" id="auction-live-config">{{ auction_live_config|tojson }}</script>
-{% for item in auction_items %}<template id="auction-lot-{{ item.slug }}">{{ lot_art(item) }}</template>{% endfor %}
+{% for item in auction_items %}<template id="auction-lot-{{ item.slug }}" data-item-image="{{ url_for('static', filename=item.image) if item.image else '' }}">{{ lot_art(item) }}</template>{% endfor %}
 {% endif %}
