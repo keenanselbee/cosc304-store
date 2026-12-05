@@ -120,9 +120,9 @@ remain outstanding; production integration is implemented and tested locally.
 | Prompt | Gruk's reply |
 | --- | --- |
 | Open conversation | What you want to know? |
+| Show me the good stuff. | You not an elf, are you? |
 | What gear do you recommend? | Axe for problems. Shield for problems with friends. |
 | Why do you hate elves? | Elf called Gruk uncultured. Then asked for discount. |
-| Show me the good stuff. | You not an elf, are you? |
 | Just browsing / Back to products / close | Browse away. Gruk will be here counting ears. |
 
 ## Implemented trust dialogue
@@ -221,7 +221,7 @@ assisted rather than a self-service feature. These are class-demo limitations.
 - Each joining guest adds an audience character at a stable bench position, with their accepted name above their head. Keep seat assignment and appearance consistent across browsers and reconnects. Plan capacity for 100 guests in addition to the NPCs.
 - Reuse guest artwork as attendance grows; each guest still has a distinct identity and position. Scale figures by row depth and layer them behind the appropriate bench foreground. Generate one properly seated character and a bench mask before producing the full cast.
 - Keep labels as HTML text, separate from the artwork. Idle names are subdued. On an accepted bid, show the amount beside the bidder's name and make that label more opaque and place it above non-bidding labels. Highlight the leading bidder distinctly; a participant's older bid must not look like the current highest offer.
-- Proposed crowded-room behavior: stagger labels into nearby free space with short pointers, prioritizing the current visitor, leader and recent bidders. Avoid overlap between high-priority bid labels. A searchable or scrollable Bidders list gives access to everyone when all names cannot remain readable at once. Test with 7, 25, 50 and 100 guests before finalizing the rule.
+- Crowded-room labels try nearby horizontal and upward offsets with short pointers. Winner, leader and current visitor retain priority; idle characters directly in front of a large NPC's colliding name are placed last. Remaining names use stable seat order. The Bidders list retains access to actual participants when all labels cannot fit. Host controls offer browser-only audience previews of 25, 50, 75 or 100 total seated characters, including actual attendees and NPCs; Actual or reload clears the preview. These extras never bid or affect SQL, balances, room activity, difficulty or crowd audio.
 - Cycle through the ten approved SQL collectibles in their stored order, then wrap to the first item. Keep this catalogue distinct from ordinary shop products. Show only the current item name, without a lot number or cycle counter. Use the [approved rotation](#approved-rotation-and-administrator-preview-order) to space major effects; do not randomize the order independently in browsers.
 - Each appearance is a new lot with its own round ID, bids and result. A normal sold round represents one awarded collectible copy; repeated appearances can produce separate wins of the same catalogue item. Keep those wins independently addressable in Loot, without deducting ordinary shop inventory or maintaining a second authoritative winnings copy.
 - Target laptops. A mobile layout is outside the agreed scope.
@@ -276,8 +276,9 @@ mode. The seven showcase NPCs remain fixed.
   and larger races follow the same depth progression. Rows 7–8 retain their
   existing displayed sizes, including Vesh. Allocation footprints stay fixed.
   Row clips allow room for the adjusted height; race proportions stay intact.
-- Names sit over heads and use race colours. Colliding idle labels are hidden,
-  while an active bidder takes priority. A screen-reader roster includes every
+- Names sit over heads and use race colours. A bounded search tries nearby
+  offsets before hiding colliding idle labels; displaced names use short pointers.
+  An active bidder takes priority. A screen-reader roster includes every
   displayed name and race. The current visitor's name comes from their authenticated
   SQL account and is inserted as text, never HTML.
 - Exposure follows the four lantern pools, two braziers and row depth. Rear seats

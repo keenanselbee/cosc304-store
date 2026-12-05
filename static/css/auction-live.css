@@ -61,6 +61,9 @@
 .auction-live-admin input[type=checkbox] { flex: none; margin: 0; accent-color: #d6af68; }
 .auction-live-admin .auction-control-note, #auction-settings-current, #auction-adjustment-preview { color: #cdb58e; font-size: 12px; }
 .auction-control-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 8px; margin-top: 12px; }
+.auction-audience-preview-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.auction-audience-preview > * { grid-column: 1 / -1; }
+.auction-audience-preview-options [aria-pressed=true] { outline: 2px solid #f1ca76; outline-offset: 2px; }
 .auction-control-group { border-top: 1px solid #725834; padding: 9px 0; }
 .auction-control-group > summary { font-weight: 600; }
 .auction-control-group form { margin-top: 9px; }

@@ -94,6 +94,14 @@ input:not([type=submit]) { padding: 9px 13px; color: var(--ink); background: #ff
 .gruk-dialogue { min-height: 345px; padding: 20px 12px 30px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
 .dialogue-option { position: relative; max-width: 100%; padding: 7px 32px; border: 0; border-radius: 3px; background: transparent; color: var(--ink); font-size: clamp(22px, 2.2vw, 32px); font-weight: bold; line-height: 1.3; }
 .dialogue-option[data-gruk-topic=backroom] { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.is-conversing:not([data-entry-busy=true]) #gruk-dialogue:not([hidden]) [data-dialogue-step=main]:not([hidden]) .dialogue-option[data-gruk-topic=backroom]:not(:disabled) {
+  animation: backroom-invitation 3.4s ease-in-out infinite;
+}
+.is-conversing:not([data-entry-busy=true]) #gruk-dialogue:not([hidden]) [data-dialogue-step=main]:not([hidden]) .dialogue-option[data-gruk-topic=backroom]:not(:disabled):is(:hover, :focus-visible) { animation-play-state: paused; }
+@keyframes backroom-invitation {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.025); }
+}
 .dialogue-unlock-icon { order: 1; flex: none; width: .85em; height: .85em; color: #94611f; }
 .dialogue-option:hover .dialogue-unlock-icon, .dialogue-option:focus-visible .dialogue-unlock-icon { color: inherit; }
 .dialogue-option::before { content: ''; position: absolute; left: 8px; top: 50%; width: 10px; height: 10px; border-top: 3px solid #8b5508; border-right: 3px solid #8b5508; transform: translateY(-50%) rotate(45deg); opacity: 0; }

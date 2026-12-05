@@ -80,7 +80,7 @@
           {% else %}<a href="{{ url_for('login.login_page') }}" {% if endpoint == 'login.login_page' %}aria-current="page"{% endif %}>Login</a>{% endif %}
         </nav>
         {% if loot_notice %}<span class="sr-only" data-loot-announcement role="status"></span>{% endif %}
-        {% if user_name %}<span class="signed-in">Signed in as {{ user_name }}</span>{% endif %}
+        {% if user_name %}<span class="signed-in">Signed in as {{ user_name }}{% if is_guest %} (Quick account){% endif %}</span>{% endif %}
       </div>
     </header>
     {% if not shop %}<div class="inner-frame{{ ' inner-frame--auction' if auction else '' }}">{{ timber_rail('top-rail') }}{% endif %}
@@ -111,7 +111,7 @@
         <div id="auction-store-control">
           <script type="application/json" id="auction-live-config">{{ auction_live_config|tojson }}</script>
           {% if auction_simulation %}<p>Development rehearsal - simulated bids and balances</p>{% endif %}
-          <button type="button" class="tools-action" data-auction-action="reset_room">Reset auction room</button>
+          <button type="button" class="tools-action button button-warning" data-auction-action="reset_room">Reset auction room</button>
           <small>Restart the lineup after the current result. Balances and winnings are kept.</small>
           <p id="auction-admin-status" role="status"></p>
         </div>

@@ -1,10 +1,10 @@
 <section class="gold-popup account-keep">
   <h1>Leave this quick account?</h1>
   <p>You have not set a password. Signing out loses access to this account and its Loot.</p>
-  <p><a class="button" href="{{ url_for('customer.keep_account') }}">Keep this account</a></p>
+  <p><a class="button button-primary" href="{{ url_for('customer.keep_account') }}">Keep this account</a></p>
   <form method="post" action="{{ url_for('logout.log_out') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <button name="discard" value="yes">Sign out anyway</button>
+    <button class="button button-warning" type="submit" name="discard" value="yes">Sign out anyway</button>
     <a href="{{ url_for('customer.customer_information') }}">Cancel</a>
   </form>
 </section>

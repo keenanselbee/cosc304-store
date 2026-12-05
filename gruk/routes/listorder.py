@@ -134,7 +134,7 @@ def list_orders():
                                    f'<img data-deed-preview="{escape_html(preview)}" width="512" height="768" '
                                    f'decoding="async" alt="{label} deed" hidden>'
                                    '<span class="deed-preview-status" role="status">Open deed</span></a>'
-                                   '<button class="deed-preview-retry" type="button" hidden>Retry preview</button></div>')
+                                   '<button class="button button-secondary deed-preview-retry" type="button" hidden>Retry preview</button></div>')
                     continue
                 other_awards.append(f'<div class="auction-win-row"><div class="auction-win-copy"><strong>{label}</strong>')
                 if win['outcome'] == 'vanished':

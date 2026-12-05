@@ -10,7 +10,7 @@
     <label for="keep-confirmation">Confirm password</label>
     <input id="keep-confirmation" name="confirmation" type="password" minlength="4" maxlength="128" autocomplete="new-password" required>
     {% if error %}<p role="alert">{{ error }}</p>{% endif %}
-    <button type="submit">Keep this account</button>
+    <button class="button button-primary" type="submit">Keep this account</button>
     <a href="{{ url_for('customer.customer_information') }}">Cancel</a>
   </form>
   {% else %}<p>This account already has a password.</p><a href="{{ url_for('customer.customer_information') }}">My Account</a>{% endif %}
