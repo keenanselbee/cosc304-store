@@ -2,7 +2,7 @@ const fs=require('node:fs'),path=require('node:path');
 const {spawn,execFile}=require('node:child_process'),{promisify}=require('node:util');
 const execute=promisify(execFile);
 const image=process.argv[2];
-const sizes=process.argv[3]?[Number(process.argv[3])]:[50,100];
+const sizes=[process.argv[3]?Number(process.argv[3]):100];
 if(sizes.some(size=>![50,100].includes(size)))throw Error('Use an exact image ID and optional customer count 50 or 100');
 const seconds=Number(process.argv[4]||60);
 if(!Number.isInteger(seconds)||seconds<60||seconds>1800)throw Error('Use a 60-1800 second measurement');

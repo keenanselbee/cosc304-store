@@ -48,6 +48,29 @@ teaching stack to the Internet.
 
 ## Release an update
 
+The prepared auction bundle is
+`tmp/releases/025e5872a154d6b7e13dd3b914ee2d8bfc80e560`, image
+`sha256:847ddaaf01cdca8846d3a78370cb070a7cccf2edadbae12f3f6ad711f71dd1a2`.
+It already passed image tests, SQL startup and full recovery rehearsal. Test-tool
+and documentation edits do not require rebuilding it. Before its first live use:
+
+1. Preserve the existing server configuration and capture the currently installed
+   showcase release before switching backend settings. Prepare private restricted
+   scheduler/renderer credentials and retain the existing private Gruk password.
+2. In the approved maintenance window, stop public access and writers, take and
+   verify the SQL backup, and preserve a checksum-verified off-server copy. Apply
+   the one-time SQL/tunnel resource limits while preserving volumes and image pins.
+3. Deploy this exact bundle with the schema-4-to-18 migration. Verify actual
+   `gruk.bid` HTTPS with two customer accounts: entry, competing bids, one winner
+   charge, private Loot/deeds and reconnect; also check the shop and worker health.
+
+The normal one-minute capacity check is the release workload. The extreme cold
+gallery burst is optional diagnostics; its marginal timing does not require
+another optimization cycle before the normal class demo. Keep the existing
+correctness, ownership and recovery checks. A failed schema-changing activation
+keeps access closed for a forward fix or deliberate recovery; never automatically
+restore over accepted activity.
+
 Use the release tool for updates to an already configured server. It needs Python
 3.12+, Git, Docker and OpenSSH locally, and Python 3.11+ with Docker Compose on the
 server. Keep the existing SSH host-key verification and firewall restrictions.

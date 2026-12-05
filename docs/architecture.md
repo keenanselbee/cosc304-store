@@ -1966,7 +1966,7 @@ node scripts/rehearse-auction-production.cjs start
 node scripts/rehearse-auction-production.cjs check tmp/gruk-auction-check-ID/manifest.json
 node scripts/preview-auction-production.cjs tmp/gruk-auction-check-ID/manifest.json
 # In another terminal, for an HTTP diagnostic:
-node scripts/probe-auction-http.cjs tmp/gruk-auction-check-ID/manifest.json 20 30
+node scripts/probe-auction-http.cjs tmp/gruk-auction-check-ID/manifest.json 20 60
 node scripts/rehearse-auction-production.cjs remove tmp/gruk-auction-check-ID/manifest.json
 ```
 
@@ -2020,21 +2020,43 @@ For one-minute backend checkpoint checks, obtain the exact built image ID and ru
 docker image inspect gruk-auction-production --format '{{.Id}}'
 # Replace sha256:IMAGE with the complete ID printed above:
 $env:GRUK_CHECK_PREFIX = 'auction-capacity-4cpu'
-$env:GRUK_PROBE_DEEDS = '1' # Include 35 galleries and one noisy downloader
+$env:GRUK_PROBE_DEEDS = 'normal' # Default: three staggered Loot visits and actual winner preview
 node scripts/run-auction-capacity-cycles.cjs sha256:IMAGE
 node scripts/summarize-auction-capacity.cjs auction-capacity-4cpu
 Remove-Item Env:GRUK_PROBE_DEEDS
 ```
 
-The runner creates and removes a separate stack for each one-minute 50/100-customer
-run, verifies the approved rehearsal defaults without changing them, and retains
+The runner defaults to one 100-customer, one-minute check; pass `50` after the
+image ID when a smaller check is useful. It creates and removes its disposable
+stack, verifies the approved rehearsal defaults without changing them, and retains
 HTTP/resource/SQL/scheduler evidence under `tmp/`. Helpers are
 `run-renderer-load.cjs`, `measure-auction-scheduler.py`,
 `observe-auction-capacity.py` and `finish-auction-capacity.py` in `scripts/`.
+Normal mode seeds four existing deeds for each of three customers, staggers their
+Loot visits by 15 seconds, downloads one PNG each, and requests the real winner's
+preview from that winner's session. It requires a successful winner preview;
+unchanged correctness, ownership, rate-limit and recovery tests remain mandatory.
+
+The 35-gallery/144-cold-deed burst, duplicate exports and noisy downloader are
+an optional diagnostic, not the routine release gate. Use it after renderer,
+cache, queue or server-resource changes, or for a specific performance problem:
+
+```powershell
+$env:GRUK_PROBE_DEEDS = 'stress'
+$env:GRUK_CHECK_PREFIX = 'auction-capacity-stress'
+node scripts/run-auction-capacity-cycles.cjs sha256:IMAGE 100 60
+node scripts/summarize-auction-capacity.cjs auction-capacity-stress
+Remove-Item Env:GRUK_PROBE_DEEDS
+```
+
+The legacy value `1` still selects stress mode. `none` disables deed traffic for
+isolated HTTP diagnostics; it does not satisfy the normal release check. Reports
+record the selected mode so stress results cannot be mistaken for ordinary load.
 The HTTP client permits up to four connections per customer and honours the
 server's connection-close policy. Set `GRUK_PROBE_FRESH_CONNECTIONS=1` only
 for a separate connection-churn stress diagnostic; its results are labelled.
-To isolate Docker Desktop port forwarding, set `GRUK_PROBE_NETWORK=linux` before
+To isolate Docker Desktop port forwarding, set `GRUK_PROBE_NETWORK=linux` and
+`GRUK_PROBE_DEEDS=none` before
 running the same command. This uses the pinned Node 26.4.0 helper image in the
 verified disposable app's network namespace, with the generator on CPUs 4-5 and
 the backend still on CPUs 0-3. It requires at least six Docker logical CPUs;

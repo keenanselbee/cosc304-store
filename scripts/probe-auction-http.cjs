@@ -4,13 +4,16 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),
 const assert=require('node:assert/strict');
 const {performance}=require('node:perf_hooks');
 const root=path.resolve(__dirname,'..');
-const [file,customerArgument='20',secondsArgument='30',registrationArgument='4']=process.argv.slice(2);
+const [file,customerArgument='20',secondsArgument='60',registrationArgument='4']=process.argv.slice(2);
 const customers=Number(customerArgument),seconds=Number(secondsArgument);
 const registrationConcurrency=Number(registrationArgument);
 const freshConnections=process.env.GRUK_PROBE_FRESH_CONNECTIONS==='1';
-const mixedDeeds=process.env.GRUK_PROBE_DEEDS==='1';
+const deedMode=({'1':'stress','0':'none'})[process.env.GRUK_PROBE_DEEDS]||process.env.GRUK_PROBE_DEEDS||'normal';
+assert(['normal','stress','none'].includes(deedMode),'GRUK_PROBE_DEEDS must be normal, stress or none');
+const mixedDeeds=deedMode!=='none';
 assert(file&&Number.isInteger(customers)&&customers>=1&&customers<=100,'Use manifest, 1–100 customers and duration');
 assert(Number.isInteger(seconds)&&seconds>=10&&seconds<=1800,'Duration must be 10–1800 seconds');
+assert(deedMode!=='normal'||seconds>=60,'Normal winner-preview checks need 60 seconds; use GRUK_PROBE_DEEDS=none for shorter diagnostics');
 assert(Number.isInteger(registrationConcurrency)&&registrationConcurrency>=1&&registrationConcurrency<=20,'Use 1–20 concurrent registrations');
 const manifestPath=path.resolve(file),fixture=JSON.parse(fs.readFileSync(manifestPath,'utf8'));
 assert(/^gruk-auction-check-[a-f0-9]{12}$/.test(fixture.project));
@@ -177,7 +180,7 @@ function summarize(values) {
   for(const person of people)await person.presence();
   // Seed cold history after the sequential presence setup, so the renderer
   // cannot quietly prepare the gallery during those setup round trips.
-  const deeds=mixedDeeds?await require('./probe-auction-deeds.cjs').prepare(host,people,fixture,manifestPath,runId):null;
+  const deeds=mixedDeeds?await require('./probe-auction-deeds.cjs').prepare(host,people,fixture,manifestPath,runId,deedMode):null;
   await host.presence();await host.action('resume');
   console.log(`Measuring ${customers} customers plus host and seven NPCs for ${seconds}s; production limits enabled.`);
   measuring=true;
@@ -248,8 +251,9 @@ function summarize(values) {
     missed_polls:missedPolls,missed_heartbeats:missedHeartbeats,overlapping_polls:overlappingPolls,unavailable_states:unavailable,errors,business_rejections:business,
     first_slow_requests:slowRequests,
     missed_polls_by_client:[...people,host].filter(person=>person.missedPolls).map(person=>({client:person.index,count:person.missedPolls})),
-    state_by_lane:mixedDeeds?{gallery:summarize(people.slice(0,35).flatMap(person=>person.stateSamples)),
-      other:summarize(people.slice(36).flatMap(person=>person.stateSamples))}:null,
+    deed_mode:deedMode,
+    state_by_lane:mixedDeeds?{gallery:summarize(people.slice(0,deeds.evidence.gallery_customers).flatMap(person=>person.stateSamples)),
+      other:summarize(people.slice(deeds.evidence.gallery_customers+deeds.evidence.noisy_customers).flatMap(person=>person.stateSamples))}:null,
     deeds:deeds?.evidence||null,
     accepted_human_bids:accepted.length,missing_update_observations:accepted.reduce((sum,bid)=>sum+customers+1-(observations.get(bid.id)?.size||0),0)};
   const completedSlugs=new Set(result.completed_rounds.map(round=>round.slug));

@@ -59,7 +59,7 @@ async function sample(){
   finally{running=false;}
 }
 const probeArgs=[file,process.argv[3]||'100',String(seconds),process.argv[5]||'4'];
-if(process.env.GRUK_PROBE_DEEDS==='1' && process.env.GRUK_PROBE_WEB_TIMING==='1'){
+if(!['none','0'].includes(process.env.GRUK_PROBE_DEEDS) && process.env.GRUK_PROBE_WEB_TIMING==='1'){
   // Explain any competition between image responses and bidding without
   // changing production thread/connection limits or adding SQL work.
   const app=JSON.parse(execFileSync('docker',['inspect',fixture.project+'-app-1','--format','{{json .}}'],{encoding:'utf8'}));
@@ -91,6 +91,7 @@ if(probeNetwork==='linux'){
     '--mount','type=bind,source='+evidence+',target=/checks/evidence',
     '-e','GRUK_PROBE_LINUX_PROJECT='+fixture.project,
     '-e','GRUK_PROBE_FRESH_CONNECTIONS='+(process.env.GRUK_PROBE_FRESH_CONNECTIONS||''),
+    '-e','GRUK_PROBE_DEEDS='+(process.env.GRUK_PROBE_DEEDS||'normal'),
     'node:26.4.0-bookworm-slim@sha256:ec82d089a8ae2cf02628da7b34ea57dc357b24db724d557fe2d240e6beb659c1',
     'node','/checks/scripts/probe-auction-http.cjs',linuxRoot+'/manifest.json',...probeArgs.slice(1)];
 }

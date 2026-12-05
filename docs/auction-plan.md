@@ -1349,9 +1349,11 @@ one-minute capacity checks, with separate complete enabled-lineup coverage, incl
   later arrivals receive none, and room reset never changes balances or winnings.
 - Customer and NPC wins, unsold and vanished results; private Loot/downloads; repeated copies;
   full lineup wrap; sheep/dragon gags and deterministic juice progression.
-- Exercise 35 browsers behind one shared IP opening deed galleries while other
-  tabs keep bidding and heartbeating. Repeat with 50/100 customers under the release
-  scenarios above. Include four cold previews from one browser, cached galleries,
+- The default one-minute release workload uses 50/100 bidders, the actual winner's
+  preview, and three staggered visits to existing Loot with occasional PNG downloads.
+  Keep the 35-gallery/144-cold-deed burst as an explicit optional stress diagnostic
+  for renderer/cache/queue/resource changes or a measured performance problem.
+  In that diagnostic include four cold previews from one browser, cached galleries,
   concurrent PNG requests, duplicate requests for the same award, queue saturation,
   503/429 retry delays, and a noisy downloader. Verify bounded memory/queue/disk use,
   no permanently broken previews, and no starvation of state or bid requests.
@@ -1480,8 +1482,8 @@ tested local fallback before the release checkpoint.
 | Gate | Completion evidence | Current status |
 | --- | --- | --- |
 | A. Complete local candidate | All agreed behavior runs against disposable SQL in the production topology, including patron recovery, durable item presentation and background deed rendering. Existing shop/account flows remain correct. All ten items, customer/NPC wins, unsold/vanished outcomes, private Loot/deeds, host actions and restart/reconnect pass. | Verified locally on the release candidate: 424 Python tests, 12 JavaScript tests, packaging and 14 production-browser cases. The exact bundle also passed activation, rollback and backup restoration. |
-| B. Verified demo capacity and review package | The same candidate passes the measurable acceptance table below, 35-browser identity/limit scenarios, sustained 50/100-customer runs, backup restoration and release/recovery rehearsal. Provide exact source/image identity, SQL walkthrough, private demo access, fallback and unresolved human decisions. | User-facing targets pass in one-minute 50/100-customer mixed-load checks. Full gate remains open: the sampled SQL-wait target missed at 291 ms versus 250 ms, cold previews have little margin, and the actual laptop remains unverified. The review bundle and recovery rehearsal are ready. |
-| C. Approved live release | After manual review and separately authorized release actions, deploy the exact verified image with backup/recovery safeguards. Verify shop regression and two real customer entry/bid/settlement/private Loot/deed/reconnect flows through normal `gruk.bid` HTTPS/DNS and the actual tunnel; confirm scheduler/renderer health and host resources. | Pending release. Read-only SSH preflight verified the server fingerprint, running image, schema 4, healthy services and available disk/RAM; see hosting. The schema-18 candidate passed release rehearsal; performance-caveat review, approved migration/deployment and public verification remain. |
+| B. Verified demo capacity and review package | The same candidate passes the measurable acceptance table below, 35-browser identity/limit scenarios, the normal one-minute 100-customer workload (50 selectable), backup restoration and release/recovery rehearsal. Provide exact source/image identity, SQL walkthrough, private demo access, fallback and unresolved human decisions. | Local technical checks and normal 100-customer traffic pass. The verified bundle and review package are ready. The optional heavy-burst findings are retained separately; the actual presentation laptop remains unverified and is deferred to the later graphics/device pass. |
+| C. Approved live release | After manual review and separately authorized release actions, deploy the exact verified image with backup/recovery safeguards. Verify shop regression and two real customer entry/bid/settlement/private Loot/deed/reconnect flows through normal `gruk.bid` HTTPS/DNS and the actual tunnel; confirm scheduler/renderer health and host resources. | Pending release. Read-only SSH preflight verified the server fingerprint, running image, schema 4, healthy services and available disk/RAM; see hosting. The schema-18 candidate passed release rehearsal; approved migration/deployment and public verification remain. |
 
 Track each requirement as **implemented**, **verified for a named environment**,
 or **blocked by a named dependency**, with its test/log/image evidence. A passing
@@ -1571,6 +1573,20 @@ Previews and PNG requests allow six bounded attempts; full-page images allow
 four. The existing rate limits, cancellation and ownership checks remain active.
 See [architecture](architecture.md#dynamic-ownership-deeds) for implementation.
 
+The **normal 100-customer, 60-second release profile passed** on the same image:
+state/bid p95 **88/54 ms**, maximum accepted-update delay **1,006 ms**, preview
+preparation p95 **2.30 seconds**, PNG preparation p95 **1.25 seconds**, and successful
+preview-response p95 **78 ms**. Three customers opened existing Loot at 15-second
+intervals and downloaded one PNG each; the actual human winner's preview also
+returned successfully. There were no missed polls/heartbeats, missing accepted
+updates, ordinary API errors or image failures. All services remained healthy
+without OOM kills or restarts. Mean CPU was **26.9%** of the four-CPU budget;
+scheduler tick p95 was **59 ms**. Across all 125 observer snapshots, p95 maximum
+lock wait was **5 ms**; the positive-wait-only tail reached 834 ms, which is a
+different conditional population and not a per-transaction latency distribution.
+Evidence is under `tmp/auction-capacity-normal-*`; the generated fixture was removed.
+No further long trial or application rebuild is required for these test-tool changes.
+
 The final runtime change extends the bounded PNG retry window. The user approved
 **one-minute** final checks at 50 and 100 customers; longer repeated trials are
 not required for this fix. Each includes 35 simultaneous galleries, 144 cold
@@ -1600,15 +1616,18 @@ probe now requires all 35 normal downloads; saved raw results were reevaluated
 without another trial. Original logs remain intact alongside
 `tmp/auction-capacity-png-final-evaluation.json` and the service/SQL summaries.
 
-**Performance caveats remain:** the 100-customer cold-preview p95 has almost no
+**Optional stress findings:** these recorded runs used the deliberately heavy
+35-gallery workload, not the current normal release profile. The user has removed
+that burst from the default release gate while retaining it as a diagnostic.
+The 100-customer cold-preview p95 has almost no
 margin below ten seconds. Sampled maximum SQL lock wait across all 125 snapshots
 had p95 **291 ms**, above the plan's **250-ms** target; restricting the population
 to snapshots with a wait gives 687 ms. No lock timeout or transaction error
 occurred. These are sampled waits, not exact per-transaction distributions.
-Do not mark the complete capacity gate passed or silently relax this diagnostic
-target. Review whether to accept that limited margin for release or perform a
-focused SQL/cold-burst optimization. Do not repeat long trials without a specific
-unresolved stability question.
+Retain these findings without treating stress-only timing misses as blockers for
+the normal class demo. Normal traffic must still meet its response/image targets
+and have no ordinary errors, lost updates, stalled rounds or duplicate charges.
+Do not repeat long trials without a specific unresolved stability question.
 
 The full suite includes both 35-browser shared-IP identity/limit scenarios,
 concurrent bids and settlement, stale-worker fencing, queue bounds, all ten items,
@@ -1642,9 +1661,8 @@ on the presentation machine has not been established.
 
 | Order | Work | Completion evidence |
 | --- | --- | --- |
-| 1 | Review the measured capacity caveats | User-facing targets pass at 50/100; retain the failed sampled SQL-wait target and narrow cold-preview margin as explicit release decisions. The exact bundle, browser and recovery checks are complete. |
-| 2 | Perform the separately approved live release | Take and preserve verified backups, migrate schema 4 to 18, apply resource caps and deploy the tested bundle; then verify normal public HTTPS and real customer flows. |
-| 3 | User's later presentation-device and graphics pass | Verify the actual laptop, network and usable fallback; prepare Lab 10 submission separately. |
+| 1 | Perform the separately approved live release | Take and preserve verified backups, migrate schema 4 to 18, apply resource caps and deploy the tested bundle; then verify normal public HTTPS and real customer flows. |
+| 2 | User's later presentation-device and graphics pass | Verify the actual laptop, network and usable fallback; prepare Lab 10 submission separately. |
 
 Reusable helpers live in `scripts/`. The local demo and release preparation use
 production SQL mode with restricted workers. Use the verified image above for
@@ -1734,7 +1752,7 @@ only Python module reloads. Run migrations and destructive fault injection only
 against disposable data. Repeat the 35-browser ownership/limit checks after
 identity or limiter changes.
 
-Run 50 and 100 customer sessions plus the host and seven server-side NPCs using
+Run 100 customer sessions by default (50 is selectable), plus the host and seven server-side NPCs using
 production limits and the intended worker configuration. The user prefers
 one-minute local checkpoints; use longer runs only for a specific unresolved
 stability concern or an explicit request. Retain separate complete ten-item
