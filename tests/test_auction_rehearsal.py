@@ -48,7 +48,7 @@ class RehearsalTests(unittest.TestCase):
 
     def test_selected_customer_race_is_shared_with_other_viewers(self):
         self.alice['race'] = 'dragonborn'
-        self.room.get_room_state(self.alice)
+        self.presence(self.alice)
         roster = self.room.get_room_state(self.bob)['roster']
         self.assertEqual(next(p for p in roster if p['id'] == self.alice['id'])['race'], 'dragonborn')
 
