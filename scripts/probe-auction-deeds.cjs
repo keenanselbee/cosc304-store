@@ -15,6 +15,7 @@ exports.prepare = async function(host, people, fixture, file, run, mode='normal'
     awards.push(response.json.award.award_id);
   }
   const selected = people.slice(0, galleryCount+(stress?1:0));
+  const browserWinner=people.some(person=>person.browser);
   const customers = selected.map(person => Number(person.state.me.id.split(':')[1]));
   const owned = JSON.parse(execFileSync('docker', ['compose', '-p', fixture.project, '--profile', 'auction',
     '--env-file', path.join(root, '.env.production'), '-f', 'compose.production.yaml', '-f', path.join(root, 'override.json'),
@@ -52,7 +53,7 @@ exports.prepare = async function(host, people, fixture, file, run, mode='normal'
   }
   return {evidence, async run(end) {
     const winnerChecks=(async()=>{
-      if(stress)return;
+      if(stress||browserWinner)return; // Never prewarm the real winner's image via HTTP.
       const seen=new Set();
       while(performance.now()<end){
         for(const person of people){
@@ -108,7 +109,7 @@ exports.prepare = async function(host, people, fixture, file, run, mode='normal'
     const galleryReady=customers.slice(0,galleryCount).every(customer=>owned[String(customer)].every(id=>previews.has(id))
       && pngs.has(owned[String(customer)][0]));
     evidence.passed = evidence.unexpected.length === 0 && galleryReady
-      && (stress || evidence.winner_previews.length>0 && evidence.winner_previews.every(row=>row.status===200))
+      && (stress || browserWinner || evidence.winner_previews.length>0 && evidence.winner_previews.every(row=>row.status===200))
       && evidence.ready_response_ms.preview.p95 < 1000 && evidence.first_ready_ms.preview.p95 < 10000
       && evidence.first_ready_ms.png.p95 < 15000;
   }};

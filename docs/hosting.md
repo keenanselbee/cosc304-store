@@ -22,13 +22,19 @@ inspect the resulting limits before the live load check. Do not assume that
 copying the new Compose file applies those limits.
 Measure the complete stack under the [classroom scenarios](auction-plan.md#classroom-traffic-and-acceptance).
 
-Read-only SSH preflight on December 4 verified the console-provided ED25519
+Read-only SSH preflight verified the console-provided ED25519
 fingerprint `SHA256:yxI4/xsr6WvivLZwjmQev/5FIrJd9iBCh0B/OXJcmU8` for
 `root@165.227.52.171`. The running app image is
 `sha256:7aab9151397e519cc33bb4e35655834d3bc3fa4797c9cb1c0271ac71c7eb3282`,
 the project directory is `/opt/gruk`, and the live database is schema **4** with
-showcase mode. The latest check reported about 6.5 GiB available RAM and 70.9 GiB free disk;
-app and SQL containers were healthy. No migration or service change was performed.
+showcase mode. The December 5 preparation check confirmed healthy app/SQL containers,
+working default SSH host-key verification, about 6.5 GiB available RAM, 70.9 GiB free
+disk and HTTP 200 through normal `gruk.bid` HTTPS. No migration or service change
+was performed. The environment
+file is private, existing setup/public Compose profiles are intact, and the
+pinned SQL/tunnel images are already cached on the server. Scheduler and renderer
+password entries are absent and must be created during the approved maintenance
+window. There is no managed release record, pending release or release lock.
 The schema-18 auction therefore needs an explicitly approved 4-to-18 upgrade and
 new restricted scheduler/renderer credentials. Disposable 4-to-current migration
 preservation is covered by `test_checkout_migration_preserves_orders_and_enforces_unique_requests`;
@@ -52,7 +58,15 @@ The prepared auction bundle is
 `tmp/releases/025e5872a154d6b7e13dd3b914ee2d8bfc80e560`, image
 `sha256:847ddaaf01cdca8846d3a78370cb070a7cccf2edadbae12f3f6ad711f71dd1a2`.
 It already passed image tests, SQL startup and full recovery rehearsal. Test-tool
-and documentation edits do not require rebuilding it. Before its first live use:
+and documentation edits do not require rebuilding it. The normal release check
+includes a real winner browser under 100-customer load: its deed WebP
+should be ready when the popup opens, or visible in under 500 ms. Combined gallery
+preparation timings do not establish this. The verified image passed the one-minute
+check with its image decoded before popup opening (0 ms observed wait), retaining
+the six-second results interval. Recheck the public winner flow after deployment;
+see the
+[acceptance evidence and priorities](auction-plan.md#current-verification-evidence).
+Before its first live use:
 
 1. Preserve the existing server configuration and capture the currently installed
    showcase release before switching backend settings. Prepare private restricted
@@ -62,7 +76,8 @@ and documentation edits do not require rebuilding it. Before its first live use:
    the one-time SQL/tunnel resource limits while preserving volumes and image pins.
 3. Deploy this exact bundle with the schema-4-to-18 migration. Verify actual
    `gruk.bid` HTTPS with two customer accounts: entry, competing bids, one winner
-   charge, private Loot/deeds and reconnect; also check the shop and worker health.
+   charge, private Loot/deeds and reconnect; also check winner-popup readiness,
+   the shop and worker health.
 
 The normal one-minute capacity check is the release workload. The extreme cold
 gallery burst is optional diagnostics; its marginal timing does not require
@@ -70,6 +85,11 @@ another optimization cycle before the normal class demo. Keep the existing
 correctness, ownership and recovery checks. A failed schema-changing activation
 keeps access closed for a forward fix or deliberate recovery; never automatically
 restore over accepted activity.
+
+For this first upgrade, use the [prepared activation sequence](#first-auction-activation-sequence).
+The ordinary deploy command copies its backup off-server after activation. The
+first-upgrade sequence adds a frozen, verified off-server backup before migration;
+the deploy command still takes its own additional backup.
 
 Use the release tool for updates to an already configured server. It needs Python
 3.12+, Git, Docker and OpenSSH locally, and Python 3.11+ with Docker Compose on the
@@ -164,6 +184,171 @@ and choose a forward fix or deliberate backup recovery. An interrupted process
 may also leave `release.lock`: confirm no release is running before removing the
 lock, and inspect any pending state before retrying. Keep recorded release
 directories and images until their rollback window ends.
+
+## First auction activation sequence
+
+This is the prepared **schema 4 to 18** maintenance procedure for the existing
+Droplet, not an instruction to deploy without approval. Run the blocks in order;
+stop on any failed command or unexpected state. The site is unavailable from the
+backup step until activation or a safe abort. Do not run another release alongside it.
+
+**1. Upload the small, verified preparation files from local PowerShell.**
+The ordinary deployment later transfers the tested image archive.
+
+```powershell
+$bundle = 'tmp/releases/025e5872a154d6b7e13dd3b914ee2d8bfc80e560'
+$remote = '/opt/gruk/incoming/025e5872a154d6b7e13dd3b914ee2d8bfc80e560'
+ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@165.227.52.171 "install -d -m 700 $remote"
+if ($LASTEXITCODE) { throw 'Preparation directory failed' }
+foreach ($name in @('compose.production.yaml', 'release-server.py', 'release.json')) {
+    scp -o BatchMode=yes -o StrictHostKeyChecking=yes "$bundle/$name" "root@165.227.52.171:$remote/"
+    if ($LASTEXITCODE) { throw "Upload failed: $name" }
+}
+ssh -o StrictHostKeyChecking=yes root@165.227.52.171
+```
+
+**2. In that server Bash session, capture the old release and freeze a backup.**
+The helper uses the old image's privileged setup service for SQL backup and
+`RESTORE VERIFYONLY`; it does not run migrations. Configuration copies stay private.
+
+```bash
+cd /opt/gruk
+umask 077
+python3 - <<'PY'
+import hashlib, json, os, runpy, shutil
+from pathlib import Path
+os.umask(0o077)
+bundle = Path('/opt/gruk/incoming/025e5872a154d6b7e13dd3b914ee2d8bfc80e560')
+manifest = json.loads((bundle / 'release.json').read_text())
+for name in ('compose.production.yaml', 'release-server.py'):
+    assert hashlib.sha256((bundle / name).read_bytes()).hexdigest() == manifest['sha256'][name]
+api = runpy.run_path(str(bundle / 'release-server.py'), run_name='release_helpers')
+s = api['Server']('/opt/gruk')
+with api['release_lock'](s.root):
+    marker = s.root / 'first-auction-preflight.json'
+    assert not marker.exists(), 'Inspect the existing preflight before retrying'
+    assert s.host == 'gruk.bid' and not s.auction
+    old = s.current()['current']
+    assert old['schema'] == s.schema(old) == 4 and not old.get('workers')
+    saved = s.root / 'backups' / ('pre-auction-config-' + old['id'])
+    saved.mkdir(parents=True, mode=0o700)
+    for name in ('.env.production', 'compose.production.yaml'):
+        shutil.copy2(s.root / name, saved / name)
+    api['run']('docker', 'stop', s.container('tunnel'))
+    s.stop(old)
+    backup = s.backup(old)
+    api['write_json'](marker, dict(old=old['id'], backup=backup, config=str(saved)))
+    print('Frozen backup verified:', backup)
+PY
+```
+
+**3. In a second local PowerShell session, copy and verify the frozen backup.**
+Keep the app stopped throughout this step. Failure here means **do not migrate**.
+
+```powershell
+$archive = 'Z:\backup\grukdemo\first-auction-live-backup'
+New-Item -ItemType Directory -Force $archive | Out-Null
+scp -o BatchMode=yes -o StrictHostKeyChecking=yes root@165.227.52.171:/opt/gruk/first-auction-preflight.json "$archive/preflight.json"
+if ($LASTEXITCODE) { throw 'Preflight copy failed' }
+$preflight = Get-Content -Raw "$archive/preflight.json" | ConvertFrom-Json
+$backup = $preflight.backup
+if ($backup -notmatch '^gruk-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\.bak$') { throw 'Unexpected backup name' }
+foreach ($name in @($backup, "$backup.sha256")) {
+    scp -o BatchMode=yes -o StrictHostKeyChecking=yes "root@165.227.52.171:/opt/gruk/backups/$name" "$archive/$name"
+    if ($LASTEXITCODE) { throw "Backup copy failed: $name" }
+}
+$expected = ((Get-Content -Raw "$archive/$backup.sha256") -split '\s+')[0]
+if ((Get-FileHash "$archive/$backup" -Algorithm SHA256).Hash -ne $expected) { throw 'Backup hash mismatch' }
+Write-Output 'Frozen off-server backup verified; migration may proceed after server configuration.'
+```
+
+**4. On the server, prepare credentials and apply the infrastructure limits.**
+Only proceed after the off-server hash passed. Preserve every existing password
+and key; generate the two missing worker passwords without printing them.
+
+```bash
+python3 - <<'PY'
+import os, re, secrets
+from pathlib import Path
+os.umask(0o077)
+path = Path('/opt/gruk/.env.production')
+text = path.read_text()
+for key in ('DB_SCHEDULER_PASSWORD', 'DB_RENDERER_PASSWORD'):
+    match = re.search(r'^' + key + r'=(.*)$', text, re.M)
+    if not match or not match[1].strip().strip('"\''):
+        line = key + '=Gruk!' + secrets.token_urlsafe(36)
+        text = re.sub(r'^' + key + r'=.*$', lambda _: line, text, flags=re.M) if match else text.rstrip() + '\n' + line + '\n'
+text = re.sub(r'^AUCTION_BACKEND=.*$', 'AUCTION_BACKEND=sql', text, flags=re.M) if re.search(r'^AUCTION_BACKEND=', text, re.M) else text.rstrip() + '\nAUCTION_BACKEND=sql\n'
+temporary = path.with_suffix('.new')
+temporary.write_text(text)
+temporary.chmod(0o600)
+os.replace(temporary, path)
+PY
+```
+
+Run each command below separately and check success. The fixed project name
+retains `gruk-demo_production-db`; `--pull never` retains the already verified,
+pinned SQL and tunnel images. The root Compose file remains the old recovery copy.
+
+```bash
+prepared() {
+    docker compose -p gruk-demo --env-file /opt/gruk/.env.production \
+        -f /opt/gruk/incoming/025e5872a154d6b7e13dd3b914ee2d8bfc80e560/compose.production.yaml "$@"
+}
+prepared up -d --no-deps --no-build --pull never --wait --wait-timeout 180 sqlserver
+prepared --profile public up -d --no-deps --no-build --pull never tunnel
+docker inspect gruk-demo-sqlserver-1 gruk-demo-tunnel-1 --format '{{.Name}} {{.Image}} memory={{.HostConfig.Memory}} {{range .Mounts}}{{.Name}}:{{.Destination}} {{end}}'
+```
+
+Confirm SQL is healthy, its cap is **4831838208 bytes**, its database volume is
+unchanged, and the tunnel cap is **134217728 bytes**. Confirm the SQL engine limit
+is 4096 MiB using `docker exec gruk-demo-sqlserver-1 printenv MSSQL_MEMORY_LIMIT_MB`.
+The tunnel must be running for the release tool's precondition; the app remains
+stopped, so this does not reopen the shop. Activation stops the tunnel again.
+
+**5. Deploy the exact verified bundle from local PowerShell.**
+
+```powershell
+python scripts/release.py deploy tmp/releases/025e5872a154d6b7e13dd3b914ee2d8bfc80e560 --host root@165.227.52.171 --migrate
+python scripts/release.py status --host root@165.227.52.171
+```
+
+Inspect deployment success before continuing. Check schema 18, healthy app,
+scheduler and renderer, then normal public HTTPS and the two-account flow listed
+above. Preserve the tool's additional backups in the private archive. The local
+100-customer result remains local evidence; public winner timing and the later
+presentation-laptop check are separate checks.
+
+**Recovery boundary.** Before starting deployment, an aborted preparation can
+return to the captured shop only after verifying schema is still 4. In the server
+Bash session, use the guarded block below. If activation has started or a pending
+release exists, inspect `release-state.json` first; do not use this shortcut.
+
+```bash
+python3 - <<'PY'
+import json, runpy, shutil
+from pathlib import Path
+api = runpy.run_path('/opt/gruk/incoming/025e5872a154d6b7e13dd3b914ee2d8bfc80e560/release-server.py', run_name='release_helpers')
+s = api['Server']('/opt/gruk')
+with api['release_lock'](s.root):
+    saved = json.loads((s.root / 'first-auction-preflight.json').read_text())
+    state = s.current()  # Refuses a pending release.
+    old = state['current']
+    assert old['id'] == saved['old'] and s.schema(old) == old['schema'] == 4
+    shutil.copy2(Path(saved['config']) / '.env.production', s.env_file)
+    s = api['Server']('/opt/gruk')
+    s.start(old)
+    s.check(old)
+    api['run']('docker', 'start', s.container('tunnel'))
+    api['wait_for_public']('https://gruk.bid')
+PY
+```
+
+After any committed migration, keep access closed and inspect the pending record
+and backup. Schema 18 cannot run the old schema-4 shop image. Choose a forward fix
+or separately approved database restoration; never automatically overwrite newer
+records. Retain the preflight marker for diagnosis rather than blindly repeating
+this first-upgrade procedure.
 
 ## Automated checks
 

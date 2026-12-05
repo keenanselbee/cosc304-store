@@ -1482,7 +1482,7 @@ tested local fallback before the release checkpoint.
 | Gate | Completion evidence | Current status |
 | --- | --- | --- |
 | A. Complete local candidate | All agreed behavior runs against disposable SQL in the production topology, including patron recovery, durable item presentation and background deed rendering. Existing shop/account flows remain correct. All ten items, customer/NPC wins, unsold/vanished outcomes, private Loot/deeds, host actions and restart/reconnect pass. | Verified locally on the release candidate: 424 Python tests, 12 JavaScript tests, packaging and 14 production-browser cases. The exact bundle also passed activation, rollback and backup restoration. |
-| B. Verified demo capacity and review package | The same candidate passes the measurable acceptance table below, 35-browser identity/limit scenarios, the normal one-minute 100-customer workload (50 selectable), backup restoration and release/recovery rehearsal. Provide exact source/image identity, SQL walkthrough, private demo access, fallback and unresolved human decisions. | Local technical checks and normal 100-customer traffic pass. The verified bundle and review package are ready. The optional heavy-burst findings are retained separately; the actual presentation laptop remains unverified and is deferred to the later graphics/device pass. |
+| B. Verified demo capacity and review package | The same candidate passes the measurable acceptance table below, 35-browser identity/limit scenarios, the normal one-minute 100-customer workload (50 selectable), backup restoration and release/recovery rehearsal. Provide exact source/image identity, SQL walkthrough, private demo access, fallback and unresolved human decisions. | Normal traffic, functional checks and recovery pass. The mandatory 100-customer winner-popup check also passed: the image was decoded before opening, with 0 ms observed wait. The verified bundle is prepared; actual public access and the deferred presentation laptop remain separate checks. |
 | C. Approved live release | After manual review and separately authorized release actions, deploy the exact verified image with backup/recovery safeguards. Verify shop regression and two real customer entry/bid/settlement/private Loot/deed/reconnect flows through normal `gruk.bid` HTTPS/DNS and the actual tunnel; confirm scheduler/renderer health and host resources. | Pending release. Read-only SSH preflight verified the server fingerprint, running image, schema 4, healthy services and available disk/RAM; see hosting. The schema-18 candidate passed release rehearsal; approved migration/deployment and public verification remain. |
 
 Track each requirement as **implemented**, **verified for a named environment**,
@@ -1587,6 +1587,35 @@ different conditional population and not a per-transaction latency distribution.
 Evidence is under `tmp/auction-capacity-normal-*`; the generated fixture was removed.
 No further long trial or application rebuild is required for these test-tool changes.
 
+**Mandatory release performance check: winner popup readiness.** The
+2.30-second figure above combines gallery and winner preview preparation; it is
+not popup-open-to-image-visible latency. The server queues a new award's preview
+at settlement, and the browser currently preloads it one second before the results
+phase, during the preceding celebration. The default normal release workload now
+uses 99 simulated customers and one real winning browser to verify that head start.
+
+Use one focused, approximately one-minute check with 100 active customer sessions
+and a real browser as the winning customer. Measure whether the WebP is decoded
+and visible when the popup opens; otherwise require **less than 500 ms from popup
+opening to image visibility** for each observed win. Use a newly settled award,
+and let the winning browser perform its own preload rather than fetching that
+award first through the HTTP probe. Record the popup-open and image-visible
+timestamps and readiness at opening separately from queue, HTTP and PNG timings.
+A single observed win is a sample, not a p95 claim. A missing popup/image, browser
+error or delay of 500 ms or more fails the release check. If it misses, prioritize preview preparation/preloading over optional
+gallery stress tuning. Preserve the six-second results interval and settlement
+correctness; do not hide a delay by extending the intermission.
+
+The one-minute check passed on the verified image: **0 ms observed wait** at popup
+opening, with the WebP already decoded **1.79 seconds earlier**. A normal-motion
+Edge browser won through the actual bid controls; the HTTP helper did not fetch
+that award first. The screenshot confirms the full deed was visible. Polling,
+accepted-update and ordinary-request checks also passed. Timing is sampled at
+browser animation frames, not an exact physical display timestamp. Evidence is
+`tmp/auction-capacity-winner-gruk-auction-check-ff1b1243b2ff.json` and its `.png`,
+plus `tmp/auction-capacity-popup-browser-*`. This verifies one local sample;
+repeat the winner flow through the public site after deployment.
+
 The final runtime change extends the bounded PNG retry window. The user approved
 **one-minute** final checks at 50 and 100 customers; longer repeated trials are
 not required for this fix. Each includes 35 simultaneous galleries, 144 cold
@@ -1661,7 +1690,7 @@ on the presentation machine has not been established.
 
 | Order | Work | Completion evidence |
 | --- | --- | --- |
-| 1 | Perform the separately approved live release | Take and preserve verified backups, migrate schema 4 to 18, apply resource caps and deploy the tested bundle; then verify normal public HTTPS and real customer flows. |
+| 1 | Perform the separately approved live release | Take and preserve verified backups, migrate schema 4 to 18, apply resource caps and deploy the tested bundle; then verify normal public HTTPS and real customer flows, including winner-popup readiness. |
 | 2 | User's later presentation-device and graphics pass | Verify the actual laptop, network and usable fallback; prepare Lab 10 submission separately. |
 
 Reusable helpers live in `scripts/`. The local demo and release preparation use
@@ -1781,6 +1810,7 @@ are diagnostics only. Keep raw measurements and any failure visible.
 | Scheduler | p95 tick duration below 500 ms and ordinary-traffic heartbeat gaps below 2 seconds; no stale-health interruption. Due actions start within 1 second of their saved due time at p95, with no replay burst after restart. |
 | SQL | No ordinary-traffic lock timeout or transaction error; p95 observed lock wait below 250 ms. Record statements/second and statements per state/action. Tenfold saved-history growth must not raise per-poll query count or returned rows by more than 10%, using the same active roster. |
 | Deeds | Warm preview p95 below 1 second; cold preview p95 below 10 seconds; PNG p95 below 15 seconds, including queue time. Oldest ordinary queued job below 30 seconds and backlog drains within 60 seconds after a burst. No duplicate render job or unbounded disk growth. |
+| Winner popup (release priority) | At 100 active customers, the newly won WebP should already be decoded and visible when its popup opens; any observed delay must be below 500 ms. Measure the real browser separately from gallery preparation and PNG export, without prewarming the award through another client. Keep the six-second results interval. |
 | Demo laptop | Normal-motion auction averages at least 30 frames/second, p95 frame interval below 50 ms, and p95 local input feedback below 200 ms through bids and special effects. Check reduced motion, muted audio and hidden-tab/reconnect separately. Server latency and browser rendering results are separate evidence. |
 
 If an initial limit allocation is too tight, redistribute the existing combined

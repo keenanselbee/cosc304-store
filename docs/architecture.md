@@ -2033,9 +2033,20 @@ HTTP/resource/SQL/scheduler evidence under `tmp/`. Helpers are
 `run-renderer-load.cjs`, `measure-auction-scheduler.py`,
 `observe-auction-capacity.py` and `finish-auction-capacity.py` in `scripts/`.
 Normal mode seeds four existing deeds for each of three customers, staggers their
-Loot visits by 15 seconds, downloads one PNG each, and requests the real winner's
-preview from that winner's session. It requires a successful winner preview;
-unchanged correctness, ownership, rate-limit and recovery tests remain mandatory.
+Loot visits by 15 seconds and downloads one PNG each. One of the 100 customer
+accounts uses a real Edge browser in place of a simulated polling client. It bids
+through the actual controls and wins a new award without artificial funding or
+changed round timings. No HTTP helper fetches that winner's new preview first.
+
+The mandatory winner-popup test uses the same pinned Playwright installation as
+the browser check above. It records the native image decode completion and samples
+popup/image visibility at animation frames. The result must be decoded and visible
+at popup opening or within **500 ms**; missing popups/images, browser errors and
+slower delivery fail the command. The six-second results setting stays unchanged.
+The JSON report contains `winner_popup` timing, readiness-at-opening and pass/fail;
+`tmp/auction-capacity-winner-*.json` and `.png` retain the detailed sample and
+screenshot. This is one observed win, not a p95 or public-network guarantee.
+Unchanged correctness, ownership, rate-limit and recovery tests remain mandatory.
 
 The 35-gallery/144-cold-deed burst, duplicate exports and noisy downloader are
 an optional diagnostic, not the routine release gate. Use it after renderer,

@@ -36,6 +36,7 @@ const observations=new Map();
 const slowRequests=[];
 let measurementStarted=0;
 let measuring=false,missedPolls=0,missedHeartbeats=0,overlappingPolls=0,unavailable=0;
+let winnerBrowser;
 
 class Client {
   constructor(index) {
@@ -177,7 +178,20 @@ function summarize(values) {
     patron_enabled:true,patron_chance:95,patron_threshold:200,patron_min:40,patron_max:400,patron_cooldown:3};
   assert.deepEqual(host.state.settings,expected,'Capacity checks require the approved rehearsal defaults');
   assert.equal((await host.action('select_item',{slug:'thundergrumble'})).status,200);
-  for(const person of people)await person.presence();
+  if(deedMode==='normal'){
+    const winner=people.reduce((best,person)=>person.state.me.balance>best.state.me.balance?person:best);
+    // Keep gallery clients first; one of the existing accounts becomes a real
+    // browser instead of adding a 101st customer or polling its account twice.
+    people.splice(people.indexOf(winner),1);people.push(winner);winner.browser=true;
+    winnerBrowser=await require('./probe-auction-winner.cjs').prepare(fixture,winner,
+      state=>winner.observe(state),response=>{
+        if(!measuring)return;
+        const saved=response.state.bids.find(bid=>bid.id===response.bid_id);
+        assert(saved,'Browser bid must have a saved server timestamp');
+        accepted.push({id:response.bid_id,time:saved.time});
+      });
+  }
+  for(const person of people)if(!person.browser)await person.presence();
   // Seed cold history after the sequential presence setup, so the renderer
   // cannot quietly prepare the gallery during those setup round trips.
   const deeds=mixedDeeds?await require('./probe-auction-deeds.cjs').prepare(host,people,fixture,manifestPath,runId,deedMode):null;
@@ -209,7 +223,8 @@ function summarize(values) {
     await Promise.all(pending);
     if(failed)throw failed;
   }
-  const loops=[...people,host].flatMap((person,index)=>[
+  const simulated=people.filter(person=>!person.browser);
+  const loops=[...simulated,host].flatMap((person,index)=>[
     schedule(person,index,1000,person.poll),schedule(person,index,5000,person.presence)]);
   const bidding=(async()=>{
     let index=0;
@@ -217,7 +232,8 @@ function summarize(values) {
       await sleep(3000);
       // Leave the final four seconds for accepted bids to reach every client.
       if(performance.now()>=end-4000)break;
-      const person=people[index++%people.length],state=person.state,lot=state.round;
+      if(!simulated.length)continue;
+      const person=simulated[index++%simulated.length],state=person.state,lot=state.round;
       if(state.phase!=='bidding'||!lot||lot.leader?.id===state.me.id)continue;
       const amount=(lot.amount||0)+state.settings.increment;
       if(amount>state.me.balance)continue;
@@ -230,7 +246,7 @@ function summarize(values) {
       }
     }
   })();
-  await Promise.all([...loops,bidding,...(deeds?[deeds.run(end)]:[])]);measuring=false;
+  await Promise.all([...loops,bidding,...(deeds?[deeds.run(end)]:[]),...(winnerBrowser?[winnerBrowser.run(end)]:[])]);measuring=false;
   for(const bid of accepted)for(const seen of observations.get(bid.id)?.values()||[]) {
     measurements.updates.push(Math.max(0,seen-bid.time));
   }
@@ -246,6 +262,7 @@ function summarize(values) {
     web_worker_connections:fixture.web_worker_connections??1000,
     web_keepalive_seconds:fixture.web_keepalive_seconds??2,
     registration_concurrency:registrationConcurrency,auction_settings:expected,
+    simulated_customers:simulated.length,browser_customers:winnerBrowser?1:0,
     completed_rounds:[...completed].map(([round_id,result])=>({round_id,...result})),
     metrics:Object.fromEntries(Object.entries(measurements).map(([name,values])=>[name,summarize(values)])),
     missed_polls:missedPolls,missed_heartbeats:missedHeartbeats,overlapping_polls:overlappingPolls,unavailable_states:unavailable,errors,business_rejections:business,
@@ -255,6 +272,7 @@ function summarize(values) {
     state_by_lane:mixedDeeds?{gallery:summarize(people.slice(0,deeds.evidence.gallery_customers).flatMap(person=>person.stateSamples)),
       other:summarize(people.slice(deeds.evidence.gallery_customers+deeds.evidence.noisy_customers).flatMap(person=>person.stateSamples))}:null,
     deeds:deeds?.evidence||null,
+    winner_popup:winnerBrowser?.evidence||null,
     accepted_human_bids:accepted.length,missing_update_observations:accepted.reduce((sum,bid)=>sum+customers+1-(observations.get(bid.id)?.size||0),0)};
   const completedSlugs=new Set(result.completed_rounds.map(round=>round.slug));
   result.complete_ten_item_cycle=['thundergrumble','affectionate-cube','seven-wish-orbs','holy-grail',
@@ -262,8 +280,8 @@ function summarize(values) {
     .every(slug=>completedSlugs.has(slug));
   const destination=path.join(root,linuxNetwork?'evidence':'tmp',`auction-production-http-${customers}-${runId}.json`);
   fs.writeFileSync(destination,JSON.stringify(result,null,2));console.log(JSON.stringify(result));
-  if(Object.keys(errors).length||unavailable||missedPolls||missedHeartbeats||result.missing_update_observations||deeds&&!deeds.evidence.passed
+  if(Object.keys(errors).length||unavailable||missedPolls||missedHeartbeats||result.missing_update_observations||deeds&&!deeds.evidence.passed||winnerBrowser&&!winnerBrowser.evidence.passed
       ||seconds>=30&&!accepted.length||business['409:room_full']||business['409:not_present']
       ||seconds>=600&&!result.complete_ten_item_cycle
       ||result.metrics.state.p95_ms>=1000||result.metrics.bid.p95_ms>=1000||result.metrics.updates.max_ms>2000)process.exitCode=1;
-})().catch(error=>{console.error(error.message);process.exitCode=1;});
+})().catch(error=>{console.error(error.message);process.exitCode=1;}).finally(async()=>{if(winnerBrowser)await winnerBrowser.close();});
