@@ -8,8 +8,8 @@ Workers, D1 and a separately managed database are not used.
 
 The live site is https://gruk.bid, running the SQL auction on the 4-vCPU/8-GB
 DigitalOcean Droplet. Deployment was verified December 5, 2026, with schema **19**,
-release `67da9e67b17c2cbe99bcc610c998e1e996f5825b-83197982` and image
-`sha256:c68b7a86aeaffa693747de72510deb36328269cab5c3cb1e7db6f6ba0e2cab52`.
+release `e3e0233cdc8e00c6417d27e676443e52f637c6d2-c0ca9c8f` and image
+`sha256:b9438bf3cb71db6a46f8522174908ef35b97d487c97e404becf5bdd51941a06e`.
 The ten-item rotation, manual Astral Prism finale, ten deed designs, fifteen shop products and approved room
 settings remain installed. The first arrival starts the looping auction, with
 six-second intermissions and normal empty-room sleep/wake behavior.
@@ -24,22 +24,18 @@ renderer **768 MiB** and tunnel **128 MiB**. The database volume, SQL/tunnel ima
 pins and private Gruk password were retained. Deployment used `--skip-backup`;
 no migration or database reset was needed. No activation remains pending.
 
-Normal public DNS/HTTPS and two real Edge customers verified quick signup, entry,
-competing bids, one winner charge, private Loot, full deed/PNG, cross-account denial
-and reconnect. The winner WebP showed **0 ms observed popup wait**, decoding **1.78 seconds before opening**.
-The guest winner added a password and signed out/in without losing identity,
-balance or ownership. The shop, five desktop product columns and private Gruk
-login/report passed. The winning sale triggered the lantern and brazier effects.
+Normal public DNS/HTTPS and Chrome verified the full shop, private Gruk login,
+manual finale controls and the new prism, dark-room, unlit-lantern and voice assets.
+Read-only SQL checks confirmed the approved settings, ten enabled rotating items
+and the disabled manual prism with High NPC interest. The global finale was not
+triggered on the public room. Its complete behavior was verified against the exact
+release image locally, including 100 preview characters, late arrival, reduced
+motion, reload seeking, the Astral Prism deed and refresh restoration.
 
-The public 1280-by-620 check verified engraved-gold dialogue icons, stationary
-invitation text and a trailing unlocked padlock pulsing from 100% to 115%. Reduced
-motion disables that pulse. Conversation follow-ups, keyboard activation and Escape
-return passed. The SQL page omits retired rehearsal controls and showcase playback.
-These are two-customer functional checks, not public 100-user capacity evidence.
-The presentation laptop and classroom network remain separate checks.
-
-Evidence: `tmp/cleanup-release-verify.log`, `tmp/cleanup-release-deploy.log`,
-`tmp/cleanup-live-status.log` and `tmp/release-cleanup-live-browser-ready.json`.
+Evidence: `tmp/prism-final-release-verify.log`, `tmp/prism-release-deploy.log`,
+`tmp/prism-live-result.json`, `tmp/prism-live-sql.log` and
+`tmp/prism-browser-result.json`. The presentation laptop and classroom network
+remain separate checks.
 
 SSH is `root@165.227.52.171`, project `/opt/gruk`, with verified ED25519 fingerprint
 `SHA256:yxI4/xsr6WvivLZwjmQev/5FIrJd9iBCh0B/OXJcmU8`. The private environment contains
@@ -59,23 +55,20 @@ Normal setup preserves compatible records. If a clean reset becomes necessary,
 perform it deliberately during maintenance: it erases accounts, orders, balances
 and winnings. Do not reset automatically when activation fails.
 
-The current bundle is `tmp/releases/67da9e67b17c2cbe99bcc610c998e1e996f5825b`.
-Its committed application image passed **381 Python tests**, packaging checks and
-the SQL production activation/startup/HTTP check. This includes the 35-client
-shared-network identity/limit scenarios and quick-account ownership checks.
-**20 JavaScript tests** passed. The lower Python count follows removal of duplicate
-simulator tests; uncovered behavior was preserved in SQL and pure helper tests.
+The current bundle is `tmp/releases/e3e0233cdc8e00c6417d27e676443e52f637c6d2`.
+Its committed image passed **393 Python tests**, **25 JavaScript tests**, packaging
+and SQL production activation/startup/HTTP checks. This includes the 35-client
+shared-network identity/limit scenarios and all ten collectible deed designs.
+The release records `smoke_checked: true` and `checked_backend: sql`.
 
-Local browser checks also covered real competing bids, private deeds, renderer/web
-restart recovery, busy PNG retries, keyboard fallback and reduced motion. All nine
-collectibles rendered in PNG and both WebP sizes. Saved deeds have no simulation
-caption; explicit administrator samples say SAMPLE - NOT AN AWARD.
-The bundle records `smoke_checked: true` and `checked_backend: sql`.
-
-The one-minute 100-customer result belongs to an earlier verified image and was
-not repeated for this cleanup. The current public winner check is recorded above.
-The six-second results interval is unchanged; the extreme cold-gallery burst is
-optional diagnostics. See [acceptance evidence](auction-plan.md#current-verification-evidence).
+A fresh **100-customer, 60-second** local test on the four-CPU production topology
+passed: state p95 **59.9 ms**, no missed polls/heartbeats, unavailable states or
+failed scheduler ticks. The real browser winner's image was decoded **1.87 seconds
+before opening**, with **0 ms observed popup wait**. Three staggered Loot visitors
+and PNG downloads also passed. This is one observed win and a short local sample,
+not public-tunnel, full-cycle or presentation-device capacity validation.
+Evidence is under `tmp/auction-capacity-prism-*`. Six-second intermissions remain
+unchanged; the extreme cold-gallery burst remains an optional diagnostic.
 
 For a new application build, commit intended runtime changes, then verify once:
 

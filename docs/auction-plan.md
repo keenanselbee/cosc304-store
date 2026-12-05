@@ -1568,40 +1568,40 @@ listening review are not reasons to hand unfinished implementation back to the u
 
 ### Current verification evidence
 
-The **local, unreleased browser optimization** retains original PNGs and adds 87
-browser copies totaling 24.1 MB instead of 147.6 MB (83.7% smaller). The room
-background remains pixel-identical at 1672×941. A 100-character preview retained
-all 65 displayed labels and 164 idle animations across unchanged polls, with zero
-new label nodes. Bid interruptions, reactions, departures, resize, reduced motion
-and all 15 shop images passed browser checks. The 384-case Python suite found two
-WebP MIME failures; these were corrected and all seven affected static/product/image
-tests passed afterward. The other 382 cases and all 20 JavaScript checks passed.
-Final packaging/startup and a fresh **100-customer, 60-second local check** passed:
-state p95 104 ms, no missed polls or unavailable states, no scheduler failures,
-and winner-image popup delay 0 ms (decoded 2.18 seconds before opening).
-Evidence is under `tmp/auction-capacity-browser-opt-*` and
-`tmp/optimization-final-browser.json`. This is neither a full ten-item cycle nor
-public-tunnel/presentation-laptop validation; the live version below is unchanged.
+The deployed application source is `e3e0233cdc8e00c6417d27e676443e52f637c6d2`, schema 19.
+Its exact image passed **393 Python tests**, **25 JavaScript tests**, packaging
+and production activation/startup/HTTP checks, including the catalogue import.
+Coverage includes shared-network identity/limits, settlement/concurrency, immutable
+ownership, all ten deed designs, manual-only queueing, unsold fallback and normal
+ten-item rotation. No migration or database reset was needed.
 
-The deployed application source is `67da9e67b17c2cbe99bcc610c998e1e996f5825b`, schema 19.
-The exported image passed **381 Python tests**, **20 JavaScript tests**, packaging
-and disposable SQL production activation/startup/HTTP checks. Quick-account checks
-include 35 clients sharing one network, retry/concurrency, password claiming and
-ownership. The retired simulator and duplicate tests were replaced by focused SQL
-and pure helper coverage; local demos now use the production SQL topology.
+The optimization retains original PNGs and supplies 88 browser copies totaling
+24.4 MB instead of 149.5 MB. The original lit auction background remains
+pixel-identical at 1672×941. The separate dark room and unlit lantern total 145 KB
+and preload only for the manual prism round. Crowd layout is retained across
+unchanged polls; animation uses bounded transforms rather than per-frame layout.
 
-Local Edge checks passed competing bids, one winner charge, pending images across
-renderer/web restarts, ownership isolation, busy PNG retries, keyboard/text fallback,
-Loot and reduced motion. All nine collectible designs rendered in all three formats.
+The local production browser finale passed with 100 preview audience characters:
+plates open and collapse into the sphere, the displayed name changes while the
+deed stays Astral Prism, lights extinguish, Gruk hides and the audience exits.
+Late arrival, reduced motion, reloading during evacuation and one-visit shop
+closure/restoration passed with no JavaScript errors. The desktop sample had
+791 frame intervals, p95 10.1 ms and six intervals above 50 ms; this is a local
+diagnostic with screenshots and a second tab, not a laptop FPS guarantee.
 
-Public two-customer checks passed quick entry, bids, private Loot/deeds/PNG, reconnect,
-private Gruk login and guest password claiming without lost identity or ownership.
-The winner WebP showed **0 ms observed popup wait**, decoding **1.78 seconds before opening**. The winning outburst triggered lantern and flame effects.
-At 1280-by-620, dialogue choices fit and the trailing unlock icon pulses while
-the text stays still; reduced motion and conversation keyboard/return paths passed.
-No migration/reset was needed. See [hosting](hosting.md) for the exact live image,
-release ID and evidence files. Public 100-user load and presentation-device graphics
-remain separate from these functional checks.
+A fresh **100-customer, 60-second** local capacity check passed on the four-CPU
+production topology: state p95 59.9 ms, no missed polls or heartbeats, unavailable
+states, failed scheduler ticks or missing update observations. The real winner's
+WebP was ready 1.87 seconds before popup opening (**0 ms observed wait**). Three
+staggered Loot galleries and PNG exports also passed. This short sample includes
+one completed sale, not the complete rotation or public classroom network.
+
+Actual public DNS/HTTPS and Chrome verified the new controls/assets, private Gruk
+login and full shop. SQL confirmed the approved settings, ten enabled normal lots
+and disabled manual prism. The finale was deliberately exercised only locally.
+See [hosting](hosting.md) for the live image/release and evidence paths. Capacity
+evidence is under `tmp/auction-capacity-prism-*`; browser finale results are in
+`tmp/prism-browser-result.json`. Presentation-laptop and classroom checks remain.
 
 Earlier verification of `025e5872a154d6b7e13dd3b914ee2d8bfc80e560` established
 broken-release rejection, compatible-image recovery, explicit rollback and backup
