@@ -106,13 +106,14 @@ def smoke(url, internal_host=None, room=True):
     token = re.search(r'id="auction-name-dialog"[^>]*data-csrf="([^"]+)"', shop)
     if not token:
         raise RuntimeError('Shop did not expose the guest-entry form')
+    account_entry = 'id="auction-password"' in shop
+    # Shop visits reset unfinished dialogue. Finish browsing before entry.
+    if account_entry:
+        check_shop_catalogue(request)
     request('/auction/entry', 403, {'action': 'start'})
     for choice in ({'action': 'start'}, {'action': 'elf', 'answer': 'no'},
                    {'action': 'count', 'answer': 'dozens'}):
         request('/auction/entry', payload=choice, token=token[1])
-    account_entry = 'id="auction-password"' in shop
-    if account_entry:
-        check_shop_catalogue(request)
     request('/auction/entry', 422 if account_entry else 200,
             {'action': 'name', 'name': 'Release Check'}, token[1])
     room_html = request('/auction', 302 if account_entry else 200).decode()

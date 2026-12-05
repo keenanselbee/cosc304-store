@@ -20,6 +20,46 @@ client_spec.loader.exec_module(client)
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_catalogue_browsing_does_not_interrupt_entry_dialogue(self):
+        stage = {'value': 'idle'}
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_GET(self):
+                route = urllib.parse.urlsplit(self.path)
+                self.send_response(302 if route.path == '/auction' else 200)
+                self.end_headers()
+                if route.path in ('/', '/listprod'):
+                    stage['value'] = 'idle'
+                    category = urllib.parse.parse_qs(route.query).get('category', [''])[0]
+                    ids = release.SHOP_PRODUCTS[category] if category else set().union(*release.SHOP_PRODUCTS.values())
+                    self.wfile.write(('<dialog id="auction-name-dialog" data-csrf="test-token">'
+                        '<input id="auction-password"></dialog>' + ''.join(
+                        f'<a href="/product?id={number}">Item</a>' for number in ids)).encode())
+
+            def do_POST(self):
+                payload = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+                if self.headers.get('X-CSRF-Token') != 'test-token':
+                    status = 403
+                elif payload['action'] == 'name':
+                    status = 422 if stage['value'] == 'name' else 409
+                else:
+                    stage['value'] = 'name' if payload['action'] == 'count' else payload['action']
+                    status = 200
+                self.send_response(status)
+                self.end_headers()
+
+        server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            release.smoke(f'http://127.0.0.1:{server.server_port}')
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join()
+
     def test_shop_release_check_covers_all_fifteen_products_and_category_filters(self):
         def request(path):
             category = urllib.parse.parse_qs(urllib.parse.urlsplit(path).query).get('category', [''])[0]
