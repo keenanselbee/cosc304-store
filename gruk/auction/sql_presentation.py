@@ -19,7 +19,7 @@ def encode(value):
 
 def room_state(room):
     return json.loads(room['presentationState']) if room.get('presentationState') else dict(
-        juice=dict(level=0, available=False), previous=[], current=[], pools={})
+        juice=dict(level=0, available=False), older=[], previous=[], current=[], pools={})
 
 
 def save_room(cursor, room, state):
@@ -38,6 +38,7 @@ def dialogue_state(lot):
 
 def new_round(cursor, room, round_id, item):
     state = room_state(room)
+    state['older'] = state['previous']
     state['previous'], state['current'] = state['current'], []
     if state['juice']['available']:
         state['juice']['level'] += 1
@@ -55,7 +56,7 @@ def new_round(cursor, room, round_id, item):
 
 def reset(cursor, room):
     state = room_state(room)
-    state.update(juice=dict(level=0, available=False), previous=[], current=[])
+    state.update(juice=dict(level=0, available=False), older=[], previous=[], current=[])
     save_room(cursor, room, state)  # Preserve idle pools and the event's appearance seed.
 
 
@@ -157,6 +158,6 @@ def result(cursor, room, lot, outcome, online):
             outcome['unsold_comment_ms'] = unsold_reading_ms(item['unsold_comment'])
         return 3 + ceil(outcome.get('unsold_comment_ms', 0) / 1000)
     closing = next((line['text'] for line in item.get('lines', []) if line['cue'] == 'sold'), 'Sold. Good purchase. No refunds.')
-    reading = ceil(reading_ms(closing) / 1000) + (1.5 if item['slug'] == 'ronni-the-witch' else 2)
+    reading = ceil(reading_ms(closing) / 1000) + (1 if item['slug'] == 'ronni-the-witch' else 2)
     return 3 + max(rules['celebration_seconds'],
-                   {'seven-wish-orbs': 15, 'wabbajack': 8, 'unobtainium': 6}.get(item['slug'], reading))
+                   {'seven-wish-orbs': 15, 'wabbajack': 8, 'unobtainium': 7.5}.get(item['slug'], reading))

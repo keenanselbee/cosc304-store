@@ -1,12 +1,18 @@
 """Content-versioned browser code without disabling useful static-file caching."""
 from hashlib import sha256
+import json
+import mimetypes
 from pathlib import Path
 
 
 def configure_static_assets(app):
+    # Minimal Linux images need not provide a system MIME database for WebP.
+    mimetypes.add_type('image/webp', '.webp')
     root = Path(app.static_folder).resolve()
     production = app.config.get('PRODUCTION', False)
     versions = {}
+    manifest = root / 'browser-images.json'
+    browser_images = json.loads(manifest.read_text(encoding='utf-8')) if manifest.is_file() else {}
 
     def version(filename):
         cached = versions.get(filename)
@@ -31,6 +37,8 @@ def configure_static_assets(app):
     @app.url_defaults
     def browser_asset_version(endpoint, values):
         filename = values.get('filename', '')
+        if endpoint == 'static' and filename in browser_images:
+            values['filename'] = browser_images[filename]['file']
         if endpoint == 'static' and isinstance(filename, str) and filename.endswith(('.css', '.js')):
             revision = version(filename)
             if revision:

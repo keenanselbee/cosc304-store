@@ -52,3 +52,10 @@ test('the next lot keeps a results blackout until its artwork is ready',async()=
   f.classes.delete('is-result');assert(f.classes.has('is-item-blackout'));
   f.loads[0].resolve();await flush();assert(!f.classes.has('is-item-blackout'));
 });
+
+test('a no-round handoff transfers its blackout to the next lot until decode completes',async()=>{
+  const f=fixture();f.classes.add('is-awaiting-lot');
+  f.context.prepare(f.templates[1]);f.classes.delete('is-awaiting-lot');
+  assert(f.classes.has('is-item-blackout'));
+  f.loads[0].resolve();await flush();assert(!f.classes.has('is-item-blackout'));
+});

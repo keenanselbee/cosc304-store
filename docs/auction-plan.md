@@ -16,7 +16,8 @@ lanterns, two brazier flames, the centered bidding-bar waiting state and the sty
 Gruk behind the desk. Artwork and seats accommodate 100 guests; local capacity results and their limits are recorded below.
 Ten SQL-backed collectibles have artwork, effects and Gruk dialogue, with separate
 Ronni/Necronomicon speech and administrator previews for the dragon, disappearance
-and sheep gags. Thundergrumble is the default display. SQL mode implements the ten-item auction, NPCs,
+and sheep gags. Thundergrumble is the default first lot and showcase display; live
+waiting has an empty table until SQL assigns a lot. SQL mode implements the ten-item auction, NPCs,
 patron recovery, durable presentation, saved winnings and host controls. Production
 integration includes the scheduler and queued deed renderer, now live at `gruk.bid`.
 The normal local Compose setup remains a separate development database.
@@ -82,7 +83,7 @@ hosted database. Verification scope is recorded under [current evidence](#curren
   tests. Midpoint credits commit with their balance audit; cancellation, retries
   and scheduler restarts cannot reroll or duplicate a gift.
 - Durable shared speech and idle-line rotation, event-stable appearance, saved
-  bidder reactions and bounded two-round clutter, and juice after the Orbs sale.
+  bidder reactions and bounded round-based clutter, and juice after the Orbs sale.
   All ten items retain their full special-effect/closing-voice windows; unsold
   remarks finish before intermission. State polling consumes no presentation state.
 - Local SQL routing and a scheduler through `scripts/run-sql-auction.py`, which
@@ -321,12 +322,11 @@ Windups start at Gruk's desk impact (550ms into the sale), followed by launches
 in pairs 25ms apart, fitting the same duck interval. Props reach the stage
 while Gruk is ducked, then become static floor litter or tomato stains before
 his return and the item gag. Tomatoes occasionally hit designated curtain/wall
-patches; other objects land on the floor. Keep the previous round's remnants
-through the next round, retiring older clutter as that next round starts under
-the existing transition. Room reset clears it. At most fourteen remnants exist:
-new landings replace the oldest previous-round remnants as needed. The bounded
-snapshot can describe fourteen older remnants and fourteen pending landings,
-but the browser prunes before inserting and never displays more than fourteen.
+patches; other objects land on the floor. All floor debris and wall stains survive
+the next two rounds. Retire expired clutter when a new
+round starts under the existing transition. Room reset clears all ages. The
+snapshot and renderer retain at most 42 remnants (three fourteen-prop volleys),
+including pending landings, without evicting debris early.
 Shared residue IDs,
 surface, coordinates, rotation, flip, size and visibility timestamps restore the
 same clutter on refresh, including reduced-motion views, without replaying throws.
@@ -952,8 +952,8 @@ an owned award. The standalone visual preview does not validate that backend.
 
 Reserve three seconds for Gruk's complete sale animation, followed by the bounded
 item-effect interval. Ordinary sale lines reserve 4-6 seconds of reading time,
-rounded up with two seconds for polling/pose handoff. The special intervals after
-the sale are six seconds for Unobtainium, eight for Wabbajack and 15 for the orbs.
+rounded up with two seconds for polling/pose handoff (one second for Ronni). The special intervals after
+the sale are 7.5 seconds for Unobtainium, eight for Wabbajack and 15 for the orbs.
 The admin celebration setting can extend these minimums.
 Keep flame growth anchored to the brazier rims and chains clipped behind their beams.
 Bench and desk foreground masks must still hide the lower parts of moving characters.
@@ -1010,7 +1010,7 @@ Then the ore flickers away; at the 600ms disappearance, clear the glow and repla
 the apparent winner's crown with the yellow mind-blown face until the next round,
 including Gruk. Restore this static reaction after reconnect without restoring
 winner glow. Cue the
-surprised crowd, and show shocked Gruk with the restored naming joke and
+surprised crowd, and hold shocked Gruk for 1.5 seconds before the restored naming joke and
 "Keep your ears." The financial outcome remains zero charged and no ownership.
 The selected Door Knock accompanies Gruk's actual desk contact, including a
 winning offer that later vanishes. Sources are credited in [Provenance](PROVENANCE.md).
@@ -1223,7 +1223,7 @@ ordered queue as host resets and preserve saved ownership.
 
 | Situation | Agreed shared behavior |
 | --- | --- |
-| Waiting for the first person | Thundergrumble is already on the display table while Gruk, his nameplate and speech stay hidden. The first eligible human entering starts one shared 10-second gathering countdown. At the five-second introduction he pops up and introduces the item, then bidding opens. Every subsequent round repeats the hidden-to-presenting entrance after the room fades in. Simultaneous arrivals cannot start multiple rounds. Late joins/reconnects show the current state without replaying a missed entrance. Reduced motion shows him without the jump. For the class presentation, the host can hold the room in manual waiting until everyone is ready. |
+| Waiting for the first person | The live display table stays empty until SQL assigns a lot; Gruk, his nameplate and speech stay hidden. The first eligible human entering starts one shared 10-second gathering countdown. At the five-second introduction he pops up and introduces the item, then bidding opens. Between rounds, keep the result blackout through the brief automatic waiting tick and the next item's decode, so the new lot is already mounted when fading in. Manual waiting or an empty room reveals an empty table. Every subsequent round repeats the hidden-to-presenting entrance after the room fades in. Simultaneous arrivals cannot start multiple rounds. Late joins/reconnects show the current state without replaying a missed entrance. Reduced motion shows him without the jump. For the class presentation, the host can hold the room in manual waiting until everyone is ready. |
 | Last person leaves | Start a persisted 30-second grace deadline when the server detects no active humans. Finish any open lot normally, then hold the next item; do not open bidding on another lot while empty. A return cancels the empty-room deadline and joins the current phase, or starts the next item's introduction if the previous result finished. NPCs never keep the room awake; suppress new automatic offers while no humans are present. Previously accepted offers remain valid. |
 | Grace expires | Finish any already-open round at its current stored deadline, commit settlement, and finish its result interval before sleeping. If still in gathering/introduction with no bidding opened, keep that lot unstarted. Settlement failure holds recovery; it cannot trigger a reset or discard a bid. |
 | Sleeping | Keep the next unstarted lineup position for 60 seconds. No new bids or rounds. A returning human starts one shared three-second "Auction resuming" countdown, then a fresh introduction for that next lot, with the same balances and winnings. Later arrivals do not restart the countdown; do not reopen the settled lot. |
@@ -1556,6 +1556,21 @@ and continue unaffected work. Test failures, routine SQL choices and pending
 listening review are not reasons to hand unfinished implementation back to the user.
 
 ### Current verification evidence
+
+The **local, unreleased browser optimization** retains original PNGs and adds 87
+browser copies totaling 24.1 MB instead of 147.6 MB (83.7% smaller). The room
+background remains pixel-identical at 1672×941. A 100-character preview retained
+all 65 displayed labels and 164 idle animations across unchanged polls, with zero
+new label nodes. Bid interruptions, reactions, departures, resize, reduced motion
+and all 15 shop images passed browser checks. The 384-case Python suite found two
+WebP MIME failures; these were corrected and all seven affected static/product/image
+tests passed afterward. The other 382 cases and all 20 JavaScript checks passed.
+Final packaging/startup and a fresh **100-customer, 60-second local check** passed:
+state p95 104 ms, no missed polls or unavailable states, no scheduler failures,
+and winner-image popup delay 0 ms (decoded 2.18 seconds before opening).
+Evidence is under `tmp/auction-capacity-browser-opt-*` and
+`tmp/optimization-final-browser.json`. This is neither a full ten-item cycle nor
+public-tunnel/presentation-laptop validation; the live version below is unchanged.
 
 The deployed application source is `67da9e67b17c2cbe99bcc610c998e1e996f5825b`, schema 19.
 The exported image passed **381 Python tests**, **20 JavaScript tests**, packaging

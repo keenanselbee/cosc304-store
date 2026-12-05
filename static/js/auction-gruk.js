@@ -63,7 +63,7 @@
     image.style.filter = (pose.brightness === undefined ? ''
       : `brightness(${pose.brightness}) contrast(${pose.contrast}) `)
       + 'drop-shadow(0 0 var(--gruk-bid-glow, 0px) var(--gruk-glow-color, #efd67b))';
-    image.src = `/static/images/auction/gruk/${pose.file || id + '.png'}`;
+    image.src = `/static/images/auction/gruk/${(pose.file || id + '.png').replace(/\.png$/, '.webp')}`;
     try { await image.decode(); images.set(id, image); }
     catch { /* Other decoded poses remain usable if one file is unavailable. */ }
   }));

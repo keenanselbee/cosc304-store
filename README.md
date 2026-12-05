@@ -189,6 +189,11 @@ disposable database and leave saved demo and working-store data untouched.
 The JavaScript checks require local Node.js and exercise bid voices, audio caching,
 account-scoped Loot notices and browser reconnect/presence recovery.
 
+After editing source artwork, regenerate the browser copies with
+`python scripts/optimize-browser-images.py` using the project's Python dependencies.
+See [browser artwork](docs/architecture.md#browser-artwork-and-audience-updates)
+for the lossless background rule and source preservation.
+
 For browser/recovery checks, one-minute capacity measurements and lower-level
 diagnostics, use the [local verification commands](docs/architecture.md#local-verification-commands).
 For a committed release, follow the single SQL verification command in

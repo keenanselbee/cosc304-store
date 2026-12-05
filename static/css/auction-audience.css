@@ -35,4 +35,4 @@
 .audience-name.is-selected { z-index: 2; max-width: 290.95px; background: #241b16f5; outline: 1px solid var(--race-color); }
 .audience-name[data-race="goblin"] { font-size: 14.5475px; }
 .audience-reaction { position: absolute; left: 50%; bottom: calc(100% + 2px); width: 40px; height: 40px; max-width: none; object-fit: cover; transform: translateX(-50%); pointer-events: none; }
-.audience-reaction--crown { width: 38px; height: 25px; object-fit: contain; }
+.audience-reaction--crown { width: 56px; object-fit: contain; }

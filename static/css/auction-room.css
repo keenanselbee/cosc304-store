@@ -31,6 +31,13 @@
 .brazier-fire { width: 2.65%; aspect-ratio: 2 / 3; top: 20.2%; contain: layout; }
 .brazier-bed, .brazier-burst { position: absolute; inset: 0; overflow: hidden; contain: layout paint; transform-origin: 50% 100%; }
 .brazier-burst { opacity: 0; pointer-events: none; }
+/* Enlarged sprite-cell glow must fade out before the rectangular crop edge.
+   Mask the cell wrapper, not the moving atlas; keep the idle bed unchanged. */
+.brazier-burst, .is-sale-outburst .brazier-bed {
+  mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent),
+              linear-gradient(to bottom, transparent, #000 7%, #000 80%, transparent);
+  mask-composite: intersect;
+}
 .brazier-burst .flame { filter: brightness(1.5) saturate(1.2); animation-delay: -.333333s; animation-play-state: paused; }
 .is-sale-outburst .brazier-burst .flame { animation-play-state: running; }
 .brazier-glow { position: absolute; left: -140%; bottom: -50%; width: 380%; height: 400%; opacity: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 70%, #fff0b5aa, #ffad3666 30%, #ff7b171f 52%, transparent 72%); }
@@ -93,7 +100,7 @@
 .is-ready .room-scene { animation: room-reveal 2200ms ease-in-out both; }
 /* Both bubbles live outside the scene. Hide them for the entire blackout and
    reveal, including when a stored animation fill or inline style says visible. */
-.auction-room:is(.is-loading, .is-result) :is(#auction-speech, #auction-item-speech) {
+.auction-room:is(.is-loading, .is-result, .is-awaiting-lot, .is-item-blackout) :is(#auction-speech, #auction-item-speech) {
   visibility: hidden !important; opacity: 0; animation: none !important;
 }
 .is-ready #auction-speech, .is-ready #auction-item-speech { animation: dialogue-reveal 2200ms step-end both; }

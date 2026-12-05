@@ -26,6 +26,8 @@ def html_page(title, body, *, shop=False, auction=False):
 
 
 def image_source(image_url):
+    if image_url and image_url.startswith('/static/') and '?' not in image_url and '#' not in image_url:
+        return url_for('static', filename=image_url.removeprefix('/static/'))
     if image_url and not image_url.startswith(("http://", "https://", "/")):
         return url_for("static", filename=image_url)
     return image_url

@@ -1,0 +1,95 @@
+// Used by the disposable SQL browser check while the host has paused the room.
+const assert = require('node:assert/strict');
+module.exports = async function checkAudience(page, state) {
+  await page.waitForFunction(() => document.querySelector('#auction-room').classList.contains('is-ready'));
+  for (const count of [25, 50, 75, 100]) {
+    await page.locator(`[data-audience-preview="${count}"]`).evaluate(button => button.click());
+    await page.waitForTimeout(250);
+    assert.equal(await page.evaluate(() => window.auctionAudience.members().length), count);
+  }
+  await page.waitForFunction(() => [...document.querySelectorAll('.audience-person')]
+    .every(person => person.querySelector('img')?.naturalWidth > 0));
+  assert(await page.locator('.room-background').evaluate(img => img.currentSrc.endsWith('/auction-room.webp') && img.naturalWidth === 1672));
+  await page.evaluate(() => {
+    const labels = [...document.querySelectorAll('.audience-name')];
+    const animations = document.getAnimations().filter(a => a.id === 'audience-idle');
+    window.audienceCheck = {labels, animations, created: 0};
+    window.audienceCheck.observer = new MutationObserver(records => {
+      for (const record of records) window.audienceCheck.created += record.addedNodes.length;
+    });
+    window.audienceCheck.observer.observe(document.querySelector('.audience-labels'), {childList: true, subtree: true});
+  });
+  for (let i = 0; i < 2; i++) await page.waitForResponse(r => r.url().endsWith('/auction/live/state') && r.ok());
+  const unchanged = await page.evaluate(() => {
+    const saved = window.audienceCheck;
+    saved.observer.disconnect();
+    return {created: saved.created, labels: saved.labels.length, animations: saved.animations.length,
+      sameLabels: saved.labels.every(el => el.isConnected),
+      sameAnimations: saved.animations.every(a => document.getAnimations().includes(a))};
+  });
+  assert(unchanged.labels > 0 && unchanged.animations >= 100);
+  assert.equal(unchanged.created, 0, 'Unchanged SQL polls must not reconstruct names');
+  assert(unchanged.sameLabels && unchanged.sameAnimations, 'Unchanged crowd retains DOM and running animations');
+
+  // Hold state delivery briefly while exercising browser presentation changes.
+  // The server remains untouched; normal polling resumes in finally.
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  const hold = async route => { await held; await route.continue(); };
+  await page.route('**/auction/live/state', hold);
+  try {
+    await page.evaluate(async state => {
+      const settle = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const crowd = window.auctionAudience;
+      const visibleNpcs = state.roster.filter(p => p.present && p.kind === 'npc' &&
+        document.querySelector(`.audience-name[data-person="${p.id}"]`));
+      const npc = visibleNpcs[0];
+      const others = state.roster.filter(p => p.id !== npc.id);
+      const changed = {...npc, name: 'Renamed bidder', latest_bid: 75};
+      const renamedRoster = state.roster.map(person => person.id === npc.id ? changed : person);
+      const update = (roster, result = null) => crowd.update(roster, npc.id, state.me.id, result,
+        result ? Date.now() + 5000 : null, Date.now(), state.appearance_seed || '');
+      const second = visibleNpcs[1];
+      crowd.bounce(npc.id); crowd.bounce(second.id);
+      await new Promise(resolve => setTimeout(resolve, 800));
+      for (const id of [npc.id, second.id]) {
+        if (!document.querySelector(`.audience-person[data-person="${id}"]`).getAnimations().some(a => a.id === 'audience-idle'))
+          throw Error('Interrupted/completed bid bounce did not restore idle motion');
+      }
+      update(renamedRoster); await settle();
+      let name = document.querySelector(`.audience-name[data-person="${npc.id}"]`);
+      if (!name?.textContent.includes('Renamed bidder · 75') || !name.classList.contains('is-selected'))
+        throw Error('Changed bid/name not rendered: ' + JSON.stringify({id:npc.id,text:name?.textContent,classes:name?.className,member:crowd.members().find(p=>p.id===npc.id)}));
+      update(renamedRoster, {outcome: 'sold', winner_id: npc.id, cue_id: 'browser-check', round_id: 'browser-check', bidder_ids: [npc.id]});
+      await settle();
+      name = document.querySelector(`.audience-name[data-person="${npc.id}"]`);
+      if (!name?.querySelector('.audience-reaction--crown')) throw Error('Winner reaction missing');
+      crowd.clearWinner(); await settle();
+      if (name.querySelector('.audience-reaction')) throw Error('Winner reaction did not clear');
+      update(others); await settle();
+      if (document.querySelector(`.audience-person[data-person="${npc.id}"]`)) throw Error('Departed member still shown');
+      crowd.update(state.roster, '', state.me.id, null, null, Date.now(), state.appearance_seed || '');
+      await settle();
+      if (!document.querySelector(`.audience-person[data-person="${npc.id}"]`)) throw Error('Returning member missing');
+    }, state);
+  } finally { release(); await page.unroute('**/auction/live/state', hold); }
+  for (const viewport of [{width:1280,height:620}, {width:1920,height:1080}]) {
+    await page.setViewportSize(viewport);
+    await page.waitForTimeout(150);
+    assert(await page.evaluate(() => [...document.querySelectorAll('.audience-name')].every(label => {
+      const r = label.getBoundingClientRect();
+      return r.left >= -1 && r.right <= innerWidth + 1 && Number.isFinite(r.top);
+    })), 'Names remain within the resized screen');
+  }
+  await page.screenshot({path:'tmp/auction-audience-optimized-100.png'});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.waitForTimeout(100);
+  assert.equal(await page.evaluate(() => document.getAnimations().filter(a=>a.id==='audience-idle').length), 0);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.waitForTimeout(100);
+  assert(await page.evaluate(() => document.getAnimations().some(a=>a.id==='audience-idle')));
+  await page.locator('[data-audience-preview="0"]').evaluate(button=>button.click());
+  await page.setViewportSize({width:1400,height:900});
+  await page.evaluate(() => { delete window.audienceCheck; });
+  return unchanged;
+};

@@ -34,6 +34,30 @@ historical notes and local source paths are not exposed. Keep the table's headin
 when editing credits. The normal footer links to this page and the repository
 README; the auction keeps its full-height layout without a footer.
 
+## Browser artwork and audience updates
+
+`scripts/optimize-browser-images.py` creates checked-in, full-resolution WebP
+copies of the active shop/auction catalogue art, audience characters, Gruk poses
+and shop Gruk. Run it with the project's Pillow installation after changing these
+source PNGs; restart the app to reload `static/browser-images.json`. The manifest
+records source/output hashes and dimensions. Template static URLs and local shop
+image URLs select those copies; the two character loaders use the matching WebP
+files directly. The background and desk mask share the same **lossless** WebP at
+1672×941, verified pixel-identical. Other copies use quality 90 with unchanged
+alpha and embedded colour profiles. Original PNGs, catalogue/database paths, binary product images and saved
+deed artwork remain authoritative and unchanged. Encoding is an offline utility,
+not startup or request work. Asset tests reject stale derivatives, missing files,
+dimension/alpha changes and any loss in the background.
+
+Audience polls compare presentation state before requesting layout. Unchanged
+names, bids, leaders and reactions retain their labels and running idle motion.
+Actual changes and resize still run the existing collision/priority placement;
+labels are reused and all DOM writes precede size measurements. Idle animations
+are retained while their elements and scale match, and stop for reactions, hidden
+tabs or reduced motion. SQL polling, ownership, bids and cue timing are unchanged.
+The disposable browser check covers 25/50/75/100 preview characters, unchanged
+polls, changed labels/reactions, departures, resizing and reduced-motion recovery.
+
 ## Database and transactions
 
 Use `get_connection()` and close connections in `finally`. If a named cursor
@@ -924,12 +948,13 @@ keeping fourteen throws inside the same sale window. The eligible-loser threshol
 are 1-7: cap seven, 8-14: cap ten, 15+: cap fourteen. Quiet individual gains scale
 down through the full fourteen-person range; the audio source ceiling stays fourteen.
 Each throw snapshots a `residue` (stable ID, cue, prop, surface, position, rotation,
-width and flip). `stage_clutter` exposes only the previous and current round's
-residues, with shared `visible_at` timestamps: at most fourteen old entries and
-fourteen pending landings. The renderer takes the latest fourteen eligible
-remnants and removes evicted nodes before inserting new ones. Older clutter
-therefore survives until the replacement lands, and displayed clutter never
-exceeds fourteen even during a full-room volley.
+width and flip). `stage_clutter` exposes current and previous round residues,
+plus debris from the round before that, with shared `visible_at` timestamps.
+All floor debris and wall stains last through two following rounds.
+The renderer removes expired nodes before inserting new ones and retains at
+most 42 remnants, including pending landings. New volleys do not evict
+debris before its round-based expiry. Older saved rooms default the additional
+`older` list to empty; no schema migration is needed.
 New rounds rotate the two lists even after unsold rounds; reset empties both.
 Free host gifts never add clutter. SQL settlement preserves these
 cosmetic fields with the result; no artwork migration is needed.
@@ -1207,10 +1232,10 @@ and batch belongs to the same event.
 Current schema decisions and the remaining render-job extension:
 
 - Schema 17 adds `auction_room.presentationState`: a JSON snapshot bounded to
-  65,536 UTF-16 code units, containing juice, current/previous clutter and idle
+  65,536 UTF-16 code units, containing juice, current/previous/older clutter and idle
   dialogue pools. Pools retain unused lines across resets and catalogue cycles;
   retired item pools are removed when a new round starts. At most fourteen throws
-  per round and two rounds of residue are exposed. The appearance seed remains
+  per round and three rounds of residue are exposed. The appearance seed remains
   `sql-{eventId}`, preserving existing deterministic assignments across upgrades,
   resets, process restarts and restore. Settled SQL rounds supply the patron's
   completed-round count. No extra decorative tables or animation-frame writes.
@@ -1428,9 +1453,14 @@ red, with the winner's gold style taking precedence. The wish-orb deed's left-co
 stamp and both delivery paragraphs sit 40 template pixels higher beneath its art.
 
 The live room waits for its first accepted state and current lot's table artwork
-before the initial reveal; its initial HTML does not guess which item is on sale.
+before the initial reveal; the visible table follows SQL rather than a placeholder.
 Joining during results waits for the next lot. An update during the first fade
-does not restart it; only an existing results blackout extends for new artwork.
+does not restart it. After results, the blackout also covers SQL's brief
+no-current-round waiting tick, until the next authoritative lot is mounted and
+decoded. Repeated waiting responses retain that hold while auto-start and human
+presence remain active. Pausing, an empty room, disabling auto-start or a generation
+reset releases it to an empty table. Live waiting never substitutes Thundergrumble
+for an unknown next lot. The hold transfers to the artwork gate before fading in.
 The room decodes each lot's table artwork before starting its reveal and
 preloads only the next catalogue lot's table artwork at low priority, including
 Ronni's heads and the wish-orb sprite. Effects and audio are not part of this
@@ -1438,6 +1468,9 @@ preload. Image waits have a three-second cap, but that cap cannot bypass the
 initial state wait. Stale image callbacks cannot reveal a newer lot. This affects
 presentation only, leaving server phase deadlines unchanged, and also applies
 with reduced motion.
+`check-lot-transition-browser.cjs`, included in the SQL browser check, replays
+results → waiting → introduction with delayed state delivery and image decoding,
+samples every reveal frame, and covers normal/reduced motion and pause recovery.
 
 Gruk's live entrance follows the server phases: hidden during waiting/gathering,
 with Thundergrumble already on the table, then a 700ms rise from below the desk
@@ -1542,7 +1575,8 @@ No ears were spent." Gruk's matched voice says "Oh, so that's why it's called th
 Keep your ears." A winning Unobtainium offer begins with the normal sale ding,
 winner glow, desk animation, and hand-impact crowd outburst. After the complete
 sale animation, its disappearance effect begins. At the 600ms collapse the glow
-clears, the crowd reacts with surprise, and Gruk's shocked pose and line follow.
+clears, the crowd reacts with surprise, and Gruk holds his shocked pose for
+1.5 seconds before returning to waiting and delivering his line.
 This is presentation only: the committed outcome remains vanished, with zero
 charge and no deed or received-item cue.
 The separately credited Door Knock MP3 preloads with notifications and plays on
@@ -1650,8 +1684,8 @@ motion do not replay it. Unsold outcomes have no victory outburst. Vanished outc
 use the same initial outburst, clearing the apparent winner at the disappearance;
 reconnect restores the current appearance without replaying the celebration.
 The server reserves the complete three-second sale plus the closing reading time
-(rounded up, with two seconds for poll/pose handoff, trimmed to 1.5 seconds for
-Ronni's closing line), or six/eight/15 seconds for
+(rounded up, with two seconds for poll/pose handoff, trimmed to one second for
+Ronni's closing line), or 7.5/eight/15 seconds for
 Unobtainium/Wabbajack/orbs, respectively. Admin celebration settings can extend
 these budgets; client speech never changes the shared deadlines.
 The prepared book dialogue/mouth reaction and wish-orb drinking sequence were also
@@ -1843,7 +1877,9 @@ Four lanterns add a damped four-second rotation over their uninterrupted idle
 sway, easing at each reversal and settling to zero extra rotation. Two clipped
 flame-burst layers and two local glows run for at most 2,450 ms, bounded by the
 cue's remaining outburst time. The ordinary fire beds briefly grow too. Burst
-layers reuse the existing atlases and pause outside the effect. Post-sale cues
+layers reuse the existing atlases and pause outside the effect. A feathered mask
+on the enlarged cell wrappers blends their glow before the crop edges; the idle
+fire bed stays unchanged. Post-sale cues
 end the fire burst while lanterns finish settling independently. Live-controller
 cancellation, hidden tabs, page exit and reduced motion cancel all effect animations. No new database state,
 server timing, image download or per-frame lighting calculation is involved.

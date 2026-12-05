@@ -1,11 +1,31 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+import json
 from flask import Flask, url_for
 from gruk.static_assets import configure_static_assets
 
 
 class StaticAssetTests(unittest.TestCase):
+    def test_browser_variant_keeps_original_url_accessible_and_unmapped_images_unchanged(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'picture.png').write_bytes(b'original')
+            (root / 'picture.webp').write_bytes(b'browser copy')
+            (root / 'browser-images.json').write_text(json.dumps({'picture.png': {'file': 'picture.webp'}}))
+            app = Flask(__name__, static_folder=directory)
+            configure_static_assets(app)
+            with app.test_request_context('/'):
+                browser = url_for('static', filename='picture.png')
+                self.assertTrue(browser.endswith('/picture.webp'))
+                self.assertTrue(url_for('static', filename='unmapped.png').endswith('/unmapped.png'))
+                with app.test_client() as client:
+                    with client.get(browser) as response:
+                        self.assertEqual(response.mimetype, 'image/webp')
+                        self.assertEqual(response.data, b'browser copy')
+                    with client.get(browser.replace('.webp', '.png')) as response:
+                        self.assertEqual(response.data, b'original')
+
     def test_new_content_changes_url_but_other_assets_keep_their_cache(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)

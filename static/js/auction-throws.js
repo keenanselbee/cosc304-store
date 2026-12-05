@@ -42,9 +42,9 @@
       if (due > now) { clutterDue = clutterDue ? Math.min(clutterDue, due) : due; continue; }
       visible.push(item);
     }
-    // New impacts evict the oldest residue only when they actually land.
-    // Prune first, so even the insertion step never exceeds fourteen nodes.
-    const latest = visible.slice(-14), ids = new Set(latest.map(item => item.id));
+    // Retire expired rounds before inserting new landings. All thrown debris lasts
+    // through two following rounds; three fourteen-prop volleys is the ceiling.
+    const latest = visible.slice(-42), ids = new Set(latest.map(item => item.id));
     for (const [id, node] of remnants) if (!ids.has(id)) { node.remove(); remnants.delete(id); }
     for (const item of latest) {
       if (remnants.has(item.id)) continue;
@@ -60,8 +60,8 @@
     if (clutterDue) clutterTimer = setTimeout(reconcileClutter, Math.max(1, clutterDue - now));
   }
   function syncClutter(state, restore = false) {
-    // At most fourteen prior remnants plus fourteen pending landings.
-    clutter = (state.stage_clutter || []).slice(-28).filter(validRemnant);
+    // Two older rounds of debris plus this round's pending landings.
+    clutter = (state.stage_clutter || []).slice(-42).filter(validRemnant);
     clutterClock = state.server_time - Date.now();
     clutterCue = !restore && !reduced.matches && state.phase === 'celebration' ? state.result?.cue_id : '';
     reconcileClutter();

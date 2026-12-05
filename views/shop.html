@@ -7,7 +7,7 @@
   <div class="speech-bubble">
     <p id="gruk-quote" data-default-quote="Gruk is all ears, financially speaking.">{{ 'Not sure Gruk trust you yet.' if request.args.get('gruk') == 'auction' and not auction_unlocked else 'Gruk is all ears, financially speaking.' }}</p>
   </div>
-  <img class="welcome-gruk" src="/static/images/gruk.png" alt="Gruk, a grinning orc merchant behind his counter">
+  <img class="welcome-gruk" src="{{ url_for('static', filename='images/gruk.png') }}" alt="Gruk, a grinning orc merchant behind his counter">
   <div class="counter" aria-hidden="true"></div>
   <svg class="welcome-gruk gruk-hands" viewBox="0 0 1448 1086" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false">
     <defs>
@@ -15,8 +15,8 @@
       <clipPath id="gruk-hand"><path d="M1070 908C1040 925 1015 965 1009 1005C1005 1025 1010 1045 1040 1048L1350 1086 1400 900Z"/></clipPath>
     </defs>
     <!-- stretch the elbow below the wrist to meet the counter -->
-    <g transform="translate(0 -16.25) scale(1 1.025)"><image href="/static/images/gruk.png" width="1448" height="1086" clip-path="url(#gruk-elbow)"/></g>
-    <g transform="translate(0 -8)"><image href="/static/images/gruk.png" width="1448" height="1086" clip-path="url(#gruk-hand)"/></g>
+    <g transform="translate(0 -16.25) scale(1 1.025)"><image href="{{ url_for('static', filename='images/gruk.png') }}" width="1448" height="1086" clip-path="url(#gruk-elbow)"/></g>
+    <g transform="translate(0 -8)"><image href="{{ url_for('static', filename='images/gruk.png') }}" width="1448" height="1086" clip-path="url(#gruk-hand)"/></g>
   </svg>
   <div id="shop-shutter" class="shop-shutter" aria-hidden="true"><span class="shutter-bottom-rail"></span><span class="shutter-handle"></span></div>
   <span class="shutter-header-slot" aria-hidden="true"></span>

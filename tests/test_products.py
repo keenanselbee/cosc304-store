@@ -1,6 +1,7 @@
 """ProductTests: current route and data behavior."""
 from decimal import Decimal
-from support import DatabaseTest, Page, read_rows
+from flask import url_for
+from support import app, DatabaseTest, Page, read_rows
 
 
 class ProductTests(DatabaseTest):
@@ -19,6 +20,9 @@ class ProductTests(DatabaseTest):
         if description:
             self.assertIn(" ".join(description.split()), page.text)
         file_url = image_url if image_url.startswith(("http://", "https://", "/")) else "/static/" + image_url
+        if file_url.startswith('/static/'):
+            with app.test_request_context():
+                file_url = url_for('static', filename=file_url.removeprefix('/static/'))
         binary_url = f"/displayImage?id={product_id}"
         self.assertIn(file_url, page.images)
         self.assertIn(binary_url, page.images)

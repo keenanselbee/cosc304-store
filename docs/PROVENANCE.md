@@ -35,6 +35,9 @@ OpenAI's built-in image generation tool creates and revises website artwork from
 the agreed cartoon fantasy theme and selected visual references. Artwork is
 reviewed for visual fit, readability at intended sizes and transparency where
 applicable; placement and texture repetition are checked during page styling.
+Pillow creates smaller browser WebP copies from selected original PNGs without
+generating new artwork; the auction background stays lossless. Originals remain
+available for source editing and deed rendering.
 
 - [Lab 8 asset log](lab8-asset-prompts.json): shop artwork, filenames and prompts.
 - [Lab 10 asset log](lab10-asset-prompts.json): auction artwork, references, manual

@@ -6,7 +6,8 @@ from random import choice, choices, randint, random
 STAGE_ZONES = ((310, 355, 380, 385), (650, 680, 380, 385), (790, 820, 380, 385))
 AISLE_ZONE = (490, 510, 435, 480)
 WALL_ZONES = ((130, 180, 210, 300), (810, 860, 210, 255),
-              (410, 440, 225, 280), (575, 600, 225, 295))
+              (410, 440, 225, 280), (640, 652, 308, 328))
+# The right curtain target sits beside the brazier, below the banner, away from the item.
 
 
 def point_in(zone):

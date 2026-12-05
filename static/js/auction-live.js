@@ -293,7 +293,7 @@
         if (now() >= (result.post_sale_at || result.settled_at + 3000) + 4000) window.auctionAudience?.annoyWinner(result.winner_id);
       }
       if (reduced.matches && state.phase === 'celebration' && result.post_sale_at &&
-          now() >= result.post_sale_at + (result.outcome === 'vanished' ? 600 : 0)) {
+          now() >= result.post_sale_at + (result.outcome === 'vanished' ? 2100 : 0)) {
         const item = result.item || state.round.item;
         const closing = soldLines(item).at(-1);
         speak(result.outcome === 'vanished' ? vanishedLine
@@ -348,7 +348,13 @@
           window.auctionGruk?.play('shocked');
           emitCue(`${cue}:post-sale`, 'post_sale', {outcome: result.outcome});
           surpriseCrowd(`${cue}:disappearance-surprise`);
-          speak(vanishedLine, {priority: 4});
+          // Let the disappearance register while Gruk holds his shocked pose.
+          schedule(1500, () => {
+            if (run !== cueRun || !connected || state.phase !== 'celebration' ||
+                state.round?.id !== result.round_id) return;
+            window.auctionGruk?.play('waiting');
+            speak(vanishedLine, {priority: 4});
+          });
         });
         return;
       }
@@ -620,7 +626,7 @@
     window.auctionRoom?.holdLot();
     // Extend an existing results blackout, but never interrupt a room that is
     // already fading in or visible just because another state response arrives.
-    if (room.classList.contains('is-result')) room.classList.add('is-item-blackout');
+    if (room.classList.contains('is-result') || room.classList.contains('is-awaiting-lot')) room.classList.add('is-item-blackout');
     room.classList.add('is-item-loading');
     const reveal = () => {
       if (run !== lotArtRun) return;
@@ -638,6 +644,15 @@
   }
   function render(previous) {
     const round = state.round;
+    // SQL retires the old round in one tick and creates the next in another.
+    // Keep that no-round handoff behind the existing intermission blackout.
+    // Pausing, disabling auto-start or an empty room must still reveal waiting.
+    const awaitingLot = !round && !state.paused && state.settings.auto_start &&
+      ['waiting', 'gathering', 'waking'].includes(state.phase) &&
+      state.roster.some(person => person.present && person.kind !== 'npc') &&
+      previous?.generation === state.generation &&
+      (previous.phase === 'results' || room.classList.contains('is-awaiting-lot'));
+    if (awaitingLot) room.classList.add('is-awaiting-lot');
     if (state.phase !== previous?.phase && (state.phase === 'results' || previous?.phase === 'results')) {
       room.classList.remove('is-dialogue-ready');
     }
@@ -646,8 +661,8 @@
     if (key !== currentLot) {
       resetEffects(); currentLot = key; selectedOffer = null; restoringResultCue = '';
       spokenLines.clear(); lastLargeBidReaction = -Infinity; introductionReady = false; pitchPending = false;
-      // Keep the opening attraction on its table while the room gathers people.
-      const template = document.getElementById(`auction-lot-${round?.item.slug || 'thundergrumble'}`);
+      // Only mount an authoritative current lot; waiting is an empty table.
+      const template = round ? document.getElementById(`auction-lot-${round.item.slug}`) : null;
       $('#auction-stage').replaceChildren(...(template ? [template.content.cloneNode(true)] : []));
       window.auctionRonni?.mount();
       $('#auction-stage').querySelectorAll('img').forEach(image => image.addEventListener('error', () => image.hidden = true, {once: true}));
@@ -686,7 +701,7 @@
           if (mouth?.complete && mouth.naturalWidth) $('.auction-item').classList.add('has-speaking-art');
         }
       } else {
-        message('.hud-item-group strong', 'Thundergrumble');
+        message('.hud-item-group strong', 'Auction');
         message('.hud-item-group small', 'Waiting for bidders');
       }
       if ($('#auction-result').open && !$('#auction-result').lootAward) $('#auction-result').close();
@@ -722,6 +737,8 @@
     if (state.phase !== previous?.phase && ['settlement_pending', 'results'].includes(state.phase)) cancelCues(true);
     if (result) presentResultCue(result);
     room.classList.toggle('is-result', state.phase === 'results');
+    // prepareLotArt transfers this hold to is-item-blackout before it is removed.
+    room.classList.toggle('is-awaiting-lot', Boolean(awaitingLot));
     window.auctionRoom?.phaseChanged();
     if (state.phase === 'results' && result) showResult(result);
     else if ($('#auction-result').open && !$('#auction-result').lootAward) $('#auction-result').close();
@@ -1011,7 +1028,7 @@
     } else copy.textContent = result.outcome === 'vanished'
       ? 'Unobtainium vanished before delivery. No ears were spent.' : 'No charge or collectible.';
     const art = $('#auction-result-art'); art.hidden = !item.image || own && result.outcome === 'sold';
-    if (item.image) art.src = `/static/${item.image}`;
+    if (item.image) art.src = document.getElementById(`auction-lot-${item.slug}`)?.dataset.itemImage || `/static/${item.image}`;
     art.onerror = () => { art.hidden = true; };
     $('#auction-result-download').replaceChildren();
     if (own && result.outcome === 'sold') {

@@ -176,6 +176,10 @@ class SqlPresentationTests(unittest.TestCase):
         self.settle()
         self.drain()
         self.core.open_round()
+        self.assertEqual(self.state()['stage_clutter'], clutter)
+        self.settle()
+        self.drain()
+        self.core.open_round()
         self.assertEqual(self.state()['stage_clutter'], [])
 
     def test_restricted_and_absent_losers_cannot_throw(self):
@@ -207,7 +211,7 @@ class SqlPresentationTests(unittest.TestCase):
                 result = self.settle()
                 window = self.state()['deadline'] - result['post_sale_at']
                 closing = next((line['text'] for line in result['item']['lines'] if line['cue'] == 'sold'), 'Sold. Good purchase. No refunds.')
-                minimum = {'seven-wish-orbs': 15000, 'wabbajack': 8000, 'unobtainium': 6000}.get(slug, reading_ms(closing))
+                minimum = {'seven-wish-orbs': 15000, 'wabbajack': 8000, 'unobtainium': 7500}.get(slug, reading_ms(closing))
                 self.assertGreaterEqual(window, minimum)
                 self.assertEqual(result['outcome'], 'vanished' if slug == 'unobtainium' else 'sold')
                 self.assertEqual(result['charge'], 0 if slug == 'unobtainium' else 5)

@@ -93,3 +93,21 @@ test('reconnect and reduced motion restore settled clutter without replaying fli
     assert.equal(f.cues.length, 0);
   }
 });
+
+test('three volleys of floor debris and wall stains survive refresh until their rounds expire', () => {
+  for (const reduced of [false, true]) {
+    const f = fixture({reduced});
+    const debris = Array.from({length: 42}, (_, i) => ({...f.plan[0].residue, id: `debris:${i}`,
+      surface: i % 2 ? 'floor' : 'wall', prop: i % 2 ? 'boot' : 'tomato-stain'}));
+    const state = {...f.state, phase: 'results', stage_clutter: debris};
+    f.api.syncClutter(state, true);
+    assert.equal(f.count(), 42);
+    f.api.syncClutter(state, true);
+    assert.equal(f.count(), 42);
+    f.api.syncClutter({...state, stage_clutter: debris.slice(14)}, true);
+    assert.equal(f.count(), 28);
+    f.api.syncClutter({...state, stage_clutter: []}, true);
+    assert.equal(f.count(), 0);
+    assert.equal(f.cues.length, 0);
+  }
+});

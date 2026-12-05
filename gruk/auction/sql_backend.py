@@ -167,7 +167,7 @@ def get_room_state(actor):
                     empty_deadline=milliseconds(room['emptyDeadline']), paused=bool(room['paused']), settings=room['rules'],
                     settings_revision=room['settingsRevision'], round=round_state, result=result, bids=bids,
                     roster=roster, appearance_seed=f'sql-{room["eventId"]}',
-                    stage_clutter=presentation['previous'] + presentation['current'], patron=None,
+                    stage_clutter=presentation.get('older', []) + presentation['previous'] + presentation['current'], patron=None,
                     juice=presentation['juice'], me=dict(id=actor['id'], name=user['userid'],
                     balance=user['balance'] or 0, eligible=bool(user['isEligible']), is_admin=bool(user['isAdmin'])))
         if user['isAdmin']:

@@ -70,6 +70,10 @@ async function entry(page) {
       await page.addInitScript(()=>{window.reviewCues=[];document.addEventListener('auction-cue',event=>{window.reviewCues.push(event.detail);if(window.reviewCues.length>500)window.reviewCues.shift();});});
       page.on('response',async response=>{if(response.url().endsWith('/auction/live/state')&&response.status()===200){try{page.reviewState=await response.json();}catch(_){}}});
       page.on('pageerror',error=>diagnostics.errors.push(error.message));
+      page.on('response',response=>{
+        if(response.url().includes('/static/images/') && response.status()>=400)
+          diagnostics.errors.push(`Artwork HTTP ${response.status()}: ${new URL(response.url()).pathname}`);
+      });
       await page.goto(base+(index<2?'/register':'/login'));
       await page.locator('[name=username]').fill(index<2?'Production '+crypto.randomBytes(4).toString('hex'):'gruk');
       await page.locator('[name=password]').fill(index<2?crypto.randomBytes(24).toString('hex'):settings.GRUK_PASSWORD);
@@ -95,6 +99,10 @@ async function entry(page) {
     const renderer=fixture.project+'-renderer-1';
     await action(host,'pause'); await waitState(host,s=>s.phase==='waiting');
     let state=await json(host,'/auction/live/state');
+    diagnostics.audience=await require('./check-audience-browser.cjs')(host,state);
+    diagnostics.lot_transition=await require('./check-lot-transition-browser.cjs')(host);
+    diagnostics.checks.push('25/50/75/100 preview crowds; unchanged polls retain names and idle animations',
+      'bid/name/winner/departure updates, resized labels and reduced-motion recovery');
     await action(host,'settings',{settings_revision:state.settings_revision,settings:{difficulty:'off',patron_enabled:false,
       gathering_seconds:3,intro_seconds:3,bid_seconds:10,bid_max_seconds:10,result_seconds:3}});
     execFileSync('docker',['stop',renderer],{encoding:'utf8'});

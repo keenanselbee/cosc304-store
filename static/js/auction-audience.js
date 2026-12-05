@@ -266,21 +266,29 @@
     for (const motion of throwMotions.values()) motion.cancel();
     throwMotions.clear();
   }
-  const idleMotions = new Map(), idleBlockedUntil = new Map();
+  const idleMotions = new Map(), idleSettings = new Map();
   const idleEpoch = document.timeline.currentTime || 0;
   function stopIdleMotion() {
     for (const animations of idleMotions.values()) animations.forEach(animation => animation.cancel());
     idleMotions.clear();
+    idleSettings.clear();
   }
   function idleMotion() {
-    stopIdleMotion();
     if (reducedMotion.matches || document.hidden || winner || celebration || ducking ||
-        !room.classList.contains('is-ready') || room.classList.contains('is-result')) return;
+        !room.classList.contains('is-ready') || room.classList.contains('is-result')) { stopIdleMotion(); return; }
     const scale = scene.getBoundingClientRect().width / width;
+    const figures = new Map([...audience.querySelectorAll('.audience-person')].map(el => [el.dataset.person, el]));
+    const names = new Map([...labels.children].map(el => [el.dataset.person, el]));
+    const active = new Set();
     for (const person of attendees) {
-      if ((idleBlockedUntil.get(person.id) || 0) > performance.now()) continue;
-      const figure = audience.querySelector(`[data-person="${person.id}"]`);
-      const label = labels.querySelector(`[data-person="${person.id}"]`);
+      if (activeBounces.has(person.id)) continue;
+      active.add(person.id);
+      const figure = figures.get(person.id), label = names.get(person.id);
+      const previous = idleSettings.get(person.id);
+      if (previous && previous.figure === figure && previous.label === label &&
+          previous.scale === scale && previous.body === person.seat.body) continue;
+      idleMotions.get(person.id)?.forEach(animation => animation.cancel());
+      idleSettings.set(person.id, {figure, label, scale, body: person.seat.body});
       let seed = 0;
       for (const char of person.id) seed = (Math.imul(seed, 31) + char.charCodeAt(0)) >>> 0;
       seed = Math.imul(seed ^ (seed >>> 16), 0x45d9f3b) >>> 0;
@@ -305,13 +313,17 @@
         return animation;
       }));
     }
+    for (const [id, animations] of idleMotions) if (!active.has(id)) {
+      animations.forEach(animation => animation.cancel());
+      idleMotions.delete(id); idleSettings.delete(id);
+    }
   }
   function stopBounces() {
     for (const animations of activeBounces.values()) animations.forEach(animation => animation.cancel());
     activeBounces.clear();
   }
   function syncBounceMotion() {
-    stopIdleMotion();
+    if (document.hidden || reducedMotion.matches) stopIdleMotion();
     if (document.hidden || reducedMotion.matches) stopDuck();
     if (reducedMotion.matches) { stopBounces(); return; }
     for (const animations of activeBounces.values()) {
@@ -329,7 +341,6 @@
       return;
     }
     if (ducking || !attendees.some(person => person.id === id)) return;
-    idleBlockedUntil.set(id, performance.now() + 1000);
     selected = id;
     layout(); // Ensure the selected name is visible before pairing its motion.
     const person = attendees.find(person => person.id === selected);
@@ -358,7 +369,6 @@
     Promise.allSettled(animations.map(animation => animation.finished)).then(() => {
       if (activeBounces.get(id) === animations) {
         activeBounces.delete(id);
-        idleBlockedUntil.delete(id);
         scheduleLayout();
       }
     });
@@ -373,6 +383,11 @@
     image.decode().catch(() => {});
   }
   function decorateName(label, id, text) {
+    const decoration = JSON.stringify([id, text, winner, confusedId, annoyedId,
+      losingBidders.has(id), winningCue]);
+    label.classList.toggle('is-annoyed', id === annoyedId);
+    if (label.dataset.decoration === decoration) return;
+    label.dataset.decoration = decoration;
     const name = document.createElement('span');
     name.className = 'audience-name-text'; name.textContent = text;
     label.replaceChildren(name);
@@ -470,7 +485,6 @@
       return {...person, characterAsset: asset, seat: {...seat, fit, size, x,
         headX: x + headOffset * (person.mirror ? -1 : 1)}};
     });
-    for (const id of idleBlockedUntil.keys()) if (!attendees.some(person => person.id === id)) idleBlockedUntil.delete(id);
     if (!attendees.some(person => person.id === selected)
         && !sharedRoster?.some(person => person.id === selected && person.kind === 'admin')) selected = '';
     // Reuse decoded sprites when someone joins/leaves; never flash every image
@@ -532,7 +546,7 @@
         }, {once: true});
         // Keep the seated placeholder if the optional artwork fails to load.
         art.addEventListener('error', () => art.remove(), {once: true});
-        art.src = `/static/images/auction/characters/${asset.file}`;
+        art.src = `/static/images/auction/characters/${asset.file.replace(/\.png$/, '.webp')}`;
         element.append(art);
       }
       rowElements[person.seat.row].append(element);
@@ -560,22 +574,29 @@
       const bottom = offsetY + person.seat.y * scale;
       if (top < bounds.height && bottom > 0 && x >= 0 && x <= bounds.width) visible.push({person, x, top});
     }
-    labels.replaceChildren();
+    const existingLabels = new Map([...labels.children].map(label => [label.dataset.person, label]));
+    const visibleIds = new Set(visible.map(entry => entry.person.id));
+    for (const [id, label] of existingLabels) if (!visibleIds.has(id)) label.remove();
     // Important names reserve space first. A foreground idle character in a
     // large NPC's sightline gets the last choice of nearby label positions.
     const priority = person => person.id === winner || person.id === confusedId ? 4 : person.id === selected ? 3 : person.id === visitor ? 2 : Number(person.npc);
     for (const entry of visible) {
       const {person} = entry;
-      const label = document.createElement('span');
+      const label = existingLabels.get(person.id) || document.createElement('span');
       label.className = `audience-name${person.npc ? ' audience-name--npc' : ''}${person.id === selected ? ' is-selected' : ''}${person.id === winner ? ' is-winner' : ''}`;
       decorateName(label, person.id, person.latestBid ? `${person.name} · ${person.latestBid}` : person.name);
       label.style.setProperty('--race-color', races[person.race].color);
       label.dataset.race = person.race;
       label.dataset.seat = person.seat.id;
       label.dataset.person = person.id;
-      labels.append(label);
-      Object.assign(entry, {label, w: label.offsetWidth, h: label.offsetHeight});
+      label.style.left = '0px'; label.style.top = '0px';
+      if (!label.isConnected) labels.append(label);
+      entry.label = label;
     }
+    // Write every label before measuring any of them: one layout flush instead
+    // of a write/read pair for every person in a full classroom.
+    for (const entry of visible) Object.assign(entry, {w: entry.label.offsetWidth, h: entry.label.offsetHeight,
+      reactionWidth: entry.label.querySelector('.audience-reaction')?.offsetWidth || 0});
     const baseBox = entry => ({left: entry.x - entry.w / 2, right: entry.x + entry.w / 2,
       top: entry.top - entry.h - 4, bottom: entry.top - 4});
     const placementPriority = entry => priority(entry.person) >= 2 ? priority(entry.person)
@@ -585,10 +606,10 @@
     visible.forEach(entry => { entry.priority = placementPriority(entry); });
     visible.sort((a, b) => b.priority - a.priority || a.person.seat.row - b.person.seat.row
       || a.person.seat.id.localeCompare(b.person.seat.id));
-    for (const {person, x, top, label, w, h} of visible) {
+    for (const {person, x, top, label, w, h, reactionWidth} of visible) {
       let placed = false;
       const hasReaction = Boolean(label.querySelector('.audience-reaction'));
-      const sideSpace = Math.max(0, ((hasReaction ? 40 : 0) - w) / 2);
+      const sideSpace = Math.max(0, (reactionWidth - w) / 2);
       // Bounded, deterministic search: nearby positions before wider offsets.
       const candidates = [[0, 0], [-24, 0], [24, 0], [0, 14], [-24, 14], [24, 14]];
       for (const rise of [h + 8, 2 * (h + 8), 3 * (h + 8)]) {
@@ -713,6 +734,11 @@
   function scheduleLayout() {
     if (layoutFrame === null) layoutFrame = requestAnimationFrame(layout);
   }
+  function presentationKey() {
+    return JSON.stringify([selected, visitor, winner, confusedId, winningCue, annoyedId,
+      [...losingBidders], celebration?.start, celebration?.duration,
+      attendees.map(person => [person.id, person.name, person.latestBid])]);
+  }
   // Presentation hooks for future accepted server events; no bidding logic here.
   function updateHost() {
     const host = sharedRoster?.find(person => person.kind === 'admin');
@@ -813,6 +839,7 @@
       updateHost(); scheduleLayout();
     },
     update(roster, leader, visitorId, result = null, celebrationEnd = null, serverTime = Date.now(), appearanceSeed = '') {
+      const previousPresentation = presentationKey();
       const layoutRoster = people => (people || []).filter(person => person.present && person.kind !== 'admin')
         .map(({id, kind, seat, race}) => [id, kind, seat, race]);
       const shuffled = shuffleLiveSeats(appearanceSeed);
@@ -840,7 +867,7 @@
           const current = byId.get(person.id);
           if (current) { person.name = current.name; person.latestBid = current.latest_bid; }
         }
-        scheduleLayout();
+        if (previousPresentation !== presentationKey()) scheduleLayout();
       }
       updateRosterText();
     },
@@ -869,7 +896,8 @@
     const names = sharedRoster === null
       ? attendees.map(person => `${person.name} (${races[person.race].name})`)
       : sharedRoster.filter(person => person.present).map(person => `${person.name}${person.kind === 'npc' ? ' (NPC)' : person.kind === 'admin' ? ' (host)' : ''}`);
-    roster.textContent = names.length ? `In the room: ${names.join(', ')}.` : 'Waiting for participants to arrive.';
+    const text = names.length ? `In the room: ${names.join(', ')}.` : 'Waiting for participants to arrive.';
+    if (roster.textContent !== text) roster.textContent = text;
   }
   updateRosterText();
   room.append(roster);
