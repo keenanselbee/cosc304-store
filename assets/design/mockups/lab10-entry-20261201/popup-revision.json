@@ -1,0 +1,40 @@
+{
+  "status": "Temporary revised concepts, not implementation.",
+  "tool": "OpenAI built-in image_gen",
+  "reference": "User-attached screenshot of the actual shop page, supplied in this turn.",
+  "changes": {
+    "entry": "Talk to Gruk button on shop counter opens a distinct parchment/wood modal with preset questions.",
+    "navigation": "Display ???????? before unlock; clicking it should open Gruk's conversation. Reveal Auctions after an acceptable display name and invitation.",
+    "questions": [
+      "What gear do you recommend?",
+      "Why do you hate elves?",
+      "Show me the good stuff.",
+      "Just browsing."
+    ],
+    "nameFlow": [
+      "Select Show me the good stuff.",
+      "Gruk asks what to call the visitor.",
+      "Submit auction display name to server for validation and moderation.",
+      "If rejected, keep name popup open, show neutral explanation and allow retry; do not show rejected text publicly.",
+      "If accepted, associate name with participant, reveal Auctions, and show Come around back invitation.",
+      "Follow Gruk starts shutter, fade, descending-footsteps cue and room reveal."
+    ],
+    "nameValidation": "Implementation proposal: normalize and trim input; enforce length and supported characters; reject slurs, hateful/obscene names and impersonation; handle duplicate display names within session. Moderation cannot be assumed perfect; allow admin rename/removal. Escape all public display text. No moderation code is implemented in these mockups.",
+    "room": "Rectangular room with explicit numbered or otherwise stable participant positions, clear centre aisle and front stage. Circular amphitheatre proposal superseded.",
+    "crowd": "Each occupied position corresponds to a participant and shows their accepted display name and latest accepted bid. Highlight the leading bidder; also provide chronological bid history. Preserve position on reconnect. Seat allocation must avoid duplicate occupancy.",
+    "characters": "Cloaked trolls, ogres, orcs, humanoid dragonborn, and a black-hooded elf with only one purple ear tip visible.",
+    "items": "High-fantasy rarities including powerful grimoires and nightmare gem hearts."
+  },
+  "assets": [
+    {
+      "file": "08-actual-page-chat-popup.png",
+      "prompt": "Use case: ui-mockup / precise-object-edit. EDIT THE USER'S MOST RECENT ATTACHED SCREENSHOT OF THEIR ACTUAL LIVE SHOP PAGE, not the older concept mockups. Preserve its actual composition, artwork, typography, textures, proportions, product cards, large Gruk on right, parchment welcome title on left, existing cream speech bubble, header hanging sign, wooden counter, product search row and 4-column product grid. Crop out browser bookmarks and Windows taskbar, keeping only the webpage. Do not redesign the page, repaint Gruk, replace products, or change to a generic fantasy mockup. Output a single high-fidelity laptop screenshot with the proposed popup composited over this actual page. Add a compact parchment speech bubble button on the lower right of the wooden counter, label 'Talk to Gruk' and three-dot speech icon, matching the successful earlier concept but scaled realistically. Add a new header navigation item immediately after Shop labelled exactly '????????' (eight question marks), retaining Cart, Orders, My Account, Admin, Login. Keep it locked until the name is accepted and invitation completed. Do not show an unlocked Auctions label yet. The popup is a REAL SEPARATE WINDOW overlaying the welcome-title/central-left area, NOT words written into Gruk's existing speech bubble, not a chat transcript sidebar, not a full-screen replacement. The popup is approximately 620px wide on the 1796px original screenshot, with parchment body, modest wood frame, thin gold accent, readable dark brown text, compact title bar 'Talk to Gruk', close X at top right. Gruk's face stays visible on the right. Very slight dark translucent backdrop helps distinguish the modal while preserving the actual background page. Show the OPEN QUESTION-MENU state. Inside the popup, small speaker label 'Gruk' and introductory line 'What you want to know?' Then four full-width stacked option buttons with generous spacing and clear hover/focus styling: 'What gear do you recommend?', 'Why do you hate elves?', 'Show me the good stuff.', 'Just browsing.' The third option has a subtle purple fill and gold border, others parchment with brown border; fourth lower emphasis. Small supporting footer line 'Choose a question.' No freeform text field here. Make this look like a feasible modest HTML/CSS dialog applied to the exact screenshot. No sheet title, arrows, callout annotations, extra panels, or presentation framing.",
+      "validation": "Visually inspected for popup, question/name step, locked navigation and actual-page reference. Generated raster is an approximation of screenshot, not pixel-identical implementation."
+    },
+    {
+      "file": "09-actual-page-name-popup.png",
+      "prompt": "Use case: ui-mockup / precise-object-edit. EDIT THE USER'S MOST RECENT ATTACHED SCREENSHOT OF THEIR ACTUAL LIVE SHOP PAGE, not the older concept mockups. Preserve its actual composition, artwork, typography, textures, proportions, product cards, large Gruk on right, parchment welcome title on left, existing cream speech bubble, header hanging sign, wooden counter, product search row and 4-column product grid. Crop out browser bookmarks and Windows taskbar, keeping only the webpage. Do not redesign the page, repaint Gruk, replace products, or change to a generic fantasy mockup. Output a single high-fidelity laptop screenshot with the proposed popup composited over this actual page. Add a compact parchment speech bubble button on the lower right of the wooden counter, label 'Talk to Gruk' and three-dot speech icon, matching the successful earlier concept but scaled realistically. Add a new header navigation item immediately after Shop labelled exactly '????????' (eight question marks), retaining Cart, Orders, My Account, Admin, Login. Keep it locked until the name is accepted and invitation completed. Do not show an unlocked Auctions label yet. The popup is a REAL SEPARATE WINDOW overlaying the welcome-title/central-left area, NOT words written into Gruk's existing speech bubble, not a chat transcript sidebar, not a full-screen replacement. The popup is approximately 620px wide on the 1796px original screenshot, with parchment body, modest wood frame, thin gold accent, readable dark brown text, compact title bar 'Talk to Gruk', close X at top right. Gruk's face stays visible on the right. Very slight dark translucent backdrop helps distinguish the modal while preserving the actual background page. Show the SECOND STEP after selecting 'Show me the good stuff.' In the same popup use speaker label 'Gruk' and dialogue 'Hmm. You look a trustable sort. What should Gruk call you?' Below, label 'Auction name', editable text input containing 'Keenan', helper copy 'Shown above your place in the crowd and beside your bids.' Small rule line '2–20 characters. Keep it respectful.' Large primary green button 'Continue', secondary text button 'Back to questions'. The field and copy are large, accessible and plainly readable. This is name entry before acceptance, so header still reads ????????. No real moderation result or approval badge is shown. Gruk's existing illustration and all underlying shop content preserved. No sheet title, arrows, callout annotations, extra panels, or presentation framing.",
+      "validation": "Visually inspected for popup, question/name step, locked navigation and actual-page reference. Generated raster is an approximation of screenshot, not pixel-identical implementation."
+    }
+  ]
+}

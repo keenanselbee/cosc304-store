@@ -1,0 +1,100 @@
+.auction-view .store-frame { height: 100vh; height: 100dvh; min-height: 480px; display: flex; flex-direction: column; }
+.auction-view .site-header { flex-shrink: 0; }
+.inner-frame--auction { flex: 1; min-height: 0; display: flex; }
+.auction-panel { flex: 1; min-width: 0; margin: 0 -30px; padding: 32px; background: #080503; position: relative; display: flex; flex-direction: column; }
+.auction-panel::before, .auction-panel::after { content: ''; position: absolute; top: 0; bottom: 0; width: 32px; pointer-events: none; background: url('/static/images/timber-post.png') center/184% 100% no-repeat; }
+.auction-panel::before { left: 0; }
+.auction-panel::after { right: 0; }
+.auction-room { position: relative; flex: 1; min-height: 0; width: 100%; container-type: size; display: grid; grid-template-columns: minmax(0, 1fr); place-items: start center; overflow: hidden; }
+/* Constrain the grid track to the window so an oversized scene stays centred,
+   cropping both sides equally rather than expanding the track to its width. */
+/* Fill the frame proportionally. Keep the stage at the top and crop excess
+   foreground; the background and every overlay share this coordinate system. */
+.room-scene { position: relative; width: max(100cqw, calc(100cqh * 1672 / 941)); aspect-ratio: 1672 / 941; overflow: hidden; isolation: isolate; }
+/* The scene is isolated: keep its background below summoned scenery, with
+   Gruk, the desk and foreground effects above both, regardless of lot order. */
+.room-background { display: block; position: relative; z-index: -2; width: 100%; height: 100%; }
+.lantern-layer { position: absolute; inset: 0; pointer-events: none; }
+/* Clip fixed parents at each depth's beam edge so swinging chains emerge below
+   the wood: near y=45/941, far y=106/941. */
+.lantern-layer--near { clip-path: inset(4.8% 0 0); }
+.lantern-layer--far { clip-path: inset(11.25% 0 0); }
+.room-lantern, .brazier-fire { position: absolute; pointer-events: none; }
+.room-lantern { width: 7.4%; top: 1.25%; transform-origin: 50% 3%; animation: lantern-sway 6.2s ease-in-out infinite alternate; }
+.room-lantern img { display: block; width: 100%; height: auto; }
+/* Positions follow the source-light study; the background already has the spill. */
+/* Keep the nearer candle centers on the baked light pools as their size changes. */
+.room-lantern--near-left { left: 10.775%; animation-delay: -2.2s; }
+.room-lantern--near-right { left: 82.475%; animation-duration: 6.9s; animation-delay: -6.5s; }
+.room-lantern--far-left { width: 4.7%; left: 26.65%; top: 10.1%; animation-duration: 5.2s; animation-delay: -4.1s; }
+.room-lantern--far-right { width: 4.7%; left: 68.4%; top: 10.1%; animation-duration: 5.7s; animation-delay: -1.3s; }
+.brazier-fire { width: 2.65%; aspect-ratio: 2 / 3; top: 20.2%; overflow: hidden; contain: layout paint; }
+.brazier-fire--left { left: 36.9%; }
+.brazier-fire--right { left: 60.65%; top: 20.28%; }
+/* Separate 4x4 atlases: 16 registered 256x384 frames at 12 fps. Move between
+   cells in discrete steps; never scale/fade the flame or expose adjacent cells.
+   The fire beds overlap the bowl rims slightly to avoid a floating-flame gap. */
+.flame { position: absolute; left: 0; top: 0; display: block; width: 400%; height: 400%; max-width: none; animation: fire-sprite 1.333333s steps(1, end) infinite; }
+.brazier-fire--right .flame { animation-delay: -.583333s; }
+@keyframes lantern-sway { from { transform: rotate(-1.4deg); } to { transform: rotate(1.4deg); } }
+@keyframes fire-sprite {
+  0%, 100% { transform: translate(0%, 0%); }
+  6.25% { transform: translate(-25%, 0%); }
+  12.5% { transform: translate(-50%, 0%); }
+  18.75% { transform: translate(-75%, 0%); }
+  25% { transform: translate(0%, -25%); }
+  31.25% { transform: translate(-25%, -25%); }
+  37.5% { transform: translate(-50%, -25%); }
+  43.75% { transform: translate(-75%, -25%); }
+  50% { transform: translate(0%, -50%); }
+  56.25% { transform: translate(-25%, -50%); }
+  62.5% { transform: translate(-50%, -50%); }
+  68.75% { transform: translate(-75%, -50%); }
+  75% { transform: translate(0%, -75%); }
+  81.25% { transform: translate(-25%, -75%); }
+  87.5% { transform: translate(-50%, -75%); }
+  93.75% { transform: translate(-75%, -75%); }
+}
+.room-load-error { position: absolute; top: 40%; max-width: 30rem; padding: 20px; color: #ead8ba; background: #160e08; text-align: center; }
+.auction-hud { position: relative; isolation: isolate; z-index: 1; flex: none; min-height: 144px; margin-top: -6px; display: grid; grid-template-columns: minmax(200px, 1fr) minmax(390px, 1.5fr) minmax(190px, 1fr); align-items: center; gap: 24px; padding: 28px 44px; color: #f8e5bd; }
+/* Keep the wood inside the iron, and overlap the room beneath its irregular
+   transparent edge so no rectangular brown strip peeks above the rail. */
+.auction-hud::after { content: ''; position: absolute; inset: 10px 12px; z-index: -1; pointer-events: none; background: #25180f url('/static/images/wood-background.png') center/650px; box-shadow: inset 0 0 18px #100805; }
+/* Nine-slice iron keeps the corner plates and rivets proportional while only
+   the straight rails stretch. Decoration never intercepts the live controls. */
+.auction-hud::before { content: ''; position: absolute; inset: 0; pointer-events: none; border: 42px solid transparent; border-image: url('/static/images/auction/ui/bidding-iron-frame.png') 85 / 42px / 0 stretch; }
+.auction-hud small { display: block; font-size: 14px; line-height: 1.3; color: #d0b68c; margin-bottom: 7px; }
+.auction-hud strong { display: block; font-size: clamp(22px, 1.5vw, 28px); line-height: 1.15; color: #fff0ce; }
+.hud-current { display: block; margin-top: 8px; color: #d7bd94; font-size: 15px; }
+.hud-action-group { display: grid; grid-template-columns: 1fr 1.8fr 1fr; align-items: center; gap: 16px; text-align: center; }
+.hud-timer strong { font-variant-numeric: tabular-nums; color: #f0c968; }
+.auction-hud .hud-amount { display: flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; }
+.hud-amount img { width: 34px; height: 44px; object-fit: contain; flex-shrink: 0; }
+.auction-hud button { color: #f6dfae; background: #29180de6; border: 1px solid #98713e; border-radius: 4px; padding: 9px 12px; font: bold 16px/1.2 Georgia, serif; white-space: nowrap; box-shadow: inset 0 1px #e3bc6b33, 0 2px 3px #0005; }
+.auction-hud .hud-bid { width: 100%; min-height: 58px; padding: 10px 24px; background: linear-gradient(#62751d, #394c09); border: 2px solid #c3a454; color: #fff2cd; font-size: 26px; box-shadow: inset 0 1px #e1d27e99, 0 3px 5px #0006; }
+.auction-hud button:disabled { cursor: default; opacity: .65; }
+.hud-hint { display: block; color: #ceb488; font-size: 13px; line-height: 1.3; margin-top: 6px; }
+.hud-secondary { display: flex; justify-content: flex-end; gap: 8px; }
+.hud-secondary span { margin-left: 5px; color: #f5ce75; }
+@media (max-height: 800px) {
+  .auction-hud { min-height: 126px; padding-top: 23px; padding-bottom: 23px; }
+  .auction-hud .hud-bid { min-height: 48px; }
+}
+.is-paused .room-lantern, .is-paused .flame { animation-play-state: paused; }
+/* Initial HTML hides the scene before scripts or character images arrive.
+   The page's noscript override keeps the background visible without JS. */
+.auction-room { background: #000; }
+.is-loading .room-scene { opacity: 0; }
+.is-ready .room-scene { animation: room-reveal 2200ms ease-in-out both; }
+/* Both bubbles live outside the scene. Hide them for the entire blackout and
+   reveal, including when a stored animation fill or inline style says visible. */
+.auction-room:is(.is-loading, .is-result) :is(#auction-speech, #auction-item-speech) {
+  visibility: hidden !important; opacity: 0; animation: none !important;
+}
+.is-ready #auction-speech, .is-ready #auction-item-speech { animation: dialogue-reveal 2200ms step-end both; }
+@keyframes room-reveal { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dialogue-reveal { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .room-lantern, .flame { animation: none; }
+  .is-ready .room-scene, .is-ready #auction-speech, .is-ready #auction-item-speech { animation: none; }
+}

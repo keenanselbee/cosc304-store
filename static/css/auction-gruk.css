@@ -1,0 +1,21 @@
+/* Gruk shares the room's source coordinates; the foreground desk never moves. */
+.gruk-layer, .gruk-motion, .gruk-desk-mask { position: absolute; inset: 0; pointer-events: none; }
+.gruk-layer { clip-path: inset(0 0 calc(100% - var(--gruk-desk-y))); }
+.gruk-pose { position: absolute; max-width: none; height: auto; }
+.gruk-pose[hidden] { display: none; }
+/* Source-room anchor just above Gruk's head; no duplicate audience avatar. */
+.auction-host-name { left: 46.83%; top: 22.3%; transform: translate(-50%, -100%); --race-color: #efd27c; pointer-events: none; }
+.auction-room[data-live=true]:not(.is-host-visible) .gruk-layer,
+.auction-room[data-live=true]:not(.is-host-visible) .auction-host-name,
+.auction-room[data-live=true]:not(.is-host-visible) #auction-speech,
+.auction-room[data-live=true]:not(.is-host-visible) #auction-item-speech { visibility: hidden; }
+.gruk-layer.is-selected { --gruk-bid-glow: 4px; }
+.gruk-layer.is-winner { --gruk-bid-glow: 9px; --gruk-glow-color: #ffd45c; }
+.gruk-motion { transform-origin: var(--gruk-desk-x) var(--gruk-desk-y); }
+.gruk-motion.is-idle { animation: gruk-breathe 4.5s ease-in-out infinite alternate; }
+/* Trace both raised pages (source x=767..838, y=286..302) so the entire
+   ledger stays in front of Gruk's hand, including the right page's top edge. */
+.gruk-desk-mask { background: url('/static/images/auction/backgrounds/auction-room.png') center/100% 100%; clip-path: polygon(40.431% 32.306%, 41.507% 31.456%, 46.112% 31.456%, 46.292% 30.818%, 46.651% 30.818%, 47.069% 30.499%, 47.488% 30.393%, 47.787% 30.606%, 47.907% 30.925%, 48.086% 30.499%, 48.385% 30.393%, 48.744% 30.499%, 49.222% 30.712%, 49.581% 30.712%, 49.761% 31.350%, 50.120% 31.987%, 50.359% 31.987%, 50.598% 31.456%, 51.555% 31.456%, 52.632% 32.306%, 52.632% 39.320%, 40.431% 39.320%); }
+@keyframes gruk-breathe { from { transform: scaleY(1); } to { transform: scaleY(1.004); } }
+.is-paused .gruk-motion { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .gruk-motion.is-idle { animation: none; } }

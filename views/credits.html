@@ -1,0 +1,31 @@
+<article class="art-credits">
+  <h1>Art &amp; Credits</h1>
+  <p>Created by Mathijs Deelen and Keenan Selbee for COSC 304 as a noncommercial
+    educational demonstration. Fan-inspired artwork was generated and adapted
+    using AI tools; inspirations and sources are credited below. Referenced
+    characters and designs belong to their respective rights holders. This project
+    is not affiliated with or endorsed by them.</p>
+  <p>Referenced material is used for education and creative commentary, with the
+    intention of qualifying under applicable fair dealing or fair use provisions.</p>
+  <h2>Artwork and AI assistance</h2>
+  <p>Artwork was generated and revised with OpenAI's image tools, with reference
+    selection and review by Keenan. His manual work includes extensive auction-room
+    background edits, colour adjustments across Gruk's poses and edits to the
+    Thundergrumble sword. <a href="https://openai.com/codex/">OpenAI Codex</a>
+    assisted with code, dialogue and visual effects. Detailed generation records
+    and validation accompany the project submission.</p>
+  <h2>Item inspirations</h2>
+  <p>These credits identify inspirations rather than official assets or endorsements.</p>
+  <table class="inspiration-credits">
+    <caption class="sr-only">Auction items and their creative references</caption>
+    <thead><tr><th scope="col">Our item</th><th scope="col">Inspiration</th></tr></thead>
+    <tbody>
+      {% for credit in inspirations %}
+      <tr><th scope="row">{{ credit.item }}</th><td>{{ credit.reference }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p>Relevant guidance: <a href="https://www.fromsoftware.jp/ww/faq-other.html">FromSoftware's creative-work FAQ</a>,
+    <a href="https://laws-lois.justice.gc.ca/eng/acts/C-42/section-29.html">Canadian fair dealing</a>
+    and the <a href="https://www.copyright.gov/fair-use/">US Copyright Office's fair-use guidance</a>.</p>
+</article>

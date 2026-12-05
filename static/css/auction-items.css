@@ -1,0 +1,231 @@
+/* All items share the purple table anchor in the 1672 x 941 scene.
+   The sprite's bottom floats just above source (943, 315). */
+.auction-item { position: absolute; left: 56.4%; top: calc(33.6% - var(--item-height)); height: var(--item-height); width: 12%; transform: translateX(-50%); pointer-events: none; }
+.auction-item-float { position: relative; height: 100%; animation: item-levitate 4s ease-in-out infinite alternate; }
+.auction-item-art { display: block; width: 100%; height: 100%; object-fit: contain; }
+.auction-item[data-presentation="seated"] { top: calc(33.9% - var(--item-height)); }
+.auction-item[data-presentation="seated"] .auction-item-float { animation: none; }
+/* Fruit rests on the cloth; its generated contact edge is at 98.5% of canvas. */
+.auction-item[data-item-slug="devil-fruit"] { left: 56.55%; height: calc(var(--item-height) * .5775); top: calc(33.65% - var(--item-height) * .5775 * .985); }
+.auction-item[data-item-slug="devil-fruit"] .auction-item-float::before { content: ''; position: absolute; left: 50%; top: 98.5%; height: 5%; aspect-ratio: 13; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(ellipse, #19091e99, transparent 70%); }
+.auction-item[data-item-slug="devil-fruit"] .auction-item-art { position: relative; }
+/* The cube rests on the table between brief hops; its shadow stays on the cloth. */
+.auction-item[data-item-slug="affectionate-cube"] { left: 56.55%; height: calc(var(--item-height) * .8); top: calc(33.65% - var(--item-height) * .8 * .92); }
+.auction-item[data-item-slug="affectionate-cube"] .auction-item-float::before { content: ''; position: absolute; left: 50%; top: 92%; height: 10%; aspect-ratio: 8; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(ellipse, #18091199 0%, #18091166 35%, transparent 72%); animation: cube-shadow 5s ease-in-out infinite; }
+.cube-motion { position: absolute; left: 50%; top: 0; height: 100%; aspect-ratio: 1; transform: translateX(-50%); transform-origin: 50% 92%; animation: cube-hop 5s ease-in-out infinite; }
+@keyframes cube-hop {
+  0%, 65%, 84%, 100% { transform: translateX(-50%) translateY(0) rotate(0); }
+  69% { transform: translateX(-50%) translateY(0) rotate(-3deg); }
+  73% { transform: translateX(-50%) translateY(0) rotate(3deg); }
+  76% { transform: translateX(-50%) translateY(-6%) rotate(-1deg); }
+  79% { transform: translateX(-50%) translateY(0) rotate(2deg); }
+  81.5% { transform: translateX(-50%) translateY(0) rotate(-1deg); }
+}
+@keyframes cube-shadow {
+  0%, 73%, 79%, 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  76% { opacity: .55; transform: translate(-50%, -50%) scale(1.15); }
+}
+.auction-item[data-item-slug="affectionate-cube"] .auction-item-art { position: relative; }
+/* The square glow layer registers to the visible front and right hearts. */
+.cube-hearts { position: absolute; left: 50%; top: 0; height: 100%; aspect-ratio: 1; transform: translateX(-50%); background: radial-gradient(ellipse 12% 12% at 37% 51%, #ffbbd9b3, transparent), radial-gradient(ellipse 5% 15% at 83% 50%, #ffbbd999, transparent); mix-blend-mode: screen; opacity: .4; animation: cube-heart-glow 4s ease-in-out infinite alternate; }
+@keyframes cube-heart-glow { from { opacity: .25; } to { opacity: .65; } }
+/* Summoning stays behind the host, tables, audience and live fire overlays. */
+.wish-summon-backdrop { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: transparent; transition: background 1s; }
+.is-wish-charged .wish-summon-backdrop { background: #05080640; }
+.wish-dragon { position: absolute; inset: 0; opacity: 0; overflow: hidden; mask-image: linear-gradient(transparent 7%, #000 12%, #000 29%, transparent 33.4%); transition: opacity 1.5s; }
+.wish-dragon-art { position: absolute; left: 8%; top: -8%; width: 84%; max-width: none; height: auto; opacity: 0; filter: brightness(.6); transform: translateY(3%) scale(.92); transform-origin: 50% 32%; transition: transform 2s ease-out; }
+.is-wish-dragon .wish-dragon { opacity: .9; }
+.is-wish-dragon .wish-dragon-art { opacity: 1; transform: translateY(0) scale(1); }
+/* Reuse the transparent smoke atlas as the silhouette loosens into wisps. */
+.is-wish-dissolving .wish-dragon { opacity: .9; transition: none; }
+.is-wish-dissolving .wish-dragon-art { animation: wish-dragon-dissolve 1.8s ease-out both; }
+@keyframes wish-dragon-dissolve {
+  from { opacity: 1; filter: brightness(.6) blur(0); transform: translateY(0) scale(1); }
+  45% { opacity: .35; }
+  to { opacity: 0; filter: brightness(.6) blur(6px); transform: translateY(-4%) scale(1.06); }
+}
+.wish-dragon-smoke { position: absolute; left: 17%; top: -4%; width: 28%; aspect-ratio: 1; overflow: hidden; opacity: 0; --smoke-flip: 1; mask-image: radial-gradient(ellipse, #000 35%, transparent 72%); }
+.wish-dragon-smoke--centre { left: 36%; top: -10%; }
+.wish-dragon-smoke--right { left: 55%; --smoke-flip: -1; }
+.wish-dragon-smoke-sheet { position: absolute; left: 0; top: 0; width: 400%; height: 400%; max-width: none; filter: brightness(.65); }
+.is-wish-dissolving .wish-dragon-smoke { animation: wish-dragon-wisps 2.2s ease-out both; }
+.is-wish-dissolving .wish-dragon-smoke-sheet { animation: fire-sprite 2.2s steps(1, end) both; }
+@keyframes wish-dragon-wisps {
+  0% { opacity: 0; transform: translateY(0) scaleX(var(--smoke-flip)); }
+  25% { opacity: .65; }
+  100% { opacity: 0; transform: translateY(-8%) scaleX(var(--smoke-flip)) scale(1.15); }
+}
+.wish-summon-pulse { position: absolute; left: 56.4%; top: 26%; width: 30%; aspect-ratio: 1; opacity: 0; transform: translate(-50%, -50%) scale(.1); background: radial-gradient(circle, #ffdf8899, #f5bb3433 35%, transparent 70%); }
+.is-wish-pulse .wish-summon-pulse { animation: wish-summon-pulse 1.2s ease-out both; }
+@keyframes wish-summon-pulse { 0% { opacity: 0; } 25% { opacity: .85; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.5); } }
+.is-wish-charged .wish-orbit, .is-wish-charged .wish-orb-art, .is-wish-charged .auction-item-float { animation-play-state: paused; }
+.wish-orbs { transition: filter .5s, opacity .3s; }
+.is-wish-charged .wish-orbs { filter: brightness(1.5) drop-shadow(0 0 9px #ffcd64); }
+.is-wish-released .wish-orbs { filter: brightness(1.9) saturate(.6) drop-shadow(0 0 12px #ffd85c); }
+.is-wish-scattered .wish-orbs { opacity: 0; }
+.wish-scatter-layer { position: absolute; inset: 0; pointer-events: none; }
+.wish-scatter-orb { position: absolute; aspect-ratio: 1; filter: brightness(1.8) saturate(.65) drop-shadow(0 0 7px #ffd85c); }
+.wish-scatter-trail { position: absolute; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #fff6bd, #ffc34290 35%, transparent 70%); }
+.wish-impact { position: absolute; width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle, #fff5bd, #ffc34290 25%, transparent 70%); }
+/* Source desk x=724, y=300; glass foot is at 97.5% of its square canvas. */
+.wish-juice { position: absolute; left: calc(43.3% - 1.2%); top: calc(31.88% - 4.264% * .975); width: 2.4%; aspect-ratio: 1; pointer-events: none; }
+.wish-juice img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .25s; }
+.has-wish-juice:not(.has-sipped-juice) .wish-juice-full,
+.has-wish-juice.has-sipped-juice .wish-juice-sipped { opacity: 1; }
+/* A returned glass lands immediately; only its magical arrival fades in. */
+.has-sipped-juice .wish-juice-sipped { transition: none; }
+.is-holding-juice .wish-juice img { opacity: 0 !important; transition: none; }
+.wish-juice::before { content: ''; position: absolute; left: 50%; top: 97.5%; width: 65%; height: 7%; border-radius: 50%; background: #190c04a6; filter: blur(1px); transform: translate(-50%, -50%); opacity: 0; }
+.has-wish-juice .wish-juice::before { opacity: 1; }
+.is-holding-juice .wish-juice::before { opacity: 0; }
+.wish-juice-puff { position: absolute; inset: -45%; opacity: 0; border-radius: 50%; background: radial-gradient(ellipse at 40% 55%, #fff4b6d9, #ffd35280 25%, transparent 65%); }
+.is-wish-juice-puff .wish-juice-puff { animation: wish-juice-puff .85s ease-out both; }
+@keyframes wish-juice-puff { 0% { opacity: 0; transform: scale(.2); } 20% { opacity: 1; } 100% { opacity: 0; transform: scale(1.3); } }
+.wish-juice-puff i { position: absolute; left: 50%; top: 50%; width: 3px; height: 3px; background: #ffefac; box-shadow: 0 0 4px #ffcf40; border-radius: 50%; }
+.is-wish-juice-puff i { animation: wish-juice-spark .85s ease-out both; }
+@keyframes wish-juice-spark { from { transform: translate(0, 0); } to { transform: translate(var(--spark-x), var(--spark-y)); } }
+#wish-dragon-preview-status { max-width: 280px; margin: 6px 0 0; font-size: 12px; }
+#preview-wish-dragon { padding: 2px 8px; font: inherit; color: #f7e2b4; background: #30200f; border: 1px solid #a17a38; border-radius: 3px; cursor: pointer; }
+#preview-wish-dragon:disabled { opacity: .5; cursor: default; }
+/* Green plasma follows the floating cannon; the rest of its metal stays dark. */
+.auction-item[data-item-slug="big-friendly-greeting-device"] { height: calc(var(--item-height) * .85); top: calc(33.6% - var(--item-height) * .925); }
+.auction-item[data-item-slug="unobtainium"] { height: calc(var(--item-height) * .6); top: calc(35.9% - var(--item-height) * .8); }
+.bfg-energy { position: absolute; left: 50%; top: 0; height: 100%; aspect-ratio: 1; transform: translateX(-50%); background: radial-gradient(ellipse 6% 20% at 14% 48%, #caff66b3, #80ff3326 65%, transparent), radial-gradient(ellipse 24% 3% at 54% 44%, #b8ff6699, transparent); mix-blend-mode: screen; opacity: .4; animation: bfg-energy-pulse 3.5s ease-in-out infinite alternate; }
+@keyframes bfg-energy-pulse { from { opacity: .25; } to { opacity: .7; } }
+.unobtainium-shimmer { position: absolute; left: 50%; top: 0; height: 100%; aspect-ratio: 1; transform: translateX(-50%); background: radial-gradient(ellipse 35% 8% at 50% 85%, #83bfff70, #487dff1a 55%, transparent); opacity: .45; animation: unobtainium-shimmer 4s ease-in-out infinite alternate; }
+@keyframes unobtainium-shimmer { from { opacity: .25; } to { opacity: .65; } }
+.unobtainium-flash { position: absolute; left: 50%; top: 50%; height: 140%; aspect-ratio: 1; transform: translate(-50%, -50%); background: radial-gradient(circle, #fff 0%, #fff 24%, #ffffffe6 35%, #c7e7ff66 52%, transparent 70%); opacity: 0; }
+.auction-item.is-vanished .unobtainium-flash { animation: unobtainium-flash .9s linear both; }
+@keyframes unobtainium-flash { 0%, 66% { opacity: 0; transform: translate(-50%, -50%) scale(.15); } 67%, 73% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.1); } }
+.auction-item[data-item-slug="unobtainium"].is-vanished .auction-item-art { animation: unobtainium-vanish .7s linear forwards; }
+.auction-item.is-vanished .unobtainium-shimmer { animation: none; opacity: 0; }
+@keyframes unobtainium-vanish { 0% { opacity: 1; transform: scale(1); } 25% { opacity: .65; transform: scale(1); } 40% { opacity: .9; transform: scale(.95); } 70% { opacity: .8; transform: scale(.85); } 85.7%, 100% { opacity: 0; filter: brightness(3); transform: scale(0); } }
+#unobtainium-preview-status { max-width: 280px; margin: 6px 0 0; font-size: 12px; }
+/* Keep the book's outline fixed: only a feathered mouth patch changes expression. */
+.auction-item[data-item-slug="necronomicon"] { height: calc(var(--item-height) * .575); top: calc(33% - var(--item-height) * .575); }
+.necronomicon-art { position: absolute; left: 50%; top: 0; height: 100%; aspect-ratio: 1; transform: translateX(-50%) rotate(-5deg); isolation: isolate; }
+/* Smoke is below both the cover and its talking patch, never over the face. */
+.necronomicon-art > .auction-item-art { position: relative; z-index: 1; filter: drop-shadow(0 0 2px #d13a302e); }
+.necronomicon-smoke { position: absolute; z-index: 0; left: -40%; top: -75%; width: 180%; aspect-ratio: 1; overflow: hidden; opacity: .65; filter: brightness(.55); mask-image: radial-gradient(ellipse, #000 48%, transparent 72%); }
+.necronomicon-smoke-sheet { position: absolute; left: 0; top: 0; width: 400%; height: 400%; max-width: none; animation: fire-sprite 2.4s steps(1, end) infinite; }
+/* Mirror the stronger left curl to the right, faint and out of phase. */
+.necronomicon-smoke--right { transform: scaleX(-1); opacity: .3; mask-image: radial-gradient(ellipse at 24% 48%, #000 12%, #0009 30%, transparent 62%); }
+.necronomicon-smoke--right .necronomicon-smoke-sheet { animation-duration: 3.1s; animation-delay: -1.2s; }
+.necronomicon-mouth { display: none; position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; object-fit: contain; mask-image: radial-gradient(ellipse 20% 12% at 54% 64%, #000 65%, transparent 100%); opacity: 0; }
+.has-speaking-art.is-speaking .necronomicon-mouth { display: block; animation: necronomicon-talk 3s steps(1, end) both; }
+@keyframes necronomicon-talk { 0%, 18%, 35%, 53%, 71% { opacity: 1; } 9%, 27%, 44%, 62%, 80%, 100% { opacity: 0; } }
+/* Staff misfire and sheep are local presentation layers above the desk. */
+.wabbajack-art { position: absolute; left: 50%; top: 0; height: 100%; aspect-ratio: 1; transform: translateX(-50%) rotate(5deg); }
+.wabbajack-magic { position: absolute; left: 25%; top: 3%; width: 50%; aspect-ratio: 1; overflow: hidden; opacity: .6; mask-image: radial-gradient(ellipse, #000 40%, transparent 70%); }
+.staff-magic-sheet, .staff-blast-sheet { position: absolute; left: 0; top: 0; width: 400%; height: 400%; max-width: none; }
+.staff-magic-sheet { animation: fire-sprite 1.6s steps(1, end) infinite; }
+.is-staff-charged .wabbajack-art { filter: drop-shadow(0 0 5px #df80ff); }
+.is-staff-charged .wabbajack-magic { opacity: .85; }
+/* Hooves meet source y=300; centre on the desk, rather than its offset ledger. */
+.gruk-sheep { position: absolute; left: calc(var(--gruk-desk-x, 46.83%) - 3.14%); top: 21.8%; width: 6.28%; aspect-ratio: 1; visibility: hidden; }
+.gruk-sheep img { display: block; width: 100%; height: 100%; }
+.gruk-sheep-mouth { position: absolute; inset: 0; opacity: 0; mask-image: radial-gradient(ellipse 12% 12% at 29% 42%, #000 70%, transparent 100%); }
+.is-sheep-speaking .gruk-sheep-mouth { animation: sheep-talk 1.5s steps(1, end) both; }
+@keyframes sheep-talk { 0%, 24%, 48%, 72% { opacity: 1; } 16%, 40%, 64%, 88%, 100% { opacity: 0; } }
+.is-gruk-sheep .gruk-sheep { visibility: visible; }
+.is-gruk-sheep .gruk-layer { visibility: hidden; }
+.is-gruk-sheep .auction-host-name { left: var(--gruk-desk-x, 46.83%); }
+.wabbajack-puff { position: absolute; left: 47.2%; top: 26.5%; width: 15%; aspect-ratio: 1; transform: translate(-50%, -50%); overflow: hidden; opacity: 0; mask-image: radial-gradient(ellipse, #000 44%, transparent 71%); }
+.is-staff-puff .wabbajack-puff { animation: staff-blast-visibility 1.2s linear both; }
+.is-staff-puff .staff-blast-sheet { animation: fire-sprite 1.2s steps(1, end) both; }
+/* Hide before the shared looping atlas keyframes reset to frame zero. */
+@keyframes staff-blast-visibility { 0%, 94% { opacity: 1; } 100% { opacity: 0; } }
+#wabbajack-preview-status { max-width: 280px; margin: 6px 0 0; font-size: 12px; }
+#preview-wabbajack { padding: 2px 8px; font: inherit; color: #f7e2b4; background: #30200f; border: 1px solid #a17a38; border-radius: 3px; cursor: pointer; }
+#preview-wabbajack:disabled { opacity: .5; cursor: default; }
+/* Ronni's fur spreads over the tabletop; skirt and porcelain feet hang in front. */
+.auction-item[data-item-slug="ronni-the-witch"] { left: calc(56.45% + 1px); top: calc(33.5% - var(--item-height) * .60); }
+/* Shrink the Grail 15%; register its foot to the centre of the tabletop oval. */
+.auction-item[data-item-slug="holy-grail"] { left: 56.55%; height: calc(var(--item-height) * .85); top: calc(33.8% - var(--item-height) * .85 * .96); }
+.auction-item[data-item-slug="holy-grail"] .auction-item-float::before { content: ''; position: absolute; left: 50%; top: -30%; height: 135%; aspect-ratio: 1; transform: translateX(-50%); background: radial-gradient(ellipse, #fff9d9a6 0%, #ffe8a752 25%, #ffd46624 45%, transparent 72%); animation: grail-radiance 3s ease-in-out infinite alternate; }
+.auction-item[data-item-slug="holy-grail"] .auction-item-art { position: relative; filter: drop-shadow(0 0 3px #ffe48a80) drop-shadow(0 0 10px #ffd35a40); }
+@keyframes grail-radiance { from { opacity: .7; } to { opacity: 1; } }
+.grail-motes { position: absolute; left: 50%; top: 0; height: 100%; aspect-ratio: 1; transform: translateX(-50%); pointer-events: none; }
+.grail-mote { position: absolute; top: 12%; width: 2px; height: 2px; border-radius: 50%; background: #fff1b8; box-shadow: 0 0 4px #ffd980; opacity: 0; animation: grail-mote-rise 6s ease-out infinite; }
+@keyframes grail-mote-rise { 0%, 80%, 100% { opacity: 0; transform: translateY(4px); } 20% { opacity: .7; } 70% { opacity: 0; transform: translateY(-18px); } }
+.auction-item-head { display: none; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; clip-path: inset(0 0 70% 0); }
+/* All three poses share the lower 70%, fixing the hands and tabletop-fitting fur. */
+.auction-item:is(.is-facing-middle, .is-facing-front) .auction-item-art { clip-path: inset(30% 0 0 0); }
+.auction-item.is-facing-middle [data-ronni-pose="middle"],
+.auction-item.is-facing-front [data-ronni-pose="front"] { display: block; }
+.item-lightning { position: absolute; left: 50%; top: calc(34% - 1px); height: 43%; aspect-ratio: 1; transform: translateX(-50%); opacity: .7; overflow: hidden; contain: layout paint; pointer-events: none; }
+/* Same sixteen-cell playback as the fire, with square frames centered on the
+   storm orb. The arcs move with the sword without hiding its blade tips. */
+.item-lightning-sheet { position: absolute; left: 0; top: 0; width: 400%; height: 400%; max-width: none; animation: fire-sprite 1.6s steps(1, end) infinite; }
+/* Seven visual sprites, one SQL collectible. Keep the stars upright as they orbit. */
+.wish-orbs { position: absolute; left: 50%; top: 0; height: 100%; aspect-ratio: 1; transform: translateX(-50%) scale(.7); transform-origin: center; }
+.wish-orbs::before { content: ''; position: absolute; inset: 4%; border-radius: 50%; background: radial-gradient(ellipse, #ffc24729 0%, #ff9c0014 42%, transparent 70%); }
+.wish-orbit { position: absolute; inset: 0; transform: rotate(var(--orb-angle)); animation: wish-orbit-turn 26s linear infinite; }
+.wish-orb { position: absolute; left: 83%; top: 50%; width: 26%; aspect-ratio: 1; transform: translate(-50%, -50%); filter: drop-shadow(0 0 3px #ffb52680); }
+.wish-orb--center { left: 50%; width: 30%; }
+.wish-orb-art { display: block; width: 100%; height: 100%; border-radius: 50%; background-image: var(--orb-sheet); background-size: 298.5714% 298.5714%; background-position: var(--sprite-x) var(--sprite-y); clip-path: circle(48%); }
+.wish-orbit .wish-orb-art { transform: rotate(calc(-1 * var(--orb-angle))); animation: wish-orb-counterturn 26s linear infinite; }
+@keyframes wish-orbit-turn { from { transform: rotate(var(--orb-angle)); } to { transform: rotate(calc(var(--orb-angle) + 360deg)); } }
+@keyframes wish-orb-counterturn { from { transform: rotate(calc(-1 * var(--orb-angle))); } to { transform: rotate(calc(-1 * var(--orb-angle) - 360deg)); } }
+@keyframes item-levitate { from { transform: translateY(0); } to { transform: translateY(-3%); } }
+.auction-speech { position: absolute; z-index: 3; top: 15%; left: 18%; width: min(360px, calc(48% - 16px)); padding: 10px 24px; color: #38200c; background: #fae9c7 url('/static/images/parchment-background.png') center/400px; border-radius: 50%; box-shadow: 0 3px 8px #2c110b33; font: bold italic clamp(14px, 1.15vw, 20px)/1.3 Georgia, serif; text-align: center; pointer-events: none; }
+/* Keep Gruk's longer pitches away from the ellipse's narrowing top/bottom. */
+#auction-speech { padding: 18px 36px; text-wrap: balance; }
+/* Start both tail corners inside the ellipse so its curved edge cannot leave
+   a notch. The tip angles down toward Gruk but stops before his face. */
+.auction-speech::after { content: ''; position: absolute; left: calc(100% - 56px); top: max(35%, calc(100% - 40px)); width: 58px; height: min(40px, 65%); background: #fae9c7 url('/static/images/parchment-background.png') center/400px; clip-path: polygon(0 0, 100% 100%, 0 65%); }
+/* Bury Gruk's tail root deeper inside taller ellipses; keep its tip fixed. */
+#auction-speech::after { left: calc(100% - 90px); width: 92px; }
+/* The tail overlaps the ellipse to avoid seams, but must never cover letters. */
+.auction-speech-text, .auction-item-speech-text { position: relative; z-index: 1; }
+.auction-room.is-loading .auction-speech { visibility: hidden; }
+.auction-item-speech { --item-bubble-tint: #7fb8edcc; color: #123b78; font-size: clamp(14px, 1.05vw, 18px); }
+.auction-item-speech, .auction-item-speech::after { background-image: linear-gradient(var(--item-bubble-tint), var(--item-bubble-tint)), url('/static/images/parchment-background.png'); }
+/* Reuse Gruk's exact tail geometry, mirrored. Bottom anchoring keeps short
+   replies from exposing a longer pointer than taller speech bubbles. */
+.auction-item-speech::after { left: -2px; transform: scaleX(-1); }
+.auction-item-speech[data-item-slug="ronni-the-witch"] { --item-bubble-tint: #aa8fb5f2; color: #33203d; }
+.auction-item-speech[data-item-slug="necronomicon"] { --item-bubble-tint: #b65c60dd; color: #400b14; padding: 14px 30px; text-wrap: balance; }
+.auction-admin-controls { position: absolute; z-index: 5; left: 12px; top: 12px; max-width: calc(100% - 24px); padding: 8px 12px; color: #f7e2b4; background: #191106ed; border: 1px solid #94703b; border-radius: 4px; font: 13px/1.4 Georgia, serif; }
+.auction-admin-controls summary { cursor: pointer; font-weight: bold; }
+.auction-admin-controls select { color: #f7e2b4; background: #30200f; border: 1px solid #a17a38; }
+.item-preview-form { display: flex; align-items: center; gap: 6px; margin: 6px 0; font-size: 12px; }
+.item-preview-form label { white-space: nowrap; }
+.item-preview-form select { min-width: 0; width: 210px; max-width: 55%; }
+.item-preview-form button, #preview-unobtainium, #auction-sound-toggle { padding: 2px 8px; font: inherit; color: #f7e2b4; background: #30200f; border: 1px solid #a17a38; border-radius: 3px; cursor: pointer; }
+.is-paused .auction-item-float, .is-paused .item-lightning-sheet { animation-play-state: paused; }
+.is-paused .wish-orbit, .is-paused .wish-orb-art { animation-play-state: paused; }
+.is-paused .grail-mote { animation-play-state: paused; }
+.is-paused .cube-hearts, .is-paused .cube-motion, .is-paused .auction-item[data-item-slug="affectionate-cube"] .auction-item-float::before { animation-play-state: paused; }
+.is-paused .bfg-energy { animation-play-state: paused; }
+.is-paused .unobtainium-shimmer, .is-paused .auction-item[data-item-slug="unobtainium"].is-vanished .auction-item-art { animation-play-state: paused; }
+.is-paused .auction-item.is-vanished .unobtainium-flash { animation-play-state: paused; }
+.is-paused .has-speaking-art.is-speaking .necronomicon-mouth { animation-play-state: paused; }
+.is-paused .necronomicon-smoke-sheet { animation-play-state: paused; }
+.is-paused .staff-magic-sheet, .is-paused.is-staff-puff .wabbajack-puff, .is-paused.is-staff-puff .staff-blast-sheet, .is-paused.is-sheep-speaking .gruk-sheep-mouth { animation-play-state: paused; }
+.is-paused .auction-item[data-item-slug="holy-grail"] .auction-item-float::before { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .wish-dragon-art { opacity: 1; transform: none; transition: none; }
+  .wish-dragon-smoke { display: none; animation: none !important; }
+  .wish-summon-pulse { display: none; animation: none !important; }
+  .wish-juice-puff { display: none; animation: none !important; }
+  .wish-dragon, .wish-summon-backdrop, .wish-orbs { transition-duration: .3s; }
+  .auction-item-float, .item-lightning-sheet { animation: none; }
+  .item-lightning { opacity: .45; }
+  .wish-orbit, .wish-orbit .wish-orb-art { animation: none; }
+  .grail-mote { display: none; animation: none; }
+  .cube-hearts, .cube-motion, .auction-item[data-item-slug="affectionate-cube"] .auction-item-float::before { animation: none; }
+  .bfg-energy { animation: none; }
+  .unobtainium-shimmer { animation: none; }
+  .wabbajack-magic { opacity: .4; }
+  .staff-magic-sheet, .staff-blast-sheet { animation: none !important; }
+  .wabbajack-puff { display: none; animation: none; }
+  .is-sheep-speaking .gruk-sheep-mouth { animation: none; opacity: 1; }
+  .has-speaking-art.is-speaking .necronomicon-mouth { animation: none; opacity: 1; }
+  .necronomicon-smoke-sheet { animation: none; }
+  .necronomicon-smoke { opacity: .4; }
+  .necronomicon-smoke--right { opacity: .18; }
+  .auction-item .unobtainium-flash { display: none; animation: none; }
+  .auction-item[data-item-slug="unobtainium"].is-vanished .auction-item-art { animation: none; opacity: 0; }
+  .auction-item[data-item-slug="holy-grail"] .auction-item-float::before { animation: none; }
+}

@@ -1,6 +1,26 @@
 .git
+.github/
 .venv
 __pycache__
+**/__pycache__/
 .pytest_cache
 *.pyc
+**/*.pyc
 *.zip
+tmp/
+assets/audio/masters/
+.env*
+*.bak
+login_credentials.md
+# Design/history and development tools do not belong in the runtime image.
+docs/**
+# The public credits page reads only the inspiration table from this document.
+!docs/PROVENANCE.md
+assets/design/
+tests/
+scripts/
+.vscode/
+AGENTS.md
+README.md
+*.tar
+*.tar.gz

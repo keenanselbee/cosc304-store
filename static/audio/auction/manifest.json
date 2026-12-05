@@ -1,0 +1,3407 @@
+{
+  "version": 1,
+  "lines": [
+    {
+      "id": "thundergrumble-introduction",
+      "item_slug": "thundergrumble",
+      "speaker": "Gruk",
+      "text": "DID SOMEONE SAY THUNDERGRUMBLE, BLESSED BLADE OF THE WINDED?",
+      "intent": "excited",
+      "gain": 0.85,
+      "url": "/static/audio/auction/thundergrumble-introduction.wav",
+      "seconds": 2.3156666666666665,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "DID"
+        },
+        {
+          "at": 0.3001148678010674,
+          "word": "SOMEONE"
+        },
+        {
+          "at": 0.47029007932649197,
+          "word": "SAY"
+        },
+        {
+          "at": 0.6921825544120289,
+          "word": "THUNDERGRUMBLE,"
+        },
+        {
+          "at": 1.1270465004873684,
+          "word": "BLESSED"
+        },
+        {
+          "at": 1.349451275711143,
+          "word": "BLADE"
+        },
+        {
+          "at": 1.5174619105755405,
+          "word": "OF"
+        },
+        {
+          "at": 1.735992384133908,
+          "word": "THE"
+        },
+        {
+          "at": 2.006152697877712,
+          "word": "WINDED?"
+        }
+      ]
+    },
+    {
+      "id": "thundergrumble-pitch",
+      "item_slug": "thundergrumble",
+      "speaker": "Gruk",
+      "text": "Gruk did. Very loud. Sword comes with thunder. Indoor use costs extra.",
+      "intent": "boastful",
+      "gain": 0.85,
+      "url": "/static/audio/auction/thundergrumble-pitch.wav",
+      "seconds": 4.570166666666666,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "Gruk"
+        },
+        {
+          "at": 0.48800035286846105,
+          "word": "did."
+        },
+        {
+          "at": 1.0614246229978597,
+          "word": "Very"
+        },
+        {
+          "at": 1.3185447802617758,
+          "word": "loud."
+        },
+        {
+          "at": 1.8906542301845066,
+          "word": "Sword"
+        },
+        {
+          "at": 2.101927344729077,
+          "word": "comes"
+        },
+        {
+          "at": 2.36665128226995,
+          "word": "with"
+        },
+        {
+          "at": 2.6251368469997245,
+          "word": "thunder."
+        },
+        {
+          "at": 3.1876674655798776,
+          "word": "Indoor"
+        },
+        {
+          "at": 3.5272080260854857,
+          "word": "use"
+        },
+        {
+          "at": 3.9882594005250214,
+          "word": "costs"
+        },
+        {
+          "at": 4.25175745894534,
+          "word": "extra."
+        }
+      ]
+    },
+    {
+      "id": "affectionate-cube-introduction",
+      "item_slug": "affectionate-cube",
+      "speaker": "Gruk",
+      "text": "Next: friendship cube. Quiet. Strong. Already better than most friends.",
+      "intent": "casual",
+      "gain": 0.85,
+      "url": "/static/audio/auction/affectionate-cube-introduction.wav",
+      "seconds": 3.55225,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "Next:"
+        },
+        {
+          "at": 0.46215812784440924,
+          "word": "friendship"
+        },
+        {
+          "at": 0.8718979288445489,
+          "word": "cube."
+        },
+        {
+          "at": 1.3504234518902336,
+          "word": "Quiet."
+        },
+        {
+          "at": 1.8360245842496885,
+          "word": "Strong."
+        },
+        {
+          "at": 2.315960195330498,
+          "word": "Already"
+        },
+        {
+          "at": 2.5563574459696934,
+          "word": "better"
+        },
+        {
+          "at": 2.7960318326138323,
+          "word": "than"
+        },
+        {
+          "at": 3.0388271896127614,
+          "word": "most"
+        },
+        {
+          "at": 3.2325849754505973,
+          "word": "friends."
+        }
+      ]
+    },
+    {
+      "id": "affectionate-cube-pitch",
+      "item_slug": "affectionate-cube",
+      "speaker": "Gruk",
+      "text": "Previous owner said never abandon it. Then sold it to Gruk. Mixed messages.",
+      "intent": "boastful",
+      "gain": 0.85,
+      "url": "/static/audio/auction/affectionate-cube-pitch.wav",
+      "seconds": 5.327625,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "Previous"
+        },
+        {
+          "at": 0.5595990272920639,
+          "word": "owner"
+        },
+        {
+          "at": 0.9054990889080283,
+          "word": "said"
+        },
+        {
+          "at": 1.297001410588339,
+          "word": "never"
+        },
+        {
+          "at": 1.7128222251440075,
+          "word": "abandon"
+        },
+        {
+          "at": 1.9273954855349613,
+          "word": "it."
+        },
+        {
+          "at": 2.49390880441011,
+          "word": "Then"
+        },
+        {
+          "at": 2.7029000601495228,
+          "word": "sold"
+        },
+        {
+          "at": 3.1042075414280963,
+          "word": "it"
+        },
+        {
+          "at": 3.368267774067047,
+          "word": "to"
+        },
+        {
+          "at": 3.7794947878640333,
+          "word": "Gruk."
+        },
+        {
+          "at": 4.481375367405354,
+          "word": "Mixed"
+        },
+        {
+          "at": 4.79225523175202,
+          "word": "messages."
+        }
+      ]
+    },
+    {
+      "id": "seven-wish-orbs-introduction",
+      "item_slug": "seven-wish-orbs",
+      "speaker": "Gruk",
+      "text": "Seven balls. One wish. Gruk already checked - cannot wish for refund.",
+      "intent": "casual",
+      "gain": 0.85,
+      "url": "/static/audio/auction/seven-wish-orbs-introduction.wav",
+      "seconds": 3.9182916666666667,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "Seven"
+        },
+        {
+          "at": 0.3237581278444092,
+          "word": "balls."
+        },
+        {
+          "at": 0.8063556948696546,
+          "word": "One"
+        },
+        {
+          "at": 1.0483874410281402,
+          "word": "wish."
+        },
+        {
+          "at": 1.5239813302698606,
+          "word": "Gruk"
+        },
+        {
+          "at": 1.9072551925950048,
+          "word": "already"
+        },
+        {
+          "at": 2.102786879514337,
+          "word": "checked"
+        },
+        {
+          "at": 2.345315050184732,
+          "word": "-"
+        },
+        {
+          "at": 2.7267824247517174,
+          "word": "cannot"
+        },
+        {
+          "at": 2.96683936596825,
+          "word": "wish"
+        },
+        {
+          "at": 3.3528044514196513,
+          "word": "for"
+        },
+        {
+          "at": 3.5987907116983484,
+          "word": "refund."
+        }
+      ]
+    },
+    {
+      "id": "seven-wish-orbs-pitch",
+      "item_slug": "seven-wish-orbs",
+      "speaker": "Gruk",
+      "text": "Last owner wished for unlimited wealth. Got job in accounting.",
+      "intent": "boastful",
+      "gain": 0.85,
+      "url": "/static/audio/auction/seven-wish-orbs-pitch.wav",
+      "seconds": 3.562,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "Last"
+        },
+        {
+          "at": 0.33982331518415343,
+          "word": "owner"
+        },
+        {
+          "at": 0.6828929826579677,
+          "word": "wished"
+        },
+        {
+          "at": 0.9470024325806985,
+          "word": "for"
+        },
+        {
+          "at": 1.158275547125269,
+          "word": "unlimited"
+        },
+        {
+          "at": 1.588769356337952,
+          "word": "wealth."
+        },
+        {
+          "at": 2.1552826752131007,
+          "word": "Got"
+        },
+        {
+          "at": 2.3642739309525136,
+          "word": "job"
+        },
+        {
+          "at": 2.763056834161401,
+          "word": "in"
+        },
+        {
+          "at": 3.0801402965953577,
+          "word": "accounting."
+        }
+      ]
+    },
+    {
+      "id": "seven-wish-orbs-line-0",
+      "item_slug": "seven-wish-orbs",
+      "speaker": "Gruk",
+      "text": "Gruk wishes for orange juice.",
+      "intent": "dismissive",
+      "gain": 0.85,
+      "url": "/static/audio/auction/seven-wish-orbs-line-0.wav",
+      "seconds": 1.4828333333333332,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "Gruk"
+        },
+        {
+          "at": 0.45182709679678085,
+          "word": "wishes"
+        },
+        {
+          "at": 0.6954121182159398,
+          "word": "for"
+        },
+        {
+          "at": 0.9374495803540287,
+          "word": "orange"
+        },
+        {
+          "at": 1.1593320590399177,
+          "word": "juice."
+        }
+      ]
+    },
+    {
+      "id": "seven-wish-orbs-line-1",
+      "item_slug": "seven-wish-orbs",
+      "speaker": "Gruk",
+      "text": "Mmmm, tasty. Gruk get those to you. Eventually. Congratulations.",
+      "intent": "dismissive",
+      "gain": 0.85,
+      "url": "/static/audio/auction/seven-wish-orbs-line-1.wav",
+      "seconds": 3.434375,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "Mmmm,"
+        },
+        {
+          "at": 0.4787079790683231,
+          "word": "tasty."
+        },
+        {
+          "at": 0.9938677322418351,
+          "word": "Gruk"
+        },
+        {
+          "at": 1.3599342442602773,
+          "word": "get"
+        },
+        {
+          "at": 1.5962266978414699,
+          "word": "those"
+        },
+        {
+          "at": 1.7740994393485532,
+          "word": "to"
+        },
+        {
+          "at": 2.071417694740732,
+          "word": "you."
+        },
+        {
+          "at": 2.5833632783355926,
+          "word": "Eventually."
+        },
+        {
+          "at": 3.109609318818023,
+          "word": "Congratulations."
+        }
+      ]
+    },
+    {
+      "id": "holy-grail-introduction",
+      "item_slug": "holy-grail",
+      "speaker": "Gruk",
+      "text": "Next: fancy cup. No handle. Poor design.",
+      "intent": "casual",
+      "gain": 0.85,
+      "url": "/static/audio/auction/holy-grail-introduction.wav",
+      "seconds": 2.442625,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "Next:"
+        },
+        {
+          "at": 0.46215812784440924,
+          "word": "fancy"
+        },
+        {
+          "at": 0.7059415716447784,
+          "word": "cup."
+        },
+        {
+          "at": 1.183973317803264,
+          "word": "No"
+        },
+        {
+          "at": 1.44373695890914,
+          "word": "handle."
+        },
+        {
+          "at": 1.9268480219118758,
+          "word": "Poor"
+        },
+        {
+          "at": 2.123180211031928,
+          "word": "design."
+        }
+      ]
+    },
+    {
+      "id": "holy-grail-pitch",
+      "item_slug": "holy-grail",
+      "speaker": "Gruk",
+      "text": "Previous owner said it grants eternal life. Gruk asked if dishwasher safe. No answer.",
+      "intent": "boastful",
+      "gain": 0.85,
+      "url": "/static/audio/auction/holy-grail-pitch.wav",
+      "seconds": 5.693041666666667,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "Previous"
+        },
+        {
+          "at": 0.5595990272920639,
+          "word": "owner"
+        },
+        {
+          "at": 0.9054990889080283,
+          "word": "said"
+        },
+        {
+          "at": 1.297001410588339,
+          "word": "it"
+        },
+        {
+          "at": 1.7128222251440075,
+          "word": "grants"
+        },
+        {
+          "at": 1.9273954855349613,
+          "word": "eternal"
+        },
+        {
+          "at": 2.2655583984319105,
+          "word": "life."
+        },
+        {
+          "at": 2.8341515627478238,
+          "word": "Gruk"
+        },
+        {
+          "at": 3.242610156806231,
+          "word": "asked"
+        },
+        {
+          "at": 3.5104593693575525,
+          "word": "if"
+        },
+        {
+          "at": 3.7670790420416167,
+          "word": "dishwasher"
+        },
+        {
+          "at": 4.332701372905551,
+          "word": "safe."
+        },
+        {
+          "at": 4.90513256587119,
+          "word": "No"
+        },
+        {
+          "at": 5.327401734620031,
+          "word": "answer."
+        }
+      ]
+    },
+    {
+      "id": "ronni-the-witch-introduction",
+      "item_slug": "ronni-the-witch",
+      "speaker": "Gruk",
+      "text": "Ronni, Talking Doll. Four hands. No help carrying boxes. Gruk checked.",
+      "intent": "casual",
+      "gain": 0.85,
+      "url": "/static/audio/auction/ronni-the-witch-introduction.wav",
+      "seconds": 4.01425,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "Ronni,"
+        },
+        {
+          "at": 0.46215812784440924,
+          "word": "Talking"
+        },
+        {
+          "at": 0.7059415716447784,
+          "word": "Doll."
+        },
+        {
+          "at": 1.183973317803264,
+          "word": "Four"
+        },
+        {
+          "at": 1.44373695890914,
+          "word": "hands."
+        },
+        {
+          "at": 1.9268480219118758,
+          "word": "No"
+        },
+        {
+          "at": 2.123180211031928,
+          "word": "help"
+        },
+        {
+          "at": 2.3633942358654823,
+          "word": "carrying"
+        },
+        {
+          "at": 2.825911559481834,
+          "word": "boxes."
+        },
+        {
+          "at": 3.3071329733946344,
+          "word": "Gruk"
+        },
+        {
+          "at": 3.6954880120331404,
+          "word": "checked."
+        }
+      ]
+    },
+    {
+      "id": "ronni-the-witch-pitch",
+      "item_slug": "ronni-the-witch",
+      "speaker": "Gruk",
+      "text": "Says she brings age of stars. Gruk would settle for age of paying customers.",
+      "intent": "boastful",
+      "gain": 0.85,
+      "url": "/static/audio/auction/ronni-the-witch-pitch.wav",
+      "seconds": 4.817833333333334,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "Says"
+        },
+        {
+          "at": 0.33982331518415343,
+          "word": "she"
+        },
+        {
+          "at": 0.6828929826579677,
+          "word": "brings"
+        },
+        {
+          "at": 0.9470024325806985,
+          "word": "age"
+        },
+        {
+          "at": 1.158275547125269,
+          "word": "of"
+        },
+        {
+          "at": 1.4229994846661422,
+          "word": "stars."
+        },
+        {
+          "at": 1.9978111864917214,
+          "word": "Gruk"
+        },
+        {
+          "at": 2.393151674469211,
+          "word": "would"
+        },
+        {
+          "at": 2.730530036986985,
+          "word": "settle"
+        },
+        {
+          "at": 2.98953288036488,
+          "word": "for"
+        },
+        {
+          "at": 3.3345769028480383,
+          "word": "age"
+        },
+        {
+          "at": 3.729067214814435,
+          "word": "of"
+        },
+        {
+          "at": 4.07572905484935,
+          "word": "paying"
+        },
+        {
+          "at": 4.335198764506427,
+          "word": "customers."
+        }
+      ]
+    },
+    {
+      "id": "unobtainium-introduction",
+      "item_slug": "unobtainium",
+      "speaker": "Gruk",
+      "text": "Unobtainium. Gruk obtained some. Already suspicious.",
+      "intent": "casual",
+      "gain": 0.85,
+      "url": "/static/audio/auction/unobtainium-introduction.wav",
+      "seconds": 2.7271666666666667,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "Unobtainium."
+        },
+        {
+          "at": 0.7227215015166362,
+          "word": "Gruk"
+        },
+        {
+          "at": 1.1066133688785522,
+          "word": "obtained"
+        },
+        {
+          "at": 1.563811854011646,
+          "word": "some."
+        },
+        {
+          "at": 2.0494129863711006,
+          "word": "Already"
+        },
+        {
+          "at": 2.2454302595220827,
+          "word": "suspicious."
+        }
+      ]
+    },
+    {
+      "id": "unobtainium-pitch",
+      "item_slug": "unobtainium",
+      "speaker": "Gruk",
+      "text": "Rarest material in existence. Ownership apparently negotiable.",
+      "intent": "boastful",
+      "gain": 0.85,
+      "url": "/static/audio/auction/unobtainium-pitch.wav",
+      "seconds": 3.6471666666666667,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "Rarest"
+        },
+        {
+          "at": 0.33982331518415343,
+          "word": "material"
+        },
+        {
+          "at": 0.8484016891178028,
+          "word": "in"
+        },
+        {
+          "at": 1.2399040107981134,
+          "word": "existence."
+        },
+        {
+          "at": 2.0713617012734495,
+          "word": "Ownership"
+        },
+        {
+          "at": 2.4997395184652063,
+          "word": "apparently"
+        },
+        {
+          "at": 3.06490635826768,
+          "word": "negotiable."
+        }
+      ]
+    },
+    {
+      "id": "devil-fruit-introduction",
+      "item_slug": "devil-fruit",
+      "speaker": "Gruk",
+      "text": "Demon Fruit. Gives great power. Takes away swimming. Fair trade. Gruk hates baths.",
+      "intent": "casual",
+      "gain": 0.85,
+      "url": "/static/audio/auction/devil-fruit-introduction.wav",
+      "seconds": 4.496875,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "Demon"
+        },
+        {
+          "at": 0.3237581278444092,
+          "word": "Fruit."
+        },
+        {
+          "at": 0.8063556948696546,
+          "word": "Gives"
+        },
+        {
+          "at": 1.0483874410281402,
+          "word": "great"
+        },
+        {
+          "at": 1.308151082134016,
+          "word": "power."
+        },
+        {
+          "at": 1.7912621451367519,
+          "word": "Takes"
+        },
+        {
+          "at": 1.9875943342568039,
+          "word": "away"
+        },
+        {
+          "at": 2.227808359090358,
+          "word": "swimming."
+        },
+        {
+          "at": 2.871949676747974,
+          "word": "Fair"
+        },
+        {
+          "at": 3.117171090660775,
+          "word": "trade."
+        },
+        {
+          "at": 3.599157350939472,
+          "word": "Gruk"
+        },
+        {
+          "at": 3.9807497606357853,
+          "word": "hates"
+        },
+        {
+          "at": 4.177629981362787,
+          "word": "baths."
+        }
+      ]
+    },
+    {
+      "id": "devil-fruit-pitch",
+      "item_slug": "devil-fruit",
+      "speaker": "Gruk",
+      "text": "One bite. Mysterious powers. Gruk cannot be more specific. Pirate drowned.",
+      "intent": "boastful",
+      "gain": 0.85,
+      "url": "/static/audio/auction/devil-fruit-pitch.wav",
+      "seconds": 4.802833333333333,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "One"
+        },
+        {
+          "at": 0.33982331518415343,
+          "word": "bite."
+        },
+        {
+          "at": 0.9114410137504101,
+          "word": "Mysterious"
+        },
+        {
+          "at": 1.4659955030347893,
+          "word": "powers."
+        },
+        {
+          "at": 2.042057928649537,
+          "word": "Gruk"
+        },
+        {
+          "at": 2.44678197646997,
+          "word": "cannot"
+        },
+        {
+          "at": 2.6613552368609237,
+          "word": "be"
+        },
+        {
+          "at": 2.999518149757873,
+          "word": "more"
+        },
+        {
+          "at": 3.2558086081058626,
+          "word": "specific."
+        },
+        {
+          "at": 4.0897729514977765,
+          "word": "Pirate"
+        },
+        {
+          "at": 4.4842632634641735,
+          "word": "drowned."
+        }
+      ]
+    },
+    {
+      "id": "devil-fruit-line-0",
+      "item_slug": "devil-fruit",
+      "speaker": "Gruk",
+      "text": "Apparently tastes terrible. You buying powers or lunch?",
+      "intent": "casual",
+      "gain": 0.85,
+      "url": "/static/audio/auction/devil-fruit-line-0.wav",
+      "seconds": 2.77025,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "Apparently"
+        },
+        {
+          "at": 0.5433494440316253,
+          "word": "tastes"
+        },
+        {
+          "at": 0.789153826024947,
+          "word": "terrible."
+        },
+        {
+          "at": 1.4271928836870338,
+          "word": "You"
+        },
+        {
+          "at": 1.7314576152562702,
+          "word": "buying"
+        },
+        {
+          "at": 1.9718548658954655,
+          "word": "powers"
+        },
+        {
+          "at": 2.2115292525396044,
+          "word": "or"
+        },
+        {
+          "at": 2.4543246095385336,
+          "word": "lunch?"
+        }
+      ]
+    },
+    {
+      "id": "devil-fruit-line-1",
+      "item_slug": "devil-fruit",
+      "speaker": "Gruk",
+      "text": "Sold. No refunds. Stay out of fountain.",
+      "intent": "dismissive",
+      "gain": 0.85,
+      "url": "/static/audio/auction/devil-fruit-line-1.wav",
+      "seconds": 2.409666666666667,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "Sold."
+        },
+        {
+          "at": 0.5923618636554304,
+          "word": "No"
+        },
+        {
+          "at": 0.8395548904744905,
+          "word": "refunds."
+        },
+        {
+          "at": 1.3581852972194357,
+          "word": "Stay"
+        },
+        {
+          "at": 1.6020037502846842,
+          "word": "out"
+        },
+        {
+          "at": 1.8362871198836792,
+          "word": "of"
+        },
+        {
+          "at": 2.0849856544804233,
+          "word": "fountain."
+        }
+      ]
+    },
+    {
+      "id": "necronomicon-introduction",
+      "item_slug": "necronomicon",
+      "speaker": "Gruk",
+      "text": "Necronomicon. Slightly used. Previous owner unavailable.",
+      "intent": "casual",
+      "gain": 0.85,
+      "url": "/static/audio/auction/necronomicon-introduction.wav",
+      "seconds": 2.8417083333333335,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "Necronomicon."
+        },
+        {
+          "at": 0.7227215015166362,
+          "word": "Slightly"
+        },
+        {
+          "at": 1.2744841592775868,
+          "word": "used."
+        },
+        {
+          "at": 1.7565753836043876,
+          "word": "Previous"
+        },
+        {
+          "at": 2.118326530434087,
+          "word": "owner"
+        },
+        {
+          "at": 2.3585405552676413,
+          "word": "unavailable."
+        }
+      ]
+    },
+    {
+      "id": "necronomicon-pitch",
+      "item_slug": "necronomicon",
+      "speaker": "Gruk",
+      "text": "Previous owner finished book. Book also finished previous owner.",
+      "intent": "boastful",
+      "gain": 0.85,
+      "url": "/static/audio/auction/necronomicon-pitch.wav",
+      "seconds": 3.9022916666666667,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "Previous"
+        },
+        {
+          "at": 0.5595990272920639,
+          "word": "owner"
+        },
+        {
+          "at": 0.9054990889080283,
+          "word": "finished"
+        },
+        {
+          "at": 1.5235657179287305,
+          "word": "book."
+        },
+        {
+          "at": 2.0915626893658366,
+          "word": "Book"
+        },
+        {
+          "at": 2.3471581805486053,
+          "word": "also"
+        },
+        {
+          "at": 2.684536543066379,
+          "word": "finished"
+        },
+        {
+          "at": 3.1663910840310487,
+          "word": "previous"
+        },
+        {
+          "at": 3.5845917207323597,
+          "word": "owner."
+        }
+      ]
+    },
+    {
+      "id": "big-friendly-greeting-device-introduction",
+      "item_slug": "big-friendly-greeting-device",
+      "speaker": "Gruk",
+      "text": "Big Friendly Greeting Device. For when knocking fails.",
+      "intent": "casual",
+      "gain": 0.85,
+      "url": "/static/audio/auction/big-friendly-greeting-device-introduction.wav",
+      "seconds": 3.07775,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "Big"
+        },
+        {
+          "at": 0.3237581278444092,
+          "word": "Friendly"
+        },
+        {
+          "at": 0.7334979288445489,
+          "word": "Greeting"
+        },
+        {
+          "at": 1.33484469953172,
+          "word": "Device."
+        },
+        {
+          "at": 1.8147803106125295,
+          "word": "For"
+        },
+        {
+          "at": 2.055177561251725,
+          "word": "when"
+        },
+        {
+          "at": 2.294851947895864,
+          "word": "knocking"
+        },
+        {
+          "at": 2.7593694122773975,
+          "word": "fails."
+        }
+      ]
+    },
+    {
+      "id": "big-friendly-greeting-device-pitch",
+      "item_slug": "big-friendly-greeting-device",
+      "speaker": "Gruk",
+      "text": "Previous owner said it clears rooms. Gruk thought he meant cleaning.",
+      "intent": "boastful",
+      "gain": 0.85,
+      "url": "/static/audio/auction/big-friendly-greeting-device-pitch.wav",
+      "seconds": 4.22475,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "Previous"
+        },
+        {
+          "at": 0.5595990272920639,
+          "word": "owner"
+        },
+        {
+          "at": 0.9054990889080283,
+          "word": "said"
+        },
+        {
+          "at": 1.297001410588339,
+          "word": "it"
+        },
+        {
+          "at": 1.7128222251440075,
+          "word": "clears"
+        },
+        {
+          "at": 1.9273954855349613,
+          "word": "rooms."
+        },
+        {
+          "at": 2.49390880441011,
+          "word": "Gruk"
+        },
+        {
+          "at": 2.8991249780771047,
+          "word": "thought"
+        },
+        {
+          "at": 3.1687907481651676,
+          "word": "he"
+        },
+        {
+          "at": 3.436639960716489,
+          "word": "meant"
+        },
+        {
+          "at": 3.693259633400553,
+          "word": "cleaning."
+        }
+      ]
+    },
+    {
+      "id": "wabbajack-introduction",
+      "item_slug": "wabbajack",
+      "speaker": "Gruk",
+      "text": "Wabbajack! Turns problems into different problems.",
+      "intent": "casual",
+      "gain": 0.85,
+      "url": "/static/audio/auction/wabbajack-introduction.wav",
+      "seconds": 2.7750416666666666,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "Wabbajack!"
+        },
+        {
+          "at": 0.7227215015166362,
+          "word": "Turns"
+        },
+        {
+          "at": 1.1130903338251052,
+          "word": "problems"
+        },
+        {
+          "at": 1.524550633957239,
+          "word": "into"
+        },
+        {
+          "at": 1.8288153655264754,
+          "word": "different"
+        },
+        {
+          "at": 2.24002466185426,
+          "word": "problems."
+        }
+      ]
+    },
+    {
+      "id": "wabbajack-pitch",
+      "item_slug": "wabbajack",
+      "speaker": "Gruk",
+      "text": "Changes anything into anything. Gruk knows which end to hold.",
+      "intent": "boastful",
+      "gain": 0.85,
+      "url": "/static/audio/auction/wabbajack-pitch.wav",
+      "seconds": 3.9790833333333335,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "Changes"
+        },
+        {
+          "at": 0.33982331518415343,
+          "word": "anything"
+        },
+        {
+          "at": 0.8484016891178028,
+          "word": "into"
+        },
+        {
+          "at": 1.2399040107981134,
+          "word": "anything."
+        },
+        {
+          "at": 2.0713617012734495,
+          "word": "Gruk"
+        },
+        {
+          "at": 2.477931121537086,
+          "word": "knows"
+        },
+        {
+          "at": 2.6848819479727477,
+          "word": "which"
+        },
+        {
+          "at": 2.945475112288661,
+          "word": "end"
+        },
+        {
+          "at": 3.3442580154975485,
+          "word": "to"
+        },
+        {
+          "at": 3.661341477931505,
+          "word": "hold."
+        }
+      ]
+    },
+    {
+      "id": "gruk-sold",
+      "item_slug": "*",
+      "speaker": "Gruk",
+      "text": "Sold. Good purchase. No refunds.",
+      "intent": "pleased",
+      "gain": 0.85,
+      "url": "/static/audio/auction/gruk-sold.wav",
+      "seconds": 1.9030833333333332,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "Sold."
+        },
+        {
+          "at": 0.5227738227961183,
+          "word": "Good"
+        },
+        {
+          "at": 0.7066350368405757,
+          "word": "purchase."
+        },
+        {
+          "at": 1.3157890093275588,
+          "word": "No"
+        },
+        {
+          "at": 1.5423787343979867,
+          "word": "refunds."
+        }
+      ]
+    },
+    {
+      "id": "gruk-vanished",
+      "item_slug": "unobtainium",
+      "speaker": "Gruk",
+      "text": "Oh, so that's why it's called that. Keep your ears.",
+      "intent": "suspicious",
+      "gain": 0.85,
+      "url": "/static/audio/auction/gruk-vanished.wav",
+      "seconds": 4.184125,
+      "words": [
+        {
+          "at": 0.4428075601374571,
+          "word": "Oh,"
+        },
+        {
+          "at": 1.097376994122544,
+          "word": "so"
+        },
+        {
+          "at": 1.3799380155128325,
+          "word": "that's"
+        },
+        {
+          "at": 1.6693782762025169,
+          "word": "why"
+        },
+        {
+          "at": 1.9550769146277684,
+          "word": "it's"
+        },
+        {
+          "at": 2.2905064320156394,
+          "word": "called"
+        },
+        {
+          "at": 2.57117892094266,
+          "word": "that."
+        },
+        {
+          "at": 3.204545927928841,
+          "word": "Keep"
+        },
+        {
+          "at": 3.56814179294492,
+          "word": "your"
+        },
+        {
+          "at": 3.863846810130138,
+          "word": "ears."
+        }
+      ]
+    },
+    {
+      "id": "ronni-line-0",
+      "item_slug": "ronni-the-witch",
+      "speaker": "Ronni",
+      "text": "Thou hast mistaken my presence for consent to this auction.",
+      "gain": 0.85,
+      "url": "/static/audio/auction/ronni-line-0.wav",
+      "seconds": 4.1554166666666665,
+      "words": [
+        {
+          "at": 0.18,
+          "word": "Thou"
+        },
+        {
+          "at": 0.48,
+          "word": "hast"
+        },
+        {
+          "at": 0.78,
+          "word": "mistaken"
+        },
+        {
+          "at": 1.25,
+          "word": "my"
+        },
+        {
+          "at": 1.55,
+          "word": "presence"
+        },
+        {
+          "at": 2.02,
+          "word": "for"
+        },
+        {
+          "at": 2.36,
+          "word": "consent"
+        },
+        {
+          "at": 2.78,
+          "word": "to"
+        },
+        {
+          "at": 3.04,
+          "word": "this"
+        },
+        {
+          "at": 3.34,
+          "word": "auction."
+        }
+      ]
+    },
+    {
+      "id": "ronni-line-1",
+      "item_slug": "ronni-the-witch",
+      "speaker": "Ronni",
+      "text": "I shall remember whoever bids lowest.",
+      "gain": 0.85,
+      "url": "/static/audio/auction/ronni-line-1.wav",
+      "seconds": 2.745416666666667,
+      "words": [
+        {
+          "at": 0.16,
+          "word": "I"
+        },
+        {
+          "at": 0.48,
+          "word": "shall"
+        },
+        {
+          "at": 0.8,
+          "word": "remember"
+        },
+        {
+          "at": 1.24,
+          "word": "whoever"
+        },
+        {
+          "at": 1.56,
+          "word": "bids"
+        },
+        {
+          "at": 1.8800000000000001,
+          "word": "lowest."
+        }
+      ],
+      "review": true
+    },
+    {
+      "id": "ronni-line-2",
+      "item_slug": "ronni-the-witch",
+      "speaker": "Ronni",
+      "text": "Four hands. Not one raised in approval.",
+      "gain": 0.85,
+      "url": "/static/audio/auction/ronni-line-2.wav",
+      "seconds": 3.1654583333333335,
+      "words": [
+        {
+          "at": 0.16,
+          "word": "Four"
+        },
+        {
+          "at": 0.48,
+          "word": "hands."
+        },
+        {
+          "at": 1.02,
+          "word": "Not"
+        },
+        {
+          "at": 1.34,
+          "word": "one"
+        },
+        {
+          "at": 1.6600000000000001,
+          "word": "raised"
+        },
+        {
+          "at": 1.9800000000000002,
+          "word": "in"
+        },
+        {
+          "at": 2.3000000000000003,
+          "word": "approval."
+        }
+      ],
+      "review": true
+    },
+    {
+      "id": "ronni-line-3",
+      "item_slug": "ronni-the-witch",
+      "speaker": "Ronni",
+      "text": "Touch not the hat.",
+      "gain": 0.85,
+      "url": "/static/audio/auction/ronni-line-3.wav",
+      "seconds": 1.8454166666666667,
+      "words": [
+        {
+          "at": 0.14,
+          "word": "Touch"
+        },
+        {
+          "at": 0.43,
+          "word": "not"
+        },
+        {
+          "at": 0.72,
+          "word": "the"
+        },
+        {
+          "at": 1.03,
+          "word": "hat."
+        }
+      ]
+    },
+    {
+      "id": "ronni-line-4",
+      "item_slug": "ronni-the-witch",
+      "speaker": "Ronni",
+      "text": "My former consort required less instruction.",
+      "gain": 0.85,
+      "url": "/static/audio/auction/ronni-line-4.wav",
+      "seconds": 2.745416666666667,
+      "words": [
+        {
+          "at": 0.16,
+          "word": "My"
+        },
+        {
+          "at": 0.48,
+          "word": "former"
+        },
+        {
+          "at": 0.8,
+          "word": "consort"
+        },
+        {
+          "at": 1.12,
+          "word": "required"
+        },
+        {
+          "at": 1.56,
+          "word": "less"
+        },
+        {
+          "at": 1.8800000000000001,
+          "word": "instruction."
+        }
+      ],
+      "review": true
+    },
+    {
+      "id": "ronni-line-5",
+      "item_slug": "ronni-the-witch",
+      "speaker": "Ronni",
+      "text": "A thousand-year voyage beneath the stars... and somehow I am here.",
+      "gain": 0.85,
+      "url": "/static/audio/auction/ronni-line-5.wav",
+      "seconds": 5.795458333333333,
+      "words": [
+        {
+          "at": 0.16,
+          "word": "A"
+        },
+        {
+          "at": 0.43,
+          "word": "thousand-year"
+        },
+        {
+          "at": 1.04,
+          "word": "voyage"
+        },
+        {
+          "at": 1.57,
+          "word": "beneath"
+        },
+        {
+          "at": 2.03,
+          "word": "the"
+        },
+        {
+          "at": 2.34,
+          "word": "stars..."
+        },
+        {
+          "at": 3.56,
+          "word": "and"
+        },
+        {
+          "at": 3.9,
+          "word": "somehow"
+        },
+        {
+          "at": 4.4,
+          "word": "I"
+        },
+        {
+          "at": 4.65,
+          "word": "am"
+        },
+        {
+          "at": 4.98,
+          "word": "here."
+        }
+      ]
+    },
+    {
+      "id": "ronni-line-6",
+      "item_slug": "ronni-the-witch",
+      "speaker": "Ronni",
+      "text": "Thou art purchasing the doll. Do not presume upon the witch.",
+      "gain": 0.85,
+      "url": "/static/audio/auction/ronni-line-6.wav",
+      "seconds": 4.565416666666667,
+      "words": [
+        {
+          "at": 0.16,
+          "word": "Thou"
+        },
+        {
+          "at": 0.48,
+          "word": "art"
+        },
+        {
+          "at": 0.8,
+          "word": "purchasing"
+        },
+        {
+          "at": 1.24,
+          "word": "the"
+        },
+        {
+          "at": 1.56,
+          "word": "doll."
+        },
+        {
+          "at": 2.1,
+          "word": "Do"
+        },
+        {
+          "at": 2.42,
+          "word": "not"
+        },
+        {
+          "at": 2.7399999999999998,
+          "word": "presume"
+        },
+        {
+          "at": 3.0599999999999996,
+          "word": "upon"
+        },
+        {
+          "at": 3.3799999999999994,
+          "word": "the"
+        },
+        {
+          "at": 3.6999999999999993,
+          "word": "witch."
+        }
+      ],
+      "review": true
+    },
+    {
+      "id": "ronni-line-7",
+      "item_slug": "ronni-the-witch",
+      "speaker": "Ronni",
+      "text": "Very well. Let us depart before the orc speaks again.",
+      "gain": 0.85,
+      "url": "/static/audio/auction/ronni-line-7.wav",
+      "seconds": 4.125416666666666,
+      "words": [
+        {
+          "at": 0.16,
+          "word": "Very"
+        },
+        {
+          "at": 0.48,
+          "word": "well."
+        },
+        {
+          "at": 1.02,
+          "word": "Let"
+        },
+        {
+          "at": 1.34,
+          "word": "us"
+        },
+        {
+          "at": 1.6600000000000001,
+          "word": "depart"
+        },
+        {
+          "at": 1.9800000000000002,
+          "word": "before"
+        },
+        {
+          "at": 2.3000000000000003,
+          "word": "the"
+        },
+        {
+          "at": 2.62,
+          "word": "orc"
+        },
+        {
+          "at": 2.94,
+          "word": "speaks"
+        },
+        {
+          "at": 3.26,
+          "word": "again."
+        }
+      ],
+      "review": true
+    },
+    {
+      "id": "book-reply",
+      "item_slug": "necronomicon",
+      "speaker": "Necronomicon",
+      "text": "He wanted a book he could lose himself in.",
+      "gain": 0.85,
+      "url": "/static/audio/auction/book-reply.wav",
+      "seconds": 4.307,
+      "words": [
+        {
+          "at": 0.18,
+          "word": "He"
+        },
+        {
+          "at": 0.6114891837895005,
+          "word": "wanted"
+        },
+        {
+          "at": 0.9825682852939752,
+          "word": "a"
+        },
+        {
+          "at": 1.4059837079794923,
+          "word": "book"
+        },
+        {
+          "at": 1.8147865933022915,
+          "word": "he"
+        },
+        {
+          "at": 2.1759544190317905,
+          "word": "could"
+        },
+        {
+          "at": 2.5952726822845817,
+          "word": "lose"
+        },
+        {
+          "at": 2.997159369375543,
+          "word": "himself"
+        },
+        {
+          "at": 3.365879374472849,
+          "word": "in."
+        }
+      ]
+    },
+    {
+      "id": "book-cursed",
+      "item_slug": "necronomicon",
+      "speaker": "Necronomicon",
+      "text": "Slightly used? I am extensively cursed.",
+      "gain": 0.85,
+      "url": "/static/audio/auction/book-cursed.wav",
+      "seconds": 3.3177916666666665,
+      "words": [
+        {
+          "at": 0.18,
+          "word": "Slightly"
+        },
+        {
+          "at": 0.5609647700132421,
+          "word": "used?"
+        },
+        {
+          "at": 1.2642482104188586,
+          "word": "I"
+        },
+        {
+          "at": 1.6350210195792094,
+          "word": "am"
+        },
+        {
+          "at": 1.9893079853247715,
+          "word": "extensively"
+        },
+        {
+          "at": 2.430190082178689,
+          "word": "cursed."
+        }
+      ]
+    },
+    {
+      "id": "book-corners",
+      "item_slug": "necronomicon",
+      "speaker": "Necronomicon",
+      "text": "Do not fold the corners.",
+      "gain": 0.85,
+      "url": "/static/audio/auction/book-corners.wav",
+      "seconds": 2.951625,
+      "words": [
+        {
+          "at": 0.18,
+          "word": "Do"
+        },
+        {
+          "at": 0.5656895952033498,
+          "word": "not"
+        },
+        {
+          "at": 1.0475499781420596,
+          "word": "fold"
+        },
+        {
+          "at": 1.4587160860414263,
+          "word": "the"
+        },
+        {
+          "at": 1.9216964014075386,
+          "word": "corners."
+        }
+      ]
+    },
+    {
+      "id": "book-clearance",
+      "item_slug": "necronomicon",
+      "speaker": "Necronomicon",
+      "text": "I was promised a summoning. This is a clearance sale.",
+      "gain": 0.85,
+      "url": "/static/audio/auction/book-clearance.wav",
+      "seconds": 5.492375,
+      "words": [
+        {
+          "at": 0.18,
+          "word": "I"
+        },
+        {
+          "at": 0.633710727364187,
+          "word": "was"
+        },
+        {
+          "at": 1.0302371766825915,
+          "word": "promised"
+        },
+        {
+          "at": 1.4581046156524398,
+          "word": "a"
+        },
+        {
+          "at": 1.9083297053079613,
+          "word": "summoning."
+        },
+        {
+          "at": 2.7308515929340977,
+          "word": "This"
+        },
+        {
+          "at": 3.169450491690005,
+          "word": "is"
+        },
+        {
+          "at": 3.6024945980609475,
+          "word": "a"
+        },
+        {
+          "at": 4.059813437304516,
+          "word": "clearance"
+        },
+        {
+          "at": 4.490562267961751,
+          "word": "sale."
+        }
+      ]
+    },
+    {
+      "id": "book-low-bid",
+      "item_slug": "necronomicon",
+      "speaker": "Necronomicon",
+      "text": "I have swallowed kingdoms. Thou offerest pocket change.",
+      "gain": 0.85,
+      "url": "/static/audio/auction/book-low-bid.wav",
+      "seconds": 3.8698333333333332,
+      "words": [
+        {
+          "at": 0.18,
+          "word": "I"
+        },
+        {
+          "at": 0.5568105963098562,
+          "word": "have"
+        },
+        {
+          "at": 0.8732026606265627,
+          "word": "swallowed"
+        },
+        {
+          "at": 1.228338984561852,
+          "word": "kingdoms."
+        },
+        {
+          "at": 1.94143925426473,
+          "word": "Thou"
+        },
+        {
+          "at": 2.2588804480812827,
+          "word": "offerest"
+        },
+        {
+          "at": 2.6303023907203857,
+          "word": "pocket"
+        },
+        {
+          "at": 2.9513780146807256,
+          "word": "change."
+        }
+      ]
+    },
+    {
+      "id": "sheep-indignant-baa",
+      "item_slug": "wabbajack",
+      "speaker": "Sheep Gruk",
+      "text": "Baa.",
+      "gain": 0.65,
+      "url": "/static/audio/auction/sheep-indignant-baa.wav",
+      "seconds": 1.42,
+      "words": [
+        {
+          "at": 0.06,
+          "word": "Baa."
+        }
+      ]
+    },
+    {
+      "id": "sheep-indignant-sale-final",
+      "item_slug": "wabbajack",
+      "speaker": "Sheep Gruk",
+      "text": "Sale final.",
+      "gain": 0.65,
+      "url": "/static/audio/auction/sheep-indignant-sale-final.wav",
+      "seconds": 0.99,
+      "words": [
+        {
+          "at": 0.06,
+          "word": "Sale"
+        },
+        {
+          "at": 0.46,
+          "word": "final."
+        }
+      ]
+    },
+    {
+      "id": "thundergrumble-unsold",
+      "item_slug": "thundergrumble",
+      "speaker": "Gruk",
+      "text": "No takers? Gruk keeps the indoor thunder.",
+      "intent": "dismissive",
+      "gain": 0.85,
+      "url": "/static/audio/auction/thundergrumble-unsold.wav",
+      "seconds": 2.253458333333333,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "No"
+        },
+        {
+          "at": 0.31510797906832305,
+          "word": "takers?"
+        },
+        {
+          "at": 0.8521466934941766,
+          "word": "Gruk"
+        },
+        {
+          "at": 1.2182132055126187,
+          "word": "keeps"
+        },
+        {
+          "at": 1.4545056590938112,
+          "word": "the"
+        },
+        {
+          "at": 1.6323784006008946,
+          "word": "indoor"
+        },
+        {
+          "at": 1.9296966559930733,
+          "word": "thunder."
+        }
+      ]
+    },
+    {
+      "id": "affectionate-cube-unsold",
+      "item_slug": "affectionate-cube",
+      "speaker": "Gruk",
+      "text": "Nobody wants friend? Gruk keeps cube.",
+      "intent": "dismissive",
+      "gain": 0.85,
+      "url": "/static/audio/auction/affectionate-cube-unsold.wav",
+      "seconds": 1.9500833333333334,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "Nobody"
+        },
+        {
+          "at": 0.31510797906832305,
+          "word": "wants"
+        },
+        {
+          "at": 0.4969756232748306,
+          "word": "friend?"
+        },
+        {
+          "at": 1.0303118633595916,
+          "word": "Gruk"
+        },
+        {
+          "at": 1.3986773845715137,
+          "word": "keeps"
+        },
+        {
+          "at": 1.576550126078597,
+          "word": "cube."
+        }
+      ]
+    },
+    {
+      "id": "seven-wish-orbs-unsold",
+      "item_slug": "seven-wish-orbs",
+      "speaker": "Gruk",
+      "text": "Nobody? Gruk wishes for richer customers.",
+      "intent": "dismissive",
+      "gain": 0.85,
+      "url": "/static/audio/auction/seven-wish-orbs-unsold.wav",
+      "seconds": 2.0195416666666666,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "Nobody?"
+        },
+        {
+          "at": 0.6182504655657951,
+          "word": "Gruk"
+        },
+        {
+          "at": 0.9886454781635348,
+          "word": "wishes"
+        },
+        {
+          "at": 1.2318264011130597,
+          "word": "for"
+        },
+        {
+          "at": 1.4681188546942523,
+          "word": "richer"
+        },
+        {
+          "at": 1.6459915962013356,
+          "word": "customers."
+        }
+      ]
+    },
+    {
+      "id": "holy-grail-unsold",
+      "item_slug": "holy-grail",
+      "speaker": "Gruk",
+      "text": "Eternal life. Still not worth five ears?",
+      "intent": "dismissive",
+      "gain": 0.85,
+      "url": "/static/audio/auction/holy-grail-unsold.wav",
+      "seconds": 2.065125,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "Eternal"
+        },
+        {
+          "at": 0.31510797906832305,
+          "word": "life."
+        },
+        {
+          "at": 0.830267732241835,
+          "word": "Still"
+        },
+        {
+          "at": 1.0108792850518549,
+          "word": "not"
+        },
+        {
+          "at": 1.2601836701433378,
+          "word": "worth"
+        },
+        {
+          "at": 1.4945243074092192,
+          "word": "five"
+        },
+        {
+          "at": 1.7421416080357257,
+          "word": "ears?"
+        }
+      ]
+    },
+    {
+      "id": "ronni-the-witch-unsold",
+      "item_slug": "ronni-the-witch",
+      "speaker": "Gruk",
+      "text": "Fine. Doll stays. Gruk sleeps outside.",
+      "intent": "dismissive",
+      "gain": 0.85,
+      "url": "/static/audio/auction/ronni-the-witch-unsold.wav",
+      "seconds": 2.1729166666666666,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "Fine."
+        },
+        {
+          "at": 0.5963637065483455,
+          "word": "Doll"
+        },
+        {
+          "at": 0.7802251046772561,
+          "word": "stays."
+        },
+        {
+          "at": 1.2949204062450017,
+          "word": "Gruk"
+        },
+        {
+          "at": 1.66434317892746,
+          "word": "sleeps"
+        },
+        {
+          "at": 1.847868770963834,
+          "word": "outside."
+        }
+      ]
+    },
+    {
+      "id": "unobtainium-unsold",
+      "item_slug": "unobtainium",
+      "speaker": "Gruk",
+      "text": "Nobody bid. Somehow, still not yours.",
+      "intent": "dismissive",
+      "gain": 0.85,
+      "url": "/static/audio/auction/unobtainium-unsold.wav",
+      "seconds": 1.991625,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "Nobody"
+        },
+        {
+          "at": 0.31510797906832305,
+          "word": "bid."
+        },
+        {
+          "at": 0.830267732241835,
+          "word": "Somehow,"
+        },
+        {
+          "at": 1.1744792850518548,
+          "word": "still"
+        },
+        {
+          "at": 1.4237836701433377,
+          "word": "not"
+        },
+        {
+          "at": 1.6581243074092191,
+          "word": "yours."
+        }
+      ]
+    },
+    {
+      "id": "devil-fruit-unsold",
+      "item_slug": "devil-fruit",
+      "speaker": "Gruk",
+      "text": "Back in lunch bag. Carefully.",
+      "intent": "dismissive",
+      "gain": 0.85,
+      "url": "/static/audio/auction/devil-fruit-unsold.wav",
+      "seconds": 1.584875,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "Back"
+        },
+        {
+          "at": 0.31510797906832305,
+          "word": "in"
+        },
+        {
+          "at": 0.4969756232748306,
+          "word": "lunch"
+        },
+        {
+          "at": 0.7340102249134125,
+          "word": "bag."
+        },
+        {
+          "at": 1.2613146100048953,
+          "word": "Carefully."
+        }
+      ]
+    },
+    {
+      "id": "necronomicon-unsold",
+      "item_slug": "necronomicon",
+      "speaker": "Gruk",
+      "text": "Good. Book was learning your names.",
+      "intent": "dismissive",
+      "gain": 0.85,
+      "url": "/static/audio/auction/necronomicon-unsold.wav",
+      "seconds": 1.8404583333333333,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "Good."
+        },
+        {
+          "at": 0.5963637065483455,
+          "word": "Book"
+        },
+        {
+          "at": 0.7802251046772561,
+          "word": "was"
+        },
+        {
+          "at": 1.0232995359754455,
+          "word": "learning"
+        },
+        {
+          "at": 1.2726039210669284,
+          "word": "your"
+        },
+        {
+          "at": 1.5069445583328098,
+          "word": "names."
+        }
+      ]
+    },
+    {
+      "id": "big-friendly-greeting-device-unsold",
+      "item_slug": "big-friendly-greeting-device",
+      "speaker": "Gruk",
+      "text": "Fine. Gruk will greet neighbours himself.",
+      "intent": "dismissive",
+      "gain": 0.85,
+      "url": "/static/audio/auction/big-friendly-greeting-device-unsold.wav",
+      "seconds": 1.997625,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "Fine."
+        },
+        {
+          "at": 0.5963637065483455,
+          "word": "Gruk"
+        },
+        {
+          "at": 0.9667587191460851,
+          "word": "will"
+        },
+        {
+          "at": 1.2099396420956101,
+          "word": "greet"
+        },
+        {
+          "at": 1.4462320956768027,
+          "word": "neighbours"
+        },
+        {
+          "at": 1.624104837183886,
+          "word": "himself."
+        }
+      ]
+    },
+    {
+      "id": "wabbajack-unsold",
+      "item_slug": "wabbajack",
+      "speaker": "Gruk",
+      "text": "Nobody? Fine. Gruk keeps mystery stick.",
+      "intent": "dismissive",
+      "gain": 0.85,
+      "url": "/static/audio/auction/wabbajack-unsold.wav",
+      "seconds": 2.2469166666666665,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "Nobody?"
+        },
+        {
+          "at": 0.6182504655657951,
+          "word": "Fine."
+        },
+        {
+          "at": 1.133728517053893,
+          "word": "Gruk"
+        },
+        {
+          "at": 1.5013204929030148,
+          "word": "keeps"
+        },
+        {
+          "at": 1.7383550945415966,
+          "word": "mystery"
+        },
+        {
+          "at": 1.9218806865779705,
+          "word": "stick."
+        }
+      ]
+    }
+  ],
+  "effects": {
+    "elder": {
+      "url": "/static/audio/auction/elder-storm.wav",
+      "gain": 0.45
+    },
+    "deskKnock": {
+      "url": "/static/audio/auction/desk-knock.mp3",
+      "gain": 0.85
+    },
+    "elderArrival": {
+      "url": "/static/audio/auction/elder-arrival.wav",
+      "gain": 0.45
+    },
+    "grail": {
+      "url": "/static/audio/auction/grail-loop.wav",
+      "gain": 0.15
+    },
+    "soft-hop": {
+      "url": "/static/audio/auction/cube-soft-hop.wav",
+      "gain": 0.45
+    },
+    "soft-bounce": {
+      "url": "/static/audio/auction/cube-soft-bounce.wav",
+      "gain": 0.45
+    },
+    "soft-curious": {
+      "url": "/static/audio/auction/cube-soft-curious.wav",
+      "gain": 0.45
+    },
+    "soft-settle": {
+      "url": "/static/audio/auction/cube-soft-settle.wav",
+      "gain": 0.45
+    }
+  },
+  "crowd": {
+    "version": 1,
+    "sampleRate": 24000,
+    "defaultVolume": 0.65,
+    "defaultCount": 25,
+    "defaultFeminine": 0.2,
+    "source": "Approved Gruk bank and nonspectral Ronni source vowels, reshaped offline into distinct crowd voices.",
+    "voices": [
+      {
+        "id": "orc-masculine-murmur",
+        "race": "orc",
+        "voice": "masculine",
+        "mood": "murmur",
+        "url": "/static/audio/auction/crowd-orc-masculine-murmur.wav",
+        "peak": 0.5010307506673323,
+        "rms": 0.10499999999999922,
+        "seconds": 1.2917916666666667
+      },
+      {
+        "id": "orc-masculine-chuckle",
+        "race": "orc",
+        "voice": "masculine",
+        "mood": "chuckle",
+        "url": "/static/audio/auction/crowd-orc-masculine-chuckle.wav",
+        "peak": 0.554536033725553,
+        "rms": 0.10500000000000058,
+        "seconds": 1.17
+      },
+      {
+        "id": "orc-masculine-gasp",
+        "race": "orc",
+        "voice": "masculine",
+        "mood": "gasp",
+        "url": "/static/audio/auction/crowd-orc-masculine-gasp.wav",
+        "peak": 0.65,
+        "rms": 0.11559921205726059,
+        "seconds": 0.6080833333333333
+      },
+      {
+        "id": "orc-masculine-shout",
+        "race": "orc",
+        "voice": "masculine",
+        "mood": "shout",
+        "url": "/static/audio/auction/crowd-orc-masculine-shout.wav",
+        "peak": 0.65,
+        "rms": 0.1477896051197841,
+        "seconds": 1.5335
+      },
+      {
+        "id": "orc-feminine-murmur",
+        "race": "orc",
+        "voice": "feminine",
+        "mood": "murmur",
+        "url": "/static/audio/auction/crowd-orc-feminine-murmur.wav",
+        "peak": 0.3308932864751957,
+        "rms": 0.10499999999999932,
+        "seconds": 1.2729166666666667
+      },
+      {
+        "id": "orc-feminine-chuckle",
+        "race": "orc",
+        "voice": "feminine",
+        "mood": "chuckle",
+        "url": "/static/audio/auction/crowd-orc-feminine-chuckle.wav",
+        "peak": 0.4035005443184812,
+        "rms": 0.1049999999999998,
+        "seconds": 1.17
+      },
+      {
+        "id": "orc-feminine-gasp",
+        "race": "orc",
+        "voice": "feminine",
+        "mood": "gasp",
+        "url": "/static/audio/auction/crowd-orc-feminine-gasp.wav",
+        "peak": 0.5555467531643286,
+        "rms": 0.1299999999999998,
+        "seconds": 0.631375
+      },
+      {
+        "id": "orc-feminine-shout",
+        "race": "orc",
+        "voice": "feminine",
+        "mood": "shout",
+        "url": "/static/audio/auction/crowd-orc-feminine-shout.wav",
+        "peak": 0.65,
+        "rms": 0.16325362139848376,
+        "seconds": 2.29
+      },
+      {
+        "id": "ogre-masculine-murmur",
+        "race": "ogre",
+        "voice": "masculine",
+        "mood": "murmur",
+        "url": "/static/audio/auction/crowd-ogre-masculine-murmur.wav",
+        "peak": 0.5128360333684889,
+        "rms": 0.10500000000000008,
+        "seconds": 1.3340833333333333
+      },
+      {
+        "id": "ogre-masculine-chuckle",
+        "race": "ogre",
+        "voice": "masculine",
+        "mood": "chuckle",
+        "url": "/static/audio/auction/crowd-ogre-masculine-chuckle.wav",
+        "peak": 0.4921117151553056,
+        "rms": 0.10499999999999994,
+        "seconds": 1.17
+      },
+      {
+        "id": "ogre-masculine-gasp",
+        "race": "ogre",
+        "voice": "masculine",
+        "mood": "gasp",
+        "url": "/static/audio/auction/crowd-ogre-masculine-gasp.wav",
+        "peak": 0.65,
+        "rms": 0.12555023259387466,
+        "seconds": 0.6104583333333333
+      },
+      {
+        "id": "ogre-masculine-shout",
+        "race": "ogre",
+        "voice": "masculine",
+        "mood": "shout",
+        "url": "/static/audio/auction/crowd-ogre-masculine-shout.wav",
+        "peak": 0.65,
+        "rms": 0.14774068540994442,
+        "seconds": 2.0264583333333333
+      },
+      {
+        "id": "ogre-feminine-murmur",
+        "race": "ogre",
+        "voice": "feminine",
+        "mood": "murmur",
+        "url": "/static/audio/auction/crowd-ogre-feminine-murmur.wav",
+        "peak": 0.4185648873052586,
+        "rms": 0.10500000000000034,
+        "seconds": 1.31525
+      },
+      {
+        "id": "ogre-feminine-chuckle",
+        "race": "ogre",
+        "voice": "feminine",
+        "mood": "chuckle",
+        "url": "/static/audio/auction/crowd-ogre-feminine-chuckle.wav",
+        "peak": 0.4351509215761932,
+        "rms": 0.10499999999999945,
+        "seconds": 1.17
+      },
+      {
+        "id": "ogre-feminine-gasp",
+        "race": "ogre",
+        "voice": "feminine",
+        "mood": "gasp",
+        "url": "/static/audio/auction/crowd-ogre-feminine-gasp.wav",
+        "peak": 0.4360105119454712,
+        "rms": 0.12999999999999964,
+        "seconds": 0.6695833333333333
+      },
+      {
+        "id": "ogre-feminine-shout",
+        "race": "ogre",
+        "voice": "feminine",
+        "mood": "shout",
+        "url": "/static/audio/auction/crowd-ogre-feminine-shout.wav",
+        "peak": 0.65,
+        "rms": 0.1809921196454664,
+        "seconds": 2.29
+      },
+      {
+        "id": "goblin-masculine-murmur",
+        "race": "goblin",
+        "voice": "masculine",
+        "mood": "murmur",
+        "url": "/static/audio/auction/crowd-goblin-masculine-murmur.wav",
+        "peak": 0.5247858695014176,
+        "rms": 0.10499999999999986,
+        "seconds": 1.2492916666666667
+      },
+      {
+        "id": "goblin-masculine-chuckle",
+        "race": "goblin",
+        "voice": "masculine",
+        "mood": "chuckle",
+        "url": "/static/audio/auction/crowd-goblin-masculine-chuckle.wav",
+        "peak": 0.5018911165331313,
+        "rms": 0.10500000000000052,
+        "seconds": 1.17
+      },
+      {
+        "id": "goblin-masculine-gasp",
+        "race": "goblin",
+        "voice": "masculine",
+        "mood": "gasp",
+        "url": "/static/audio/auction/crowd-goblin-masculine-gasp.wav",
+        "peak": 0.65,
+        "rms": 0.10434460216843378,
+        "seconds": 0.50275
+      },
+      {
+        "id": "goblin-masculine-shout",
+        "race": "goblin",
+        "voice": "masculine",
+        "mood": "shout",
+        "url": "/static/audio/auction/crowd-goblin-masculine-shout.wav",
+        "peak": 0.65,
+        "rms": 0.16082963492480953,
+        "seconds": 1.1389583333333333
+      },
+      {
+        "id": "goblin-feminine-murmur",
+        "race": "goblin",
+        "voice": "feminine",
+        "mood": "murmur",
+        "url": "/static/audio/auction/crowd-goblin-feminine-murmur.wav",
+        "peak": 0.5317674316207169,
+        "rms": 0.10500000000000075,
+        "seconds": 1.3575833333333334
+      },
+      {
+        "id": "goblin-feminine-chuckle",
+        "race": "goblin",
+        "voice": "feminine",
+        "mood": "chuckle",
+        "url": "/static/audio/auction/crowd-goblin-feminine-chuckle.wav",
+        "peak": 0.4278753161007517,
+        "rms": 0.10500000000000015,
+        "seconds": 1.17
+      },
+      {
+        "id": "goblin-feminine-gasp",
+        "race": "goblin",
+        "voice": "feminine",
+        "mood": "gasp",
+        "url": "/static/audio/auction/crowd-goblin-feminine-gasp.wav",
+        "peak": 0.65,
+        "rms": 0.1247441789120584,
+        "seconds": 0.6277916666666666
+      },
+      {
+        "id": "goblin-feminine-shout",
+        "race": "goblin",
+        "voice": "feminine",
+        "mood": "shout",
+        "url": "/static/audio/auction/crowd-goblin-feminine-shout.wav",
+        "peak": 0.65,
+        "rms": 0.1408257433109063,
+        "seconds": 2.29
+      },
+      {
+        "id": "troll-masculine-murmur",
+        "race": "troll",
+        "voice": "masculine",
+        "mood": "murmur",
+        "url": "/static/audio/auction/crowd-troll-masculine-murmur.wav",
+        "peak": 0.4807626319631932,
+        "rms": 0.10500000000000032,
+        "seconds": 1.33875
+      },
+      {
+        "id": "troll-masculine-chuckle",
+        "race": "troll",
+        "voice": "masculine",
+        "mood": "chuckle",
+        "url": "/static/audio/auction/crowd-troll-masculine-chuckle.wav",
+        "peak": 0.47812169638309193,
+        "rms": 0.10500000000000048,
+        "seconds": 1.17
+      },
+      {
+        "id": "troll-masculine-gasp",
+        "race": "troll",
+        "voice": "masculine",
+        "mood": "gasp",
+        "url": "/static/audio/auction/crowd-troll-masculine-gasp.wav",
+        "peak": 0.65,
+        "rms": 0.12863307362178203,
+        "seconds": 0.606875
+      },
+      {
+        "id": "troll-masculine-shout",
+        "race": "troll",
+        "voice": "masculine",
+        "mood": "shout",
+        "url": "/static/audio/auction/crowd-troll-masculine-shout.wav",
+        "peak": 0.65,
+        "rms": 0.1626524548061968,
+        "seconds": 1.7912083333333333
+      },
+      {
+        "id": "troll-feminine-murmur",
+        "race": "troll",
+        "voice": "feminine",
+        "mood": "murmur",
+        "url": "/static/audio/auction/crowd-troll-feminine-murmur.wav",
+        "peak": 0.4482877076575106,
+        "rms": 0.10500000000000012,
+        "seconds": 1.3199166666666666
+      },
+      {
+        "id": "troll-feminine-chuckle",
+        "race": "troll",
+        "voice": "feminine",
+        "mood": "chuckle",
+        "url": "/static/audio/auction/crowd-troll-feminine-chuckle.wav",
+        "peak": 0.43701487742958395,
+        "rms": 0.10500000000000033,
+        "seconds": 1.17
+      },
+      {
+        "id": "troll-feminine-gasp",
+        "race": "troll",
+        "voice": "feminine",
+        "mood": "gasp",
+        "url": "/static/audio/auction/crowd-troll-feminine-gasp.wav",
+        "peak": 0.4836708622702616,
+        "rms": 0.12999999999999978,
+        "seconds": 0.666
+      },
+      {
+        "id": "troll-feminine-shout",
+        "race": "troll",
+        "voice": "feminine",
+        "mood": "shout",
+        "url": "/static/audio/auction/crowd-troll-feminine-shout.wav",
+        "peak": 0.65,
+        "rms": 0.18401747912123678,
+        "seconds": 2.29
+      },
+      {
+        "id": "dragonborn-masculine-murmur",
+        "race": "dragonborn",
+        "voice": "masculine",
+        "mood": "murmur",
+        "url": "/static/audio/auction/crowd-dragonborn-masculine-murmur.wav",
+        "peak": 0.41513557270684415,
+        "rms": 0.10500000000000013,
+        "seconds": 1.3010833333333334
+      },
+      {
+        "id": "dragonborn-masculine-chuckle",
+        "race": "dragonborn",
+        "voice": "masculine",
+        "mood": "chuckle",
+        "url": "/static/audio/auction/crowd-dragonborn-masculine-chuckle.wav",
+        "peak": 0.4664761559462564,
+        "rms": 0.10500000000000025,
+        "seconds": 1.17
+      },
+      {
+        "id": "dragonborn-masculine-gasp",
+        "race": "dragonborn",
+        "voice": "masculine",
+        "mood": "gasp",
+        "url": "/static/audio/auction/crowd-dragonborn-masculine-gasp.wav",
+        "peak": 0.65,
+        "rms": 0.12844959368422645,
+        "seconds": 0.64025
+      },
+      {
+        "id": "dragonborn-masculine-shout",
+        "race": "dragonborn",
+        "voice": "masculine",
+        "mood": "shout",
+        "url": "/static/audio/auction/crowd-dragonborn-masculine-shout.wav",
+        "peak": 0.65,
+        "rms": 0.17058423206219966,
+        "seconds": 1.7107916666666667
+      },
+      {
+        "id": "dragonborn-feminine-murmur",
+        "race": "dragonborn",
+        "voice": "feminine",
+        "mood": "murmur",
+        "url": "/static/audio/auction/crowd-dragonborn-feminine-murmur.wav",
+        "peak": 0.42388364330570455,
+        "rms": 0.10500000000000063,
+        "seconds": 1.36225
+      },
+      {
+        "id": "dragonborn-feminine-chuckle",
+        "race": "dragonborn",
+        "voice": "feminine",
+        "mood": "chuckle",
+        "url": "/static/audio/auction/crowd-dragonborn-feminine-chuckle.wav",
+        "peak": 0.4340739179862398,
+        "rms": 0.10500000000000047,
+        "seconds": 1.17
+      },
+      {
+        "id": "dragonborn-feminine-gasp",
+        "race": "dragonborn",
+        "voice": "feminine",
+        "mood": "gasp",
+        "url": "/static/audio/auction/crowd-dragonborn-feminine-gasp.wav",
+        "peak": 0.5268652215544684,
+        "rms": 0.12999999999999992,
+        "seconds": 0.6242083333333334
+      },
+      {
+        "id": "dragonborn-feminine-shout",
+        "race": "dragonborn",
+        "voice": "feminine",
+        "mood": "shout",
+        "url": "/static/audio/auction/crowd-dragonborn-feminine-shout.wav",
+        "peak": 0.6462035272152907,
+        "rms": 0.18999999999999986,
+        "seconds": 2.29
+      },
+      {
+        "id": "tiefling-masculine-murmur",
+        "race": "tiefling",
+        "voice": "masculine",
+        "mood": "murmur",
+        "url": "/static/audio/auction/crowd-tiefling-masculine-murmur.wav",
+        "peak": 0.4949379927016945,
+        "rms": 0.10500000000000008,
+        "seconds": 1.3434166666666667
+      },
+      {
+        "id": "tiefling-masculine-chuckle",
+        "race": "tiefling",
+        "voice": "masculine",
+        "mood": "chuckle",
+        "url": "/static/audio/auction/crowd-tiefling-masculine-chuckle.wav",
+        "peak": 0.5747700348174798,
+        "rms": 0.10499999999999979,
+        "seconds": 1.17
+      },
+      {
+        "id": "tiefling-masculine-gasp",
+        "race": "tiefling",
+        "voice": "masculine",
+        "mood": "gasp",
+        "url": "/static/audio/auction/crowd-tiefling-masculine-gasp.wav",
+        "peak": 0.65,
+        "rms": 0.11153036073898688,
+        "seconds": 0.5279583333333333
+      },
+      {
+        "id": "tiefling-masculine-shout",
+        "race": "tiefling",
+        "voice": "masculine",
+        "mood": "shout",
+        "url": "/static/audio/auction/crowd-tiefling-masculine-shout.wav",
+        "peak": 0.65,
+        "rms": 0.13571710565100434,
+        "seconds": 1.3859166666666667
+      },
+      {
+        "id": "tiefling-feminine-murmur",
+        "race": "tiefling",
+        "voice": "feminine",
+        "mood": "murmur",
+        "url": "/static/audio/auction/crowd-tiefling-feminine-murmur.wav",
+        "peak": 0.5277137974225932,
+        "rms": 0.10500000000000027,
+        "seconds": 1.3245833333333332
+      },
+      {
+        "id": "tiefling-feminine-chuckle",
+        "race": "tiefling",
+        "voice": "feminine",
+        "mood": "chuckle",
+        "url": "/static/audio/auction/crowd-tiefling-feminine-chuckle.wav",
+        "peak": 0.4571790593078012,
+        "rms": 0.10500000000000004,
+        "seconds": 1.17
+      },
+      {
+        "id": "tiefling-feminine-gasp",
+        "race": "tiefling",
+        "voice": "feminine",
+        "mood": "gasp",
+        "url": "/static/audio/auction/crowd-tiefling-feminine-gasp.wav",
+        "peak": 0.65,
+        "rms": 0.12407570803842671,
+        "seconds": 0.6624166666666667
+      },
+      {
+        "id": "tiefling-feminine-shout",
+        "race": "tiefling",
+        "voice": "feminine",
+        "mood": "shout",
+        "url": "/static/audio/auction/crowd-tiefling-feminine-shout.wav",
+        "peak": 0.65,
+        "rms": 0.1386081554051513,
+        "seconds": 2.29
+      },
+      {
+        "id": "elf-masculine-murmur",
+        "race": "elf",
+        "voice": "masculine",
+        "mood": "murmur",
+        "url": "/static/audio/auction/crowd-elf-masculine-murmur.wav",
+        "peak": 0.594175587821498,
+        "rms": 0.10500000000000008,
+        "seconds": 1.2431666666666668
+      },
+      {
+        "id": "elf-masculine-chuckle",
+        "race": "elf",
+        "voice": "masculine",
+        "mood": "chuckle",
+        "url": "/static/audio/auction/crowd-elf-masculine-chuckle.wav",
+        "peak": 0.5889003913456733,
+        "rms": 0.10500000000000057,
+        "seconds": 1.17
+      },
+      {
+        "id": "elf-masculine-gasp",
+        "race": "elf",
+        "voice": "masculine",
+        "mood": "gasp",
+        "url": "/static/audio/auction/crowd-elf-masculine-gasp.wav",
+        "peak": 0.65,
+        "rms": 0.10426506626843117,
+        "seconds": 0.5496666666666666
+      },
+      {
+        "id": "elf-masculine-shout",
+        "race": "elf",
+        "voice": "masculine",
+        "mood": "shout",
+        "url": "/static/audio/auction/crowd-elf-masculine-shout.wav",
+        "peak": 0.65,
+        "rms": 0.12754985949027103,
+        "seconds": 1.3025833333333334
+      },
+      {
+        "id": "elf-feminine-murmur",
+        "race": "elf",
+        "voice": "feminine",
+        "mood": "murmur",
+        "url": "/static/audio/auction/crowd-elf-feminine-murmur.wav",
+        "peak": 0.5067852520497271,
+        "rms": 0.10500000000000059,
+        "seconds": 1.366875
+      },
+      {
+        "id": "elf-feminine-chuckle",
+        "race": "elf",
+        "voice": "feminine",
+        "mood": "chuckle",
+        "url": "/static/audio/auction/crowd-elf-feminine-chuckle.wav",
+        "peak": 0.4409441693167808,
+        "rms": 0.10500000000000069,
+        "seconds": 1.17
+      },
+      {
+        "id": "elf-feminine-gasp",
+        "race": "elf",
+        "voice": "feminine",
+        "mood": "gasp",
+        "url": "/static/audio/auction/crowd-elf-feminine-gasp.wav",
+        "peak": 0.6353345260119252,
+        "rms": 0.12999999999999945,
+        "seconds": 0.620625
+      },
+      {
+        "id": "elf-feminine-shout",
+        "race": "elf",
+        "voice": "feminine",
+        "mood": "shout",
+        "url": "/static/audio/auction/crowd-elf-feminine-shout.wav",
+        "peak": 0.65,
+        "rms": 0.128310648982568,
+        "seconds": 2.29
+      }
+    ],
+    "beds": [
+      {
+        "id": "deep-idle",
+        "group": "deep",
+        "mode": "idle",
+        "url": "/static/audio/auction/crowd-bed-deep-idle.wav",
+        "peak": 0.5113627434546463,
+        "rms": 0.0749999999999989,
+        "seconds": 12
+      },
+      {
+        "id": "deep-sale",
+        "group": "deep",
+        "mode": "sale",
+        "url": "/static/audio/auction/crowd-bed-deep-sale.wav",
+        "peak": 0.65,
+        "rms": 0.09867257000342292,
+        "seconds": 12
+      },
+      {
+        "id": "rasp-idle",
+        "group": "rasp",
+        "mode": "idle",
+        "url": "/static/audio/auction/crowd-bed-rasp-idle.wav",
+        "peak": 0.5486247983090431,
+        "rms": 0.07499999999999876,
+        "seconds": 12
+      },
+      {
+        "id": "rasp-sale",
+        "group": "rasp",
+        "mode": "sale",
+        "url": "/static/audio/auction/crowd-bed-rasp-sale.wav",
+        "peak": 0.65,
+        "rms": 0.09927413508274709,
+        "seconds": 12
+      },
+      {
+        "id": "light-idle",
+        "group": "light",
+        "mode": "idle",
+        "url": "/static/audio/auction/crowd-bed-light-idle.wav",
+        "peak": 0.5331737845564886,
+        "rms": 0.07500000000000027,
+        "seconds": 12
+      },
+      {
+        "id": "light-sale",
+        "group": "light",
+        "mode": "sale",
+        "url": "/static/audio/auction/crowd-bed-light-sale.wav",
+        "peak": 0.65,
+        "rms": 0.10771381815457212,
+        "seconds": 12
+      }
+    ],
+    "demos": [],
+    "limits": {
+      "foreground": 4,
+      "steadyBackground": 3,
+      "transitionBackground": 6,
+      "total": 10
+    },
+    "saleSeconds": 2.45,
+    "runtimeBytes": 10287612,
+    "decodedFrames": 5142442
+  },
+  "bidVoices": {
+    "profiles": [
+      {
+        "id": "gruk",
+        "race": "orc",
+        "voice": "masculine",
+        "name": "Gruk"
+      },
+      {
+        "id": "morg",
+        "race": "goblin",
+        "voice": "masculine",
+        "name": "Morg"
+      },
+      {
+        "id": "thrak",
+        "race": "ogre",
+        "voice": "masculine",
+        "name": "Thrak"
+      },
+      {
+        "id": "durn",
+        "race": "troll",
+        "voice": "masculine",
+        "name": "Durn"
+      },
+      {
+        "id": "karr",
+        "race": "dragonborn",
+        "voice": "masculine",
+        "name": "Karr"
+      },
+      {
+        "id": "nix",
+        "race": "tiefling",
+        "voice": "feminine",
+        "name": "Nix"
+      },
+      {
+        "id": "elf-masculine",
+        "race": "elf",
+        "voice": "masculine",
+        "name": "Elf masculine"
+      },
+      {
+        "id": "zug",
+        "race": "orc",
+        "voice": "masculine",
+        "name": "Zug"
+      },
+      {
+        "id": "vesh",
+        "race": "elf",
+        "voice": "feminine",
+        "name": "Vesh",
+        "npc_only": true
+      },
+      {
+        "id": "goblin-feminine",
+        "race": "goblin",
+        "voice": "feminine",
+        "name": "Goblin feminine"
+      },
+      {
+        "id": "ogre-feminine",
+        "race": "ogre",
+        "voice": "feminine",
+        "name": "Ogre feminine"
+      },
+      {
+        "id": "troll-feminine",
+        "race": "troll",
+        "voice": "feminine",
+        "name": "Troll feminine"
+      },
+      {
+        "id": "dragonborn-feminine",
+        "race": "dragonborn",
+        "voice": "feminine",
+        "name": "Dragonborn feminine"
+      },
+      {
+        "id": "tiefling-masculine",
+        "race": "tiefling",
+        "voice": "masculine",
+        "name": "Tiefling masculine"
+      },
+      {
+        "id": "elf-feminine",
+        "race": "elf",
+        "voice": "feminine",
+        "name": "Elf feminine"
+      },
+      {
+        "id": "orc-feminine",
+        "race": "orc",
+        "voice": "feminine",
+        "name": "Orc feminine"
+      }
+    ],
+    "clips": [
+      {
+        "id": "gruk-1",
+        "profile": "gruk",
+        "url": "/static/audio/auction/bid-gruk-1.wav",
+        "seconds": 0.375
+      },
+      {
+        "id": "gruk-2",
+        "profile": "gruk",
+        "url": "/static/audio/auction/bid-gruk-2.wav",
+        "seconds": 0.375
+      },
+      {
+        "id": "gruk-3",
+        "profile": "gruk",
+        "url": "/static/audio/auction/bid-gruk-3.wav",
+        "seconds": 0.375
+      },
+      {
+        "id": "morg-1",
+        "profile": "morg",
+        "url": "/static/audio/auction/bid-morg-1.wav",
+        "seconds": 0.465
+      },
+      {
+        "id": "morg-2",
+        "profile": "morg",
+        "url": "/static/audio/auction/bid-morg-2.wav",
+        "seconds": 0.465
+      },
+      {
+        "id": "morg-3",
+        "profile": "morg",
+        "url": "/static/audio/auction/bid-morg-3.wav",
+        "seconds": 0.465
+      },
+      {
+        "id": "thrak-1",
+        "profile": "thrak",
+        "url": "/static/audio/auction/bid-thrak-1.wav",
+        "seconds": 0.605
+      },
+      {
+        "id": "thrak-2",
+        "profile": "thrak",
+        "url": "/static/audio/auction/bid-thrak-2.wav",
+        "seconds": 0.605
+      },
+      {
+        "id": "thrak-3",
+        "profile": "thrak",
+        "url": "/static/audio/auction/bid-thrak-3.wav",
+        "seconds": 0.605
+      },
+      {
+        "id": "durn-1",
+        "profile": "durn",
+        "url": "/static/audio/auction/bid-durn-1.wav",
+        "seconds": 0.475
+      },
+      {
+        "id": "durn-2",
+        "profile": "durn",
+        "url": "/static/audio/auction/bid-durn-2.wav",
+        "seconds": 0.475
+      },
+      {
+        "id": "durn-3",
+        "profile": "durn",
+        "url": "/static/audio/auction/bid-durn-3.wav",
+        "seconds": 0.475
+      },
+      {
+        "id": "karr-1",
+        "profile": "karr",
+        "url": "/static/audio/auction/bid-karr-1.wav",
+        "seconds": 0.495
+      },
+      {
+        "id": "karr-2",
+        "profile": "karr",
+        "url": "/static/audio/auction/bid-karr-2.wav",
+        "seconds": 0.495
+      },
+      {
+        "id": "karr-3",
+        "profile": "karr",
+        "url": "/static/audio/auction/bid-karr-3.wav",
+        "seconds": 0.495
+      },
+      {
+        "id": "nix-1",
+        "profile": "nix",
+        "url": "/static/audio/auction/bid-nix-1.wav",
+        "seconds": 0.505
+      },
+      {
+        "id": "nix-2",
+        "profile": "nix",
+        "url": "/static/audio/auction/bid-nix-2.wav",
+        "seconds": 0.505
+      },
+      {
+        "id": "nix-3",
+        "profile": "nix",
+        "url": "/static/audio/auction/bid-nix-3.wav",
+        "seconds": 0.505
+      },
+      {
+        "id": "elf-masculine-1",
+        "profile": "elf-masculine",
+        "url": "/static/audio/auction/bid-elf-masculine-1.wav",
+        "seconds": 0.355
+      },
+      {
+        "id": "elf-masculine-2",
+        "profile": "elf-masculine",
+        "url": "/static/audio/auction/bid-elf-masculine-2.wav",
+        "seconds": 0.355
+      },
+      {
+        "id": "elf-masculine-3",
+        "profile": "elf-masculine",
+        "url": "/static/audio/auction/bid-elf-masculine-3.wav",
+        "seconds": 0.355
+      },
+      {
+        "id": "zug-1",
+        "profile": "zug",
+        "url": "/static/audio/auction/bid-zug-1.wav",
+        "seconds": 0.48504166666666665
+      },
+      {
+        "id": "zug-2",
+        "profile": "zug",
+        "url": "/static/audio/auction/bid-zug-2.wav",
+        "seconds": 0.48504166666666665
+      },
+      {
+        "id": "zug-3",
+        "profile": "zug",
+        "url": "/static/audio/auction/bid-zug-3.wav",
+        "seconds": 0.48504166666666665
+      },
+      {
+        "id": "vesh-1",
+        "profile": "vesh",
+        "url": "/static/audio/auction/bid-vesh-1.wav",
+        "seconds": 0.455
+      },
+      {
+        "id": "vesh-2",
+        "profile": "vesh",
+        "url": "/static/audio/auction/bid-vesh-2.wav",
+        "seconds": 0.455
+      },
+      {
+        "id": "vesh-3",
+        "profile": "vesh",
+        "url": "/static/audio/auction/bid-vesh-3.wav",
+        "seconds": 0.455
+      },
+      {
+        "id": "goblin-feminine-1",
+        "profile": "goblin-feminine",
+        "url": "/static/audio/auction/bid-goblin-feminine-1.wav",
+        "seconds": 0.465
+      },
+      {
+        "id": "goblin-feminine-2",
+        "profile": "goblin-feminine",
+        "url": "/static/audio/auction/bid-goblin-feminine-2.wav",
+        "seconds": 0.465
+      },
+      {
+        "id": "goblin-feminine-3",
+        "profile": "goblin-feminine",
+        "url": "/static/audio/auction/bid-goblin-feminine-3.wav",
+        "seconds": 0.465
+      },
+      {
+        "id": "ogre-feminine-1",
+        "profile": "ogre-feminine",
+        "url": "/static/audio/auction/bid-ogre-feminine-1.wav",
+        "seconds": 0.605
+      },
+      {
+        "id": "ogre-feminine-2",
+        "profile": "ogre-feminine",
+        "url": "/static/audio/auction/bid-ogre-feminine-2.wav",
+        "seconds": 0.605
+      },
+      {
+        "id": "ogre-feminine-3",
+        "profile": "ogre-feminine",
+        "url": "/static/audio/auction/bid-ogre-feminine-3.wav",
+        "seconds": 0.605
+      },
+      {
+        "id": "troll-feminine-1",
+        "profile": "troll-feminine",
+        "url": "/static/audio/auction/bid-troll-feminine-1.wav",
+        "seconds": 0.475
+      },
+      {
+        "id": "troll-feminine-2",
+        "profile": "troll-feminine",
+        "url": "/static/audio/auction/bid-troll-feminine-2.wav",
+        "seconds": 0.475
+      },
+      {
+        "id": "troll-feminine-3",
+        "profile": "troll-feminine",
+        "url": "/static/audio/auction/bid-troll-feminine-3.wav",
+        "seconds": 0.475
+      },
+      {
+        "id": "dragonborn-feminine-1",
+        "profile": "dragonborn-feminine",
+        "url": "/static/audio/auction/bid-dragonborn-feminine-1.wav",
+        "seconds": 0.495
+      },
+      {
+        "id": "dragonborn-feminine-2",
+        "profile": "dragonborn-feminine",
+        "url": "/static/audio/auction/bid-dragonborn-feminine-2.wav",
+        "seconds": 0.495
+      },
+      {
+        "id": "dragonborn-feminine-3",
+        "profile": "dragonborn-feminine",
+        "url": "/static/audio/auction/bid-dragonborn-feminine-3.wav",
+        "seconds": 0.495
+      },
+      {
+        "id": "tiefling-masculine-1",
+        "profile": "tiefling-masculine",
+        "url": "/static/audio/auction/bid-tiefling-masculine-1.wav",
+        "seconds": 0.505
+      },
+      {
+        "id": "tiefling-masculine-2",
+        "profile": "tiefling-masculine",
+        "url": "/static/audio/auction/bid-tiefling-masculine-2.wav",
+        "seconds": 0.505
+      },
+      {
+        "id": "tiefling-masculine-3",
+        "profile": "tiefling-masculine",
+        "url": "/static/audio/auction/bid-tiefling-masculine-3.wav",
+        "seconds": 0.505
+      },
+      {
+        "id": "elf-feminine-1",
+        "profile": "elf-feminine",
+        "url": "/static/audio/auction/bid-elf-feminine-1.wav",
+        "seconds": 0.355
+      },
+      {
+        "id": "elf-feminine-2",
+        "profile": "elf-feminine",
+        "url": "/static/audio/auction/bid-elf-feminine-2.wav",
+        "seconds": 0.355
+      },
+      {
+        "id": "elf-feminine-3",
+        "profile": "elf-feminine",
+        "url": "/static/audio/auction/bid-elf-feminine-3.wav",
+        "seconds": 0.355
+      },
+      {
+        "id": "orc-feminine-1",
+        "profile": "orc-feminine",
+        "url": "/static/audio/auction/bid-orc-feminine-1.wav",
+        "seconds": 0.48504166666666665
+      },
+      {
+        "id": "orc-feminine-2",
+        "profile": "orc-feminine",
+        "url": "/static/audio/auction/bid-orc-feminine-2.wav",
+        "seconds": 0.48504166666666665
+      },
+      {
+        "id": "orc-feminine-3",
+        "profile": "orc-feminine",
+        "url": "/static/audio/auction/bid-orc-feminine-3.wav",
+        "seconds": 0.48504166666666665
+      }
+    ],
+    "gain": 0.8,
+    "maxSources": 2
+  },
+  "shock": {
+    "selected": "ripple",
+    "clips": [
+      {
+        "id": "shock-collective-deep",
+        "variant": "collective",
+        "group": "deep",
+        "url": "/static/audio/auction/shock-shock-collective-deep.wav",
+        "onsets": [
+          0.015,
+          0.027,
+          0.039,
+          0.051000000000000004,
+          0.063
+        ],
+        "peak": 0.56,
+        "rms": 0.04677535329520682,
+        "seconds": 2.8
+      },
+      {
+        "id": "shock-collective-rasp",
+        "variant": "collective",
+        "group": "rasp",
+        "url": "/static/audio/auction/shock-shock-collective-rasp.wav",
+        "onsets": [
+          0.015,
+          0.027,
+          0.039
+        ],
+        "peak": 0.56,
+        "rms": 0.04223553686182192,
+        "seconds": 2.8
+      },
+      {
+        "id": "shock-collective-light",
+        "variant": "collective",
+        "group": "light",
+        "url": "/static/audio/auction/shock-shock-collective-light.wav",
+        "onsets": [
+          0.015,
+          0.027,
+          0.039,
+          0.051000000000000004,
+          0.063
+        ],
+        "peak": 0.56,
+        "rms": 0.039838071845660024,
+        "seconds": 2.8
+      },
+      {
+        "id": "shock-ripple-deep",
+        "variant": "ripple",
+        "group": "deep",
+        "url": "/static/audio/auction/shock-shock-ripple-deep.wav",
+        "onsets": [
+          0.01090742436470464,
+          0.09636728629586287,
+          0.15022168640512973,
+          0.2120642181520816,
+          0.2641214060946368
+        ],
+        "peak": 0.56,
+        "rms": 0.05218426353189245,
+        "seconds": 2.8
+      },
+      {
+        "id": "shock-ripple-rasp",
+        "variant": "ripple",
+        "group": "rasp",
+        "url": "/static/audio/auction/shock-shock-ripple-rasp.wav",
+        "onsets": [
+          0.01090742436470464,
+          0.09844561649602838,
+          0.13550831065047533
+        ],
+        "peak": 0.56,
+        "rms": 0.04519567828872203,
+        "seconds": 2.8
+      },
+      {
+        "id": "shock-ripple-light",
+        "variant": "ripple",
+        "group": "light",
+        "url": "/static/audio/auction/shock-shock-ripple-light.wav",
+        "onsets": [
+          0.011327918748138474,
+          0.06529517901362851,
+          0.16341670893249102,
+          0.19714334581512957,
+          0.27719770595780574
+        ],
+        "peak": 0.56,
+        "rms": 0.04951265699277029,
+        "seconds": 2.8
+      }
+    ]
+  }
+}

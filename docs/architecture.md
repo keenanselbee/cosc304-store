@@ -1,0 +1,2097 @@
+# Application architecture
+
+Gruk's Glorious Gear uses Flask, SQL Server and plain JavaScript/CSS. Keep changes
+small enough for both students to understand and demonstrate. Use the existing
+stack; introduce libraries or infrastructure only for a concrete requirement.
+The [README](../README.md) covers running and demonstrating the app. The
+[auction plan](auction-plan.md) describes the current entrance/room and future work.
+
+## Finding the code
+
+| Responsibility | Location |
+| --- | --- |
+| Flask entry point and blueprint registration | `app.py` |
+| HTTP handlers | `gruk/routes/` |
+| SQL connections | `gruk/database/connection.py` |
+| Schema, setup, migrations and sample data | `gruk/database/store-schema.sql`, `gruk/database/setup.py`, `gruk/database/migrations.py`, `gruk/database/seed.py` |
+| Account provisioning | `gruk/database/accounts.py` |
+| Authentication, password hashing and request protection | `gruk/security/auth.py`, `gruk/security/passwords.py`, `gruk/security/config.py`, `gruk/security/limits.py` |
+| Shared HTML and currency helpers | `gruk/presentation.py` |
+| Templates and browser assets | `views/`, `static/` |
+| Production setup and readiness checks | `gruk/deployment.py` |
+| Regression checks | `tests/` |
+| Design sources and development tools | `assets/design/`, `assets/audio/masters/`, `scripts/` |
+
+Routes use Flask blueprints and `url_for()` for links. Preserve existing URLs,
+endpoint names, form fields and responses when reorganizing code. Most store
+pages use shared HTML helpers and the `page.html` header/frame. The auction room
+is a scene fragment inside that same layout. There is no frontend build step or ORM.
+
+The public `/credits` page reads the four-column **Item inspirations** table from
+`docs/PROVENANCE.md`, the only documentation file included in the app image.
+The route renders its item/inspiration columns as escaped text; adaptation notes,
+historical notes and local source paths are not exposed. Keep the table's heading and column order
+when editing credits. The normal footer links to this page and the repository
+README; the auction keeps its full-height layout without a footer.
+
+## Database and transactions
+
+Use `get_connection()` and close connections in `finally`. If a named cursor
+remains in scope, call `close_connection(connection, cursor)` so its statement
+handle is released before the connection returns to the pool. Closing only the
+connection leaked approximately 41 MiB over 3,000 real room polls even after the
+driver update below. The helper still closes the connection if cursor cleanup
+fails; commit and rollback remain explicit. Bind input values with
+SQL `?` placeholders; validate any identifiers before interpolation. Escape text
+in generated HTML and keep currency formatting in the presentation helper.
+
+The Docker image uses Debian 13's unixODBC 2.3.12 and enables connection pooling
+with a ten-minute idle timeout. Debian 12's 2.3.11 accumulated approximately 48 MiB
+of native memory over 5,000 explicitly closed connections in an isolated check;
+the updated image grew by 0.27 MiB with the same check. A built-image regression
+requires actual session reuse and less than 8 MiB growth over 3,000 warmed
+checkouts. This guards against the worker OOM failures found during sustained
+classroom measurement. Debian's [package version](https://packages.debian.org/trixie/unixodbc)
+and Microsoft's [Debian 13 installation instructions](https://learn.microsoft.com/en-us/sql/connect/odbc/linux-mac/installing-the-microsoft-odbc-driver-for-sql-server)
+describe the distribution packages used here; application dependencies remain locked.
+Each `get_connection()` call returns its own handle and resets the SQL
+session through `SQL_ATTR_RESET_CONNECTION`, then explicitly restores READ
+COMMITTED isolation and the requested autocommit mode. Reset failure closes the
+handle and fails the checkout; it never returns a potentially contaminated
+session. Commit/rollback and `finally: close()` remain mandatory. The reset API
+does not authenticate a different principal; connection credentials still select
+the pool. See Microsoft's [ODBC reset guidance](https://learn.microsoft.com/en-us/sql/connect/odbc/linux-mac/using-integrated-authentication)
+and [connection pooling caveats](https://learn.microsoft.com/en-us/sql/odbc/reference/develop-app/driver-manager-connection-pooling).
+Tests require actual session reuse when `REQUIRE_ODBC_POOL=1`, including temporary
+tables, session context, SET options, rollback, database selection and committed
+data. Test-only `EXECUTE AS` fixtures must `REVERT` before closing; production
+connects directly using restricted runtime credentials.
+
+Production uses two web workers with 64 threads each, capped at 512 connections
+per worker with a two-second origin keepalive. Increasing threads/processes and
+connection reuse alone did not meet mixed-load targets. The candidate batches transaction
+settings, the room-lock read and the server clock into one driver call. These
+remain separate SQL statements: the clock is evaluated after acquiring the lock,
+never before a bid's lock wait. A real blocking-transaction regression checks this
+ordering. Active-tab renewals extend only their existing lease under a shared
+room lock, retaining generation, identity and scheduler-health checks. They do
+not change roster membership or room revision. Arrivals, departures, expired
+leases and seat assignment retain the exclusive path. Financial writes still
+take the exclusive room lock. The web role can update only the `expiresAt`
+column directly; production startup checks this grant and rejects broader tab-ID
+update access. Apply runtime grants through the existing privileged setup step.
+Evaluate this against the full mixed workload;
+earlier ordinary-load results do not establish capacity for this candidate.
+The browser's HTTPS connection terminates at Cloudflare; these flags govern HTTP
+connections to the application origin. See the auction plan for completed
+measurements and remaining acceptance; local probes do not establish Droplet or
+classroom-network capacity.
+
+The production HTTP path avoids a second entrance lookup: SQL backend operations
+recheck participation under their transaction, while current account/version
+authentication remains checked on every request. State polling determines each
+roster member's current presence with the roster query itself, rather than
+fetching the same human IDs again in a separate result set. These changes target
+the measured 100-customer polling cost without caching authorization or balances.
+
+The cart lives in `session['productList']`, with `id`, `name`, `price` and `quantity`.
+Cart mutations use CSRF-protected POST requests. Product IDs and quantities are
+the inputs; names, eligibility and prices come from SQL. Allow at most 20 distinct
+items and 99 units per item. Past-stock products cannot be purchased.
+
+Checkout requires login and uses that account's saved address. Recheck current
+products and prices, reject an invalid cart without discarding it, and request
+confirmation when prices change. Use decimal arithmetic. Save the order, lines,
+unit prices and total in one transaction; clear the cart only after commit.
+History and sales use saved order prices, never today's catalogue prices.
+Each cart revision carries a checkout request ID preserved through login/logout.
+A transaction lock serializes matching requests and a unique SQL index prevents
+duplicate orders for that customer/request. Retrying an accepted request returns
+the existing order; a failed transaction keeps the cart and request ID for retry.
+Opening Checkout initializes older carts that do not yet have a request ID.
+
+Shipping locks the order and checks stock before deducting inventory. A shipment
+and all deductions commit together or roll back together. Each order can have
+one linked shipment; a unique filtered index and row locking prevent duplicate
+or concurrent submissions. Failed shipments can be retried after fixing stock.
+Existing migration order and historical records must be preserved.
+
+Fresh setup seeds the fantasy catalogue, fictional customers, saved orders and
+inventory, including URL and binary product images. Startup preserves an existing
+store. SQL application locks serialize creation/setup. Unknown tables, incomplete
+schemas and unsupported versions stop setup rather than silently replacing data.
+An explicit reset recreates known tables and seeds data in one transaction.
+Exercise destructive setup and migration checks only in disposable databases.
+
+## Shop content import
+
+[shop_catalogue.py](../gruk/database/shop_catalogue.py) defines the five sellable
+categories shared by browsing, cart eligibility and checkout SQL. Its JSON manifest
+covers existing products 9-29; only 13, 14, 15, 18, 22, 24 and 25 become active.
+Fresh seed overlays this content while preserving original IDs and seed prices.
+Active items require both standalone and Gruk images; retired items require only
+the standalone PNG. Product-page Gruk pitches come from the same manifest.
+
+The explicit `python -m gruk.database.shop_catalogue` command defaults to rollback;
+`--apply` commits. It validates files before SQL, checks the complete ID/name mapping
+under update/serializable locks, resolves categories, and updates only category,
+description, image URL and image BLOB. The caller owns one short transaction with
+rollback on failure. It never changes current prices, purchases, stock or shipments.
+No migration/version is added for content. See [shop content](shop-content.md) for
+the approved selection and separate stock-allocation decision.
+
+## Auction item catalogue
+
+Keep auction SQL comparable to Labs 6 and 8: explicit parameterized queries,
+ordinary joins, primary/foreign keys and short commit/rollback transactions.
+No ORM, generic content engine or additional service is needed. Item artwork stays
+in files; SQL stores its local path, as with the lab's productImageURL example.
+
+| Table | Responsibility |
+| --- | --- |
+| `auction_item` | Stable item ID, unique slug, name, kind, description, image path, supported effect, floating/seated presentation, display height, speaker name and Gruk's two lines. |
+| `auction_event_item` | Event/item foreign keys, unique position within the event and enabled flag. One catalogue item can be included in different events. |
+| `auction_item_line` | Item foreign key and ordered character lines, with a cue of reply, idle, bid or sold. |
+
+The room joins these tables to the open `auction_event` and displays the first
+enabled entry, or an enabled item selected by an administrator with the read-only
+**Preview item** control (`/auction?item=<slug>`). The collapsible controls sit at
+the room's upper left. The server rejects item-preview parameters from non-admins,
+including stale sessions whose SQL role has changed. This selects only the admin's
+own preview; it does not change the item for other browsers.
+Unknown/disabled administrator selections fall back to the first
+enabled entry. This is a showcase, not a running lot: no countdown, bid or award is
+implied. SQL failures remain visible as an unavailable response; an empty lineup
+shows the waiting state. Text is escaped, local raster paths are restricted and
+effect names select only supported presentation code. Ordinary web requests have
+read-only access to these new tables under production SQL credentials.
+
+To add an item, place a transparent PNG/WebP under `static/images/auction/items/`
+and add an entry to `gruk/database/auction-catalogue.json`. Use a unique lowercase
+slug, one of Weapon/Grimoire/Reagent/Relic, effect `none` or `lightning`, and a
+display height of 100-260 source-room pixels. Optional `presentation` is `floating`
+(default) or `seated`; optional `speaker` and `lines` hold the collectible's own
+dialogue. Each line has `cue` and `text`; at most 20 lines of 240 characters.
+Then explicitly import locally:
+
+```powershell
+docker compose exec -T app python -m gruk.database.auction_catalogue --event 1
+```
+
+Use the intended SQL event ID if it differs from the seeded event 1. The command
+validates every entry before writing, updates matching slugs without changing IDs,
+and appends new event entries in file order. It preserves existing positions,
+enabled flags, unlisted items, accounts and balances. The whole import commits or
+rolls back. It is a developer/setup command, not a public or customer action;
+production imports require the privileged setup connection. Normal restarts never
+overwrite catalogue edits. Initial setup follows the approved catalogue order:
+Thundergrumble, Suspiciously Affectionate Cube, Seven Orbs of Questionable Wishes,
+The Holy Grail, Ronni, Unobtainium, Demon Fruit, Necronomicon,
+Big Friendly Greeting Device and Wabbajack.
+Character lines are replaced together with their item in the same import transaction.
+Migration 8 adds presentation fields and the dialogue table, seeding missing items
+without overwriting existing catalogue entries or participation.
+
+To apply the file order to an existing event without changing item content:
+
+```sh
+docker compose exec -T app python -m gruk.database.auction_catalogue --event 1 --reorder-only
+```
+
+Every listed item must already belong to that event. Unlisted entries retain
+their relative order after the listed items; IDs and enabled flags stay intact.
+The transaction moves positions above the occupied range before assigning the
+final order, avoiding collisions with the unique event/position constraint.
+Failure rolls back both steps. This explicit developer command requires no
+schema migration and does not run on restart. The administrator preview and
+future live rotation share these SQL positions rather than separate browser lists.
+
+Presentation runs Gruk's introduction, then his pitch after 8.5 seconds. A talking
+collectible replies 6.5 seconds later and cycles its reply/idle lines every 11
+seconds in a separate bubble, hiding Gruk's bubble to keep the stage readable.
+Talking-item bubbles anchor their lower-left pointer beside a registered mouth
+position on the resting sprite. Replies grow upward as text wraps; resizing
+recalculates the mouth position without changing Gruk's separate bubble layout.
+Hidden tabs suspend this timer; returning resumes it. Bid/sold lines do not play
+in the idle cycle; the explicit Wabbajack and dragon previews use their sold lines
+without creating a sale. SQL remains the source of dialogue; browser code
+uses textContent and does not interpret lines as HTML or grant funds.
+Ronni's three head poses share the lower 70% of the left sprite, keeping her hands,
+dress, porcelain feet and tabletop-fitting fur stationary. `auction-ronni.js`
+turns through the angled middle pose in two 140ms steps in both showcase and live
+rooms. New requests cancel unfinished turns; missing images retain a loaded pose.
+Reduced motion keeps automatic poses still and manual selections immediate.
+Administrators can compare all three poses. Her stable SQL slug remains
+`ronni-the-witch` despite the display
+name **Ronni, Talking Doll**.
+
+The seven-orb summon is an administrator-only local presentation preview using
+the same cancellable timer as the item dialogue. Its two `sold` lines come from
+the catalogue's existing dialogue table; it never runs in the ordinary idle
+cycle. `wish-summon-backdrop` sits after the room background and before Gruk's
+injected layer and desk mask. The transparent dragon is masked to the rear stage,
+with a separate golden pulse and dim background. Orb animations pause while
+charged. At 2s Gruk looks shocked; at 4s he wishes for orange juice. At 6s a
+glass with a paper umbrella appears in a golden puff at desktop (724,300), the
+dragon softens and drifts upward into three fading smoke wisps, and the orbs
+flare gold. The wisps reuse the Necronomicon's sixteen-frame atlas behind the
+host and props, disappearing within 2.2 seconds. At 6.5s seven temporary atlas
+copies rebound rapidly within the visible room for about 2.75 seconds, leaving
+delayed golden light trails and brief impact sparks. Constant-speed paths are
+precomputed for Web Animations; no physics loop or dependency is needed.
+During scattering, seated NPCs and customers sink behind their bench fronts,
+with a short stagger and paired nameplate fade. One shared animation start time
+survives roster/label updates; it suppresses idle, cheer and annoyed-winner motion
+until the 2.75-second flight window ends, then restores everyone over 300ms.
+Gruk remains at his desk. Reset, hiding, navigation and reduced motion cancel
+the duck, and reconnect never replays it. Both live sales and the preview use it.
+At 7s Gruk reaches left, holds his drink at 7.45s, and returns it at 9.25s.
+Two registered poses and the three-quarters-full prop variant provide the sip;
+the desk glass and its shadow are hidden while he holds it. At 9.25s temporary
+effects are removed and Gruk delivers his dismissive delivery line. At 12.25s the
+preview is complete: the partly filled drink and final line remain, and the
+original orbs stay hidden until reset. The prop persists only within this page;
+future event-wide persistence belongs with confirmed live settlement. Reset, page
+exit, tab hiding and motion-preference changes cancel the timer and audio.
+Reset also cancels Web Animations and removes all temporary orb copies.
+Reduced motion keeps short static fades without scattering or puff particles.
+Four isolated effects from `delay-orc` play at their visual cues: charging at
+0s, a non-vocal arrival rumble at 2s, juice puff at 6s, and Solar torrent with
+crashes at 6.5s. The 2.8s scatter recording plays at 2.8/2.75 speed to fit the
+shorter flights; all effects stop before the closing line. This ordinary showcase
+has no Gruk or dragon voice layers; the live rehearsal adds them as described below. The four effects share mute and cancellation, and a
+missing or blocked clip leaves the visuals running. Source hashes and settings
+are in `assets/audio/wish-dragon-source.json`.
+Missing dragon, glass or drinking-pose artwork, or missing
+catalogue dialogue disables the preview with a status message; blocked audio
+does not prevent the visuals. No sale API, settlement or replay tracking is
+implemented here; future confirmed sales need event-ID deduplication separately.
+
+Demon Fruit keeps the stable SQL slug `devil-fruit` so imports preserve its item ID
+and event links. Its artwork is `demon-fruit.png`; existing installations apply
+this catalogue update explicitly with the import command above.
+It uses the seated presentation with a contact shadow, displayed at 57.75%
+of its 100-source-pixel catalogue height while retaining its tabletop contact. Its `Gruk` speaker lines reuse his existing bubble: introduction,
+pitch, then idle. Other speaking items retain their separate bubbles. Only `reply`
+and `idle` cues cycle automatically; the fruit's `sold` line remains reserved for
+confirmed settlement. Explicit gag previews can rehearse other items' sold lines
+without recording a sale. Catalogue additions use the existing transactional import.
+
+Necronomicon reuses the floating item and ordered dialogue flow at 57.5% of its
+110-source-pixel catalogue height, anchored just above the table. A square artwork
+wrapper tilts the book five degrees while the existing outer layer handles its
+gentle hover. Only a feathered mouth region from the speaking sprite overlays
+the resting artwork, keeping the outline fixed. A transparent sixteen-frame black
+smoke atlas curls behind the cover at 2.4s per loop. A second mirrored use of the
+same atlas softly favours the right side at 0.3 opacity, with a 3.1s loop and -1.2s
+phase offset. Explicit layer ordering keeps both cover and mouth above the smoke.
+It shares the book's hover/tilt, pauses with
+the room and shows a dim static frame for reduced motion. Each reply starts a three-second
+speaking burst; reduced motion holds a static speaking expression and hidden
+tabs pause the animation. Its item bubble uses deep dusty-red parchment and dark burgundy
+text with the same tail geometry. A missing speaking sprite leaves the base
+book and dialogue usable. The bid taunt is stored but reserved for a future
+server-confirmed low bid; it is not part of the idle preview. No schema change.
+
+Wabbajack uses the same floating catalogue presentation, with a five-degree
+tilt and a transparent sixteen-frame violet magic atlas, using the fire sprite
+playback pattern. Its admin-only preview charges the staff, then plays a large
+purple explosion directly over Gruk. The sheep swap occurs 400ms into the 1.2s
+blast, under its dense middle frames. Sheep hooves register to source y=300,
+centred on the shared desk anchor x=783 and rendered in front of the desk mask.
+A feathered mouth patch animates for 1.5s on each sheep line, preserving the
+body and hoof positions. The return uses the same explosion and covered swap.
+The sheep layer hides Gruk's normal layer temporarily; his name and speech anchor
+follow the sheep. Its two `sold` lines are stored with speaker `Gruk` and delivered
+through his existing bubble, not a second item bubble. One cancellable timer
+sequences all stages and suspends the ordinary pitch. Restore, tab hiding, page
+exit or a motion-preference change cancels the preview and restores Gruk.
+Reduced motion uses static swaps and speaking poses with no explosion.
+The isolated Void hiccup misfire and return clips from `delay-orc` play at 65%
+gain through Web Audio, unlocked by the preview click. Their .45s/.12s impact
+offsets align to the swaps at .85s/5.9s. Reduced motion skips the suction and
+plays the impact at each static swap. The existing persistent mute control,
+cancel and hidden-tab handling stop both playing and scheduled sounds. Missing
+or blocked audio leaves the visual preview usable. This ordinary preview has no
+sheep voice; the live rehearsal adds the approved performances.
+Missing required artwork disables the preview. No mutation requests are sent.
+Future confirmed sale playback must deduplicate by round and leave normal staff
+ownership/charges unchanged; the preview does not implement settlement.
+
+The seven-orb set is one `auction_item` and one event-lineup entry. Its transparent
+catalogue image also supplies seven CSS sprite crops: the four-star orb stays in
+the centre while six wrappers orbit, counter-rotating the artwork to keep the
+stars upright. This slug-specific presentation needs no additional SQL columns.
+Orbiting and sparkles pause with the room and stop for reduced-motion preferences.
+In a live wish-orb sale, Gruk points toward the winner's seated side during
+"Gruk get those to you. Eventually." The pointing pose starts one second into
+the closing line, after "Mmmm, tasty", and lasts through its reading budget.
+Host wins or winners without a present seat keep his waiting pose. These timers
+cancel with the surrounding sequence; reconnect and reduced motion do not replay it.
+
+The Holy Grail reuses seated presentation to stay stationary on the table. A shallow
+view into the bowl reveals the inner back rim, matching the tabletop angle. Its
+sprite's foot registers at 96% of its height. CSS scales it to 85% of the catalogue
+height and anchors it at source (946,318), on the tabletop oval. An ivory-gold halo
+gently pulses behind the cup, with luminous edges and four rising motes. Hidden
+tabs pause these effects; reduced motion keeps a static glow and hides the motes.
+The existing catalogue import adds it without a schema change.
+
+Suspiciously Affectionate Cube uses the same seated presentation and catalogue
+import. CSS scales it to 80% of its catalogue height, leaving cloth visible around
+the base. Its sprite base registers at 92% of the image height to the tabletop
+at source (946,317), slightly back from the cloth's front edge. Its nearly eye-level
+view keeps the right side visible with minimal top; a soft CSS contact shadow grounds
+the base. A square CSS overlay pulses softly over the front and right heart
+panels and moves with the artwork. Every five seconds a shared CSS wrapper rocks
+three degrees, hops 6% of its height, then settles with a small wobble. Its shadow
+stays on the cloth and softens during the hop. Hidden tabs pause these animations;
+reduced motion keeps the cube and glow static. It has no separate speaker or
+special ownership rules.
+
+Big Friendly Greeting Device uses floating presentation at 120 source-room
+pixels scaled to 85% in CSS, reusing Thundergrumble's gentle levitation. The horizontal sprite's
+transparent lower margin leaves it hovering above the table. A square CSS overlay
+registers to the green muzzle and side strip, moving with the artwork. Both hover
+and glow pause with the room and become static for reduced motion. Its metadata
+and Gruk lines use the existing catalogue; no schema change is needed.
+
+Unobtainium uses the same floating presentation at 120 source-room pixels scaled
+to 60% in CSS, with a blue shimmer and a low hover just above the tablecloth.
+The BFG retains its original centre; Unobtainium sits lower over the table.
+Its admin-only disappearance/restore control changes local
+artwork classes and preview dialogue, suspending the ordinary pitch timer while
+vanished. At the .60-second disappearance, the shared Gruk controller shows
+the registered shocked sprite for 2.6 seconds, then returns to waiting. The speech
+bubble remains visible during the buildup, hides when the ore vanishes, and stays
+hidden through shock; a pose-change event reveals
+the reaction line when he returns to waiting. Reduced
+motion uses an immediate static pose; restore or tab hiding cancels pending
+reactions. It sends no mutation request and writes no bids, balances, awards or catalogue
+state. Reduced motion hides the item immediately; restore resumes the introduction
+and pitch. No settlement fields are added before live rounds exist. The auction
+plan specifies the future server-owned vanished outcome with zero charged.
+The original synthesized `unobtainium-vanish.wav` starts on the preview click;
+its .60-second electrical crack aligns with a bright white flash as the ore
+disappears, followed by a brief crackling tail. Reduced motion suppresses the flash and starts audio at the impact. The
+preview sound button shares `gruk-auction-muted` with the shop; restore, mute,
+page exit or tab hiding stops the sound. Missing/blocked audio leaves the effect
+usable. Regenerate the WAV with `node scripts/generate-unobtainium-audio.cjs`.
+
+For live bidding, add an `auction_round` referencing event/item and an `auction_bid`
+referencing round/participant. Each repeated appearance gets a new round ID. Store
+the final bidder, offer, actual charge and outcome on the round; Loot can join
+normal sold outcomes to the item rather than maintaining a second winnings copy.
+Unobtainium's vanished receipt grants no ownership. A short settlement
+transaction must check the deadline/status, apply the item's settlement behavior
+(normally deduct the winner's balance) and save the final outcome exactly once,
+rolling back together on failure. Bid concurrency,
+NPC identity, item snapshots and round control must be implemented and tested
+before enabling bidding. These auction collectibles do not use shop shipment stock.
+
+## Auction implementation and SQL contracts
+
+The development rehearsal uses `RehearsalRoom` behind the authenticated
+`gruk/routes/auction_live.py` adapter. Its shared state, clock, balances, receipts,
+and scheduler are process-local simulation. Existing entry/catalogue SQL remains
+authoritative for account access and initial allowances; the rehearsal never writes
+auction balances to SQL. It proves neither SQL concurrency nor restart durability.
+Local SQL mode now implements human presence, human/NPC bids, settlement, winnings,
+NPC funding/Karr counters and host controls through `scripts/run-sql-auction.py`. It requires
+schema version 18. Production SQL runs in the disposable integration stack with
+restricted `gruk_app`, `gruk_scheduler` and `gruk_renderer` logins and separate
+scheduler/renderer processes.
+The production default remains showcase pending release acceptance. Production
+rejects rehearsal mode; SQL errors never fall back to simulation.
+
+Preserve existing participation, the [round rules](auction-plan.md#round-rules-for-sql-completion),
+and the following ordinary function/dictionary boundary. Keep explicit SQL and
+short transactions; no ORM, new migration framework or external queue is needed.
+The [live SQL delivery plan](auction-plan.md#live-sql-goal-and-completion-boundary)
+defines implementation order, schema decisions, production supervision, acceptance
+and authorized activation. The contracts below describe the implemented SQL backend. Contribution attribution
+is maintained in [Provenance](PROVENANCE.md).
+
+Keenan owns and reviews the auction SQL; Codex assisted with implementation and
+verification. Retain accurate contribution attribution. Remaining work is candidate
+verification and an explicitly authorized live release, not unimplemented SQL bodies.
+
+### Current SQL readiness
+
+The shop expansion is implemented in the catalogue/seed/import code: fifteen
+active products and fourteen Past Stock records with icons. It is separate from
+auction delivery; do not repeat that integration or reset shop data.
+This describes repository support, not verification of a deployed database.
+
+The rehearsal now includes item-specific NPC bidding, Karr counters, automatic
+NPC round funding, private patron recovery, host item grants, crowd throws and
+clutter, measured speech timing, and three deed image variants. These are working
+simulation/application features. SQL now implements NPC bidding/funding, Karr and
+host grants, private patron recovery, durable shared presentation and background
+deed jobs. Complete production-capacity acceptance remains outstanding.
+Keep the human-only fixture alongside the NPC checks to isolate transaction failures.
+
+Schema 11 and `auction_catalogue.py` persist `deed`, `npc_interest` and
+`unsold_comment`. The showcase reader returns them when the columns exist and
+keeps older showcase databases usable until their explicitly approved upgrade.
+Live SQL requires the current schema and snapshots the content when a round
+starts. Sold ownership is saved atomically with the charge in `auction_award`;
+legacy sales are backfilled without another debit. Private deed HTML and the
+existing image renderer work locally; production uses the separate SQL job queue.
+Existing databases require an explicit catalogue import for
+new content fields; setup never overwrites their edits. Do not add migrations for
+individual images or dialogue.
+
+Schema 14 adds typed `auction_npc_round` policy/timing/counter state and
+`auction_npc_cap` personal limits. Round leaders and bids distinguish customer and
+NPC foreign keys with exclusive-owner checks. No NPC has a customer account or
+login. A sold NPC award records its owner and charge but creates no private deed
+or customer Loot. Snapshot policy and actual funding adjustments commit with
+round creation; higher balances and original allowances remain unchanged.
+Fresh setup selects Hard difficulty, crowd scaling and round funding. Existing
+room settings remain unchanged; an already open legacy round finishes without
+inventing NPC opportunities during migration.
+
+`sql_npcs.py` reuses `npc_policy.py` under the shared room write lock. Every due
+opportunity advances its saved attempt/next time even on a pass. An opportunity
+older than its response interval is skipped; recovery never catches up in a burst.
+Karr's single chance commits with the accepted human bid/receipt, stores its
+trigger/amount/due time, and expires one second after that due time. Any newer
+accepted offer cancels the pending counter. Accepted counters save the eight-second
+event cooldown and never extend bidding. Every offer rechecks human presence,
+NPC eligibility/funds, the quiet interval and the live NPC/human rivalry ratio.
+
+`tests/test_auction_sql.py` exercises disposable SQL,
+including real HTTP/scheduler process termination and restart, response loss
+after commit, roster privacy, event/account Loot notice isolation, immutable
+catalogue/award snapshots and atomic rollback when award insertion fails. The
+broader `test_auction_sql_handoff.py` runs against a concrete fixture
+factory. `test_auction_gifts.py` covers gift concurrency,
+rollback, immutable content, explicit award/round namespaces, HTTP ownership and
+restart recovery. `test_auction_npcs.py` covers funding, ordinary
+offers, Karr, crowd policy, finite funds, restrictions and actual process recovery.
+`test_auction_patron_sql.py` covers private decisions, concurrent
+delivery, rollback, eligibility, pity/cooldown, reset and retry-safe host tests.
+`test_auction_presentation_sql.py` covers shared speech, rollback,
+bounded crowd state, all ten sold/unsold outcomes, natural lineup wrap and juice
+after human/NPC wins. Deed-job checks additionally cover private ownership, queue
+bounds, atomic award rollback, duplicate claims, expired leases, retries and cache
+recovery. Skipped tests and simulation results are not durability evidence. See the delivery plan's
+[current evidence](auction-plan.md#current-verification-evidence) for the verified
+baseline and remaining production blockers.
+
+### SQL demo walkthrough
+
+Use two customer browser profiles and the private Gruk account on the same SQL
+auction. Turn NPC difficulty Off for the first sale so its money trail is easy to
+explain, then restore Hard to demonstrate NPC competition. Use fictional ears.
+
+1. **Identity and joins:** `customer.customerId` owns the event's
+   `auction_participant` row. The public username is display text. Room reads join
+   participation to the account and active presence; only the current customer
+   receives their balance unless the server verifies Gruk's administrator role.
+2. **Concurrent bids:** in `sql_backend.py`, every writer acquires the room lock
+   first. A bid checks the active round, SQL UTC deadline, identity, eligibility,
+   balance and minimum offer inside that transaction. Have both customers raise
+   the same offer: only one can become the new leader at that price.
+3. **Retries:** `auction_request_receipt` ties a request ID and payload to its
+   original result. Retrying that request returns the saved result; changing its
+   payload is rejected. The bid, leader update and receipt commit together.
+4. **Settlement:** the scheduler's short transaction debits the winning balance,
+   saves the round result and inserts one immutable `auction_award`. A failure
+   rolls everything back. Read the winning customer's Loot, reload and reconnect:
+   the same award remains and the balance is not debited again. Unobtainium saves
+   a vanished outcome with no charge or collectible deed.
+5. **Ownership:** award IDs and round IDs are separate namespaces. Private Loot
+   and deed routes check the signed-in customer against the award's owner, even
+   when the image is already cached. Changing a username or catalogue description
+   does not rewrite the saved award snapshot.
+6. **Background work:** SQL stores scheduler health, NPC opportunities, patron
+   decisions and deed jobs. A separate renderer claims up to three leased jobs and writes
+   a derived image. Its SQL role cannot change balances or ownership. Bidding
+   does not wait for image rendering; saved deed text remains available.
+7. **Recovery:** stop writers before maintenance and restart the exact image with
+   both background workers. Demo publishing uses `--skip-backup`; database backup
+   and restoration drills are optional. Restoring an older image does not restore
+   an older schema. A deliberate maintenance reset can discard demo records;
+   worker recovery never resets balances or ownership automatically.
+
+The deadline is checked when SQL validates the bid under the lock. Clicking just
+before zero does not reserve acceptance while a request waits in transit or for
+another transaction. Keep that limitation in the spoken demo.
+
+### Storefront Gruk speech
+
+`scripts/import-shop-voice.cjs` copies the sixteen approved Delay Orc samples and
+its shared planner, verifying their hashes against the selected auction Gruk bank.
+The workshop is not needed at runtime. `shop-voice.js` preloads samples through
+four bounded requests, unlocks Web Audio on user interaction, and assembles one
+24 kHz mono buffer for the current caption using the same 60% intention settings,
+interpolation and peak bound as the auction exporter. Public names stay local;
+the planner bounds text to 240 characters. All idle lines, product pitches,
+conversation and server-provided entrance replies use this path without separate
+audio exports for every possible name.
+
+The storefront bubble stays hidden until 500 ms after a pointer press or Enter/Space activation;
+hover, focus and idle timers cannot start it. Navigation/search/category actions
+skip the opening; submitting, hiding or leaving the page cancels pending startup.
+Talk to Gruk and other deliberate replies cancel the delay and respond immediately.
+An ordinary gesture then reveals and voices the
+initial greeting (or the return-to-auction hint). Reserve at least five seconds,
+or the planned greeting duration plus one second, before product pitches may
+replace it. Product pitches also wait while any current voice is playing.
+Deliberate conversation and entrance replies retain priority. Without JavaScript,
+the initial caption remains visible through a noscript fallback.
+
+New dialogue replaces the previous voice. Mute, a hidden page, navigation and
+shutter closure cancel it. Unmuting does not replay an old line. A first gesture
+waits for its AudioContext unlock, but a load more than 700 ms late is skipped.
+Shop and live-auction speaker buttons show a red slash until audio unlocks or
+while explicitly muted. Only explicit mute/unmute choices are saved; an ordinary
+gesture never clears a saved mute. Clicking a slashed button enables sound, and
+context-state events keep the icon, tooltip and accessible label synchronized.
+Successful audio unlock is remembered in sessionStorage for this tab. Shop and
+auction pages try to resume it on subsequent navigation or reload, while honoring
+the saved mute preference. The browser may still require a new gesture; a pending
+or blocked resume keeps the slashed icon until the context is running.
+Legacy `#gruk-quote` links return to the top of the shop, including same-page links;
+ordinary Back/Forward navigation retains the browser's scroll restoration.
+Missing audio preserves captions and controls. Reduced motion keeps deliberate
+speech while suppressing decorative quote cycling. The existing entrance reading
+pause includes the planned welcome/rejection duration plus 300 ms, capped at
+12 seconds, before the shutter closes. This changes no server identity, allowance,
+rate limits or auction bidding deadlines. SQL integration remains part of the
+remaining implementation scope.
+
+### Dynamic ownership deeds
+
+All nine collectible items have a `deed` object in `gruk/database/auction-catalogue.json`:
+`template`, preserved `artwork`, `title`, `subtitle`, `origin`, `contents`, and `care`.
+The catalogue loader validates bounded text and local assets. The rehearsal copies
+it into the round's existing item snapshot and issues one `REH-<run>-<round>` deed ID
+on a sold result. The winner's saved display name, charge, UTC settlement date,
+and round number supply the variable fields. Retries and room resets keep that
+result; later catalogue or account-name edits do not rewrite it. Dedicated artwork,
+fonts, and template files must be retained unchanged once used by saved awards.
+Unobtainium has no deed because its vanished result never transfers ownership.
+The wish-orb deed also snapshots an optional bounded `delivery` object (`status`,
+`stamp`, `arrangement`, `note`). Its art is raised to leave room for a hand-drawn
+dark, four-pixel ink loop around the retrieval assurance and Gruk's delivery promise.
+The former "Retrieval pending" label is omitted from rendered and accessible views;
+saved delivery metadata remains compatible. These details appear in the PNG,
+both WebP sizes and accessible page text; they are souvenir copy, not shipment state.
+Compact-template artwork is centered below the ownership panel, in the left
+column beside WHAT YOU GET. Narrow weapons
+(Thundergrumble and Wabbajack) retain their full-height art-column placement.
+
+`gruk/auction/deeds.py` uses Pillow and bundled OFL-licensed EB Garamond to render
+a 2048 x 3072 PNG download, a full-resolution quality-96 WebP for the deed page,
+and a 512 x 768 quality-90 WebP popup/Loot preview. All three use the same
+composition and saved fields. Only the small preview is resized; neither WebP
+requires an intermediate PNG encode. Quality 96 is high-quality lossy compression,
+not WebP's lossless mode. A local sample encoding check measured roughly 2.1 MB
+for this full WebP versus 9 MB for PNG; rendering and transfer time still depend
+on the host and connection. Keenan's supplied stationery is copied unchanged, with the
+crossed-axes wax seal, "Gruk did fancy bits.", and "Gruk Bargaintusk" signature,
+without a proprietor tagline. Three ownership rows leave the unique deed reference
+centered in the full live deed footer, with larger type fitted to the complete
+reference; the UTC date reads "December 3, 2026". The PNG and accessible
+screen-reader HTML text use the same saved fields. Section paragraphs start a fixed distance
+below their ribbons and share their horizontal center; the sword is centered in
+its art column. Names
+are wrapped and fitted, never truncated. If a name uses glyphs absent from the
+bundled font, PNG rendering returns an explicit `deed_font` error instead of
+silently substituting boxes; the full Unicode HTML text remains available to assistive technology.
+
+`GET /auction/live/winnings/<round_id>/deed` authorizes the current owner before
+showing the full image with screen-reader text. Its top row has a Loot back arrow
+and centered Download PNG action, without a visible title, simulation caption or
+text disclosure. Only development rehearsal awards carry the simulated-award
+marking in their image, accessible text and PNG metadata. Live results, Winnings
+and deeds omit classroom/fictional-currency captions. Renderer source hashing
+invalidates derived deed images when this copy changes; saved awards are intact.
+The `/deed-full.webp` route serves the full-page image; `/deed.png` supplies the export.
+`?download=1` changes its disposition, not its content or ownership. Input query
+parameters cannot override the name, price, copy, or file paths. The popup uses
+`/deed.webp`, with the same owner checks and rendering limits; it stays inline.
+Responses remain
+`no-store`; a two-entry process-local render cache, keyed by saved fields and
+output variant (small WebP, full WebP, or PNG), never bypasses authentication.
+Local teaching/rehearsal rendering permits two simultaneous jobs **per process**.
+Production SQL always uses the separate renderer below; Gunicorn never runs
+Pillow. Production image-request counters are SQL-shared: full-page images and
+PNG exports share 12 per browser and 1,200 per network per minute; small previews
+have a separate 60/6,000 allowance. Both count retries and retain the general
+guard before SQL. Pending jobs return 503 with Retry-After: one second for up to
+three queued jobs, otherwise three seconds for previews or four for exports.
+This expected preparation response is distinguished in capacity reports
+from unexpected API failures. Classroom capacity and the live release remain unverified.
+Rendering failures never change settlement or create another charge.
+
+The saved `deed.template` selects one of two allowlisted renderer layouts and
+versioned PNG backgrounds. `royal-parchment-v1` retains its original placement,
+including the wish-orb delivery notes. `royal-parchment-compact-v1` centres the
+title/subtitle and ownership frame across the page. Both layouts share reference
+baselines at y=365 for one-line titles and y=453 for subtitles; descenders no longer
+shift the whole heading upward. Font fitting remains bounded, with wrapped text
+centred in its frame. Its visible-alpha artwork
+normally fits a 260 by 340 reference-pixel box centred at (230, 960), beside WHAT YOU GET.
+Artwork-specific display tuning enlarges Ronni by 12% and rotates the BFG a lossless
+90 degrees clockwise, then mirrors it horizontally so its handle faces right,
+inside a 280 by 400 box. Thundergrumble and Wabbajack use 92%
+of their original artwork bounds, retaining their centres. Source item PNGs and
+parchment detail stay intact.
+It removes the margin note and rejects delivery-note content. The six compact
+collectibles opt in explicitly in the catalogue; aspect ratio does not choose
+their template. Original-template compact awards still render with the legacy
+placement. Both layouts share the same saved copy, font fitting, WebP/PNG output,
+authorization and cache key. The original source PNG remains untouched; the compact
+background is a separate generated edit recorded in the asset log.
+
+`deed-previews.js` queues visible/nearby Loot images, with at most two requests in
+flight per browser. It honors numeric/date Retry-After on 503/429, pauses the whole
+gallery during those waits, adds a small random delay, and permits six automatic
+attempts before offering manual retry. Ownership failures are not retried. Deed
+links remain accessible while images are unavailable. Hidden tabs pause loading;
+navigation aborts requests and clears private image data from page memory. Fetched
+WebP bytes use in-memory data images permitted by the existing CSP, not persistent
+browser storage. No server limit or security policy is weakened.
+Four real cold previews were checked with all responses 200 and maximum concurrency
+two; browser checks also covered busy/rate-limit retries, authentication failure,
+manual retry, and navigation cleanup. This resolves the four-image gallery defect,
+but is not a server-wide queue or classroom-capacity verification.
+The host-only `/auction/live/deeds/sample` page uses explicit sample data, creates
+no award, and links from Auction controls. Simulation exports say REHEARSAL -
+SIMULATED AWARD; saved SQL awards use their durable ownership. All nine collectibles have deeds; historical awards without saved
+deed content retain inline image previews. Vanished/unsold outcomes never receive
+ownership deeds. PDF export remains optional future work.
+
+The winner's result popup displays the private WebP during the existing shared
+result interval, with a PNG download and an Open full deed link opening a new tab.
+During the preceding celebration, the winner's browser schedules that WebP request
+for one second before the server's results deadline, after ownership is settled.
+It decodes a detached image and moves that same element into the popup, avoiding
+a second request despite `no-store`. The popup still opens on its normal state
+update; slow or failed rendering retains the loading/failure message and deed links.
+Only the winner preloads, with at most two page-local previews (result and host
+gift), a ten-second image timeout, and cleanup on popup close, identity
+change and navigation. Generation changes and hidden pages discard detached preloads
+while preserving an attached award preview. Immediate host
+gifts and arrivals already in results retain the ordinary loading fallback.
+An owned sold-item popup stays open until its recipient closes it, including across
+round changes. The auction keeps its shared schedule behind the dialog; the
+countdown is omitted from the owned popup. Its download and full-deed links share
+one row, and all auction dialog buttons use the brown-and-gold control theme. Later
+result dialogs cannot replace the open award. Observer, unsold, and vanished
+popups still close when their result interval ends. Loot's attention pulse
+waits for popup closure, including host gifts. The first lasting
+glow clears on a Loot visit; subsequent awards only pulse. Failed previews retain
+the deed/download links and saved ownership.
+Observers see the ordinary item result. Account-change handling clears private
+award content and closes dialogs.
+
+`grant_item` is a local SQL and rehearsal admin action on the existing CSRF-protected, bounded
+action endpoint. It selects an enabled collectible from the server catalogue and
+grants it only to the authenticated administrator, ignoring client identity/price.
+Unobtainium is rejected. It saves a zero-charge ownership result with
+`source=admin_grant`, administrator and request IDs, and returns `award` in the
+idempotent receipt. SQL inserts a separate award with a null round ID in the same
+transaction as the receipt. Rehearsal uses its shared sequence under the room lock,
+so its lot numbering can have gaps. SQL award URLs explicitly use the award ID;
+legacy lot URLs retain their separate round-to-award mapping.
+The current round, balances, phase deadlines, stage effects, and lineup are unchanged.
+The admin gets a separate gift popup, and Winnings/Loot label the gift explicitly.
+Room reset preserves it; repeated delivery of the same request cannot grant twice.
+
+**SQL boundary:** the catalogue importer now persists optional deed content;
+rounds and awards save that content with immutable template/artwork references.
+Settlement assigns a unique deed identity. `sql_backend.owned_deed(actor, round_id)`
+joins authenticated ownership to the saved award, returning the complete result
+or `not_owned`/404. New SQL awards save `simulation=false`; the renderer uses
+that saved mode for the class-auction footer and cache key. Rehearsal awards keep
+their simulated footer. Production SQL uses durable jobs and restricted renderer
+grants; local teaching mode retains inline rendering. No PNG blobs or
+download-time balance writes are needed.
+
+#### Production deed queue and cache
+
+Schema 18 adds `auction_deed_render`, referencing the immutable award with unique
+award/variant rows. A separate filtered index permits one host-only sample job
+per variant, without a fake award. Jobs contain status, attempts, lease token and
+expiry, derived render key, byte count, bounded error code and timestamps; never
+image blobs or browser-supplied paths. The forward migration creates an empty
+table and preserves balances, awards, room state and catalogue content.
+
+Human settlement and host gifts admit a preview in their existing transaction.
+No rendering or file I/O occurs there. A transaction-owned SQL application lock
+serializes admission and claims. Admission uses zero wait; a full/busy queue never
+postpones settlement. The renderer recovers missed preview admissions from committed human
+awards every five seconds when idle and every quarter-second during a burst.
+At most 192 jobs are pending/working, enough for the 144-preview/36-download
+classroom burst without repeated overflow admission. Rendering concurrency stays
+at three; retained terminal metadata is at most three rows per award plus three
+sample rows. Automatic recovery
+does not repeatedly render evicted terminal jobs. An authorized image request
+requeues a missing/stale artifact or admits display/PNG work on demand.
+Retries for an existing pending/working job use a read-only lookup, leaving
+admission available to new requests and the renderer. Claims may wait up to
+250 ms for admission traffic, preventing idle children during a burst; financial
+admission still uses zero wait. Each claim batch expires leases, checks the three-job
+ceiling and assigns distinct tokens to available children in one SQL batch. It
+returns immutable award snapshots with the jobs, avoiding a second connection per
+render. Preview recovery also batches
+its capacity check and insertion.
+
+SQL permits three active leases across all workers, including accidental duplicate
+renderer services. Claims prefer previews over display/PNG, expire after 30 seconds
+and stop after three failed attempts. Three reusable child processes have a
+20-second per-job timeout and environments stripped of SQL/app credentials.
+A failed/timed-out child is replaced; each child is recycled after 256 jobs.
+Unsupported name glyphs remain a permanent image error
+with accessible saved text; other terminal failures require a request after a
+60-second cooldown. Every publish checks the current unexpired lease token.
+Late workers cannot publish, complete a replacement job, or change money.
+Completion locks only the claimed job row while checking its lease and publishing.
+It does not compete for the nonblocking admission lock: gallery requests previously
+could make a completed render discard its output and leave the slot occupied until
+the 30-second lease expired. Admission and settlement still never wait for that lock.
+
+The renderer writes to a private named volume; web workers mount it read-only.
+Keys hash saved deed fields, variant, renderer source, preserved artwork/fonts
+and the dependency lock. Source/style changes invalidate images without schema
+versions for artwork. Files are written to a token-specific temporary name and
+atomically renamed before readiness is committed. Crashes leave either a complete
+unreferenced artifact or a recoverable job, never a partially served image.
+Each file is limited to 16 MiB; eviction reserves three maximum-sized in-flight
+files within a 512 MiB/256-file cache and removes expired temporary files.
+Only derived filenames are removed.
+Award/source history remains intact. Every image response rechecks current
+ownership (or administrator status for the sample), including cache hits, and
+retains `Cache-Control: no-store`. Open file handles survive Linux cache eviction.
+Saved-award image authorization joins the active customer directly to their
+immutable award. It does not acquire the current room lock or require current
+event participation; foreign ownership and deactivated accounts still fail.
+
+Production Compose runs `gruk.auction.deed_worker run` as non-root with restricted
+`gruk_renderer` SQL credentials. It can read saved human awards and manage jobs;
+it cannot read passwords or change accounts, bids, balances, ownership or catalogue.
+Its health check combines a worker heartbeat with SQL access. Renderer failure
+degrades images/text fallback without shutting down bidding. Release records pin
+web, scheduler and renderer images and stop all three before backup/migration.
+The supervisor waits for child completion, waking at least every 250 ms, rather
+than polling SQL every 20 ms while other children render.
+
+The image build compiles the nine public deed layouts at full and preview sizes
+as uncompressed BMP backgrounds, avoiding repeated PNG decompression during a burst.
+No account names or awards enter these layers. Each child keeps two layouts and
+two personalized outputs in memory; custom saved content is painted on demand.
+Only ownership/date/price/deed-ID regions are redrawn and resampled. PNG pixels
+and metadata remain unchanged with faster lossless encoding; preview WebP retains
+quality 90 at thumbnail resolution with the faster encoder setting. Full-page
+WebP remains 2048 x 3072 at quality 96.
+
+Production and the disposable topology allocate 768 MiB each to web and renderer.
+Current SQL/web/scheduler/renderer/tunnel ceilings total 6,528 MiB.
+Local capacity checks share logical CPUs 0-3, matching the upgraded four-CPU/8-GB
+host budget. Container limits and local results do not establish actual host capacity.
+
+The origin uses Gunicorn 27.0.1 with two workers, 64 threads each, 512 connections
+per worker and two-second keepalive. Version 23 could stop reading accepted sockets when
+a burst reached the connection cap, leaving a worker spinning despite low SQL
+latency. The capped-connection regression sends delayed headers to every accepted
+socket; it fails on 23 and passes on 27.0.1. Keep this regression and the mixed
+gallery/bidding check when changing the server version or connection settings.
+The optional Gunicorn control socket is disabled; Docker handles service control
+and the non-root runtime filesystem remains read-only.
+Before accepting traffic, each SQL-mode web worker primes its existing ODBC pool
+with one session per request thread and hashes the public deed revision once.
+This moves initial SQL login cost and duplicate concurrent artwork hashing out of
+the first gallery burst. Sessions remain idle-pooled for ten minutes; a later
+pool expiry or SQL restart still requires fresh logins. Authentication strength
+and connection/session reset behavior are unchanged.
+Loot closes its shop-order connection before reading auction winnings and rendering
+the page, so simultaneous galleries do not hold one SQL session while borrowing another.
+
+Loot retains its two-request visible-gallery loader. Previews and PNG downloads
+allow six attempts; full-page images allow four. These private requests honor Retry-After
+on 503/429, pause new attempts while hidden and cancel on navigation. Full-page
+failure reveals the saved deed text and a retry button. PNG links use the same
+bounded preparation flow before downloading; no persistent browser image cache
+is introduced. Authentication/ownership failures are never automatically retried.
+Queued or working full-size images return a four-second retry delay. PNG downloads
+allow enough bounded attempts to survive short initial delays followed by a busy
+cold queue; duplicate requests still share one render job and the export rate limit.
+Pending previews retry after two seconds and working previews after one second,
+so a ready thumbnail does not wait through a longer export-oriented retry delay.
+
+Disposable SQL checks cover atomic award/job rollback, concurrent requests and
+claims, expired lease fencing, timeout exhaustion/cooldown, cache eviction and
+style invalidation, queue pressure, restricted roles and cached account isolation.
+Three production browsers verify pending work across renderer/web restarts,
+customer bidding and one charge, prepared winner/Loot previews, cold full-size
+and PNG retries, sample rendering and cross-account cache denial. Complete
+[classroom acceptance](auction-plan.md#classroom-traffic-and-acceptance) and the
+live release remain separate gates. Backup restoration is not a demo requirement.
+
+### Adapter contracts
+
+The table specifies the full backend target. Local SQL implements human/NPC
+bidding, funding/Karr, private deeds, persisted room lifecycle and audited balance batches;
+advancement currently uses the internal `advance` helper rather than the proposed
+`advance_round` entry point. Keep fixtures, routes and this contract aligned as
+the implementation evolves.
+The adapter constructs `actor = {id: 'customer:<customerId>', name, is_admin,
+balance, starting_ears}` from authenticated account/participation reads. SQL must
+recheck current authorization, eligibility, and funds under its transaction, rather
+than treating the snapshot's balance or role as proof of current authority. JSON
+cannot select another actor. Internal NPC IDs use `npc:<id>`, never a login.
+Keep auction amounts as integer ears; preserve decimal arithmetic in the shop.
+
+| Operation | Inputs from trusted application code | Required result / SQL responsibility |
+| --- | --- | --- |
+| `get_room_state(actor)` | Trusted actor | Consistent read-only state; no registration, expiry, bids, or settlement during GET. |
+| `update_presence(actor, data, session_id)` | `data`: generation, tab_id, visible; server-derived login/session identity | Upsert/remove one 15-second tab lease and return state; aggregate unique eligible humans, not tabs or NPCs. Serialize arrival/wake with room transitions. |
+| `perform_action(actor, data)` | generation, request_id, action, action fields below | Dispatch validated bid/admin action; return `{ok: true, request_id, status, state}` plus `bid_id` for accepted bids or `operation_id` for queued controls. A receipt retry reports its current queued/applied/failed status. |
+| `place_bid(actor, data)` | Same bid payload: generation, round_id, request_id, explicit amount | Same accepted receipt/state shape as the dispatcher; lock/recheck identity, presence, eligibility, generation, round, DB deadline, increment, and funds. Never increase the submitted amount. Atomically save any eligible human-bid extension with the bid and receipt. |
+| `settle_round(round_id, operation_id)` | Internal scheduler identity, not HTTP JSON | Return the saved result. Charge and outcome commit together once; repeated calls return that outcome. |
+| `advance_round(generation, round_id, operation_id)` | Internal expected generation/current round and operation identity | Return authoritative state after an idempotent transition or no-op; never advance through unresolved settlement or queued operations. |
+| `adjust_auction_balances(actor, data)` | Same adjustment payload as the dispatcher | Same queued/applied/failed receipt/state; snapshot recipients and apply one complete batch after settlement. |
+| `tick()` | No browser inputs | Run due persisted lifecycle/NPC work and recover missed transitions; callers ignore its return. Use DB UTC and unique operation identities across workers. |
+| `get_winnings(actor)` | Trusted actor | At most 100 own saved result dictionaries, including labelled vanished receipts. |
+| `get_loot_notice(actor)` | Trusted actor | Read-only `{actor_id, scope, latest}` for the current event's latest owned sold award; SQL scope is `sql:<eventId>` and the browser key also includes account ID. No enrollment, funding or loading of complete winnings history. |
+| `owned_image(actor, round_id)` | Trusted actor and requested round | Saved item dictionary for this actor's sold outcome, otherwise `not_owned`/404. Never accept a client path or grant vanished ownership. |
+| `owned_deed(actor, round_id)` | Trusted actor and requested award | Complete saved sold result with deed identity/content for its owner, otherwise `not_owned`/404. Authorize before cached output or job creation. |
+
+`perform_action` accepts `bid`; admin-only `pause`, `resume`, `reset_room`,
+`settings` (`settings_revision`, `settings` dictionary), `select_item` (`slug`, only
+paused between rounds), `restrict` (`actor_id`, Boolean `restricted`), and
+`adjust_balances`. Adjustment fields are `mode` (`grant`, `reset`, `npc_refill`),
+`scope` (`customers`, `npcs`, `all`), Boolean `include_admin` (default false),
+trimmed `reason` (1-160 characters), and `amount` (grant only, 1-100000).
+SQL also requires `recipient_token` from the host-only `admin.balance_preview`
+entry for that scope and optional `_admin` suffix. A changed identity/allowance
+set rejects confirmation with `recipients_changed`; successful acceptance saves
+the recipients independently of later arrivals. State polls return compact recent
+operation summaries and counts; full before/after values remain in the SQL audit.
+NPC refill is only for `scope=npcs`, excludes Gruk, and snapshots the selected
+preset allowance. The customers scope includes offline enrolled customers and excludes Gruk.
+The rehearsal-only `fault` action injects settlement failure; SQL acceptance uses
+test fixtures for rollback injection, never a public production fault switch.
+
+Both dispatchers accept admin-only `grant_item` (`slug`) without trusting client
+recipient or price. SQL saves one zero-charge award and actor-bound receipt
+without altering the current round. `patron_test` saves one queued flag for that
+administrator in SQL, protected by the same authenticated request receipt.
+Neither action may fall back to the rehearsal or trust client-supplied identity.
+
+State keys are `simulation`, `server_time`, `generation`, `revision`, `phase`,
+nullable `deadline`/`empty_deadline`, `paused`, nullable `round`/`result`, `settings`,
+`settings_revision`, `me`, `roster`, `juice`, `appearance_seed`, `stage_clutter`,
+nullable caller-only `patron`, and the last ten `bids`. SQL must set
+`simulation=false`; the adapter now selects the winnings simulation label by
+backend mode. `me` contains only
+the current actor's id/name/balance/eligible/is_admin. Public roster rows contain
+id/name/kind/seat/present/leading; balances and eligibility plus pending operations,
+adjustment audit rows, and fault diagnostics are admin-only. Keep NPC scheduling
+internals private. Return copied dictionaries, not mutable shared state.
+
+SQL routing is connected in the live and Loot adapters, including the disposable
+production stack. Public release remains gated. SQL Loot notices use a stable event/account scope and an owned latest-sale
+query. Other participants' balances and eligibility are exposed only to the
+SQL-verified administrator; a caller's submitted role cannot change that view.
+Saved real-award rendering mode separates SQL deeds from rehearsal output.
+State reads must not enroll or fund the host: the adapter's synthetic host
+allowance is not SQL balance authority; the backend reads persisted balances.
+
+A round saves id, item snapshot, settings snapshot, opening/increment, nullable
+leader `{id, name}`, amount, nullable result, `intro_started_at`, fixed
+`bid_started_at`/`hard_deadline`, current `bid_deadline`, effect deadline, shared
+`dialogue` cue (nullable), and the disclosed
+NPC ceiling/budget/policy, plus `karr_ceiling`, `karr_budget` and `karr_counters`.
+The queued Karr response remains server-private. Result keys are `round_id`, `item`, `outcome`
+(`sold`, `vanished`, `unsold`), nullable `winner_id`/`winner_name`, `offer`, `charge`,
+`settled_at`, nullable `post_sale_at`, stable `cue_id`, and unique `bidder_ids` for
+all accepted bidders in that round (not just the ten recent receipts). Winning outcomes reserve
+three seconds for Gruk's complete sale animation before `post_sale_at`; add this
+interval to the item's effect/celebration budget before the shared result deadline.
+The browser starts item effects only after the pose controller signals completion,
+and never before that shared timestamp. Cancellation suppresses delayed reactions.
+The result also snapshots a bounded `crowd_throws` list from `crowd_throws.py`:
+at most fourteen distinct losing `actor_id`s, allowlisted `prop`, launch `delay_ms`
+relative to the desk impact, `flight_ms`, percentage `target_x`/`target_y` and
+spin direction. Selection happens once under the existing room lock after funds
+validation. It has no economic effect. Future SQL settlement must preserve this
+cosmetic snapshot rather than rolling again on state reads or retries.
+Thrower selection uses weighted sampling without replacement: sad/teary/angry/
+furious weights are 1/1/4/7, matching the browser's cue-and-actor icon hash.
+`auction-throws.js` predecodes six 192px WebPs, launches from each seated figure's
+current position, and keeps trajectories in the scene's coordinate system.
+Its foreground layer does not change the existing dragon/Gruk/desk ordering.
+All animations and pending launch/impact cues are cancelled on reset, navigation,
+hidden tabs or reduced motion. Flights use the 2450ms remaining in Gruk's local
+sale pose after its desk impact, bounded by the shared result deadline. A late
+state poll therefore does not discard a volley merely because the server's
+post-sale timestamp is approaching. Each throw's independent short sound source respects
+mute and cancellation; it cannot stop speech, result sounds or crowd voices.
+Larger volleys reduce each sound's gain, with a fourteen-source ceiling. Floor
+targets use measured stage patches at 38-38.5% height or the central aisle
+(49-51% across, 43.5-48% down), keeping complete rotated props off the first bench.
+Tomatoes have a 65% wall/curtain-hit chance, cycling through four clear panels
+before repeating one within a volley. Other hits use the floor patches; there
+are no new desk stains. Groups launch 25ms apart, with two throwers per group above seven,
+keeping fourteen throws inside the same sale window. The eligible-loser thresholds
+are 1-7: cap seven, 8-14: cap ten, 15+: cap fourteen. Quiet individual gains scale
+down through the full fourteen-person range; the audio source ceiling stays fourteen.
+Each throw snapshots a `residue` (stable ID, cue, prop, surface, position, rotation,
+width and flip). `stage_clutter` exposes only the previous and current round's
+residues, with shared `visible_at` timestamps: at most fourteen old entries and
+fourteen pending landings. The renderer takes the latest fourteen eligible
+remnants and removes evicted nodes before inserting new ones. Older clutter
+therefore survives until the replacement lands, and displayed clutter never
+exceeds fourteen even during a full-room volley.
+New rounds rotate the two lists even after unsold rounds; reset empties both.
+Free host gifts never add clutter. Future SQL settlement must preserve these
+cosmetic fields with the result; no artwork migration is needed.
+The browser reconciles static nodes by ID rather than rebuilding them per poll.
+Live impacts reveal their residue on landing; missed or cancelled flights restore
+their residue under the result fade rather than appearing during the item gag.
+Reconnect/reduced-motion views restore by shared time. There
+is at most one pending visibility timer, no resting animation loop and no physics
+simulation. Separate wall and floor layers preserve character and item ordering.
+The six props/stain WebPs plus the mind-blown reaction total about 86 KiB.
+
+`appearance_seed` is generated once per rehearsal and preserved on room reset.
+The audience hashes it with seat IDs to shuffle arrivals within three depth bands;
+this avoids repeating the same first-customer goblin across fresh rehearsals while
+preserving fixed NPCs, protected silhouettes and stable reconnect assignments.
+Persist this seed with the event when implementing SQL-backed participation.
+Unsold has no winner and zero charge. Reserve three seconds for the 1.83-second
+unclaimed cue plus polling slack, then the saved item's optional `unsold_comment`.
+The result publishes `unsold_comment_at` and `unsold_comment_ms`; the shared deadline
+includes the measured voice/caption budget rounded up to a second (currently six
+seconds total). The browser waits at least two seconds after observing settlement
+and skips a comment that cannot finish before the deadline. Gruk stays waiting,
+with no sale animation or crowd celebration. Reduced motion retains the comment;
+reconnect does not replay it. The SQL handoff must snapshot this presentation field
+and publish the same timing regardless of mute; no SQL column or migration was added.
+Items without a comment retain the three-second fallback. Vanished
+keeps the offer/winner with zero charge and no downloadable ownership.
+All external times are UTC epoch **milliseconds**, including `server_time`, bid
+`time`, settlement time, and deadlines; inactive deadlines are null. Use SQL
+`datetime2`/`SYSUTCDATETIME()` internally and convert once at serialization.
+
+The bottom control bar reserves consistent text space for item names and bid
+guidance, with a fixed-height wrapping bid button. The highest-bid summary stays
+on one line with an ellipsis and full-text tooltip; its complete text remains in
+the accessibility tree. Responsive grid changes occur at viewport breakpoints,
+not when a bid message changes. Small screens place the bid button below the
+timer and balance so text remains readable without horizontal overflow.
+The balance shows its numeric value beside the elf-ear icon; the accessible label
+retains the full amount and currency, including the unavailable state on logout.
+The room's Auction controls disclosure is rendered only for the administrator;
+host actions remain authorized on the server. The bottom bar has Winnings,
+Bidders and the sound toggle. Minus/plus beside Bid adjust offers by five ears.
+Round/connection status sits above Bid, styled like the hint below it. Matching
+two-line text slots centre the button and its complete group vertically without
+shifting as normal messages change; the previous floating room badge is removed.
+An explicit choice stays fixed as the minimum rises; the client disables submission
+until the visitor raises it. Steps obey the current minimum, balance and bid cap,
+and are disabled while bidding is unavailable or a request is pending. An accepted
+bid or new round returns to following the minimum. Requests still submit the exact
+displayed amount and the server validates it. The neighboring Delay Orc workshop
+retains the synthesized bid-cue candidates (`bids.html`) and character auditions
+(`bid-voices.html`). Live bids use the character calls; the separately credited
+Pixabay "place" clip is the fallback when a voice is unavailable.
+
+`contracts.py` is the shared validation source. Defaults and inclusive bounds:
+
+| Setting | Default | Bounds |
+| --- | --- | --- |
+| opening / increment | 5 / 5 ears | 5-10000 each |
+| bid_seconds | 20 | 10-60 |
+| bid_extension_seconds | 5 | 0-10; zero disables extensions |
+| bid_max_seconds | 40 | 10-120; at least bid_seconds |
+| gathering_seconds / intro_seconds | 10 / 5 | 3-30 / 3-15 |
+| result_seconds / celebration_seconds | 6 / 3 | 3-15 / 3-10 |
+| grace_seconds / sleep_seconds | 30 / 60 | 10-120 / 15-300 |
+| difficulty | hard | off, easy, normal, hard |
+| crowd_scaling / auto_start | true / true | actual Booleans |
+| npc_round_funding | true | actual Boolean; applies at next round creation |
+| crowd_throws | true | actual Boolean; cosmetic losing-bidder throws, next round |
+| patron_enabled / patron_chance | true / 95 | actual Boolean / integer 0-100, maximum chance at zero ears |
+| patron_threshold | 200 | integer 10-1000; no visits at or above this balance |
+| patron_min / patron_max | 40 / 400 | ordered multiples of five, each 5-500 |
+| patron_cooldown | 3 | integer 1-20 completed rounds between grants |
+
+Reject Boolean values masquerading as integers. Bids are 5-1000000, balances
+0-1000000. Request and tab IDs are 8-80 ASCII alphanumeric/hyphen/underscore
+characters. A new round snapshots settings; an edit cannot reprice its accepted
+offer or deadline. Grace/sleep timing snapshots the settings at the start of that
+idle cycle. `npc_policy.py` combines catalogue `npc_interest` with difficulty;
+Hard item ceiling/opportunity pairs are Low `(30,4)`, Moderate `(90,8)`, High
+`(170,11)`, Highest `(250,15)`. Manual refill allowances remain 60/100/150 for
+Easy/Normal/Hard. Use the plan's account-based crowd scaling and no offers in the last
+two seconds for Grail, five for other items (`npc_quiet_ms`). A present host enables full selected NPC difficulty when there are
+no customers able to afford the opening bid; the host does not add to the customer
+count used for crowd scaling. Rehearsal bounds are 200 humans plus seven NPCs, 512 live tab leases,
+and 10000 accepted action receipts. SQL needs bounded reads/leases but must retain
+durable receipt history rather than copying the disposable history limit.
+
+Snapshot `npc_interest`, price-band chances, delay and individual ordinary caps
+when creating the round. Individual Hard caps are Low 25-30, Moderate 60-90,
+High 120-170 and Grail 180-250, scaled with difficulty and rounded up to five ears.
+Keep individual caps and chances server-private. Each due
+opportunity consumes its count and schedules the next time before rolling, even
+on a pass, so neither polls nor repeated ticks retry the same decision. Rotate
+through eligible non-leading NPCs with enough funds; ordinary raises remain bounded.
+NPC-to-NPC bids require strictly more eligible NPCs than distinct present eligible
+humans, counting the host. Recheck live presence/restrictions each attempt. An empty
+room always stops automation. Six humans with seven NPCs retain reduced rivalry;
+six customers plus Gruk use the crowded policy: up to four full-cap Grail
+opportunities, or one opening-only offer on other items. Changing crowd scaling
+does not bypass the headcount rule. The admin summary shows interest/cap/opportunities.
+SQL must import `npc_interest` (currently rehearsal-only catalogue content) and
+persist the round policy, individual caps, next-at time and consumed opportunities.
+Consume each opportunity transactionally once; retries/recovery must not reroll it.
+
+Hard-mode Karr has 150-ear special-counter eligibility and two counters per round,
+or one at six-plus affordable customers with scaling on. It is independent of the
+ordinary offer budget and remains limited by his saved balance. `_bid` compares
+adjacent accepted offers; only a human raise of at least 50% and 20 ears can roll
+the interest-based decision once (Low 15%, Moderate 35%, High/Highest 50%).
+The pending receipt ID, amount and due time stay in the
+locked rehearsal round. The scheduler revalidates presence, funds, the unchanged
+latest receipt, an eight-second post-counter cooldown, and the item's final
+quiet period before accepting a counter at least 4.5 seconds later. This leaves
+the four-second disbelief cooldown free for the second reaction. Any accepted
+new bid invalidates the old pending response. Karr never extends the clock
+or consumes the shared ordinary offer count. SQL should
+persist the decision with the triggering receipt and accept the delayed counter
+transactionally, without rolling again on retry or scheduler recovery.
+
+Default-on `npc_round_funding` tops eligible NPCs up once at round creation to
+their snapshotted personal ordinary cap, or the larger of that and 150 for
+Hard-mode Karr. His ordinary Grail bids can exceed the special-counter cap.
+No offers means no funding. It never reduces a larger balance,
+accumulates an extra allowance, changes saved starting allowances, or touches
+customers, Gruk, or past winnings. Switching it off retains finite funds.
+Rehearsal records changed balances as a system `npc_round_funding` adjustment
+with the round ID. SQL must create the round, top-ups and audit atomically, with
+one funding entry per round so retries/recovery cannot fund twice. Room reset
+preserves balances; a subsequent new round can perform its configured top-up.
+
+Raise `AuctionError(code, message, status=409, retry_after=None)`. The adapter emits
+`{error, code, retry_after}` JSON; global early guard errors emit `{error}` JSON,
+including GET polls without a JSON content type. Include `Retry-After` seconds for
+429. Codes include `unauthenticated`/401; `not_joined`, `forbidden`, `restricted`/403;
+`not_owned`/404; `stale_generation`, `stale_round`, `round_closed`, `not_present`,
+`already_leading`, `too_low`, `insufficient_funds`, `request_conflict`,
+`stale_settings`, `not_paused`, `room_full`/409; `invalid_input`, `invalid_settings`,
+`invalid_request`, `invalid_action`, and
+`no_recipients`/422; and `too_many_tabs`, `throttled`/429. Malformed/non-dictionary
+JSON is `invalid_input`/400, CSRF failures are `http_error`/403, unavailable routes
+are `http_error`/404, unsupported basic-SQL controls are `unsupported_action`/422,
+unavailable operations use `unavailable` (deeds currently return 404), rehearsal
+history exhaustion is `rehearsal_full`/503, and unexpected
+exceptions become generic `unavailable`/503 without internal details.
+Clear private browser state on logout/account change; ignore older
+responses after a newer revision or a different authenticated session is displayed.
+
+A bid request ID belongs to the authenticated actor and submitted payload. A retry
+after a lost response returns the accepted result even if the round has since closed;
+reusing that ID with a different amount/round is a conflict. Check current authority
+before disclosing any saved result. The client disables repeat clicks while pending
+and resolves an ambiguous outcome with the same ID rather than inventing another bid.
+
+For example, an authenticated customer's bid request is:
+
+```json
+{"action":"bid","request_id":"bid-demo-001","generation":1,"round_id":1,"amount":15}
+```
+
+An accepted response includes `{"ok":true,"request_id":"bid-demo-001",
+"status":"accepted","bid_id":1}` plus the complete authoritative `state` above.
+A competing stale amount receives `{"code":"too_low","error":"The next bid is
+at least 20 ears.","retry_after":null}` with HTTP 409. The backend never silently
+turns that request into a 20-ear bid. Test actors, examples, and assertions are in
+`tests/test_auction_rehearsal.py` and `tests/test_auction_sql_handoff.py`.
+
+### Schema and transaction requirements
+
+Schema 13 extends `auction_host_operation` to balance adjustments and a terminal
+failed status with a bounded error. Reset and adjustment requests share its
+ordered event queue. `auction_adjustment_batch` has an identity key, event FK,
+unique event/source/operation key, optional same-event host-operation and round
+FKs, source (`admin`, `npc_funding`, `patron`), mode, amount, reason and typed
+queued/applied/failed status and timestamps. Administrator batches reference a
+real administrator operation; future system credits reference a real round and
+have no fabricated administrator. Schema 16 links each granted patron decision
+to its same-event adjustment batch, with one unique batch per decision.
+`auction_adjustment_row` references its batch and exactly one same-event customer
+or NPC, using filtered unique indexes to prevent duplicate recipients. Reset and
+refill target balances are captured at acceptance; before/after balances remain
+null until application. Grants compute the new balance after settlement. Validate
+the entire batch before writing any balances; overflow records a failed batch
+without crediting anyone, while SQL faults roll back and leave it queued for retry.
+Rows, balances and operation completion commit together under the room lock.
+The host-only preview includes every enrolled participant, including unseated or
+offline customers, and counts plus identity tokens for the six scope/admin choices.
+Confirmation sends that token; a changed recipient set requires another review.
+Acceptance stores those identities, so later entrants cannot receive old grants.
+
+Schema 12 adds typed `hasStarted`, `emptyDeadline` and `idleSleepSeconds` to
+`auction_room` and permits sleeping and waking phases. Grace starts when the scheduler
+observes no eligible human leases; its deadline and sleep duration are captured
+once, so settings changes and process restarts cannot extend that episode.
+`auction_host_operation` records reset requests with an identity key, event and
+administrator FKs, unique `(eventId, adminCustomerId, requestId)`, queued/applied
+status and accepted/applied timestamps. The existing request receipt preserves
+the exact payload; retries return the operation's current status. A reset during
+bidding or the result interval waits until that result finishes. Applying it and
+marking its operation complete share the room transaction. Reset preserves
+participation, balances, awards, settings, manual pause and valid presence leases.
+Restrictions use the same administrator/receipt boundary and never cancel an
+already accepted leading offer. Schema 13 adds financial adjustment batches to
+the ordered operation queue; a room reset never changes money.
+
+Schema 11 keeps migration 10 unchanged. `auction_item` gains
+nullable validated deed content, a checked NPC-interest tier and an optional
+unsold comment. Fresh setup imports the catalogue after schema creation; upgrading
+an existing database does not replace its catalogue copy. The explicit catalogue
+import remains the only content update path. Round snapshots copy these fields;
+later imports cannot change an open round or a saved award.
+
+`auction_award` uses a separate positive identity `awardId`, with event/item FKs,
+exactly one customer or NPC owner, saved owner name, typed charge/time/source,
+an immutable result snapshot and an optional unique deed ID. An auction sale has
+one unique `(eventId, roundId)` reference; a host gift has no round and costs zero.
+Backfill historical sold rows with `awardId=roundId`, preserving their snapshots
+and charges without another debit. Vanished results remain non-owning receipts.
+Canonical award routes use `/auction/live/awards/<awardId>/...`; existing
+`/auction/live/winnings/<roundId>/...` routes resolve the round-to-award relation.
+Never guess which identity a number represents or fabricate a round for a gift.
+Winnings keep the real nullable `round_id` and add `award_id`; Loot notice sequence
+uses `awardId`. Legacy backfill preserves the existing sold notice numbers.
+
+Host gifts use the existing award schema: a null round, zero charge, saved SQL
+owner/granting administrator, immutable item/deed content and a unique deed ID.
+The same room transaction inserts the award and actor-bound request receipt;
+the receipt contains its award ID and original response, so retries cannot create
+another gift. Only the authenticated SQL administrator may grant to themself,
+and they must already have event participation. This action never enrolls or funds
+an account, changes the active round or advances the lineup. Canonical award URLs
+use explicit award IDs; legacy round URLs keep their separate mapping. Deed text
+labels a gift's award ID rather than inventing a lot number. No schema migration
+is needed for this behavior because schema 11 already defined these award fields.
+Owned award reads authorize the current account independently of participation
+in the currently open event; viewing an older award never enrolls or funds its
+owner in a later event. Current-event state and bidding still require entry.
+
+NPC ownership references `auction_npc_participant(eventId,npcId)`, with IDs 1–7,
+fixed seats 0–6, checked finite balances and no customer/login records. Names and
+seats retain the rehearsal mapping (Morg, Thrak, Vesh, Durn, Nix, Karr, Zug).
+Human ownership continues to reference `auction_participant(eventId,customerId)`.
+These keys allow the later NPC bidding/adjustment upgrade without changing award
+URLs or replacing customer identity. Runtime grants will permit award INSERT and
+SELECT, not UPDATE/DELETE; rendering cannot change ownership or saved content.
+
+Proposed shapes below describe the full target, beyond the current schema-11
+room/presence/round/bid/receipt tables already implemented. Prefer keeping
+`auction_participant(eventId, customerId)` and its one-time allowance intact.
+Add its stable seat/eligibility fields, and a parallel `auction_npc_participant`
+with `(eventId, npcId)`, name, seat, startingEars, and balance. NPCs have no customer
+row or password. On actor-bearing records, use nullable `customerId` and `npcId`
+with an XOR check (exactly one set) and composite FKs through eventId to these two
+participation tables. Final-winner columns are both null for unsold/unsettled
+rounds, otherwise exactly one is set. This avoids a generic identity framework
+and preserves the current customer/event key. Use filtered unique indexes for
+nullable identity columns; SQL Server's ordinary UNIQUE null handling is unsuitable
+for independent actor request keys. Enforce that every referenced round, actor,
+and batch belongs to the same event.
+
+| Table | Proposed essential columns and constraints |
+| --- | --- |
+| `auction_room` | eventId PK/FK, generation/revision/settingsRevision, phase, paused, lineupPosition, hasStarted, currentRoundId nullable, phaseDeadline/emptyDeadline nullable, validated settings and idle-cycle snapshot. One row per event is the serialization point; currentRoundId and unique event/sequence protect one active lot. |
+| `auction_round` | roundId PK, eventId FK, generation, sequence (unique per event across resets), itemId FK plus immutable item/artwork/settlement and settings snapshots, opening/increment, phase times, leader and final winner nullable customer/NPC FKs, offer/charge/outcome/settledAt/cueId, NPC opportunity count/next deadline/policy. CHECK outcome/winner/charge consistency; persist settlement and transition operation receipts. |
+| `auction_bid` | bidId PK, eventId/roundId FK, customerId/npcId XOR, amount, acceptedAt, requestId; actor/request uniqueness and round/time index. Preserve exact submitted amount. |
+| `auction_npc_participant` | eventId/npcId PK, fixed name/seat, startingEars/balance bounds, eligibility; seven finite non-login identities. Spend/refill history uses the same rounds and adjustment rows. |
+| `auction_presence` | eventId/customerId FK, hashed server session identity, tabId, expiresAt; composite PK across those identities and expiry index. Bounded live leases; expired tab deletion cannot delete participation or another login's tab. |
+| `auction_adjustment_batch` | batchId PK, eventId/adminCustomerId FKs, requestId unique for authenticated admin/event, mode/scope/includeAdmin, amount or snapshotted NPC allowance, reason, queued/applied/failed status, createdAt/appliedAt/error. Also queue reset operations in a small ordered control table or equivalent room-operation records. |
+| `auction_adjustment_row` | batchId plus customerId/npcId XOR, eventId FKs, beforeBalance/afterBalance and appliedAt; unique batch/actor (filtered indexes). Recipient rows are captured at confirmation; before/after values are recorded when the whole batch applies. |
+| `auction_request_receipt` | eventId, customerId/npcId XOR, requestId, canonical exact payload and immutable accepted receipt (bidId/operationId/status), createdAt. Unique event/actor/requestId; queued status is resolved through the saved operation. Internal scheduler receipts need a separate unique operationId namespace, so duplicate workers cannot repeat settlement/advancement/NPC opportunities. |
+| `auction_deed_render` | awardId FK, variant (`preview`, `display`, `png`), status, attempts, leaseToken/leaseExpiresAt, renderKey, byteCount, bounded errorCode, createdAt/updatedAt; unique award/variant and separate sample/variant uniqueness. Preview and display are different WebP sizes. No image blobs or caller-supplied paths. |
+| `auction_patron_history` | eventId/customerId PK/FK, pity misses, last granted completed-round number, optional queued host-test flag. Preserve across room resets. |
+| `auction_patron_decision` | Unique eventId/roundId/customerId, selected amount, scheduled start/end, status and creditedAt; persist a pass/cancel as well as a grant so repeated scheduler work cannot reroll it. |
+
+Current schema decisions and the remaining render-job extension:
+
+- Schema 17 adds `auction_room.presentationState`: a JSON snapshot bounded to
+  65,536 UTF-16 code units, containing juice, current/previous clutter and idle
+  dialogue pools. Pools retain unused lines across resets and catalogue cycles;
+  retired item pools are removed when a new round starts. At most fourteen throws
+  per round and two rounds of residue are exposed. The appearance seed remains
+  `sql-{eventId}`, preserving existing deterministic assignments across upgrades,
+  resets, process restarts and restore. Settled SQL rounds supply the patron's
+  completed-round count. No extra decorative tables or animation-frame writes.
+- `auction_round.dialogueState` is bounded to 16,384 UTF-16 code units and stores
+  the current cue and internal reply/idle/bid-response cursor. `dialogueNextAt`
+  is a typed SQL deadline. Scheduler selection and pool consumption commit under
+  the room lock; state reads expose only the saved public cue. A skipped line is
+  not consumed, a line cannot repeat within a round, and speech never extends
+  bidding. Production web credentials cannot update either round field.
+- NPC policy, caps, opportunities and Karr timing now live in typed round tables;
+  event NPC state retains Karr's cooldown across rotation. Saved result presentation
+  now includes every distinct bidder ID, the selected throws/residues and unsold
+  timing before the immutable award is saved. Cue IDs remain stable on retries.
+  Sale windows retain authored voice duration and special effects; unsold remarks
+  finish before intermission. Juice diminishes over the next three rounds and
+  disappears at the fourth subsequent round start;
+  reset clears juice/clutter while retaining dialogue rotation and appearance.
+- Adjustment batches distinguish admin operations from `npc_funding` and `patron`
+  system sources. NPC funding uses the round as its unique operation identity,
+  with null administrator and actual before/after rows; it commits with round
+  creation. Schema 16 links patron decisions to their adjustment batches;
+  the unique round/customer operation key prevents duplicate credits.
+- Host gifts already use `auction_award` outside the active bidding lifecycle.
+  Preserve explicit award/round identifiers and point future deed jobs at the
+  saved unique deed key. Source, owner name, item/deed content and real-award mode
+  are immutable snapshots for both normal sales and gifts.
+
+Small validated JSON snapshots are acceptable for immutable item/settings/payload
+copies; use ordinary typed columns, keys, checks, and joins for identity, amounts,
+timing, outcomes, and transaction decisions. Do not place balance authority only
+inside JSON. Room reset preserves sequence, seats, balances, snapshots, receipts,
+awards, and adjustment history while restarting the lineup and generation.
+
+- Extend the current schema with round and bid records, keys/checks/indexes and only
+  the additional state required for seats, schedules and controls. Unique constraints
+  must prevent duplicate round sequence numbers, accepted request IDs and scheduled
+  actions. Ensure at most one active round per event with a constraint or transaction
+  locking that is exercised by tests.
+- Persist room status, generation, settings revision, empty/sleep deadlines, and
+  pending admin operations alongside the event. A room reset increments generation
+  without creating a newly funded event, reusing round IDs, or deleting history.
+  Serialize arrival, expiry, reset, and round advancement against that room state;
+  at a wake/reset race exactly one ordering wins. An accepted bid retry can still
+  return its historical result; a new request for an old generation is rejected.
+- Snapshot the item's name/artwork reference, opening/increment rules and settlement
+  behavior used by the round, together with its timing settings. Catalogue edits
+  must not rewrite past receipts or change an active round's charging behavior.
+  Preserve referenced awarded artwork.
+- Lock the room, round, and affected participant/balance in a consistent order across
+  bidding and settlement. Read database time after obtaining the relevant locks.
+  No acceptance at/after close, no negative balances, and no duplicate charges.
+  The next round cannot open until the previous outcome is committed. With only
+  one live lot and balance adjustments restricted to the boundary after settlement,
+  a separate reservation system is unnecessary; recheck the actual balance during
+  settlement. All mutation paths must follow a consistent room/round/participant
+  lock order, including grants, resets, and automatic bids.
+- At bidding start, persist immutable `bid_started_at` and `hard_deadline`, plus
+  the initial `bid_deadline`. Inside the accepted human-bid transaction set the
+  current deadline to `min(hard_deadline, max(bid_deadline, DB now + response interval))`.
+  Save the room deadline, bid and receipt atomically. NPCs and rejected or duplicate
+  requests never extend it. A bid must validate strictly before the current deadline;
+  at the hard cutoff no further time is granted. Extensions never move bidding start.
+- Persist each item's shuffled idle-line order/cursor and last published line,
+  preserving them through lineup cycles and room resets. Refill only when exhausted
+  and avoid repeating the last line at the pool boundary. A line already used in
+  this round waits for a later appearance. In the scheduler's short
+  transaction, consume a line only when publishing a speaking turn that fits with
+  humans present. Save cue ID, kind, line index, text/speaker snapshot and start/end
+  times together; duplicate scheduler execution must not consume another line.
+  State GETs never select or consume dialogue. This records a room speaking turn,
+  not acknowledgement that every browser heard it. Hidden or late clients skip old
+  cues. No new service or client speech acknowledgement is needed.
+- A sold round records one collectible copy. Save final offer and actual charge
+  separately; normal charge equals the offer, vanished charge is zero, unsold has
+  no winner. Unobtainium never deducts then refunds. Round results plus starting
+  allocations plus admin and system adjustment records must explain each balance. Persist a
+  unique batch request and recipient rows with reason and before/after values.
+  Snapshot recipients at confirmation so retries cannot include later arrivals.
+  Apply the entire batch and completion status in one short transaction. Pending
+  adjustments block the next round; failed settlement blocks their application.
+  Validate positive grant amounts, scope, and resulting balance bounds before any
+  update. Reset restores saved starting allowances, with no new random allocation.
+- Private patron recovery is implemented in rehearsal and SQL schedulers, not in a client
+  mutation endpoint. `state.patron` exposes only the caller's scheduled/granted
+  event; other accounts' events are removed from the round snapshot. The room
+  lock protects the midpoint credit and before/after audit row. SQL uses
+  `auction_adjustment_batch`/`auction_adjustment_row` with source `patron`.
+  Completed rounds and per-account miss/last-grant history survive room resets;
+  admin grants do not count as completed rounds. Settings are snapshotted per lot.
+  The private decision uses `patron_chance / 100 * max(0, 1 - balance /
+  patron_threshold)`. Only balances at twenty or fewer accrue pity misses; higher
+  balances clear them. Midpoint delivery cancels if the current balance has
+  reached the threshold, without rolling again. Cooldown also gates pity visits.
+  `patron.py` selects the amount once: weighted bands 58/24/12/6 for up-to-80,
+  85-150, 155-250 and 255-plus ears, clipped to the validated admin bounds.
+  Choose uniformly in five-ear steps inside the selected band. SQL persists the
+  selected amount with the decision; neither settings edits nor retries reroll it.
+  See [patron behavior](auction-plan.md#private-low-balance-patron) for defaults.
+  Schema 16 adds `auction_patron_history` and one unique `(eventId, roundId,
+  customerId)` decision with amount, scheduled times and status. `sql_patron.py`
+  records misses once with the results transition and derives the completed count
+  from settled rounds, so gifts/resets cannot advance cooldown. At the midpoint,
+  the room transaction rechecks presence, eligibility, active account, current
+  balance and window, then credits, audits, marks granted and updates cooldown
+  atomically. Failure rolls everything back. The account's starting allowance
+  and ownership remain untouched. The host test uses its authenticated request
+  receipt and a single queued flag; client recipient/amount fields are ignored.
+  Delivery also rejects a demoted host or balance overflow. Web workers may queue
+  tests but cannot change saved decisions or pity history. The forward migration
+  creates empty tables without changing existing balances or room settings.
+  `auction-patron.js` anchors the dark popup-style note to the actual HUD balance, uses the
+  server timestamps within the existing result interval, and animates only after
+  confirmed credit. Session storage suppresses same-tab replay; it is not an
+  authority for money. Hidden, reduced-motion and competing-dialog cases retain
+  the true balance. The decorative figure is an absolute child at z-index -2 inside
+  the HUD's existing isolated stack, beneath its wood at -1 and iron frame.
+  The note and falling-ear overlay remain separate above the HUD; the
+  note's bottom sits twelve pixels above its top edge. `auction-audio.js` synthesizes at most 28 short triangle ticks
+  through the existing ambience bus; mute/page hide tears them down.
+- NPCs need persistent identities that cannot log in, finite event balances and
+  the same bid/settlement invariants. Resolve their foreign-key representation and
+  receipts explicitly; do not invent an admin account or use a submitted display
+  name as identity. Gruk bids manually through the existing private administrator.
+  Presence is separate from participation: tab closure never deletes a seat,
+  allowance or win. Throttle presence writes rather than updating on every poll.
+
+### Preparation and integration checks
+
+For deterministic UI rehearsal, use the deliberately selected development/test backend
+behind the same small functions. It may provide scripted states and failures for
+routes and browser rehearsal, but must not write into the working store or be a
+fallback after a SQL error. Production must reject its configuration. Keep its
+scope small; it cannot validate SQL locking, durability or classroom capacity.
+Label simulated results in the rehearsal UI and keep them out of submission claims.
+
+`tests/test_auction_rehearsal.py` and `tests/test_auction_live.py` exercise the
+simulation and isolated HTTP adapter. `tests/test_auction_sql_handoff.py` contains
+SQL acceptance scenarios with a `DB_NAME=test_run_*` gate and the concrete
+`tests/auction_sql_fixture.py` fixture. They run in the default suite, using real
+committed SQL and test-only timing/failure controls, never `RehearsalRoom`.
+`AUCTION_SQL_FIXTURE` can select another test factory; missing factories fail.
+Run them alone through the existing disposable runner:
+
+```powershell
+docker compose exec -T app python scripts/test.py --pattern test_auction_sql_handoff.py
+```
+
+The complete SQL implementation has disposable coverage for lifecycle, adjustments,
+NPC funding/scheduling, patron recovery and deed jobs. Production routing uses
+the supervised scheduler and renderer. Retain real concurrent connections
+for competing bids, deadline races, repeated settlement and duplicate scheduler
+actions. Inject failures after balance changes but before outcome commit and assert
+complete rollback. Test ownership, CSRF, forged identities, stale roles, logout,
+reconnect, vanished/unsold outcomes, and previous-win preservation after rotation.
+Also cover concurrent first arrivals, expired leases, multi-tab departures,
+sleep/wake/reset races, stale generations/settings edits, and duplicate or failed
+balance batches competing with settlement. Assert complete batch rollback and
+preservation of winnings, original allowances, and offline recipient ownership.
+
+SQL scenarios also cover one funding batch per round, Karr trigger/cooldown
+recovery, patron decision/midpoint rollback and privacy, retained host-grant
+receipts, immutable deed content and three distinct render-job variants. Check
+that settlement retries preserve throws/unsold timing, state reads consume no
+dialogue or random decisions, and appearance assignments survive reconnect/reset.
+At patron delivery recheck eligibility as required here: the current rehearsal
+checks presence, time and balance but does not explicitly recheck its restriction
+flag at that midpoint. Do not copy that omission into the SQL transaction.
+
+Round/NPC scheduling is server-owned and recovers from persisted SQL state; it does
+not depend on GET polls, browser timers or one in-memory timer in each Gunicorn worker.
+The supervised scheduler entry point is `python -m gruk.auction.scheduler run`.
+Checks cover no-viewer completion, grace/sleep/reset, restart recovery and duplicate
+execution. Follow the plan's [shared lifecycle](auction-plan.md#shared-settings-and-room-lifecycle),
+including the distinction between room reset and balance actions. See the plan's
+[classroom acceptance](auction-plan.md#classroom-traffic-and-acceptance) for traffic
+settings and measured targets; leave the current limit descriptions below accurate
+until implementation changes them.
+
+Update migration ordering, known-table/reset lists, schema validation and production
+readiness together. Extend `grant_runtime_permissions` in `gruk/deployment.py` with
+only required table/column rights. `auction/permissions.py` now separates web,
+scheduler and renderer grants. The web handles authenticated bids/host operations;
+the scheduler advances rounds, outcomes, NPC budgets and patron decisions. Only
+the renderer claims and publishes image work in normal operation; web admission
+can insert/reset job state but its cache mount is read-only.
+Keep starting allowances, DDL/catalogue updates, history deletion, account roles,
+and setup credentials outside runtime permissions. These grants have been checked
+on disposable SQL; applying them to the live server requires release authorization.
+For deed jobs, the web application needs bounded reads and idempotent INSERTs;
+the renderer needs award/source reads and job claim/status UPDATEs, without
+balance, account-role, or catalogue-edit rights. Audit eviction/rebuild transitions
+and grant only the extra job-column writes they actually require.
+Verify bid, settlement, scheduler and recovery using
+the restricted application SQL login in the built image, not just local privileged
+SQL. Schema upgrades preserve existing shop records, allowances and wins. Catalogue
+artwork/dialogue and `delay-orc` speech use asset imports/mappings, not migrations.
+Any scheduler startup changes require built-image and release/recovery checks.
+
+### Rehearsal verification and limits
+
+The development launcher creates a uniquely named disposable SQL database for
+ordinary account/entry flows and imports the existing catalogue content into the
+simulator. Its one HTTP process and scheduler thread share `RehearsalRoom`; normal
+showcase startup is unchanged. Graceful shutdown drains HTTP requests, stops the
+scheduler, and removes only that generated database. SIGTERM during setup also
+enters cleanup. A forced process kill can leave a disposable database for diagnosis.
+No working database reset, new auction DDL, or runtime grants are part of this work.
+
+Rehearsal checks cover the 35-browser shared-IP identity/limit scenarios, deed
+ownership and concurrent admin-grant retries. Production imports reject rehearsal
+mode; SQL mode requires current schema and restricted runtime credentials. Current built-image evidence is recorded in the delivery
+plan, alongside the separate SQL checks and remaining production gates.
+Browser rehearsal used two isolated customer sessions and an isolated test host:
+shared bidding/outbid state, one charge, private download enforcement, grants,
+restriction feedback, room reset preserving awards, uncertain-response retry,
+keyboard dialogs, reduced motion/mute, and account-change clearing were checked.
+Initial live seats were moved into visible stage rows for short laptop viewports.
+Nameplates and text receive a further 15% enlargement. Outcome labels show the
+deed-inspired crown for the winner and one of four painted sad/angry faces for
+actual losing bidders, including NPCs and the host. A hash of the shared result
+cue and actor ID chooses the face once, consistently across clients and polls.
+Icons participate in label collision bounds and clear with the next round;
+Unobtainium's apparent crown disappears with the item. During the wish-orb scene,
+a non-host winner's crown is replaced by a centred annoyed face when Gruk speaks his
+orange-juice wish. Their continuous 450ms rocking/bouncing cycle follows the
+remaining scene deadline; results, cancellation, hiding, or reduced motion stop
+the movement. Reduced motion and reconnects can restore the static annoyed face.
+Karr's artwork alone has a 1.10 seated-scale multiplier; Dragonborn names use warm
+red, with the winner's gold style taking precedence. The wish-orb deed's left-column
+stamp and both delivery paragraphs sit 40 template pixels higher beneath its art.
+
+The live room decodes each lot's table artwork before starting its reveal and
+preloads only the next catalogue lot's table artwork at low priority, including
+Ronni's heads and the wish-orb sprite. Effects and audio are not part of this
+preload. A three-second cap releases the room if an image stalls; stale image
+callbacks cannot reveal a newer lot. This affects presentation only, leaving
+server phase deadlines unchanged, and also applies with reduced motion.
+
+Gruk's live entrance follows the server phases: hidden during waiting/gathering,
+with Thundergrumble already on the table, then a 700ms rise from below the desk
+at each new round's default five-second introduction. After a result blackout,
+he stays hidden until the 2.2-second scene reveal finishes, then jumps and presents.
+His introduction line appears as he lands and may finish during bidding to preserve
+its reading time. Short admin timings that expire during the fade restore him
+without a late jump. The server's deadline
+continues independently; a late join or reconnect skips an already-started entrance.
+Reduced motion reveals the presenting pose immediately. The audience excludes the
+administrator from seated figures, so accepted host bids have an explicit desk
+reaction: Gruk and his nameplate bounce together and retain the leader highlight
+until outbid or the round changes. His own bid retains the current waiting pose
+(or restores his last waiting variant); it never selects a pointing pose.
+Audience and host nameplates use 15% larger type, padding and width limits
+(13.8px standard type, 12.65px goblins). Layout measures their actual dimensions
+for collision avoidance rather than enlarging them with a transform.
+The nameplate also follows his entrance and sale duck/peek/return, using the
+same animation start time and scene-scaled displacement. Cancelling a pose or
+enabling reduced motion restores the nameplate to its resting position.
+While his head is lowered behind the desktop, the nameplate stays hidden; it
+reappears at the clearance point during his rise, without fading over the desk.
+This presentation works with rehearsal state
+and does not depend on the future SQL bidding implementation.
+The entrance/default timing and host presentation were checked with 26 rehearsal
+tests and 17 account/Loot tests. Two browser sessions verified the hidden gathering
+period, entrance and introduction text, shared host highlight, customer outbid
+clearing, late arrival without replay, and reduced-motion entrance/bid poses.
+
+### Rehearsal voices and crowd
+
+The live rehearsal loads `auction-audio.js` after the audience renderer. Its
+[manifest](../static/audio/auction/manifest.json) maps 51 exact caption lines to
+rendered WAV performances: 36 Gruk, eight Ronni, five Necronomicon and two sheep.
+Gruk uses the approved lower bank with six intentions at 60%. Ronni uses feminine-v2
+spectral; three original performances are unchanged and five have been completed
+from that bank for review. Book and sheep recordings are unchanged. The approved
+deeper Elder dragon supplies the authored arrival excerpt; its full performance
+is also available in admin Voice review. Wish-orb closing copy matches the current
+caption. The existing Solar torrent remains selected.
+
+`node scripts/import-auction-audio.cjs [path-to-delay-orc]` reproduces the imports
+and new rendered lines without modifying the workshop or its plugin takes. Runtime
+clips live in `static/audio/auction/`, newly rendered masters in
+`assets/audio/masters/auction/`, and sources/hashes in
+[auction-voices-source.json](../assets/audio/auction-voices-source.json).
+The workshop is needed only to regenerate assets, not to run the shop. No speech
+API, plugin or new service runs in the application.
+Use `node scripts/import-auction-audio.cjs --unsold-only` to refresh just the ten
+Gruk unsold comments, preserving existing performances and effects. Catalogue
+`unsold_comment` is always Gruk's line, even when the item has its own speaker.
+Use `--ronni-only` to refresh her catalogue lines from the existing approved
+spectral bank, preserving other performances and the manifest order. Her four-hands
+line is now "Four hands. Not one raised in approval." with a matching new take.
+At the post-sale handoff the crowd stops scheduling cheers but lets active voices
+finish while its cheering bed fades into idle. Result transitions fade the crowd
+over 350ms; mute, hiding and reset retain prompt cancellation.
+
+Audio unlocks on a pointer/keyboard gesture and shares the saved mute preference
+and AudioContext with existing effects. One dialogue source plays at a time.
+Accepted bids use character calls outside speech/crowd ducking and the shared
+item-effect source. Eight named profiles cover Gruk and the seven NPCs. Customer
+profiles cover masculine and feminine presentations of all seven races, using
+stable fictional ID-based voice/pitch assignment, never a guess about the user.
+The 48 short WAVs include three takes for each of 16 profiles. Per-participant
+shuffled bags use every take and avoid consecutive repeats across bag boundaries;
+small bounded playback-rate variations preserve each character's identity.
+Vesh uses the approved exaggerated feminine disguise, with three preserved masters
+and source hashes/settings in `assets/audio/vesh-bid-selection.json`. The bid importer
+verifies those masters; her NPC-only profile cannot be selected for customers.
+Her former call remains the masculine elf customer bank, preserving both customer
+presentations. `node scripts/render-vesh-auditions.cjs` uses the adjacent Delay Orc
+checkout (or a supplied path) to reproduce the three disguise strengths as a
+standalone comparison in `tmp/vesh-auditions/index.html`, without installing them.
+At most two calls overlap on a separate compressor bus at 0.8 gain. The oldest
+fades in 12ms before a replacement starts. The unchanged 0.21-second "place" clip
+at gain 1.5 is fallback only for an unavailable voice or unassigned appearance.
+Character-call gain scales with the percentage increase over the immediately
+preceding accepted bid: 0.8 times base gain for an opening bid, rising linearly to 1.35 times
+base at a 100% increase, then capped. This uses the same adjacent receipt as the
+large-bid reaction, without sharing its cooldown; the fallback tap stays at 1.5.
+Preload the present cast's calls, wait at most 220ms for a missing call, skip
+sounds over 250ms late, and cancel on mute, reset,
+lot change, hidden tabs or navigation. Duplicate cues and reconnect state stay silent.
+Each live poll cues the newest accepted receipt, including a leader A -> B -> A
+change between polls; multiple bids within that poll produce one accent, not a backlog.
+Current-item and fallback lines preload through four concurrent requests, ten-second
+request timeouts and a 96-buffer LRU cache. This accommodates all bidder profiles,
+Ronni's lines and shared cues without repeatedly evicting the current lot's audio
+on state polls. Failed URLs back off for fifteen seconds;
+intentional cancellation is not treated as a failed asset.
+A live line fetched more than 700ms late is skipped. Duplicated or restored cues
+never replay speech. New lots, fades, reset, hidden tabs, stale connections, identity
+changes and navigation cancel the relevant sources. Missing manifest/clip or blocked
+audio preserves captions and all server bidding/settlement deadlines.
+
+Five separately credited MP3 notifications preload through that same bounded
+loader. A confirmed `sold` result plays the sale ding for connected viewers.
+An `unsold` settlement plays UI Drop Success during its shared pre-popup interval.
+`item_received` plays only when the recipient's result or admin-gift popup opens;
+`item_other_winner` uses the user's Badge Coin Win Copy variant when another
+customer or NPC wins; `item_unsold` uses Copy (2) when a no-bids or vanished popup opens.
+Unobtainium displays "It got away." and "Unobtainium vanished before delivery.
+No ears were spent." Gruk's matched voice says "Oh, so that's why it's called that.
+Keep your ears." A winning Unobtainium offer begins with the normal sale ding,
+winner glow, desk animation, and hand-impact crowd outburst. After the complete
+sale animation, its disappearance effect begins. At the 600ms collapse the glow
+clears, the crowd reacts with surprise, and Gruk's shocked pose and line follow.
+This is presentation only: the committed outcome remains vanished, with zero
+charge and no deed or received-item cue.
+The separately credited Door Knock MP3 preloads with notifications and plays on
+`desk_impact`, at actual hand contact, through the independent effect source at
+85% gain. The hand-impact cue and short crowd celebration include winning offers
+that subsequently vanish. No knock replays on reconnect or without the impact animation.
+One notification source can play
+alongside speech/effects, without interrupting their sequences. Cue IDs deduplicate
+polls and grant retries; initial/reconnected state skips past sounds. Closing a
+popup manually, mute, reset, hiding or navigation cancels its notification and pending load.
+The stranger's automatic popup handoff lets the active result notification finish
+alongside the quieter purse ticks; the close exception is consumed once.
+Late/missing clips never delay the popup or shared auction.
+
+`gruk.auction.audio.reading_ms` shares measured durations with the server dialogue
+scheduler and browser reading budgets. It falls back to ordinary reading time if
+the optional manifest is unavailable. The SQL dialogue scheduler must use the
+same measured budget when testing whether a line fits before the deadline. Speech
+completion never extends bidding or advances a phase. Normal sales reserve their
+complete line; the authored special-item sequences keep their existing budgets.
+
+Crowd assignment follows the visible roster's creature, seating position and depth.
+A stable fictional voice selection uses about 20% feminine voices without inferring
+anything about a user's identity. Sixty-two clips load with four workers; decoded
+crowd audio is about 39 MiB. The mixer limits foreground voices to four, with three
+steady ambience beds and up to three retiring beds during a crossfade (ten sources
+maximum). Logarithmic density and a compressor bound growth at large attendance.
+Default volume is 65%; normal crowd ducks to 35% during speech. Sale uproar is the
+brief exception: it begins at hand impact, lasts at most 2.45 seconds/remaining
+sale time, and stops scheduling new cheers before the special event. Existing
+short calls finish naturally while the background cheering fades. Unobtainium follows that initial
+outburst with the selected ripple of disbelief. That ripple also accompanies the
+dragon's reveal and the Necronomicon's first spoken line per round. Accepted bids
+also trigger it when the increase over the immediately preceding receipt is at
+least 50% and at least 20 ears, with a four-second cooldown measured from accepted
+bid timestamps. Opening bids, reconnects and ordinary raises bundled into one poll
+do not trigger it. The bid cooldown resets each round and does not suppress story
+events. It uses at most
+three prerecorded layers, weighted by the actual crowd's voice groups and bounded
+attendance gain. A separate source group lets it overlap dialogue and item effects.
+All seated characters make one exaggerated recoil/rocking motion, staggered across
+the room and complete within 950ms. It never grants a winner glow. Repeated cues,
+reconnects, and later book lines do not replay it; reduced motion suppresses the
+movement. Mute, phase cancellation, and tab hiding cancel the sound. Collective
+gasp remains an admin audition.
+
+The Grail loops at 15%, without speech ducking, fading in over two seconds and out
+over 1.25 seconds. Cube landing sounds follow the actual CSS hop with a cooldown;
+tiny rocking and reduced-motion hops are silent. Every fourth landing uses the
+soft settle, while an accepted bid can trigger a curious response. Both cube
+effects can play alongside Gruk's voice on their separate effect source; the
+existing cooldown, mute and visibility rules still apply. Accepted bids also cue
+bounded crowd interest. Reduced motion retains captions and voiced static
+closing lines without replaying vigorous crowd motion.
+
+**Verification scope:** automated checks cover catalogue imports, checkout and
+ownership, audio source hashes, caption timing and missing-audio fallback. The
+JavaScript cache check exercises every bidder voice profile across lot changes.
+Browser review covers desktop/390px shop layouts, storefront artwork, sheep and
+wish-orb cues, mute without replay, delayed audition cancellation and crowd source
+limits at 7/25/50/100 synthetic attendees. These are local presentation checks,
+not verification of future SQL bidding or public deployment. Packaging changes
+also require checking artwork and voice timings in a built image without mounts.
+
+**Review checklist:** use admin **Auction controls > Voice review** for Ronni's five
+new lines, the Elder dragon and gasp alternatives. Listen on the demo laptop at
+7, 25, 50 and 100 attendees to approve the normal/uproar balance; automated source
+limits do not establish subjective loudness. Then run a normal win, Wabbajack,
+Unobtainium and wish-orb sale, followed by mute, tab hiding and reconnect. The current
+technical checks cover timing, cancellation and fallback; the final performance
+and mix choices remain Keenan's listening review. Basic human SQL is implemented;
+the complete shared dialogue/audio schedule still needs SQL integration.
+
+The browser creates a fresh presence ID for each document, so duplicating a tab
+cannot copy another tab's lease identity. Live presentation emits bubbling
+`auction-cue` events for `introduction`, `accepted_bid`, `settled_result`, `sale_impact`, `post_sale`, and `dialogue`, with
+stable cue ID, generation, round ID, and item slug. The rehearsal voice adapter
+subscribes without deciding timing or ownership. Restoring a page skips past cues;
+mute, hidden tabs, stale connections, and reduced motion cancel relevant effects.
+Live dialogue has one active line with a stable per-round cue ID, priority and
+reading deadline. Reading starts after the room fade and entrance, with 4-6 seconds
+based on word count, extended to the measured voice duration plus 250ms when longer. The pitch waits for the introduction, even after bidding opens.
+The browser also consults its loaded audio manifest for local closing lines, so
+a refreshed voice file cannot be cut short by an older server duration cache.
+The server publishes the opening reply first, then an idle line, followed by an
+eligible bid reaction before more idle lines. Turns yield to the introduction and
+pitch, are at least five seconds apart, and reserve the larger of the reading
+budget or measured voice duration, plus one polling second. They never start in the last five seconds or overrun the current deadline.
+Idle lines use a shared shuffled pool per item; unused lines carry into later
+appearances. Public `dialogue` has `id`, `kind`, `line_index`, `text`, `speaker`,
+`starts_at`, `ends_at` and `duration_ms`. Private pool/scheduler fields are omitted.
+Missed turns and duplicate cues are skipped; extensions do not reset the dialogue
+clock or replay a cue. Hiding a bubble
+does not restart its fade. Authored gag beats can interrupt at their animation
+cues; cleanup never restores the item introduction. Ordinary sales use the item's
+first sold line, or Gruk's fallback; reduced motion shows a static closing line.
+Dialogue events include text, speaker and `duration_ms` consumed by the voice adapter.
+The sold-pose controller signals hand impact 550ms into its sequence. Only that
+callback starts the crowd's outburst for a winning offer, including Unobtainium;
+state polling sets the
+winner glow without starting motion. The outburst ends at server `post_sale_at`,
+independent of the item's gag duration or admin celebration setting. Repeated
+updates retain the same animation timeline; reconnects, hidden tabs and reduced
+motion do not replay it. Unsold outcomes have no victory outburst. Vanished outcomes
+use the same initial outburst, clearing the apparent winner at the disappearance;
+reconnect restores the current appearance without replaying the celebration.
+The server reserves the complete three-second sale plus the closing reading time
+(rounded up, with two seconds for poll/pose handoff, trimmed to 1.5 seconds for
+Ronni's closing line), or six/eight/15 seconds for
+Unobtainium/Wabbajack/orbs, respectively. Admin celebration settings can extend
+these budgets; client speech never changes the shared deadlines.
+The prepared book dialogue/mouth reaction and wish-orb drinking sequence were also
+checked in the browser, including missing-image detection and motion cancellation.
+Sale sequencing was checked for ordinary items, Unobtainium, Wabbajack, and the
+wish orbs: post-sale effects wait for Gruk's complete return, with reset cancellation,
+reduced-motion restoration, and mute preserved.
+The Thundergrumble deed was won for five ears, displayed in the result popup, and
+downloaded with the saved name and price. A host gift opened its separate popup
+and downloaded successfully; customer pages omitted the grant control. Anonymous
+requests returned 401 and another account's download returned 404. Desktop and
+390-pixel popup layouts, keyboard text expansion, preview-failure fallback, and
+automatic result dismissal at the next lot were checked. The Winnings counter
+refresh was also checked after the final browser-code adjustment. Test browser
+sessions and disposable databases were cleaned up.
+
+These checks establish rehearsal behavior, not real auction SQL rollback,
+cross-process scheduling, restart durability, or 50-100-person capacity. SQL has
+separate disposable-database, production-topology and public functional evidence;
+see the [current verification record](auction-plan.md#current-verification-evidence).
+Rehearsal screenshots alone are not evidence of completed SQL auction features.
+
+## Local database maintenance
+
+To apply a changed private Gruk password without resetting store data, update
+`GRUK_PASSWORD` in `.env`, then run:
+
+```powershell
+docker compose up -d app
+docker compose exec app python -m gruk.database.setup --configure-admin
+```
+
+Fresh setup and reset use that configured password; ordinary restarts preserve
+existing credentials. Use [hosting](hosting.md) to apply the same change live.
+
+Only when deliberately discarding the local store and restoring sample data:
+
+```powershell
+docker compose exec app python -m gruk.database.setup --reset --confirm-reset orders
+```
+
+Reset removes current store records. Its table recreation and seed writes share
+one transaction, so a failure rolls the reset back.
+
+## Accounts and request protection
+
+There are two customer account types: private Gruk administrator and regular
+customer. Customers register individual accounts through /register or Gruk's popup, using the
+same registration service. A case-insensitive unique SQL username is also the public
+display name (2-24 normalized characters); relationships use customerId. Passwords
+are 4-128 characters and always Argon2id-hashed. Registration fixes isAdmin=0,
+isActive=1 and authVersion=1 regardless of client fields. No email/address is required.
+Grog's login is disabled and historical records are preserved.
+
+auction_event permits one open event. auction_participant has a composite primary
+key (eventId,customerId), elf-count answer, initial allocation, current balance and
+join time. A transaction-owned per-participant application lock and the primary key
+prevent duplicate allowances. SQL, not the old guest cookie, authorizes room access.
+Regular customers receive the answer-dependent 40-1000-ear allowance; the
+administrator receives 56,723 once per event. Migration 9 permits that exact host
+allowance and adjusts existing administrators in the open event once, preserving
+ears already spent. Rejoining, dialogue resets and later restarts never refill it.
+Changing accounts replaces auction ownership; logging out removes access. Dialogue
+reset clears only presentation state. Bidding and settlement use SQL locally and
+on the live site. Public two-customer checks pass; the local 100-customer result
+does not establish classroom-network or presentation-device performance.
+
+Loot retains bounded purchase history and an empty winnings section until settlement.
+Purchased artwork previews check customer ownership; paths are restricted to local
+static/images raster files, with PNG/JPEG database-image fallback. Remote URLs are
+never fetched. The administrator's all-customer order view uses the existing public
+catalogue images for other customers' purchases; personal Loot preview authorization
+remains ownership-restricted. Purchased products use 84-pixel thumbnails, with no raw-image download
+controls. Loot places auction winnings before purchases. Owned deeds appear as
+linked WebP previews without captions, in a responsive gallery capped at four
+columns; the bounded browser loader uses the existing ownership-checked preview route.
+Wins without deeds and vanished receipts remain compact text rows below it.
+The winnings popup uses compact name/price rows with View deed when available,
+without small item thumbnails.
+The retired `/loot/items/<id>/download` endpoint returns 410 after login; `/image`
+remains an authorized inline preview. Auction `/winnings/<id>/image` also serves
+inline artwork; winnings responses provide `image_url` and retain a null
+`download_url` compatibility key. Deed PNG downloads remain available. Public
+catalogue images remain public; this removes the site's download feature, not the
+browser's ability to save a displayed image.
+The Loot navigation link reuses the Auction unlock pulse on an owned sold award
+(including host gifts). Its first glow persists until a Loot visit after an award;
+later awards pulse briefly without a lasting glow. Vanished outcomes do not notify.
+`loot-notice.js` stores only the latest award sequence and first-visit preference in
+localStorage, keyed by account ID and either the disposable rehearsal namespace
+or the SQL event scope. `get_loot_notice` supplies the latest owned sold award
+without loading complete winnings history. In the live room, the Loot pulse
+waits until the recipient closes the owned result or gift popup;
+refreshing an active result also waits for its popup. If a round advances before
+a popup can open, announce its saved award at that boundary. Repeated results do
+not replay, and storage events synchronize
+open tabs. Reduced motion uses a brief static highlight. Blocked storage falls
+back to page memory. This is a browser preference, never ownership or access state.
+SQL notices consider the current event, while personal winnings retain historical
+ownership across events. Neither notice reads nor browser preferences grant funds.
+Checkout collects missing fictional shipping details through a CSRF-protected form.
+
+Read administrator credentials from ignored private configuration. Fresh setup
+and reset require `GRUK_PASSWORD`; normal startup preserves credentials. Explicit
+credential updates revoke old sessions when account credentials/access change.
+Use Argon2id helpers; supported legacy hashes upgrade after successful login.
+Each process permits at most two concurrent password hash/verification operations,
+including legacy scrypt, so additional web threads do not multiply the 64-MiB
+Argon2 memory cost. Excess hash calls wait; password strength and login allowances
+are unchanged.
+Never restore a public administrator password or put secrets in source/tests.
+
+Read role, active status and account version from SQL for protected requests.
+SQL auction state polls pass only the signed session's customer ID and account
+version into the backend. Its existing participant query checks that version,
+active status and current role inside the state transaction, removing a duplicate
+authentication connection. It never trusts the session's display name or role;
+revoked or malformed identities return 401 and clear the obsolete login keys.
+Require administrator access for sales, shipping and database tools; regular
+customers see only their own orders. Both order history and the account's recent
+orders are bounded to 25 entries. Tools is available to every visitor on store
+pages and is currently omitted from the auction room; personal
+Gruk reset requires a CSRF-protected POST and affects only that browser's dialogue
+but never SQL participation or funds. Database tools remain administrator-only and disabled in
+production. Add future auction administration to the room's upper-left
+**Auction controls**, with server-side administrator checks on every action.
+Login/logout and mutations require CSRF tokens.
+Login/logout rotate tokens while preserving the cart and browser allowance. Only
+successful authentication within the entry popup preserves the pending dialogue. Ordinary
+logout does not revoke another browser; a copied cookie remains usable until
+expiry or explicit account revocation.
+Read-only responses do not refresh the signed session cookie. This prevents
+delayed assets or polls from overwriting newer dialogue or authentication state.
+Session changes issue a new cookie with the existing four-hour lifetime.
+
+Production uses bounded inputs, host validation, Secure/HttpOnly/SameSite cookies,
+no-store HTML and restrictive response headers. Database reset is disabled there.
+The name blocker is best-effort moderation, not an authentication boundary.
+
+Production action allowances use SQL transactions and database time, shared across
+workers. Browser limits are checked before network limits, with larger ceilings
+for a classroom sharing one address. Clearing cookies does not evade network
+limits. There is no account-wide login lockout. Counter keys use HMACs and expired
+rows are pruned; unavailable counters reject protected actions with 503.
+Browser and network counters share one short transaction in a single parameterized
+SQL batch, including commit. Each timestamp is taken after acquiring its counter
+lock. Browser rejection stops before the network counter; a network
+rejection retains the browser attempt, while a database failure rolls back the
+pair and fails closed. The batch uses repeated bound statements instead of a
+temporary SQL table. Both 35-browser shared-IP scenarios and concurrent allowance checks
+remain required regression coverage.
+
+| Action | Browser / network requests per 60 seconds |
+| --- | --- |
+| Login | 10 / 120 |
+| Registration | 5 / 120 |
+| Checkout | 10 / 300 |
+| Entrance choices | 60 / 600 |
+| Cart additions | 120 / 1,200 |
+| SQL auction bids | 30 / 4,000 |
+| SQL auction presence | 240 / 24,000 |
+| SQL auction host actions | 60 / 600 |
+| SQL auction deed images | 12 / 1200 |
+| SQL auction deed previews | 60 / 6000 |
+
+SQL auction mode raises the login and registration network ceilings to 300;
+their browser ceilings stay unchanged. Auction action counters use the same SQL
+table across web workers. These settings still require the complete capacity run.
+
+A separate in-memory guard precedes dynamic route/database work: 30 requests per
+browser and 600 per IP per 10 seconds, at most 4,096 entries per worker. SQL auction
+mode raises that network ceiling to 1,200 and counts state polls separately at
+20 per browser / 2,000 per network per ten seconds. Static
+assets are excluded. Its allowances are per worker and reset on restart; these
+are classroom abuse controls, not denial-of-service protection guarantees.
+Development disables limits for repeated demonstrations; dedicated tests enable them.
+
+## Presentation and assets
+
+Preserve the desktop timber-shop direction, parchment controls, green/gold accents
+and elf-ear currency. Keep text and controls in HTML. Retain URL and database
+images on product pages. [Shop content](shop-content.md) holds character copy and
+labelled drafts; seed data is authoritative for initial products and prices.
+
+Idle quotes and product pitches must yield to explicit dialogue and transaction
+feedback. Support keyboard controls, visible focus, reduced motion and hidden-tab
+pausing. Audio failure must not block navigation. The auction scene fits the
+space below the shared header and above the bidding bar by scaling proportionally
+to fill the frame, with excess foreground cropped. Its layers share percentage
+coordinates. Inner page frames sit directly beneath the header, with the hanging sign
+painted above their top rail. The bidding bar's decorative iron border uses a
+transparent nine-slice image so the riveted corners retain their proportions;
+text and controls remain HTML.
+
+The auction audience and Gruk scripts are independent presentation layers. The room
+shows seven NPCs plus the accepted customer using approved stylized sprites;
+the administrator appears as Gruk at the podium instead of taking a seat. Other
+browsers are not synchronized yet. Fixed seat footprints preserve layout during
+artwork edits. Gruk and audience hooks animate accepted events once bidding is
+implemented; they never change balances. Scene loading waits for the visible
+cutouts and Gruk poses, with the existing three-second fallback.
+
+Local Flask development reloads edited templates without enabling the debugger,
+so replaced HTML effects do not remain cached alongside newer CSS. Production
+keeps normal template caching; deploy matching templates and browser assets together.
+
+Serve only runtime files from `static/`. Keep design sources and audio masters
+outside it. Record image prompts and source relationships in the lab asset logs;
+keep the general artwork credit in [provenance](PROVENANCE.md). Do not generate
+new documentation pages for routine checks or expose archive history in the main
+README. Original assignment handouts can be retained when actually supplied.
+
+## Development and deployment
+
+Keep related work on feature branches, verify it, and leave changes uncommitted
+until the user requests a checkpoint or commit. Public pushes and deployment
+require separate authorization. The local and production Compose files
+remain separate: local setup runs before Flask; production uses privileged explicit
+setup followed by restricted application readiness checks and Gunicorn.
+
+Schema 15 adds `auction_scheduler_state`. Successful ticks commit their heartbeat
+with the auction transaction; a failed tick cannot publish a healthy heartbeat.
+Every production auction mutation checks shared SQL health under the room lock
+and returns 503 when it is stale (three seconds) or failed. State and private
+ownership reads remain available, with bidding visibly disabled during recovery.
+The scheduler uses its own SQL login, with no password reads or account-role
+writes. Web workers cannot update scheduler health or settle a round. Transient
+SQL errors use bounded retry delays; unexpected scheduler failures exit for
+Docker restart. The scheduler container runs one parent and one spawned worker.
+The worker reports each completed attempt, including a handled transient SQL
+failure, through a private pipe. If no attempt completes within 30 monotonic
+seconds (including startup), the parent terminates the worker, allows five seconds
+for shutdown, then kills it if necessary and exits. The existing Docker restart
+policy starts a fresh service; the parent never starts a second concurrent worker.
+This progress signal cannot publish SQL health or bypass the three-second gate.
+Production checks and SQL access run inside the child, so a blocked native driver
+cannot block the parent's clock. Manual service stops clean up the child too.
+
+Waiting legitimately has no deadline. Other phases require one; invalid phase or
+deadline state fails the tick instead of committing a misleading healthy heartbeat.
+Recovery resumes durable deadlines, bids and idempotent settlement. It does not
+reset financial records, ignore manual pause, or infer failure merely because a
+room is empty or a phase has not changed. Persistent invalid data or unavailable
+SQL still requires diagnosis; restarting cannot repair arbitrary corruption.
+Release handling stops web, scheduler and renderer before migration and
+pins all three to the verified image. Rendering remains a separate supervised
+service with its existing job deadline and recovery rules.
+
+The browser keeps presence retries alive even if its first state poll fails.
+One visible renewal owns the next five-second timer; hidden tabs stop renewing,
+and duplicate visibility events do not create parallel renewal loops. The
+eight-second HTTP abort deadline covers both response headers and JSON body
+consumption. An interrupted action remains uncertain and retains its request ID.
+
+Production publishes no app/database ports, uses private Docker networks and
+Cloudflare Tunnel, and trusts proxy headers only through that configured path.
+Secrets, backups and development/design files are excluded from deployment images.
+See [hosting](hosting.md) for current deployment status and operational commands.
+
+Use `docker compose exec -T app python scripts/test.py` for disposable-database
+checks; add `--pattern test_checkout.py` for focused work. Do not run integration
+tests directly against the working store. Run the full suite after structural changes. For transaction,
+security or limiter changes, retain rollback/concurrency/ownership checks and
+the 35-browser shared-IP scenarios. Use disposable records/databases. Check the
+actual browser for presentation changes and the built image for packaging changes.
+Routine CI checks the image once without exporting it. Manual release preparation
+adds production activation/startup/HTTP checks without taking a database backup.
+The normal demo deploy command uses `--skip-backup`; omission retains the optional
+backup/download behavior. Failures never trigger automatic database restoration
+or reset. The full backup/recovery rehearsal remains optional diagnostics.
+Record completed checks in the commit/PR and provenance when relevant; do not
+treat old test results as evidence for new code.
+
+## Local verification commands
+
+For an early SQL contention measurement, run
+`docker compose exec -T app python scripts/probe-auction-sql.py --customers 100 --seconds 30 --host --npcs`.
+Add `--history-batches 30` to include a full recent
+adjustment history. These short probes do not establish classroom capacity.
+It creates/removes its own database and measures state reads, presence, bids and
+scheduler work, including queue delay. It defaults to two threads in one process;
+use `--profile` for connection/query timings. Pooling settings come from the
+running image, so an older container will not test the new image configuration.
+This bypasses HTTP, production limits and browser graphics; it
+does not establish classroom capacity on the 4-CPU/8-GB Droplet.
+
+For disposable production integration, build the current image and start its
+isolated SQL/web/scheduler/renderer stack:
+
+```powershell
+docker build -t gruk-auction-production .
+node scripts/rehearse-auction-production.cjs start
+# Use the generated manifest path printed by start:
+node scripts/rehearse-auction-production.cjs check tmp/gruk-auction-check-ID/manifest.json
+node scripts/preview-auction-production.cjs tmp/gruk-auction-check-ID/manifest.json
+# In another terminal, for an HTTP diagnostic:
+node scripts/probe-auction-http.cjs tmp/gruk-auction-check-ID/manifest.json 20 60
+node scripts/rehearse-auction-production.cjs remove tmp/gruk-auction-check-ID/manifest.json
+```
+
+The harness creates private synthetic credentials, its own SQL volume and an
+automatically assigned loopback port. It verifies a per-stack endpoint marker
+before any HTTP account writes. The optional browser bridge serves
+`https://localhost:5443` with a temporary self-signed localhost certificate. Accept
+that local certificate only for this rehearsal. Use separate browser profiles for
+two customers and Gruk; find the generated private `GRUK_PASSWORD` in this run's
+`.env.production`. Ctrl+C stops the bridge while retaining its SQL data. Removing
+the rehearsal stack deletes that disposable data. The `demo` command above wraps
+these same services with your private local Gruk password. This is also a local demo
+fallback while public hosting is unavailable; it does not provide remote class
+access or prove the public tunnel.
+After restarting its web container, run
+`node scripts/rehearse-auction-production.cjs refresh <manifest>` to verify and
+save Docker's possibly changed port before another probe.
+The probe uses production limits and restricted
+roles, but excludes browser graphics and the actual public tunnel. Its current
+resource limits total 6,528 MiB including the renderer and tunnel reservation,
+with all services sharing four CPUs. This is an integration check, not the complete
+classroom acceptance run. `remove` deletes only that generated stack, its database
+and derived-image volumes, and temporary credentials.
+
+For the repeatable browser check (requires Microsoft Edge), install its pinned
+test dependency into ignored temporary storage, then use a fresh stack manifest:
+
+```powershell
+npm install --prefix tmp/browser-tools --no-save --package-lock=false playwright@1.58.2
+node scripts/auction-renderer-browser.cjs tmp/gruk-auction-check-ID/manifest.json
+```
+
+This check uses three isolated sessions, controlled short rounds, real customer
+bids, private deeds and worker restarts. It changes only that disposable room's
+settings. After it finishes (and after other checks using that SQL server finish),
+test automatic scheduler recovery on the same disposable stack:
+
+```powershell
+node scripts/check-auction-watchdog.cjs tmp/gruk-auction-check-ID/manifest.json
+```
+
+This freezes the actual scheduler child, checks Docker's automatic restart and
+exactly-once settlement of a saved bid, then pauses SQL for 15 seconds and checks
+recovery with balances and manual pause preserved. It writes
+`tmp/auction-watchdog-recovery.json`. Stop the stack afterward; use fresh stacks
+for capacity measurement.
+
+For one-minute backend checkpoint checks, obtain the exact built image ID and run:
+
+```powershell
+docker image inspect gruk-auction-production --format '{{.Id}}'
+# Replace sha256:IMAGE with the complete ID printed above:
+$env:GRUK_CHECK_PREFIX = 'auction-capacity-4cpu'
+$env:GRUK_PROBE_DEEDS = 'normal' # Default: three staggered Loot visits and actual winner preview
+node scripts/run-auction-capacity-cycles.cjs sha256:IMAGE
+node scripts/summarize-auction-capacity.cjs auction-capacity-4cpu
+Remove-Item Env:GRUK_PROBE_DEEDS
+```
+
+The runner defaults to one 100-customer, one-minute check; pass `50` after the
+image ID when a smaller check is useful. It creates and removes its disposable
+stack, verifies the approved rehearsal defaults without changing them, and retains
+HTTP/resource/SQL/scheduler evidence under `tmp/`. Helpers are
+`run-renderer-load.cjs`, `measure-auction-scheduler.py`,
+`observe-auction-capacity.py` and `finish-auction-capacity.py` in `scripts/`.
+Normal mode seeds four existing deeds for each of three customers, staggers their
+Loot visits by 15 seconds and downloads one PNG each. One of the 100 customer
+accounts uses a real Edge browser in place of a simulated polling client. It bids
+through the actual controls and wins a new award without artificial funding or
+changed round timings. No HTTP helper fetches that winner's new preview first.
+
+The mandatory winner-popup test uses the same pinned Playwright installation as
+the browser check above. It records the native image decode completion and samples
+popup/image visibility at animation frames. The result must be decoded and visible
+at popup opening or within **500 ms**; missing popups/images, browser errors and
+slower delivery fail the command. The six-second results setting stays unchanged.
+The JSON report contains `winner_popup` timing, readiness-at-opening and pass/fail;
+`tmp/auction-capacity-winner-*.json` and `.png` retain the detailed sample and
+screenshot. This is one observed win, not a p95 or public-network guarantee.
+Unchanged correctness, ownership, rate-limit and recovery tests remain mandatory.
+
+The 35-gallery/144-cold-deed burst, duplicate exports and noisy downloader are
+an optional diagnostic, not the routine release gate. Use it after renderer,
+cache, queue or server-resource changes, or for a specific performance problem:
+
+```powershell
+$env:GRUK_PROBE_DEEDS = 'stress'
+$env:GRUK_CHECK_PREFIX = 'auction-capacity-stress'
+node scripts/run-auction-capacity-cycles.cjs sha256:IMAGE 100 60
+node scripts/summarize-auction-capacity.cjs auction-capacity-stress
+Remove-Item Env:GRUK_PROBE_DEEDS
+```
+
+The legacy value `1` still selects stress mode. `none` disables deed traffic for
+isolated HTTP diagnostics; it does not satisfy the normal release check. Reports
+record the selected mode so stress results cannot be mistaken for ordinary load.
+The HTTP client permits up to four connections per customer and honours the
+server's connection-close policy. Set `GRUK_PROBE_FRESH_CONNECTIONS=1` only
+for a separate connection-churn stress diagnostic; its results are labelled.
+To isolate Docker Desktop port forwarding, set `GRUK_PROBE_NETWORK=linux` and
+`GRUK_PROBE_DEEDS=none` before
+running the same command. This uses the pinned Node 26.4.0 helper image in the
+verified disposable app's network namespace, with the generator on CPUs 4-5 and
+the backend still on CPUs 0-3. It requires at least six Docker logical CPUs;
+the helper's 256-MiB limit is external load-generator overhead, not server capacity.
+Only scripts and generated fixture files are mounted; endpoint identity is checked
+before account writes. Remove the environment variable to return to the host path.
+Avoid concurrent load tests on this machine. A nonzero exit preserves the failed
+result; the report is backend evidence, not laptop graphics or public-network
+acceptance. One minute does not cover a complete ten-item cycle or prove
+long-duration stability. For an explicitly requested longer soak, run
+`run-renderer-load.cjs <manifest> <customers> <seconds>` on a fresh stack.
+Current results and remaining gates belong in the
+[auction plan](auction-plan.md#current-verification-evidence).

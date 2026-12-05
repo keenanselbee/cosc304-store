@@ -1,8 +1,9 @@
-// keep gruk chatting while the shop is open
+// Shop chatter and the customer's preset conversation share Gruk's speech bubble.
 (() => {
   const quote = document.querySelector('#gruk-quote');
   if (!quote) return;
-  const defaultQuote = quote.textContent.trim();
+  const defaultQuote = quote.dataset.defaultQuote;
+  const initialQuote = quote.textContent.trim();
   const quotes = [defaultQuote,
     'You bring ears. Gruk brings gear. Good arrangement.',
     'Browse all you want. Touch cursed shelf at own risk.',
@@ -22,11 +23,54 @@
   const pitchCooldown = 6000;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const bubble = quote.closest('.speech-bubble');
+  const talk = document.querySelector('#talk-to-gruk');
+  const dialogue = document.querySelector('#gruk-dialogue');
+  const products = document.querySelector('#shop-products');
+  const announcement = document.querySelector('#gruk-announcement');
+  const choices = [...document.querySelectorAll('[data-gruk-topic]')];
+  const replies = {
+    gear: 'Axe for problems. Shield for problems with friends.',
+    elves: 'Elf called Gruk uncultured. Then asked for discount.'
+  };
+  const goodbye = 'Browse away. Gruk will be here counting ears.';
   let timer;
   let pool = [];
   let current = defaultQuote;
   let typing = false;
   let nextPitchAt = 0;
+  let conversationOpen = false;
+  let holdingReply = false;
+  let greeted = false;
+  let greetingUntil = 0;
+  let greetingTimer = null;
+
+  function cancelGreeting() { clearTimeout(greetingTimer); greetingTimer = null; }
+
+  function reveal() {
+    cancelGreeting();
+    greeted = true;
+    bubble.classList.add('has-interacted');
+    document.removeEventListener('pointerdown', greet, true);
+    document.removeEventListener('keydown', greetingKey, true);
+  }
+  function greet(event) {
+    if (greeted || greetingTimer !== null || document.hidden) return;
+    // Navigation/search should not begin a greeting on the page being left.
+    const target = event?.target;
+    if (target instanceof Element && target.closest('a[href], .shop-filters') &&
+        !target.closest('#talk-to-gruk')) return;
+    greetingTimer = setTimeout(() => {
+      greetingTimer = null;
+      if (greeted || document.hidden) return;
+      reveal();
+      // Protect the actual opening, excluding its half-second startup delay.
+      greetingUntil = Date.now() + Math.max(5000, (window.shopVoice?.duration(initialQuote) || 0) + 1000);
+      show(initialQuote);
+    }, 500);
+  }
+  function greetingKey(event) {
+    if (['Enter', ' '].includes(event.key)) greet(event);
+  }
 
   function stop() {
     clearTimeout(timer);
@@ -35,6 +79,7 @@
     quote.querySelectorAll('.quote-letter').forEach(letter => letter.style.visibility = 'visible');
   }
   function nextQuote() {
+    holdingReply = false;
     if (!pool.length) {
       pool = [...quotes];
       for (let i = pool.length - 1; i > 0; i--) {
@@ -46,13 +91,14 @@
     show(pool.shift());
   }
   function schedule() {
-    if (!reducedMotion.matches && !document.hidden) {
+    if (greeted && !conversationOpen && !reducedMotion.matches && !document.hidden) {
       bubble.classList.remove('paused');
       timer = setTimeout(nextQuote, 10000);
     }
   }
   function show(text) {
     clearTimeout(timer);
+    window.shopVoice?.speak(text);
     typing = true;
     current = text;
     quote.replaceChildren();
@@ -94,16 +140,20 @@
   }
   function motionChanged() {
     stop();
+    if (!greeted) return;
+    // Changing motion preferences must never replace an answer with idle chatter.
+    const text = current;
     if (reducedMotion.matches) {
-      current = defaultQuote;
-      quote.textContent = defaultQuote;
+      current = text;
+      quote.textContent = text;
     } else {
-      show(defaultQuote);
+      show(text);
     }
   }
   function pitch(card) {
-    if (typing || reducedMotion.matches || document.hidden || Date.now() < nextPitchAt) return;
-    const text = pitches[card.dataset.productId];
+    if (!greeted || Date.now() < greetingUntil || window.shopVoice?.snapshot().speaking ||
+        conversationOpen || holdingReply || typing || reducedMotion.matches || document.hidden || Date.now() < nextPitchAt) return;
+    const text = card.dataset.grukPitch || pitches[card.dataset.productId];
     if (!text || text === current) return;
     nextPitchAt = Date.now() + pitchCooldown;
     show(text);
@@ -114,7 +164,81 @@
       if (!card.contains(event.relatedTarget)) pitch(card);
     });
   });
-  document.addEventListener('visibilitychange', () => { stop(); if (!document.hidden) schedule(); });
+  function reply(text, instant = false) {
+    // Deliberate conversation/entry responses retain priority over decoration.
+    reveal();
+    holdingReply = true;
+    // Only deliberate conversation is announced, never the decorative idle quotes.
+    announcement.textContent = text;
+    const nameAnnouncement = document.querySelector('#auction-name-announcement');
+    if (nameAnnouncement) nameAnnouncement.textContent = text;
+    if (instant) {
+      stop();
+      window.shopVoice?.speak(text, 'dismissive');
+      current = text;
+      quote.textContent = text;
+      schedule();
+    } else show(text);
+  }
+  const entryBusy = () => document.body.dataset.entryBusy === 'true';
+  function closeConversation() {
+    if (entryBusy()) return;
+    conversationOpen = false;
+    dialogue.hidden = true;
+    products.hidden = false;
+    talk.setAttribute('aria-expanded', 'false');
+    choices.forEach(choice => choice.setAttribute('aria-pressed', 'false'));
+    document.dispatchEvent(new Event('gruk:reset'));
+    talk.focus({preventScroll: true});
+    reply(goodbye);
+  }
+  talk.hidden = false;
+  const visitUrl = new URL(location.href);
+  const resetVisit = visitUrl.searchParams.get('gruk') === 'reset';
+  let talkedBefore = false;
+  try {
+    if (resetVisit) localStorage.removeItem('gruk-talk-seen');
+    talkedBefore = localStorage.getItem('gruk-talk-seen') === 'true';
+  } catch (_) { /* The invitation still works without persistent storage. */ }
+  if (resetVisit) {
+    visitUrl.searchParams.delete('gruk');
+    history.replaceState(null, '', visitUrl.pathname + visitUrl.search + visitUrl.hash);
+  }
+  talk.classList.toggle('is-unseen', !talkedBefore);
+  talk.addEventListener('click', () => {
+    if (entryBusy()) return;
+    talk.classList.remove('is-unseen');
+    try { localStorage.setItem('gruk-talk-seen', 'true'); } catch (_) { /* Optional preference. */ }
+    if (conversationOpen) { closeConversation(); return; }
+    conversationOpen = true;
+    products.hidden = true;
+    dialogue.hidden = false;
+    talk.setAttribute('aria-expanded', 'true');
+    document.dispatchEvent(new Event('gruk:reset'));
+    reply('What you want to know?');
+    choices[0].focus({preventScroll: true});
+  });
+  choices.forEach(choice => choice.addEventListener('click', () => {
+    if (entryBusy()) return;
+    choices.forEach(button => button.setAttribute('aria-pressed', String(button === choice)));
+    if (choice.dataset.grukTopic === 'backroom') document.dispatchEvent(new Event('gruk:backroom'));
+    else reply(replies[choice.dataset.grukTopic]);
+  }));
+  document.querySelectorAll('[data-gruk-close]').forEach(button => {
+    button.addEventListener('click', closeConversation);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && conversationOpen && !document.querySelector('#auction-name-dialog[open]')) {
+      event.preventDefault();
+      closeConversation();
+    }
+  });
+  document.addEventListener('gruk:reply', event => reply(event.detail.text, event.detail.instant));
+  document.addEventListener('visibilitychange', () => { cancelGreeting(); stop(); if (!document.hidden) schedule(); });
+  document.addEventListener('submit', cancelGreeting, true);
+  window.addEventListener('pagehide', () => { cancelGreeting(); stop(); });
   reducedMotion.addEventListener('change', motionChanged);
-  motionChanged();
+  // shop-voice's capture listener unlocks audio before this first caption starts.
+  document.addEventListener('pointerdown', greet, {capture: true, passive: true});
+  document.addEventListener('keydown', greetingKey, true);
 })();

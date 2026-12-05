@@ -22,7 +22,8 @@
         724
       ],
       "validation": "Transparent PNG decoded; chains, bolts and HTML lettering placement checked in browser at three desktop widths; sign link returns to shop",
-      "note": "Original generated source retained; text and ear icon are HTML layered over the blank artwork"
+      "note": "Original generated source retained; text and ear icon are HTML layered over the blank artwork",
+      "archived_path": "Z:/backup/grukdemo/2026-12-01-repo-cleanup/artwork/static/images/hanging-sign.png"
     },
     {
       "path": "static/images/timber-post.png",
@@ -68,7 +69,8 @@
       "transparent_background": true,
       "reference": "Peach elf-ear preview supplied in the planning conversation",
       "prompt_summary": "Recolour the supplied long cartoon elf ear purple while preserving its silhouette, orientation, painted fantasy style and transparent background. No blood.",
-      "note": "Summary of the earlier edit request; its exact generation prompt is not retained here. Full-resolution clean source artwork."
+      "note": "Summary of the earlier edit request; its exact generation prompt is not retained here. Full-resolution clean source artwork.",
+      "current_path": "assets/design/references/elf-ear.png"
     },
     {
       "path": "static/images/elf-ear-bloody.png",
@@ -369,7 +371,8 @@
         2172,
         724
       ],
-      "sha256": "886f577f64e361949ff7f2b67b1f517785cadf49cb3ba3e1f35b3bcae0373201"
+      "sha256": "886f577f64e361949ff7f2b67b1f517785cadf49cb3ba3e1f35b3bcae0373201",
+      "archived_path": "Z:/backup/grukdemo/2026-12-01-repo-cleanup/artwork/static/images/hanging-sign-engraved.png"
     },
     {
       "path": "static/images/hanging-sign-gold.png",
@@ -386,7 +389,8 @@
         2172,
         724
       ],
-      "sha256": "0b501019f7bfaf4131e4a67e85e416a87ac3ee62e807f23ff91df158306e96ba"
+      "sha256": "0b501019f7bfaf4131e4a67e85e416a87ac3ee62e807f23ff91df158306e96ba",
+      "archived_path": "Z:/backup/grukdemo/2026-12-01-repo-cleanup/artwork/static/images/hanging-sign-gold.png"
     },
     {
       "path": "static/images/hanging-sign-lettered.png",
@@ -401,5 +405,6 @@
       "validation": "User selected this earlier generated variant; copied byte-for-byte; visually checked in shared shop header at 1800px",
       "note": "Current header sign. CSS shows a short chain section and sizes the wooden face to fill most of the header height with a small overhang; source PNG remains intact"
     }
-  ]
+  ],
+  "location_manifest": "docs/history/artifact-locations-2026-12-01.json"
 }

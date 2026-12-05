@@ -1,0 +1,167 @@
+# Standalone production configuration: do not combine with docker-compose.yml.
+name: gruk-demo
+
+x-app-environment: &app-environment
+  APP_ENV: production
+  DB_HOST: sqlserver
+  DB_NAME: orders
+  AUCTION_BACKEND: ${AUCTION_BACKEND:-showcase}
+
+services:
+  sqlserver:
+    # Match the existing live SQL engine; app releases do not upgrade it.
+    image: mcr.microsoft.com/mssql/server:2025-latest@sha256:05644dad1266ca3d445d1e8f6d2ebb9a6a03df9a39376e0f7b48917356dca9d9
+    platform: linux/amd64
+    environment:
+      ACCEPT_EULA: 'Y'
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${DB_ADMIN_PASSWORD:?Set DB_ADMIN_PASSWORD}
+      MSSQL_MEMORY_LIMIT_MB: '4096'
+    mem_limit: 4608m
+    volumes:
+      - production-db:/var/opt/mssql
+    networks: [database]
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD-SHELL, '/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -No -l 5 -b -Q "SELECT 1" > /dev/null']
+      interval: 5s
+      timeout: 10s
+      retries: 60
+      start_period: 20s
+
+  setup:
+    build: .
+    image: gruk-production
+    profiles: [setup]
+    user: '10001:10001'
+    environment:
+      <<: *app-environment
+      DB_USER: sa
+      DB_PASSWORD: ${DB_ADMIN_PASSWORD:?Set DB_ADMIN_PASSWORD}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?Set DB_APP_PASSWORD}
+      DB_SCHEDULER_PASSWORD: ${DB_SCHEDULER_PASSWORD:-}
+      DB_RENDERER_PASSWORD: ${DB_RENDERER_PASSWORD:-}
+      GRUK_PASSWORD: ${GRUK_PASSWORD:?Set GRUK_PASSWORD}
+    command: [python, -m, gruk.deployment, setup]
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    networks: [database]
+
+  app:
+    build: .
+    image: gruk-production
+    user: '10001:10001'
+    mem_limit: 768m
+    environment:
+      <<: *app-environment
+      DB_USER: gruk_app
+      DB_PASSWORD: ${DB_APP_PASSWORD:?Set DB_APP_PASSWORD}
+      FLASK_SECRET_KEY: ${FLASK_SECRET_KEY:?Set FLASK_SECRET_KEY}
+      TRUSTED_HOSTS: ${PUBLIC_HOST:?Set PUBLIC_HOST}
+      TRUST_CLOUDFLARE_TUNNEL: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    command: [sh, -c, 'python -m gruk.deployment check && exec gunicorn --config python:gruk.gunicorn_conf --bind 0.0.0.0:5000 --workers 2 --threads 64 --worker-connections 512 --keep-alive 2 --timeout 30 --no-control-socket --forwarded-allow-ips="" app:app']
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    networks: [database, ingress]
+    restart: unless-stopped
+    read_only: true
+    volumes:
+      - deed-cache:/var/cache/gruk-deeds:ro
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: [CMD, python, -m, gruk.deployment, health]
+      interval: 15s
+      timeout: 10s
+      retries: 4
+      start_period: 20s
+
+  scheduler:
+    image: gruk-production
+    profiles: [auction]
+    user: '10001:10001'
+    mem_limit: 256m
+    environment:
+      <<: *app-environment
+      AUCTION_BACKEND: sql
+      DB_USER: gruk_scheduler
+      DB_PASSWORD: ${DB_SCHEDULER_PASSWORD:-}
+      PYTHONDONTWRITEBYTECODE: '1'
+    command: [python, -m, gruk.auction.scheduler, run]
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    networks: [database]
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: [CMD, python, -m, gruk.auction.scheduler, health]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  renderer:
+    image: gruk-production
+    profiles: [auction]
+    user: '10001:10001'
+    mem_limit: 768m
+    environment:
+      <<: *app-environment
+      AUCTION_BACKEND: sql
+      DB_USER: gruk_renderer
+      DB_PASSWORD: ${DB_RENDERER_PASSWORD:-}
+      PYTHONDONTWRITEBYTECODE: '1'
+    command: [python, -m, gruk.auction.deed_worker, run]
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    networks: [database]
+    restart: unless-stopped
+    read_only: true
+    volumes:
+      - deed-cache:/var/cache/gruk-deeds
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    stop_grace_period: 25s
+    healthcheck:
+      test: [CMD, python, -m, gruk.auction.deed_worker, health]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  tunnel:
+    image: cloudflare/cloudflared:latest@sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6
+    profiles: [public]
+    mem_limit: 128m
+    command: [tunnel, --no-autoupdate, run]
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on:
+      app:
+        condition: service_healthy
+    networks: [ingress, outbound]
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
+volumes:
+  production-db:
+  deed-cache:
+
+networks:
+  database:
+    internal: true
+  ingress:
+    internal: true
+  outbound:

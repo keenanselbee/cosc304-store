@@ -1,0 +1,36 @@
+{
+  "name": "Void hiccup",
+  "date": "2026-12-02",
+  "source_project": "C:/Google Drive/Education/COSC 304/repositories/delay-orc",
+  "selected_variant": "burst-vacuum",
+  "source_manifest": "assets/wabbajack/manifest.json",
+  "renderers": [
+    "scripts/render-wabbajack.cjs",
+    "scripts/render-wabbajack-distortions.cjs"
+  ],
+  "credit": "Original procedural synthesis and processing in Keenan's delay-orc project with OpenAI Codex assistance; no external recordings. Isolated magic only, no sheep voice.",
+  "ai_tool_url": "https://openai.com/codex/",
+  "processing": "Copied byte-for-byte; browser gain 0.65. Reversed suction, saturation and hollow transient applied to Chaos burst in source project.",
+  "assets": [
+    {
+      "file": "static/audio/wabbajack-void-hiccup.wav",
+      "source": "dist/audio/wabbajack/burst-vacuum-misfire.wav",
+      "sha256": "c167ece6d0bd1d5ccb2475ff3e4877edeffbb66d0840cd098cd25cf891435df3",
+      "sample_rate": 24000,
+      "channels": 1,
+      "bits_per_sample": 16,
+      "duration_seconds": 0.95,
+      "impact_offset_seconds": 0.45
+    },
+    {
+      "file": "static/audio/wabbajack-void-return.wav",
+      "source": "dist/audio/wabbajack/burst-vacuum-restore.wav",
+      "sha256": "d33ecd83d3d8bbf9ac4f844408bc811975a2d6a8d69ae9727c3f99d000f9f6b1",
+      "sample_rate": 24000,
+      "channels": 1,
+      "bits_per_sample": 16,
+      "duration_seconds": 0.58,
+      "impact_offset_seconds": 0.12
+    }
+  ]
+}

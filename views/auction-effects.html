@@ -1,0 +1,19 @@
+<div id="entry-announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<div id="shop-closed" class="shop-closed" role="region" aria-label="Shop closed" hidden>
+  <div class="closed-notice" tabindex="-1">
+    <h2>Shop closed</h2>
+    <p>Reload the page to try again.</p>
+    <button class="button" type="button" id="reload-shop">Reload shop</button>
+  </div>
+</div>
+<div id="auction-transition" class="auction-transition" role="region" aria-label="Entering the auction" hidden>
+  <p id="transition-caption" role="status">Heavy footsteps descend the stairs…</p>
+  <div class="transition-controls">
+    <button type="button" id="skip-auction-transition">Skip transition</button>
+  </div>
+  <div id="transition-error" hidden>
+    <p role="alert">The back room could not be loaded. Check your connection and try again.</p>
+    <button type="button" id="retry-auction-entry">Retry</button>
+    <button type="button" id="return-from-transition">Return to shop</button>
+  </div>
+</div>

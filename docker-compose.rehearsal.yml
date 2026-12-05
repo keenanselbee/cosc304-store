@@ -1,0 +1,23 @@
+# Add to local Compose only. The existing app and working database remain intact.
+services:
+    auction-rehearsal:
+        image: cosc304-python
+        init: true
+        command: ["python", "scripts/rehearse-auction.py", "--host", "0.0.0.0", "--port", "5000"]
+        volumes:
+            - ./:/app
+        environment:
+            APP_ENV: development
+            GRUK_PASSWORD: ${GRUK_PASSWORD:?Set GRUK_PASSWORD in the private .env file}
+            DB_HOST: cosc304_sqlserver
+            DB_USER: sa
+            DB_PASSWORD: '304#sa#pw'
+            PYTHONDONTWRITEBYTECODE: '1'
+        ports:
+            - "127.0.0.1:5080:5000"
+        depends_on:
+            cosc304-sqlserver:
+                condition: service_healthy
+        networks:
+            - network304
+        stop_grace_period: 30s

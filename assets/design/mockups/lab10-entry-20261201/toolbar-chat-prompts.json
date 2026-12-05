@@ -1,0 +1,19 @@
+{
+  "status": "Latest temporary concept; not implemented.",
+  "tool": "OpenAI built-in image_gen",
+  "file": "12-toolbar-chat-product-area.png",
+  "prompt": "Use case: ui-mockup, precise-object-edit. Revise the supplied Gruk shop screenshot according to the user's newly attached search-bar crop. Input 1 role: user's wide narrow crop shows the exact search/category toolbar and the empty space at its FAR RIGHT. Input 2 role: larger shop screenshot shows actual shop composition with an OLD unwanted modal. Produce ONE high-fidelity full laptop webpage screenshot of the proposed conversation-open state. Preserve existing timber header and ELF EARS ONLY sign, nav with Shop, ????????, Cart, Orders, My Account, Admin, Login; Gruk character and backdrop; wooden counter; and toolbar. REMOVE THE OLD LARGE MODAL COMPLETELY and restore the welcome-title parchment on left reading \"Gruk's Glorious Gear\" with green tagline \"Sharp axes. Strong potions. No refunds.\" Gruk's original cream oval speech bubble, above-left of his head, is the ONLY place Gruk speaks; change its text to \"What you want to know?\" Do not put dialogue choices anywhere in the upper welcome scene. REMOVE Talk to Gruk from the wooden counter entirely. Put a compact gold-edged parchment speech-bubble shaped button with three-dot icon and label \"Talk to Gruk\" at the FAR RIGHT of the SEARCH/CATEGORY TOOLBAR, on the SAME ROW as Search products, Search, All, Weapons, Armour, Potions. Preserve search at left and category controls in middle, use remaining blank right space for the button. Show that button subtly selected. BELOW that toolbar, REPLACE THE ENTIRE PRODUCT GRID with a spacious centered conversation choices area on the existing full-width parchment shop-stock background. No product cards or product pictures visible during conversation. No new popup, no frame, no bordered panel, no additional background box, no modern chat bubbles or transcript. Four centered text-only clickable choices in large readable dark-brown serif, generous vertical spacing: \"What gear do you recommend?\", \"Why do you hate elves?\", \"Show me the good stuff.\", \"Just browsing.\" Third line selected with a small gold chevron and dark purple text, no filled rectangle. A subtle \"Back to products\" text link beneath the choices restores browsing. Upper welcome area stays intact and readable, all conversation choices appear ONLY BELOW THE SEARCH BAR in the place formerly occupied by products. Keep clean composition, website-like scale and plenty of parchment breathing room. No explanatory annotations or storyboard frame. Keep all exact text legible. No browser chrome.",
+  "direction": "Talk to Gruk sits at far right of search/category toolbar. Opening conversation replaces product cards with centered text-only dialogue options on existing parchment. Upper welcome title and Gruk remain visible. Gruk replies only in existing bubble.",
+  "supersedes": [
+    "Counter-mounted Talk to Gruk button.",
+    "Popup/modal dialogue.",
+    "Dialogue options in welcome scene and hiding welcome title."
+  ],
+  "interactionNotes": [
+    "Just browsing or Back to products restores catalogue and retained search/category selection.",
+    "A search or category action should return to products with requested filters.",
+    "Pause rotating idle quotes and hover pitches while conversation is active.",
+    "Name entry for back-room access uses this same lower conversation region; validate on server before unlocking Auctions."
+  ],
+  "validation": "Visually inspected toolbar button placement, replacement of grid, centered options and reply bubble. Raster concept approximates actual layout; implementation must preserve original assets and sizing."
+}

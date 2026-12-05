@@ -1,0 +1,291 @@
+{
+  "source": "Delay Orc character bid auditions; matching alternate presentations use the same recorded source banks and processing.",
+  "assets": [
+    {
+      "file": "static/audio/auction/bid-gruk-1.wav",
+      "sha256": "577c8cca2df84ab41186a84d6d311c24cec0fb36697e6b468d56f81c7579afca",
+      "source": "delay-orc/dist/audio/bid-voices/gruk-1.wav"
+    },
+    {
+      "file": "static/audio/auction/bid-gruk-2.wav",
+      "sha256": "47fee17f52a45734ba7d02a286a765e83cdbd7d38ae120f29c985254c31d94f9",
+      "source": "delay-orc/dist/audio/bid-voices/gruk-2.wav"
+    },
+    {
+      "file": "static/audio/auction/bid-gruk-3.wav",
+      "sha256": "aae04856b612aae2c0d153832227a35fd4f6cbbc0ac1182bbd0999c2a3c6c9fe",
+      "source": "delay-orc/dist/audio/bid-voices/gruk-3.wav"
+    },
+    {
+      "file": "static/audio/auction/bid-morg-1.wav",
+      "sha256": "44267a151dd1737d41ee83b7bcaf37852fca2c5ada8e584e9e3b50a64f4fb19a",
+      "source": "delay-orc/dist/audio/bid-voices/morg-1.wav"
+    },
+    {
+      "file": "static/audio/auction/bid-morg-2.wav",
+      "sha256": "9a473015f48d9323c6e9b628b39f254bd862afd4a524aeff15a2b0f811cb824b",
+      "source": "delay-orc/dist/audio/bid-voices/morg-2.wav"
+    },
+    {
+      "file": "static/audio/auction/bid-morg-3.wav",
+      "sha256": "f62d2adfa6ec1da1ac78899eecc93443a5cb238dfe61c96564c19ec0217f5a24",
+      "source": "delay-orc/dist/audio/bid-voices/morg-3.wav"
+    },
+    {
+      "file": "static/audio/auction/bid-thrak-1.wav",
+      "sha256": "21937d499d298bae5d9bf64f336478433c0b6a97a7d8a52ec87724a746f74b60",
+      "source": "delay-orc/dist/audio/bid-voices/thrak-1.wav"
+    },
+    {
+      "file": "static/audio/auction/bid-thrak-2.wav",
+      "sha256": "9dd069510672d1388575360b28579db4e229b6041c5a92a4e45d1961f8798d0b",
+      "source": "delay-orc/dist/audio/bid-voices/thrak-2.wav"
+    },
+    {
+      "file": "static/audio/auction/bid-thrak-3.wav",
+      "sha256": "eb78f2a4d6fe59332c1ee1ba01d1df6c496b6922b128d8c08ca5ba05e873b44c",
+      "source": "delay-orc/dist/audio/bid-voices/thrak-3.wav"
+    },
+    {
+      "file": "static/audio/auction/bid-durn-1.wav",
+      "sha256": "bab585a32e3e22187ebaaa0e7b52d09d9cdb7b91c27700eb5e115328af7d7732",
+      "source": "delay-orc/dist/audio/bid-voices/durn-1.wav"
+    },
+    {
+      "file": "static/audio/auction/bid-durn-2.wav",
+      "sha256": "db7f46696d9f27b0f594eb421ac0d771cc6be68158128ea22127d51131af11cb",
+      "source": "delay-orc/dist/audio/bid-voices/durn-2.wav"
+    },
+    {
+      "file": "static/audio/auction/bid-durn-3.wav",
+      "sha256": "8fcbb2b39f9a27b3805a74316f7df69a6d172faa759a39322ee374a04a597683",
+      "source": "delay-orc/dist/audio/bid-voices/durn-3.wav"
+    },
+    {
+      "file": "static/audio/auction/bid-karr-1.wav",
+      "sha256": "c3cdf81ebf151a17654c18ae5261b8768a240f60dde50d38b4da1d5c6602787d",
+      "source": "delay-orc/dist/audio/bid-voices/karr-1.wav"
+    },
+    {
+      "file": "static/audio/auction/bid-karr-2.wav",
+      "sha256": "560ec901d91d203cd2e49b44e9bad1916455c28f61843f3b314925bb554b9447",
+      "source": "delay-orc/dist/audio/bid-voices/karr-2.wav"
+    },
+    {
+      "file": "static/audio/auction/bid-karr-3.wav",
+      "sha256": "297ef7da1db8512afe7494f84cf4779aac1a459cc7c4967328626694e96c53ad",
+      "source": "delay-orc/dist/audio/bid-voices/karr-3.wav"
+    },
+    {
+      "file": "static/audio/auction/bid-nix-1.wav",
+      "sha256": "b8139fd08bc52287ca4d8487c1e360251d2762701f4c47c92553fbd637650074",
+      "source": "delay-orc/dist/audio/bid-voices/nix-1.wav"
+    },
+    {
+      "file": "static/audio/auction/bid-nix-2.wav",
+      "sha256": "79e3f15226d3efe5308a50dc2020b738f2c7d2172c00a662fb13b400e12a45c9",
+      "source": "delay-orc/dist/audio/bid-voices/nix-2.wav"
+    },
+    {
+      "file": "static/audio/auction/bid-nix-3.wav",
+      "sha256": "ab2ee40a09297fc02c664462a7a244ebdbc011236e85ef2acb948d2284726520",
+      "source": "delay-orc/dist/audio/bid-voices/nix-3.wav"
+    },
+    {
+      "file": "static/audio/auction/bid-elf-masculine-1.wav",
+      "sha256": "a6b4c3636a237895d9005932a3d69dfa2b493980916fd60134aebad030990db3",
+      "source": "delay-orc/dist/audio/bid-voices/vesh-1.wav"
+    },
+    {
+      "file": "static/audio/auction/bid-elf-masculine-2.wav",
+      "sha256": "4efa509ff5939ad4d0ea093766e80607d085f537848f579b7ab2e6bdddc2f83b",
+      "source": "delay-orc/dist/audio/bid-voices/vesh-2.wav"
+    },
+    {
+      "file": "static/audio/auction/bid-elf-masculine-3.wav",
+      "sha256": "4cb56b83b4e880e5dccc277578ae5d807c4121d0fcc330e4c02fe1499287f143",
+      "source": "delay-orc/dist/audio/bid-voices/vesh-3.wav"
+    },
+    {
+      "file": "static/audio/auction/bid-zug-1.wav",
+      "sha256": "959ba289f9e6f5fb791af517d768370d3842a83dca2453f61e37f6c319560ada",
+      "source": "delay-orc/dist/audio/bid-voices/zug-1.wav"
+    },
+    {
+      "file": "static/audio/auction/bid-zug-2.wav",
+      "sha256": "a7e14f80b19031d95b46c659511d7b5df40a024401f0bbcad4573b1501f515be",
+      "source": "delay-orc/dist/audio/bid-voices/zug-2.wav"
+    },
+    {
+      "file": "static/audio/auction/bid-zug-3.wav",
+      "sha256": "d375d7010070aab9010b8f21a064690676018679b8283c2d383876faaab68333",
+      "source": "delay-orc/dist/audio/bid-voices/zug-3.wav"
+    },
+    {
+      "file": "static/audio/auction/bid-vesh-1.wav",
+      "sha256": "33ddf6a1618c32561e989d3354a270bf9effef8a30859263244ab9ffe9344dea",
+      "source": "assets/audio/masters/auction/bid-vesh-1.wav; approved exaggerated disguise"
+    },
+    {
+      "file": "static/audio/auction/bid-vesh-2.wav",
+      "sha256": "19da62897fc9516cd693a7b29a4861e94a4c1e36881bf2731325bd61659eb23d",
+      "source": "assets/audio/masters/auction/bid-vesh-2.wav; approved exaggerated disguise"
+    },
+    {
+      "file": "static/audio/auction/bid-vesh-3.wav",
+      "sha256": "5701d18dd007361bc583966b569c206d8e5ebac301396a49350db86444f488bb",
+      "source": "assets/audio/masters/auction/bid-vesh-3.wav; approved exaggerated disguise"
+    },
+    {
+      "file": "static/audio/auction/bid-goblin-feminine-1.wav",
+      "sha256": "a2780e52e6dab11082ee6cf36697f35becddfce01eb427f3f1106306b4511226",
+      "source": "Matched alternate source presentation; Delay Orc bid processing"
+    },
+    {
+      "file": "static/audio/auction/bid-goblin-feminine-2.wav",
+      "sha256": "57b542268320ec2cb7387ae6fd3f7ea8a5ad22c07bba0d80a2d5e6c1f6ea44fe",
+      "source": "Matched alternate source presentation; Delay Orc bid processing"
+    },
+    {
+      "file": "static/audio/auction/bid-goblin-feminine-3.wav",
+      "sha256": "35337a4ad75956126d79ff6b8ddf0f838462cf4cc1e040047d61505d29acf6f7",
+      "source": "Matched alternate source presentation; Delay Orc bid processing"
+    },
+    {
+      "file": "static/audio/auction/bid-ogre-feminine-1.wav",
+      "sha256": "a9da52e3b2030e23b1d7f9b2fd5680df9b237eb09569824e0b95d0689db78ba8",
+      "source": "Matched alternate source presentation; Delay Orc bid processing"
+    },
+    {
+      "file": "static/audio/auction/bid-ogre-feminine-2.wav",
+      "sha256": "8334a7eed9e2aa10067c69df3bdd37420f7320319a90a5546fa51488ebeba79c",
+      "source": "Matched alternate source presentation; Delay Orc bid processing"
+    },
+    {
+      "file": "static/audio/auction/bid-ogre-feminine-3.wav",
+      "sha256": "fd6290682ac340cbf28252d6385d84b683b6382c618223b41a257f933318251b",
+      "source": "Matched alternate source presentation; Delay Orc bid processing"
+    },
+    {
+      "file": "static/audio/auction/bid-troll-feminine-1.wav",
+      "sha256": "04e531ad5cc59c2603df523c2f80ecce20619fe44e155f559a330561bf126cb8",
+      "source": "Matched alternate source presentation; Delay Orc bid processing"
+    },
+    {
+      "file": "static/audio/auction/bid-troll-feminine-2.wav",
+      "sha256": "6e3ff0c5080d7eaf8de92d4f674db2e909c979c06462037971112d3593e37aaf",
+      "source": "Matched alternate source presentation; Delay Orc bid processing"
+    },
+    {
+      "file": "static/audio/auction/bid-troll-feminine-3.wav",
+      "sha256": "507f477498111c44eea39ad184122ab806ce31582c7cf2f73b1d952581032adf",
+      "source": "Matched alternate source presentation; Delay Orc bid processing"
+    },
+    {
+      "file": "static/audio/auction/bid-dragonborn-feminine-1.wav",
+      "sha256": "9c8c059c47e29b1c4f4952d7a3652a1ab27fd1cdb9bd6e24742b3ae81135079c",
+      "source": "Matched alternate source presentation; Delay Orc bid processing"
+    },
+    {
+      "file": "static/audio/auction/bid-dragonborn-feminine-2.wav",
+      "sha256": "79a15d004c0098bd8234b4cd7edc4d1f07063ef97853a5d4a88919b601c065fe",
+      "source": "Matched alternate source presentation; Delay Orc bid processing"
+    },
+    {
+      "file": "static/audio/auction/bid-dragonborn-feminine-3.wav",
+      "sha256": "03de6e560e074228fa1ba6d74df4f15a69cab8a237445dbc4cdaea6356a16060",
+      "source": "Matched alternate source presentation; Delay Orc bid processing"
+    },
+    {
+      "file": "static/audio/auction/bid-tiefling-masculine-1.wav",
+      "sha256": "56c9ba508e4b296d9dc0494bb9150c741b0be8e47294023526364af9f9202431",
+      "source": "Matched alternate source presentation; Delay Orc bid processing"
+    },
+    {
+      "file": "static/audio/auction/bid-tiefling-masculine-2.wav",
+      "sha256": "c40198312509dbe8de78afeb541ee82eae3dac98af3e18d7e2dd0bc939274063",
+      "source": "Matched alternate source presentation; Delay Orc bid processing"
+    },
+    {
+      "file": "static/audio/auction/bid-tiefling-masculine-3.wav",
+      "sha256": "fd31602d5450e36cd6e6d7ec1468d0a56e265f2622bd49e2682b819c827de98c",
+      "source": "Matched alternate source presentation; Delay Orc bid processing"
+    },
+    {
+      "file": "static/audio/auction/bid-elf-feminine-1.wav",
+      "sha256": "44f105cc294e68507845c884b011fc84470d389ecdd8870cdac87966c4ab4295",
+      "source": "Matched alternate source presentation; Delay Orc bid processing"
+    },
+    {
+      "file": "static/audio/auction/bid-elf-feminine-2.wav",
+      "sha256": "068b954902275018b0195467cc16c0982a38379a530a0aa2a7765ec73ed6d3e0",
+      "source": "Matched alternate source presentation; Delay Orc bid processing"
+    },
+    {
+      "file": "static/audio/auction/bid-elf-feminine-3.wav",
+      "sha256": "5f0892236f8d65d02cffc6fb21b185efd6a09b14e75859ee7d291c176fdf1cd6",
+      "source": "Matched alternate source presentation; Delay Orc bid processing"
+    },
+    {
+      "file": "static/audio/auction/bid-orc-feminine-1.wav",
+      "sha256": "a02ac4e38e391732853b62f127c2f41aeff4c117a056548491521612a6d19e90",
+      "source": "Matched alternate source presentation; Delay Orc bid processing"
+    },
+    {
+      "file": "static/audio/auction/bid-orc-feminine-2.wav",
+      "sha256": "fa407b2c37ceaa11affb69c6e853ef46636f3e7bac977fc55d8c5d4731221321",
+      "source": "Matched alternate source presentation; Delay Orc bid processing"
+    },
+    {
+      "file": "static/audio/auction/bid-orc-feminine-3.wav",
+      "sha256": "e0b782960c0ecad2798de749bb07b41d40a8e145f42833a8a37014a0f1a9db1e",
+      "source": "Matched alternate source presentation; Delay Orc bid processing"
+    }
+  ],
+  "sources": [
+    {
+      "file": "assets/audio/masters/auction/bid-vesh-1.wav",
+      "sha256": "33ddf6a1618c32561e989d3354a270bf9effef8a30859263244ab9ffe9344dea"
+    },
+    {
+      "file": "assets/audio/masters/auction/bid-vesh-2.wav",
+      "sha256": "19da62897fc9516cd693a7b29a4861e94a4c1e36881bf2731325bd61659eb23d"
+    },
+    {
+      "file": "assets/audio/masters/auction/bid-vesh-3.wav",
+      "sha256": "5701d18dd007361bc583966b569c206d8e5ebac301396a49350db86444f488bb"
+    },
+    {
+      "file": "delay-orc/dist/audio/speech/gruk-base.wav",
+      "sha256": "7bf811d7f62be5d9238b666b5e0327e3c785371a054fdc7ccb6f2f346d5038c7"
+    },
+    {
+      "file": "delay-orc/dist/audio/speech/elf-base.wav",
+      "sha256": "35f7e6768a6eea49894f1a6df179cc1d44249b373cf7c0c08f4a43fcad19ad41"
+    },
+    {
+      "file": "delay-orc/dist/audio/speech/gruk-long.wav",
+      "sha256": "fed6b5d28de5dabe75ad5d0df27b660a90d06ee98de570b52f1ab6cd8fffd434"
+    },
+    {
+      "file": "delay-orc/dist/audio/speech/elf-long.wav",
+      "sha256": "de6059dcf78dc8aebefdbdd4f2af1beba48e177f6e86886bb0e62a69eadbe4aa"
+    },
+    {
+      "file": "delay-orc/dist/audio/ronni/composed-sound-ah.wav",
+      "sha256": "2d018612559e70070fbfcf5a090b6d6d2a12f83bb8cd4cf3792979ff7b948cd5"
+    },
+    {
+      "file": "delay-orc/dist/audio/ronni/composed-sound-eh.wav",
+      "sha256": "42f91d32d657de54742bfb93f2432cc97a9328feafecb34f7ba9de2fb3f8f030"
+    },
+    {
+      "file": "delay-orc/dist/audio/ronni/composed-sound-oo.wav",
+      "sha256": "d432e664e0e6fc9248289718b6d2223d578067f71bcf4fea1568ea2c902a23c6"
+    },
+    {
+      "file": "delay-orc/dist/audio/ronni/composed-sound-held.wav",
+      "sha256": "ffb548a52714e50a9e4bfee92f300ea1bb0afbf85adda3c2507c99581b27ab2b"
+    }
+  ]
+}

@@ -3,4 +3,10 @@ __pycache__/
 .pytest_cache/
 *.py[cod]
 .env
+.env.*
+!.env.production.example
+!.env.example
 .vscode/
+tmp/
+*.bak
+login_credentials.md

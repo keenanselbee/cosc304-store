@@ -1,0 +1,56 @@
+name: Verify release
+
+on:
+  pull_request:
+    paths-ignore: ['docs/**', '**/*.md', 'assets/design/**', 'assets/audio/masters/**']
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', '**/*.md', 'assets/design/**', 'assets/audio/masters/**']
+  workflow_dispatch:
+    inputs:
+      rehearse:
+        description: 'Also rehearse failure, rollback and restore (deployment/schema changes)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Build and test this commit
+        env:
+          EXPORT_RELEASE: ${{ github.event_name == 'workflow_dispatch' }}
+          CHECK_RECOVERY: ${{ inputs.rehearse }}
+        run: |
+          if [ "$EXPORT_RELEASE" = true ]; then
+            flags=(--auction)
+            if [ "$CHECK_RECOVERY" = true ]; then flags+=(--recovery); fi
+            python3 scripts/release.py verify --revision "$GITHUB_SHA" "${flags[@]}"
+          else
+            python3 scripts/release.py verify --revision "$GITHUB_SHA" --check-only
+          fi
+      - name: Keep the tested image for a deliberate release
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-${{ github.sha }}
+          retention-days: 14
+          if-no-files-found: error
+          compression-level: 0
+          path: |
+            tmp/releases/${{ github.sha }}/image.tar
+            tmp/releases/${{ github.sha }}/compose.production.yaml
+            tmp/releases/${{ github.sha }}/release-server.py
+            tmp/releases/${{ github.sha }}/release.json
+            tmp/releases/${{ github.sha }}/source/scripts/rehearse-auction-recovery.py

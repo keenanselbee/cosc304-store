@@ -1,20 +1,203 @@
 # Provenance
 
-| Student(s) | File | Path | Provenance label | AI tool, purpose, and influence | Validation |
-| --- | --- | --- | --- | --- | --- |
-| Keenan | README.md | `README.md` | AI-GENERATED / AI-REVISED | Codex drafted the README | Keenan reviewed the draft. Checked the project structure, Docker configuration, and local virtual environment path. |
-| Keenan | lab7-design-decisions.md | `docs/lab7-design-decisions.md` | AI-GENERATED | Codex drafted the document from agreed design decisions. | Keenan reviewed and approved the content. |
-| Keenan / Mathijs | lab8-design-decisions.md | `docs/lab8-design-decisions.md` | AI-GENERATED / AI-REVISED | Codex drafted the Lab 8 plan from Keenan and Mathijs's theme, currency, scope preferences, the Lab 8 requirements, and the existing Lab 7 decisions. | Keenan and Mathijs checked the plan against the lab requirements and existing planning documents. |
-| Keenan / Mathijs | lab8-shop-content.md | `docs/lab8-shop-content.md` | AI-GENERATED / AI-REVISED | Codex drafted Gruk's personality, shop copy, quotes, proposed products and prices, and image ideas from Keenan's cartoon orc shop concept, elf-ear currency choice, and other specifications. | Keenan and Mathijs confirmed the shop name, currency and general direction. |
-| Keenan | Website mockups | `images/mockups/` | AI-GENERATED | OpenAI's built-in image generation tool created and revised mockups from the agreed cartoon orc shop theme. | Keenan reviewed and selected the designs as references for implementation. |
-| Keenan | test_lab7.py and shared test support | `tests/test_lab7.py`, `tests/support.py` | AI-GENERATED | Codex reorganized the order tests into Lab 7 checks for search, cart quantities and totals, order history, saved orders, validation and rollback. Shared helpers create and clean up test records and simulate database failures. | All 10 Lab 7 tests passed against local SQL Server. A before-and-after database comparison confirmed that the combined test run preserved existing records. |
-| Keenan | test_lab8.py | `tests/test_lab8.py` | AI-GENERATED | Codex created tests for product details and both image methods, login/logout, customer isolation, daily sales and shipment transactions. Shipment tests use test-created products and orders instead of consuming sample stock. | All 12 Lab 8 tests passed, including insufficient-stock, mid-update and commit failures. After the combined run, product, customer, order, order-item, inventory and shipment rows matched their starting state. |
-| Keenan | ship.py | `routes/ship.py` | AI-ASSISTED | Codex cleaned up the code and fixed errors. | Keenan checked the logic and ensured successful shipments update inventory and failed shipments roll back all changes. |
-| Keenan | Commit organization and messages | Git history | AI-ASSISTED | Codex grouped related changes and drafted commit messages. | Keenan reviewed and approved the proposed commit groups and messages. |
+Credits for **Mathijs Deelen and Keenan Selbee's COSC 304 project**. This overview
+records significant external sources and AI assistance. See the [README](../README.md)
+for setup and features, [architecture](architecture.md) for implementation, and
+[hosting](hosting.md) for deployment and recovery.
 
-## Gruk Frontend and Theme
+## AI assistance
 
-| Student(s) | Scope and main paths | Provenance label | AI tool, purpose, and influence | Validation |
-| --- | --- | --- | --- | --- |
-| Keenan | `app.py`, `html_utils.py`, `views/`, `static/css/shop.css`, `static/js/gruk.js`, `theme.py`, related route presentation and theme tests | AI-GENERATED / AI-REVISED | Codex implemented the agreed desktop theme, dialogue animation and catalogue setup. Integration added category filtering, past-stock cart checks and image lookups. Codex adapted `routes/display_image.py` to recognize PNG image bytes and return `image/png`, retaining JPEG as the fallback for the original lab images. Sample customer 1 became the Gruk demo account with fictional contact details, preserving order relationships. Required login, customer, sales, order and shipment logic was retained. | 24 integration tests passed after the account update. Verified Gruk login, complete customer details and removal of the unused duplicate account. Browser checks covered shopping through a saved order, both images for all eight products, desktop layouts and dialogue behaviour. A disposable database verified reset/theme setup and shipment success/rollback. |
-| Keenan | Website image assets: `static/images/` including subfolders | AI-GENERATED | OpenAI's built-in image generation tool creates and revises website artwork from the agreed cartoon fantasy theme and selected visual references. Asset filenames and prompts are recorded in `docs/lab8-asset-prompts.json`. | Artwork reviewed for visual fit, readability at intended sizes and transparency where applicable. Final placement and texture repetition are checked during page styling. |
+[OpenAI Codex](https://openai.com/codex/) generated and revised code, tests and
+documentation from the students' requirements and feedback. Its contributions
+include shop presentation, catalogue setup, accounts and Loot, checkout and
+shipment transactions, security controls, auction entry and item previews,
+animation and audio integration, deployment utilities and repository organization.
+It also helped draft Gruk's dialogue, item descriptions, design plans and commit
+messages. Keenan and Mathijs directed the project and reviewed the resulting work.
+
+Keenan implemented SQL queries and helpers in the initial partial auction backend
+and directed its scope and coding style. Codex assisted with database setup,
+migrations, catalogue validation, and completion and revision of auction functions.
+Keenan reviewed the more complex AI-generated SQL.
+
+OpenAI's built-in image generation tool created and revised mockups and artwork
+from the agreed fantasy theme and selected references. Keenan selected references,
+reviewed iterations, extensively edited the auction-room background, adjusted
+Gruk's colouring across multiple poses and manually edited the Thundergrumble
+sword before relighting.
+Detailed generation records and recorded checks remain in the asset logs below.
+The students are responsible for understanding and verifying submitted work.
+
+## Artwork and inspirations
+
+**Website artwork (`static/images/`, including subfolders): AI-generated, with manual edits by Keenan.**
+OpenAI's built-in image generation tool creates and revises website artwork from
+the agreed cartoon fantasy theme and selected visual references. Artwork is
+reviewed for visual fit, readability at intended sizes and transparency where
+applicable; placement and texture repetition are checked during page styling.
+
+- [Lab 8 asset log](lab8-asset-prompts.json): shop artwork, filenames and prompts.
+- [Lab 10 asset log](lab10-asset-prompts.json): auction artwork, references, manual
+  contributions and validation. Auction-item prompt summaries are retrospective
+  descriptions, not verbatim transcripts; original records are preserved privately.
+
+Inline SVG icons, CSS shutter hardware and browser-drawn particles are
+code-created visuals.
+
+This is an unofficial, noncommercial educational project. Referenced characters
+and designs belong to their respective rights holders, who do not endorse the
+project. Referenced material is used for education and creative commentary, with
+the intention of qualifying under applicable fair dealing or fair use provisions.
+
+### Item inspirations
+
+This is the central reference attribution for these items. Original URLs for
+user-supplied reference images were not supplied. Detailed adaptation processes
+are recorded in the asset log; attribution does not imply publisher approval.
+
+| Inspiration ID | Project item | Inspiration | Adaptation notes |
+| --- | --- | --- | --- |
+| demon-fruit | Demon Fruit | Devil Fruits — One Piece | Generated spiral fruit with a swimming drawback, based on a text description of the reference. |
+| wish-orbs | Seven Orbs of Questionable Wishes; the dragon | Dragon Balls and Shenron — Dragon Ball | Generated orbs and dragon, with an orange-juice wish and animated scattering effect. |
+| ronni | Ronni, Talking Doll | Ranni — Elden Ring (FromSoftware / Bandai Namco) | Generated seated doll based on in-game references, without the spectral second face. |
+| thundergrumble | Thundergrumble | Thunderfury — World of Warcraft (Blizzard Entertainment) | Generated sword and lightning; Keenan adjusted the sword before scene relighting. |
+| greeting-device | Big Friendly Greeting Device | BFG — DOOM | Generated cannon based on game renders and a replica photo, with green lighting. |
+| wabbajack | Wabbajack | Wabbajack — The Elder Scrolls (Bethesda) | Generated staff based on a text description of the reference, with a sheep-transformation gag. |
+| affectionate-cube | Suspiciously Affectionate Cube | Companion Cube — Portal (Valve) | Generated heart-panel cube, adjusted for tabletop perspective and lighting. |
+| necronomicon | Necronomicon | H. P. Lovecraft's fictional grimoire | Text-based AI generation with no reference image supplied to the image tool; adapted as a talking auction item. |
+| holy-grail | Holy Grail | Arthurian legend and Christian tradition | Generated golden chalice, adjusted for tabletop perspective and warm lighting. |
+| unobtainium | Unobtainium | Unobtanium — Avatar | Generated mineral artwork informed by a user-supplied coal reference, with hovering and disappearance effects. |
+
+For Ronni, the [FromSoftware FAQ](https://www.fromsoftware.jp/ww/faq-other.html)
+(reviewed 2026-12-03) permits publishing artwork for personal enjoyment, subject
+to restrictions on commercial use and content contrary to public policy, presenting
+ethical problems or considerably harming the game image. FromSoftware reserves
+removal rights. This supports the noncommercial fan-art presentation; it is not
+a blanket licence for source-image redistribution or other publishers' properties.
+The FAQ does not specifically address AI-generated artwork.
+
+## Deed typography
+
+The dynamic ownership deed uses **EB Garamond**, downloaded from the
+[Google Fonts source repository](https://github.com/google/fonts/tree/main/ofl/ebgaramond).
+The unmodified regular and italic variable fonts are bundled under
+`static/fonts/eb-garamond/` with their [SIL Open Font License](../static/fonts/eb-garamond/OFL.txt).
+Pillow composes the saved award text and item illustration over the generated
+stationery; those dynamic text and ribbon elements are code-rendered.
+
+## Sound effects
+
+**Delay Orc audio workshop:** Keenan's separate `delay-orc` project is where he
+synthesizes and auditions character voices and sound effects with Codex assistance.
+Its voice experiments use AudioNerdz's freeware **Delay Lama** synthesizer
+([original download](http://www.audionerdz.nl/download/Delay%20Lama.zip)), alongside
+custom procedural synthesis and audio processing. The live rehearsal imports
+rendered character performances alongside the procedural effects.
+
+Our use of Delay Lama to synthesize audio for this noncommercial educational
+project is consistent with our understanding of the AudioNerdz manual bundled
+with the original download. Only rendered audio is used in the website;
+the plugin itself is not distributed with this project.
+
+**Shutter:** Keenan edited and mixed these external recordings into
+`static/audio/shutter-close.wav`. They are not AI-generated sounds.
+Source and licence pages were checked on 2026-12-01.
+
+| Original recording | Creator | Source | License |
+| --- | --- | --- | --- |
+| Barn wooden sliding door (`nematoki-barn-wooden-sliding-door-308389.mp3`) | nematoki | [Pixabay recording](https://pixabay.com/sound-effects/film-special-effects-barn-wooden-sliding-door-308389/) | [Pixabay Content License](https://pixabay.com/service/license-summary/) |
+| Door Close (`universfield-door-close-123784.mp3`) | Universfield | [Pixabay recording](https://pixabay.com/sound-effects/household-door-close-123784/) | [Pixabay Content License](https://pixabay.com/service/license-summary/) |
+
+The unchanged mixdown is preserved at `assets/audio/masters/shutter-close.wav`
+and excluded from deployment images. Codex created
+[`export-shutter-audio.cjs`](../scripts/export-shutter-audio.cjs) to export browser
+audio with reduced gain and integrated playback with the shutter animation.
+
+**Footsteps:** synthesized in the browser using Web Audio with Codex assistance;
+no external recordings.
+
+**Thrown crowd props:** short whooshes, boot thuds and tomato splats are synthesized
+in the browser in `static/js/auction-audio.js` with Codex assistance, using noise
+and oscillator waveforms without external recordings.
+
+**Unobtainium disappearance:** original oscillator/noise synthesis created with
+Codex, without sampled recordings or an audio-generation service. Reproducible
+source: [`generate-unobtainium-audio.cjs`](../scripts/generate-unobtainium-audio.cjs).
+
+**Wabbajack:** unchanged copies of the selected **Void hiccup** effects from
+the workshop. Its Codex-assisted renderer uses original procedural
+synthesis with reversed suction and nonlinear processing; no external recordings
+are included in those effects. The rehearsal sheep voice is credited below. The [source manifest](../assets/audio/wabbajack-void-source.json)
+records filenames, renderers, processing and hashes.
+
+**Dragon wish:** effects from the workshop, created with Codex using
+original procedural synthesis, without soundtrack or game recordings. Charging,
+juice puff and **Solar torrent** with crashes are copied unchanged; playback timing
+is adjusted in the browser. Arrival recreates only the source's non-vocal rumble.
+The ordinary showcase retains that mix; rehearsal adds the approved Elder dragon
+arrival and Gruk performances described below. The
+[source manifest](../assets/audio/wish-dragon-source.json) records sources and
+processing; [`import-wish-audio.cjs`](../scripts/import-wish-audio.cjs) reproduces the import.
+
+**Auction bid, result and desk-impact sounds:** the seven selected MP3s are copied unchanged
+from Keenan's downloads, including two user-supplied Badge Coin Win variants
+named Copy and Copy (2). Notification gain is 0.65; the desk knock uses 0.85;
+the fallback bid accent uses the selected 1.5 gain on its independent source.
+Source pages and their Pixabay
+Content License labels were verified on 2026-12-03; file hashes and original
+filenames are in [the source record](../assets/audio/auction-notifications-source.json).
+
+**Patron purse transfer:** original Codex-assisted Web Audio synthesis in
+`static/js/auction-audio.js`. Short triangle-wave ticks accompany the ear transfer;
+no downloaded recording or additional audio asset is used.
+
+| Use | Sound | Creator / source | License |
+| --- | --- | --- | --- |
+| Bid voice fallback | place | [89o (Freesound), uploaded by freesound_community](https://pixabay.com/sound-effects/place-100513/) | [Pixabay Content License](https://pixabay.com/service/license-summary/) |
+| Item received popup | Badge Coin Win | [steaq (Freesound), uploaded by freesound_community](https://pixabay.com/sound-effects/film-special-effects-badge-coin-win-14675/) | [Pixabay Content License](https://pixabay.com/service/license-summary/) |
+| Confirmed sale | Friendly Success Notification Ding | [Turning_Pages](https://pixabay.com/sound-effects/film-special-effects-friendly-success-notification-ding-606325/); source labels this AI-generated | [Pixabay Content License](https://pixabay.com/service/license-summary/) |
+| Other-player/NPC win popup; unsold/vanished popup | Badge Coin Win, supplied Copy and Copy (2) variants respectively | [steaq (Freesound), uploaded by freesound_community](https://pixabay.com/sound-effects/film-special-effects-badge-coin-win-14675/) | [Pixabay Content License](https://pixabay.com/service/license-summary/) |
+| Gruk's desk impact | Door Knock | [Natty23 (Freesound), uploaded by freesound_community](https://pixabay.com/sound-effects/household-door-knock-47175/) | [Pixabay Content License](https://pixabay.com/service/license-summary/) |
+| Confirmed unclaimed result, before popup | UI Drop Success | [SoundShelfStudio](https://pixabay.com/sound-effects/film-special-effects-ui-drop-success-521938/) | [Pixabay Content License](https://pixabay.com/service/license-summary/) |
+
+**Rehearsal voices and crowd:** selected rendered performances from Delay Orc,
+using the approved Gruk bank, Ronni feminine-v2 spectral bank, Necronomicon Unbound
+legion, indignant sheep and deeper Elder dragon. Codex completed five Ronni lines
+from the approved bank and assembled Gruk's caption-matched expressive gibberish;
+these are synthesized character performances, not recordings of a person's voice.
+Cube, Grail and creature crowd sounds reuse the selected workshop assets. Ripple
+of disbelief is selected for live surprise reactions; collective gasp is an admin
+audition. The 24 approved character bid takes are copied unchanged from Delay Orc;
+21 matching alternate creature takes use the selected Gruk and nonspectral Ronni
+source banks. Sources, processing, and hashes are in
+[the bid voice record](../assets/audio/auction-bids-source.json) and
+[its importer](../scripts/import-bid-voices.cjs). Other sources, hashes and selections
+are recorded in [the voice manifest](../assets/audio/auction-voices-source.json);
+[the importer](../scripts/import-auction-audio.cjs) reproduces the runtime assets.
+New render masters are kept outside deployment. The Delay Lama plugin is not bundled.
+
+**Storefront Gruk speech:** the same approved "A little lower" Delay Orc bank and
+speech planner used for auction Gruk, assembled locally into one voice buffer per
+caption at 60% intention intensity. No recordings of new speakers or external
+speech service are used. Sources and unchanged input hashes are recorded in
+[the shop voice manifest](../assets/audio/shop-voice-source.json); regenerate with
+[the shop voice importer](../scripts/import-shop-voice.cjs). The sixteen bank
+masters are retained in `assets/audio/masters/shop/`.
+
+## Starter code and external resources
+
+The project builds on the
+[COSC 304 Python starter](https://github.com/rlawrenc/cosc_304/tree/main/labs/lab7/python).
+Course SQL Server examples and lab requirements informed database queries, keys
+and transactions. The following documentation informed implementation and review.
+
+| Source | How it was used |
+| --- | --- |
+| [Flask security](https://flask.palletsprojects.com/en/stable/web-security/) | CSRF, cookies, request limits and host validation. |
+| [Flask deployment](https://flask.palletsprojects.com/en/stable/deploying/) and [Gunicorn guide](https://flask.palletsprojects.com/en/stable/deploying/gunicorn/) | Production application-server configuration. |
+| [Werkzeug security helpers](https://werkzeug.palletsprojects.com/en/stable/utils/#module-werkzeug.security) | Password hashing and verification in the earlier implementation. |
+| [argon2-cffi API](https://argon2-cffi.readthedocs.io/en/stable/api.html) and [hashing guide](https://argon2-cffi.readthedocs.io/en/stable/howto.html) | Argon2id parameters, salts, verification and rehashing. |
+| [OWASP authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html) and [authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) | Login-abuse protections and server-side access checks. |
+| [SQL Server application locks](https://learn.microsoft.com/en-us/sql/relational-databases/system-stored-procedures/sp-getapplock-transact-sql?view=sql-server-ver17) and [object permissions](https://learn.microsoft.com/en-us/sql/t-sql/statements/grant-object-permissions-transact-sql?view=sql-server-ver17) | Transaction locking and restricted application SQL access. |
+| [Cloudflare Tunnel setup](https://developers.cloudflare.com/tunnel/get-started/), [run parameters](https://developers.cloudflare.com/tunnel/reference/run-parameters/) and [HTTP headers](https://developers.cloudflare.com/fundamentals/reference/http-headers/) | Outbound connector, token configuration and proxy-header handling. |
+| [Docker on Ubuntu](https://docs.docker.com/engine/install/ubuntu/), [DigitalOcean Droplets](https://docs.digitalocean.com/products/droplets/how-to/create/) and [firewalls](https://docs.digitalocean.com/products/networking/firewalls/how-to/configure-rules/) | Server setup and network restrictions. |

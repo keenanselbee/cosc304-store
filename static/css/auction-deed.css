@@ -1,0 +1,26 @@
+.deed-preview { max-width: 780px; margin: 0 auto; }
+.deed-actions { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 16px; margin: 0 0 20px; font-size: 20px; }
+.deed-actions a { font-size: inherit; text-shadow: none; }
+.deed-back { display: inline-flex; align-items: center; gap: 8px; padding: 0; justify-self: start; color: var(--ink); font-weight: bold; text-decoration: none; }
+.deed-back:hover, .deed-back:focus-visible { color: var(--green); }
+.deed-actions .back-arrow { flex: none; }
+.deed-download { grid-column: 2; justify-self: center; padding: 10px 18px; border: 1px solid #65751c; border-radius: 5px; color: #fff2cd; background: #435700; font-weight: bold; text-decoration: none; text-align: center; }
+.deed-download:hover { background: #566c0b; }
+.deed-actions a:focus-visible { outline: 3px solid #a5611f; outline-offset: 4px; }
+.deed-image { display: block; width: 100%; height: auto; box-shadow: 0 8px 24px #28160d55; }
+@media (max-width: 450px) {
+  .deed-actions { gap: 12px 4px; font-size: 14px; }
+  .deed-back { gap: 4px; }
+  .deed-back .back-arrow { width: 24px; height: 20px; }
+  .deed-download { padding: 8px; }
+}
+@media (max-width: 800px) {
+  body:has(.deed-preview) .store-frame { padding: 0 12px; }
+  body:has(.deed-preview) .site-header { flex-direction: column; margin: 0 -12px; padding: 0 12px 20px; gap: 24px; }
+  body:has(.deed-preview) .wood-sign { flex: none; width: min(100%, 420px); height: 126px; }
+  body:has(.deed-preview) .header-links { flex: none; width: 100%; padding: 0; }
+  body:has(.deed-preview) nav { flex-wrap: wrap; justify-content: center; gap: 2px 16px; }
+  body:has(.deed-preview) .signed-in { position: static; display: block; text-align: center; }
+  body:has(.deed-preview) .inner-frame > .timber-rail { left: 0; width: 100%; }
+  body:has(.deed-preview) .content-panel { margin: 0; padding: 24px 12px; border-width: 12px; }
+}

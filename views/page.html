@@ -7,11 +7,50 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ title }} · Gruk's Glorious Gear</title>
+  {% if shop %}<script src="{{ url_for('static', filename='js/shop-navigation.js') }}"></script>{% endif %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/shop.css') }}">
   <link rel="icon" href="{{ url_for('static', filename='images/elf-ear-bloody.png') }}">
-  {% if shop %}<script defer src="{{ url_for('static', filename='js/gruk.js') }}"></script>{% endif %}
+  {% if auction %}
+  <link rel="preload" as="image" href="{{ url_for('static', filename='images/auction/backgrounds/auction-room.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auction-room.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auction-audience.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auction-gruk.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auction-items.css') }}">
+  <noscript><style>.auction-room.is-loading .room-scene { opacity: 1; }</style></noscript>
+  <script defer src="{{ url_for('static', filename='js/auction-character-art.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/auction-audience.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/auction-gruk.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/auction-room.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/auction-ronni.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/auction-items.js') }}"></script>
+  {% endif %}
+  {% if auction_live %}
+  {% if loot_notice %}
+  <script type="application/json" id="loot-notice-config">{{ loot_notice|tojson }}</script>
+  <script defer src="{{ url_for('static', filename='js/loot-notice.js') }}"></script>
+  {% endif %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auction-live.css') }}">
+  <script defer src="{{ url_for('static', filename='js/auction-crowd-plan.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/auction-crowd-engine.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/auction-bid-plan.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/auction-audio.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/auction-throws.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/deed-images.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/auction-live.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/auction-patron.js') }}"></script>
+  {% endif %}
+  <script defer src="{{ url_for('static', filename='js/tools.js') }}"></script>
+  {% if endpoint == 'listorder.list_orders' %}
+  <script defer src="{{ url_for('static', filename='js/deed-previews.js') }}"></script>
+  {% endif %}
+  {% if shop %}
+  <script defer src="{{ url_for('static', filename='js/shop-speech-plan.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/shop-voice.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/gruk.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/auction-entry.js') }}"></script>
+  {% endif %}
 </head>
-<body>
+<body{% if auction %} class="auction-view"{% endif %}>
   <a class="skip-link" href="#content">Skip to content</a>
   <div class="store-frame">
     <header class="site-header">
@@ -23,33 +62,62 @@
           {% for label, target, active in [
             ('Shop', 'listprod.list_products', shop or endpoint == 'product.product_details'),
             ('Cart', 'showcart.show_cart', endpoint in ['showcart.show_cart', 'checkout.checkout', 'order.place_order']),
-            ('Orders', 'listorder.list_orders', endpoint == 'listorder.list_orders'),
+            ('Loot', 'listorder.list_orders', endpoint == 'listorder.list_orders'),
             ('My Account', 'customer.customer_information', endpoint == 'customer.customer_information'),
             ('Admin', 'admin.admin_report', endpoint == 'admin.admin_report')] %}
-          <a href="{{ url_for(target) }}" {% if active %}aria-current="page"{% endif %}>{{ label }}</a>
+          {% if label != 'Admin' or is_admin %}<a href="{{ url_for(target) }}" {% if label == 'Loot' %}data-loot-link{% endif %} {% if active %}aria-current="page"{% endif %}>{{ label }}</a>{% endif %}
+          {% if loop.first %}
+          <a class="auction-link {{ 'is-unlocked' if auction_unlocked else '' }}" data-gruk-auction data-unlocked="{{ 'true' if auction_unlocked else 'false' }}" data-auction-url="{{ url_for('auction.auction_page') }}" href="{{ url_for('auction.auction_page') if auction_unlocked else url_for('listprod.list_products', gruk='auction') }}" aria-label="{{ 'Auction' if auction_unlocked else 'Locked auction - speak to Gruk first' }}" {% if endpoint == 'auction.auction_page' %}aria-current="page"{% endif %}>
+            <span>Auction</span>
+            <span class="auction-lock" aria-hidden="true"><svg viewBox="0 0 24 28" width="22" height="26" focusable="false"><path d="M6 12V8a6 6 0 0 1 12 0v4" fill="none" stroke="currentColor" stroke-width="3"/><rect x="2" y="11" width="20" height="15" rx="3" fill="currentColor"/><path d="M12 16v5" stroke="#46270e" stroke-width="3" stroke-linecap="round"/></svg></span>
+          </a>
+          {% endif %}
           {% endfor %}
-          {% if user_name %}<a href="{{ url_for('logout.log_out') }}">Logout</a>
+          {% if user_name %}<form class="nav-logout" method="post" action="{{ url_for('logout.log_out') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="nav-button" type="submit">Logout</button></form>
           {% else %}<a href="{{ url_for('login.login_page') }}" {% if endpoint == 'login.login_page' %}aria-current="page"{% endif %}>Login</a>{% endif %}
         </nav>
+        {% if loot_notice %}<span class="sr-only" data-loot-announcement role="status"></span>{% endif %}
         {% if user_name %}<span class="signed-in">Signed in as {{ user_name }}</span>{% endif %}
       </div>
     </header>
-    {% if not shop %}<div class="inner-frame">{{ timber_rail('top-rail') }}{% endif %}
-    <main id="content" class="{{ 'shop-page' if shop else 'content-panel' }}">
-      {% if not shop %}<p class="shop-label"><a href="{{ url_for('index') }}" aria-label="Back to Gruk's Glorious Gear shop"><svg class="back-arrow" viewBox="0 0 36 30" width="36" height="30" aria-hidden="true" focusable="false"><path d="M2 15 15 3v7h19v10H15v7Z"/></svg>Gruk's Glorious Gear</a></p>{% endif %}
+    {% if not shop %}<div class="inner-frame{{ ' inner-frame--auction' if auction else '' }}">{{ timber_rail('top-rail') }}{% endif %}
+    <main id="content" class="{{ 'shop-page' if shop else 'auction-panel' if auction else 'content-panel' }}">
+      {% if not shop and not auction and endpoint not in ['auction_live.deed', 'auction_live.award_deed', 'auction_live.sample_deed'] %}<p class="shop-label"><a href="{{ url_for('index') }}" aria-label="Back to Gruk's Glorious Gear shop"><svg class="back-arrow" viewBox="0 0 36 30" width="36" height="30" aria-hidden="true" focusable="false"><path d="M2 15 15 3v7h19v10H15v7Z"/></svg>Gruk's Glorious Gear</a></p>{% endif %}
       {{ body|safe }}
       {% if shop %}{{ timber_rail('bottom-rail') }}{% endif %}
     </main>
     {% if not shop %}{{ timber_rail('bottom-rail') }}</div>{% endif %}
-    <footer>
-      <span>Gruk's Glorious Gear. Proudly counting ears since breakfast.</span>
-      <details class="lab-tools">
-        <summary>Lab tools</summary>
-        <a href="/loaddata">Database setup</a>
-        <a href="/ship?orderId=1" onclick="return confirm('Ship sample order 1? This updates inventory.');">Ship order 1</a>
-        <a href="/ship?orderId=3" onclick="return confirm('Test shipment of sample order 3?');">Test order 3</a>
-      </details>
-    </footer>
+    {% if not auction %}<footer class="site-footer">
+      <span>Gruk's Glorious Gear. Proudly counting ears since breakfast.
+        <a href="{{ url_for('credits.credits_page') }}">Art &amp; Credits</a>
+        <a href="https://github.com/keenanselbee/cosc304-store#readme">README</a></span>
+    </footer>{% endif %}
   </div>
+  {% if not auction %}<div class="utility-controls" aria-label="Site controls">
+    <details class="tools-menu" id="tools-menu">
+      <summary class="utility-button">Tools</summary>
+      <div class="tools-panel">
+        <form method="post" action="{{ url_for('lab_tools.reset_gruk') }}">
+          <input type="hidden" name="csrf_token" value="{{ tools_csrf_token }}">
+          <button type="submit" class="tools-action">Reset Gruk dialogue</button>
+          <small>Restart the conversation and reopen the shop. Your auction access and balance are kept.</small>
+        </form>
+        {% if is_admin %}
+        {% if auction_live %}
+        <div id="auction-store-control">
+          <script type="application/json" id="auction-live-config">{{ auction_live_config|tojson }}</script>
+          {% if auction_simulation %}<p>Development rehearsal - simulated bids and balances</p>{% endif %}
+          <button type="button" class="tools-action" data-auction-action="reset_room">Reset auction room</button>
+          <small>Restart the lineup after the current result. Balances and winnings are kept.</small>
+          <p id="auction-admin-status" role="status"></p>
+        </div>
+        {% endif %}
+        {% if allow_database_reset %}<a class="tools-action" href="{{ url_for('loaddata.check_database') }}">Database setup / reset</a>{% endif %}
+        {% endif %}
+      </div>
+    </details>
+    {% if shop %}<button id="shop-sound-toggle" class="utility-button sound-icon-button" type="button" data-sound-toggle aria-pressed="true" aria-label="Enable sound" title="Enable sound" hidden>{% include 'sound-icon.html' %}</button>{% endif %}
+  </div>{% endif %}
+  {% if shop %}{% include 'auction-effects.html' %}{% endif %}
 </body>
 </html>

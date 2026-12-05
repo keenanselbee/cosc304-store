@@ -1,0 +1,12 @@
+<h1>Create an account</h1>
+<p>Your username is also your public name in the auction crowd.</p>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<form method="post" action="{{ url_for('register.register') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <p><label>Username <input name="username" autocomplete="username" minlength="2" maxlength="24" required></label></p>
+  <p>Use 2-24 characters: letters, numbers, spaces, apostrophes or hyphens.</p>
+  <p><label>Password <input name="password" type="password" autocomplete="new-password" minlength="4" maxlength="128" required></label></p>
+  <p>At least 4 characters. Use a password you do not use elsewhere.</p>
+  <button type="submit">Create account</button>
+</form>
+<p>Already registered? <a href="{{ url_for('login.login_page') }}">Sign in</a></p>
