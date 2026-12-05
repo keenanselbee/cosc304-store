@@ -15,7 +15,7 @@ def format_currency(value):
     number = f"{amount:.0f}" if amount == amount.to_integral_value() else f"{amount:.2f}"
     label = "elf ear" if amount == 1 else "elf ears"
     return (f'<span class="price" aria-label="{number} {label}">{number}'
-            '<img class="ear-icon" src="/static/images/elf-ear-bloody.png" alt=""></span>')
+            '<img class="ear-icon" src="/static/images/elf-ear-bloody.webp" alt=""></span>')
 
 
 def html_page(title, body, *, shop=False, auction=False):

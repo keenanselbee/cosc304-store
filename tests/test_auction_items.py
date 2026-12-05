@@ -6,14 +6,14 @@ from tempfile import TemporaryDirectory
 from pyodbc import IntegrityError
 from app import app
 from gruk.database.auction import join_event, showcase_items
-from gruk.database.auction_catalogue import load_catalogue, import_catalogue, reorder_lineup
+from gruk.database.auction_catalogue import load_catalogue, import_catalogue, reorder_lineup, apply_lineup
 from gruk.database.connection import get_connection
 from support import DatabaseTest, read_rows
 
 
 class AuctionItemTests(DatabaseTest):
     def test_catalogue_persists_deed_interest_and_unsold_copy(self):
-        self.assertNotIn('astral-prism', {item['slug'] for item in showcase_items()})
+        self.assertNotIn('big-friendly-greeting-device', {item['slug'] for item in showcase_items()})
         rows = {row[0]: row[1:] for row in read_rows(
             'SELECT slug,deedContent,npcInterest,unsoldComment FROM auction_item')}
         for item in load_catalogue():
@@ -23,6 +23,8 @@ class AuctionItemTests(DatabaseTest):
             self.assertEqual(comment, item.get('unsold_comment'))
         previews = {item['slug']: item for item in showcase_items(include_manual=True)}
         for item in load_catalogue():
+            if not item.get('enabled', True):
+                continue
             self.assertEqual(previews[item['slug']].get('deed'), item.get('deed'))
             self.assertEqual(previews[item['slug']]['npc_interest'], item['npc_interest'])
             self.assertEqual(previews[item['slug']]['unsold_comment'], item.get('unsold_comment'))
@@ -127,6 +129,26 @@ class AuctionItemTests(DatabaseTest):
             connection.rollback()
             connection.close()
         self.assertEqual(lineup, read_rows('SELECT * FROM auction_event_item ORDER BY eventId,itemId'))
+
+    def test_explicit_lineup_adopts_flags_and_order_without_changing_items(self):
+        event = read_rows('SELECT eventId FROM auction_event WHERE isOpen=1')[0][0]
+        before = read_rows('SELECT * FROM auction_event_item ORDER BY itemId')
+        items_before = read_rows('SELECT * FROM auction_item ORDER BY itemId')
+        connection = get_connection()
+        try:
+            cursor = connection.cursor()
+            cursor.execute('UPDATE auction_event_item SET isEnabled=0 WHERE eventId=?', event)
+            items = load_catalogue()
+            reorder_lineup(cursor, list(reversed([item['slug'] for item in items])), event)
+            apply_lineup(cursor, items, event)
+            actual = list(cursor.execute('''SELECT i.slug FROM auction_event_item q
+                JOIN auction_item i ON i.itemId=q.itemId WHERE q.eventId=? AND q.isEnabled=1
+                ORDER BY q.position''', event))
+            self.assertEqual([row[0] for row in actual], [item['slug'] for item in items if item.get('enabled', True)])
+            self.assertEqual([tuple(row) for row in cursor.execute('SELECT * FROM auction_item ORDER BY itemId')], items_before)
+        finally:
+            connection.rollback(); connection.close()
+        self.assertEqual(read_rows('SELECT * FROM auction_event_item ORDER BY itemId'), before)
 
     def test_lineup_foreign_keys_and_uniqueness(self):
         event, item, position, _ = read_rows('SELECT * FROM auction_event_item')[0]

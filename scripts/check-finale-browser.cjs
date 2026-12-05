@@ -9,6 +9,24 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   await action(page, 'resume');
   const bidding = await waitState(page, s => s.phase === 'bidding');
   assert.equal(bidding.round.item.slug, 'astral-prism');
+  const prismLayout = await page.locator('.astral-prism').evaluate(prism => {
+    const room = document.querySelector('.room-scene').getBoundingClientRect(), shell = prism.getBoundingClientRect();
+    return {height: shell.height / room.height * 941, center: (shell.x + shell.width / 2 - room.x) / room.width,
+      animation: getComputedStyle(prism.querySelector('.prism-electricity img')).animationName};
+  });
+  assert(Math.abs(prismLayout.height - 60) < 1, 'Prism should be 40% of its old 150px height');
+  assert(Math.abs(prismLayout.center - .564) < .001, 'Prism must center above the pedestal');
+  assert.equal(prismLayout.animation, 'fire-sprite');
+  // These tabs miss the entire ending. One reconnects and one reloads only
+  // after a fresh visitor has already started the next run.
+  const missedContext = await page.context().browser().newContext({storageState: await page.context().storageState(),
+    ignoreHTTPSErrors: true, viewport: {width: 1400, height: 900}});
+  const missed = await missedContext.newPage(), missedReload = await missedContext.newPage();
+  for (const tab of [missed, missedReload]) {
+    await tab.goto(new URL('/auction', page.url()).href);
+    await tab.waitForFunction(() => Boolean(window.auctionVisit));
+  }
+  await missedContext.setOffline(true);
   await page.screenshot({path: 'tmp/prism-before-sale.png'});
   await action(page, 'bid', {round_id: bidding.round.id, amount: bidding.round.opening});
   const sale = await waitState(page, s => s.phase === 'celebration');
@@ -33,6 +51,8 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   assert.equal(await reduced.locator('.finale-escapee').count(), 0);
   await page.screenshot({path: 'tmp/prism-opening.png'});
   await page.waitForFunction(() => document.querySelector('#auction-room').classList.contains('is-finale-dark'));
+  await page.waitForFunction(() => [...document.querySelectorAll('.audience-character-art,.gruk-pose,.finale-escapee img')]
+    .every(img => img.hasAttribute('data-finale-dark-art') && img.complete && img.naturalWidth > 0 && getComputedStyle(img).filter === 'none'));
   assert.equal(await page.locator('.brazier-fire').first().evaluate(el => getComputedStyle(el).opacity), '0');
   assert.equal(await page.locator('.finale-unlit-lantern').count(), 4);
   await page.screenshot({path: 'tmp/prism-dark.png'});
@@ -66,7 +86,27 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   const after = await json(page, '/auction/live/state');
   assert.equal(after.me.id, before.me.id);
   assert.equal(after.me.balance, before.me.balance - bidding.round.opening);
-  return {round: bidding.round.id, escapees: moving, titleChanged: true, lightsOut: true,
+  assert.equal(after.phase, 'waiting');
+  assert.equal(after.paused, false);
+  assert.equal(after.completed_finale.cue_id, sale.result.cue_id);
+  assert(after.roster.filter(person => person.kind !== 'npc').every(person => !person.present));
+  await page.locator('[data-gruk-auction]').click();
+  await page.waitForURL('**/auction');
+  const restarted = await waitState(page, s => s.round?.item?.slug === 'thundergrumble');
+  assert.equal(restarted.completed_finale.cue_id, sale.result.cue_id);
+  const stale = await json(page, '/auction/live/presence', {tab_id: 'expired-finale-tab', visible: true,
+    generation: restarted.generation, finale_seen: null}, 409);
+  assert.equal(stale.code, 'finale_complete');
+  await missedContext.setOffline(false);
+  await missedReload.reload();
+  for (const tab of [missed, missedReload]) {
+    await tab.waitForURL('**/listprod', {timeout: 25000});
+    await tab.waitForFunction(() => document.documentElement.classList.contains('is-renovations'));
+    assert(await tab.locator('.renovation-notice').isVisible());
+  }
+  await missedContext.close();
+  return {round: bidding.round.id, escapees: moving, titleChanged: true, lightsOut: true, darkCharacterArt: true,
     deedTitle: sale.result.item.deed.title, closedShop: true, refreshRestored: true, identityPreserved: true,
-    reducedMotion: true, lateArrival: true, reloadSeeks: true, frames};
+    reducedMotion: true, lateArrival: true, reloadSeeks: true, freshEntryRestarts: true,
+    missedFinaleRedirects: true, stalePresenceRejected: true, frames};
 };

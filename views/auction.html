@@ -30,6 +30,7 @@
           {% elif auction_item.slug == 'astral-prism' %}
           <div class="astral-prism" style="--prism-art: url('{{ url_for('static', filename=auction_item.image) }}')">
             <span class="annihilation-sphere"><i class="sphere-vortex"></i><i class="sphere-stars"></i></span>
+            <span class="prism-electricity" aria-hidden="true"><img src="{{ url_for('static', filename='images/auction/items/lightning-orb-sheet.png') }}" alt="" draggable="false"></span>
             <img class="auction-item-art" src="{{ url_for('static', filename=auction_item.image) }}" alt="" draggable="false">
             <span class="prism-cracks"></span>
             <span class="prism-fragments">

@@ -100,6 +100,14 @@ def present(cursor, event_id, now):
                                            event_id, now)}
 
 
+def visit_state(actor):
+    """Capture admission for one freshly opened auction document, not each poll."""
+    with transaction() as (cursor, room, now):
+        person(cursor, room, actor)
+        ended = sql_presentation.room_state(room).get('completed_finale')
+        return dict(event_id=room['eventId'], finale_id=ended['cue_id'] if ended else None)
+
+
 def get_room_state(actor):
     with transaction() as (cursor, room, now):
         user = person(cursor, room, actor)
@@ -164,6 +172,7 @@ def get_room_state(actor):
         state = dict(simulation=False, available=os.getenv('APP_ENV') != 'production' or health.available(room, now),
                     server_time=milliseconds(now), generation=room['generation'],
                     revision=room['revision'], phase=room['phase'], deadline=milliseconds(room['deadline']),
+                    event_id=room['eventId'], completed_finale=presentation.get('completed_finale'),
                     empty_deadline=milliseconds(room['emptyDeadline']), paused=bool(room['paused']), settings=room['rules'],
                     settings_revision=room['settingsRevision'], round=round_state, result=result, bids=bids,
                     roster=roster, appearance_seed=f'sql-{room["eventId"]}',
@@ -185,7 +194,14 @@ def presence_person(cursor, room, actor, data):
         raise AuctionError('not_joined', 'Speak to Gruk before entering the auction.', 403)
     if type(data.get('generation')) is not int or data['generation'] != room['generation']:
         raise AuctionError('stale_generation', 'The room restarted. Refresh its state.')
+    require_current_visit(room, data)
     return user
+
+
+def require_current_visit(room, data):
+    ended = sql_presentation.room_state(room).get('completed_finale')
+    if ended and data.get('finale_seen') != ended['cue_id']:
+        raise AuctionError('finale_complete', 'This auction has ended. Return to the shop before entering again.')
 
 
 def update_presence(actor, data, session_id):
@@ -258,6 +274,7 @@ def perform_action(actor, data):
                 raise AuctionError('stale_generation', 'The room restarted. Refresh its state.')
             receipt = dict(request_id=request_id, status='applied')
             if action == 'bid':
+                require_current_visit(room, data)
                 receipt.update(status='accepted', bid_id=accept_bid(cursor, room, user, data, now))
             else:
                 admin_action(cursor, room, user, action, data, receipt, now)
@@ -415,8 +432,8 @@ def catalogue_item(cursor, room, slug=None):
         i.deedContent,i.npcInterest AS npc_interest,i.unsoldComment AS unsold_comment
         FROM auction_event_item q JOIN auction_item i ON i.itemId=q.itemId
         WHERE q.eventId=? AND (q.isEnabled=1 OR (i.slug='astral-prism' AND ?='astral-prism'))
-        AND (? IS NULL OR i.slug=?) AND (i.slug<>'astral-prism' OR ?='astral-prism')
-        ORDER BY CASE WHEN q.position>=? THEN 0 ELSE 1 END,q.position''', room['eventId'], slug, slug, slug, slug, room['lineupPosition'])
+        AND (? IS NULL OR i.slug=?) AND (? IS NOT NULL OR q.position>=?)
+        ORDER BY q.position''', room['eventId'], slug, slug, slug, slug, room['lineupPosition'])
     if not item:
         return
     deed = item.pop('deedContent')
@@ -432,7 +449,8 @@ def new_round(cursor, room, now):
     queued = presentation.get('finale_queued', False)
     item = catalogue_item(cursor, room, 'astral-prism' if queued else None)
     if not item:
-        cursor.execute("UPDATE auction_room SET phase='waiting',deadline=NULL WHERE eventId=?", room['eventId'])
+        cursor.execute("""UPDATE auction_room SET phase='waiting',deadline=NULL,
+            paused=1,lineupPosition=1,hasStarted=0 WHERE eventId=?""", room['eventId'])
         return
     if queued:
         presentation['finale_queued'] = False
@@ -443,7 +461,7 @@ def new_round(cursor, room, now):
     sql_presentation.new_round(cursor, room, round_id, item)
     cursor.execute('''UPDATE auction_room SET phase='introduction',deadline=?,lineupPosition=?,hasStarted=1 WHERE eventId=?''',
                    now + timedelta(seconds=room['rules']['intro_seconds']),
-                   room['lineupPosition'] if queued else item['position'], room['eventId'])
+                   item['position'], room['eventId'])
 
 
 def save_result(cursor, room, lot, now):
@@ -556,6 +574,10 @@ def advance(cursor, room, now):
             save_result(cursor, room, lot, now)
             return
         elif phase == 'celebration':
+            if json.loads(lot['resultSnapshot']).get('finale_ends_at'):
+                finish_finale(cursor, room, lot, now)
+                changed(cursor, room)
+                return
             deadline = now + timedelta(seconds=rules['result_seconds'])
             if json.loads(lot['itemSnapshot'])['slug'] != 'astral-prism':
                 sql_patron.plan(cursor, room, lot, now, deadline)
@@ -563,12 +585,34 @@ def advance(cursor, room, now):
                            deadline, room['eventId'])
         elif phase == 'results':
             cursor.execute('UPDATE auction_round SET isCurrent=0 WHERE roundId=?', lot['roundId'])
-            cursor.execute('''UPDATE auction_room SET phase='waiting',deadline=NULL,
-                lineupPosition=lineupPosition+? WHERE eventId=?''',
-                0 if json.loads(lot['itemSnapshot'])['slug'] == 'astral-prism' else 1, room['eventId'])
+            if json.loads(lot['itemSnapshot'])['slug'] == 'astral-prism':
+                finish_finale(cursor, room, lot, now)
+                online = set()
+            else:
+                cursor.execute('''UPDATE auction_room SET phase='waiting',deadline=NULL,
+                    lineupPosition=lineupPosition+1 WHERE eventId=?''', room['eventId'])
             lifecycle.refresh(cursor, room)
             lifecycle.apply_pending(cursor, room, now, online)
     changed(cursor, room)
+
+
+def finish_finale(cursor, room, lot, now):
+    """End one run atomically; stale documents cannot create fresh presence."""
+    result = json.loads(lot['resultSnapshot'])
+    sql_presentation.reset(cursor, room)
+    presentation = sql_presentation.room_state(room)
+    presentation['completed_finale'] = dict(cue_id=result['cue_id'], round_id=lot['roundId'],
+                                           ended_at=milliseconds(now))
+    sql_presentation.save_room(cursor, room, presentation)
+    cursor.execute('UPDATE auction_round SET isCurrent=0 WHERE roundId=?', lot['roundId'])
+    cursor.execute('DELETE FROM auction_presence WHERE eventId=?', room['eventId'])
+    # Preserve an explicit host pause and auto-start setting. Normal runs are
+    # unpaused but empty: only new admission can start gathering again.
+    cursor.execute('''UPDATE auction_room SET phase='waiting',deadline=NULL,
+        lineupPosition=1,hasStarted=0,generation=generation+1,
+        emptyDeadline=NULL,idleSleepSeconds=NULL WHERE eventId=?''', room['eventId'])
+    lifecycle.refresh(cursor, room)
+    lifecycle.apply_pending(cursor, room, now, set())
 
 
 def tick():

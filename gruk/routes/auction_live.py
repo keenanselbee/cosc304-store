@@ -6,7 +6,7 @@ from math import ceil
 from threading import Lock
 from time import monotonic
 
-from flask import Blueprint, abort, current_app, jsonify, render_template, request, send_file, send_from_directory, session, url_for
+from flask import Blueprint, abort, current_app, g, jsonify, render_template, request, send_file, send_from_directory, session, url_for
 from werkzeug.exceptions import HTTPException
 
 from gruk.auction.contracts import AuctionError
@@ -72,6 +72,7 @@ def live_context():
         awards_url=url_for('auction_live.awards'),
         voice_durations=voice_durations() if live else {},
         actor_id=f'customer:{user["id"]}' if user else None,
+        visit=getattr(g, 'auction_visit', None),
         is_admin=bool(user and user['is_admin'])))
 
 

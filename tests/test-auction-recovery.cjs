@@ -11,7 +11,7 @@ const loopSource = source.slice(source.indexOf('  async function poll('), source
 function client(fetch) {
   let sequence = 0;
   const timers = new Map(), document = {hidden: false};
-  const context = vm.createContext({fetch, document, AbortController, Date, Math,
+  const context = vm.createContext({fetch, document, window: {}, AbortController, Date, Math,
     setTimeout(fn, delay) { const id = ++sequence; timers.set(id, {fn, delay}); return id; },
     clearTimeout(id) { timers.delete(id); },
   });

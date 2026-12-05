@@ -1,4 +1,4 @@
-"""Build full-resolution browser copies; never alter source/deed PNG artwork.
+"""Build browser copies; never alter source/deed PNG artwork.
 
 Run with the project's Pillow installation. Checked-in copies ship in the image;
 encoding never runs in an HTTP request or during application startup.
@@ -19,8 +19,8 @@ MANIFEST = STATIC / 'browser-images.json'
 PREVIOUS = json.loads(MANIFEST.read_text(encoding='utf-8')) if MANIFEST.is_file() else {}
 
 
-def sources():
-    selected = {BACKGROUND, 'images/gruk.png'}
+def character_sources():
+    selected = set()
     characters = (STATIC / 'js/auction-character-art.js').read_text(encoding='utf-8')
     selected.update('images/auction/characters/' + name
                     for name in re.findall(r'"file":"([^"]+)"', characters))
@@ -30,6 +30,27 @@ def sources():
         file = re.search(r"file: '([^']+)'", settings)
         selected.add('images/auction/gruk/' + (file[1] if file else name + '.png'))
     selected.update('images/auction/gruk/' + name + '.png' for name in ('juice-reach', 'juice-drink'))
+    return selected
+
+
+def sources():
+    selected = {BACKGROUND, 'images/gruk.png'} | character_sources()
+    # Include literal template/CSS/JS artwork, including already-rewritten WebP
+    # paths, while keeping archived art and deed masters outside this selection.
+    for directory, suffixes in ((ROOT / 'views', ('.html',)),
+                                (STATIC / 'css', ('.css',)), (STATIC / 'js', ('.js',))):
+        for code in directory.rglob('*'):
+            if code.suffix not in suffixes:
+                continue
+            for filename in re.findall(r'images/[a-zA-Z0-9_./-]+\.(?:png|webp)', code.read_text(encoding='utf-8')):
+                original = Path(filename).with_suffix('.png').as_posix()
+                if (STATIC / original).is_file():
+                    selected.add(original)
+    # These paths are assembled in JS rather than written as literal URLs.
+    selected.update(path.relative_to(STATIC).as_posix()
+                    for path in (STATIC / 'images/auction/reactions').glob('*.png'))
+    selected.update('images/auction/items/gruk-orange-juice' + stage + '.png'
+                    for stage in ('', '-75', '-50', '-25'))
     shop = json.loads((ROOT / 'gruk/database/shop-catalogue.json').read_text(encoding='utf-8'))
     for item in shop:
         if item['category'] != 'Past Stock':
@@ -47,6 +68,19 @@ def sources():
     return sorted(selected)
 
 
+def browser_size(source, original):
+    # Audience art can reach ~350 CSS pixels in front seats; 768 retains detail
+    # at common laptop scaling. Gruk is much smaller and uses 512px copies.
+    maximum = (768 if source.startswith('images/auction/characters/') else
+               512 if source.startswith('images/auction/gruk/') else
+               256 if source.startswith('images/auction/reactions/') or source == 'images/elf-ear-bloody.png' else
+               768 if source.startswith('images/auction/lanterns/') else None)
+    if maximum and max(original.size) > maximum:
+        original = original.copy()
+        original.thumbnail((maximum, maximum), Image.Resampling.LANCZOS)
+    return original
+
+
 def encode(source):
     path = STATIC / source
     assert path.suffix == '.png', 'Only derive from PNG originals: ' + source
@@ -54,24 +88,27 @@ def encode(source):
     lossless = source == BACKGROUND
     source_hash = hashlib.sha256(path.read_bytes()).hexdigest()
     previous = PREVIOUS.get(source)
-    if previous and previous['source_sha256'] == source_hash and target.is_file() \
+    recipe = 'webp-q90-sized-v2'
+    sized = source.startswith(('images/auction/characters/', 'images/auction/gruk/', 'images/auction/reactions/', 'images/auction/lanterns/')) or source == 'images/elf-ear-bloody.png'
+    if previous and (previous.get('recipe') == recipe or not sized) and previous['source_sha256'] == source_hash and target.is_file() \
             and previous['sha256'] == hashlib.sha256(target.read_bytes()).hexdigest():
         return source, previous
     original = Image.open(path).convert('RGBA')
-    # Full dimensions and alpha preserve sprite geometry and transparent edges.
-    original.save(target, 'WEBP', lossless=lossless, quality=100 if lossless else 90,
+    browser = browser_size(source, original)
+    # No cropping: normalized placement and original silhouette remain registered.
+    browser.save(target, 'WEBP', lossless=lossless, quality=100 if lossless else 90,
                   method=6, exact=True, icc_profile=original.info.get('icc_profile', b''))
     decoded = Image.open(target).convert('RGBA')
-    assert decoded.size == original.size, source
+    assert decoded.size == browser.size, source
     assert decoded.info.get('icc_profile', b'') == original.info.get('icc_profile', b''), source
-    assert decoded.getchannel('A').tobytes() == original.getchannel('A').tobytes(), source
+    assert decoded.getchannel('A').tobytes() == browser.getchannel('A').tobytes(), source
     if lossless:
         assert decoded.tobytes() == original.tobytes(), 'Background must remain pixel-identical'
     assert target.stat().st_size < path.stat().st_size, 'No saving: ' + source
     record = {'file': target.relative_to(STATIC).as_posix(),
               'source_sha256': source_hash,
               'sha256': hashlib.sha256(target.read_bytes()).hexdigest(),
-              'lossless': lossless, 'size': list(original.size)}
+              'lossless': lossless, 'size': list(browser.size), 'source_size': list(original.size), 'recipe': recipe}
     print(source + ': ' + str(path.stat().st_size) + ' -> ' + str(target.stat().st_size), flush=True)
     return source, record
 

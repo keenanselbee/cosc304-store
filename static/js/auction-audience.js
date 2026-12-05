@@ -379,7 +379,7 @@
   const reactionFiles = ['loser-sad-v1', 'loser-teary-v1', 'loser-angry-v1', 'loser-furious-v1'];
   // Decode during the round so result icons can appear with the winner glow.
   for (const file of ['winner-mindblown-v1', 'winner-crown-v1', ...reactionFiles]) {
-    const image = new Image(); image.src = `/static/images/auction/reactions/${file}.${file === 'winner-mindblown-v1' ? 'webp' : 'png'}`;
+    const image = new Image(); image.fetchPriority = 'low'; image.src = `/static/images/auction/reactions/${file}.webp`;
     image.decode().catch(() => {});
   }
   function decorateName(label, id, text) {
@@ -394,7 +394,7 @@
     label.classList.toggle('is-annoyed', id === annoyedId);
     function icon(file, kind) {
       const image = document.createElement('img');
-      image.src = `/static/images/auction/reactions/${file}.${file === 'winner-mindblown-v1' ? 'webp' : 'png'}`;
+      image.src = `/static/images/auction/reactions/${file}.webp`;
       image.className = `audience-reaction audience-reaction--${kind}`;
       image.alt = ''; image.setAttribute('aria-hidden', 'true');
       label.append(image);
@@ -556,6 +556,7 @@
     if (previewStatus) previewStatus.textContent = previewCount
       ? `Audience preview: ${people.length} seated (${people.filter(person => person.preview).length} visual extras). This browser only.`
       : 'Actual audience. Preview characters do not bid or affect the auction.';
+    room.dispatchEvent(new CustomEvent('auction-audience-rendered'));
   }
 
   const intersects = (a, b) => a.left < b.right + 3 && a.right > b.left - 3 && a.top < b.bottom + 3 && a.bottom > b.top - 3;

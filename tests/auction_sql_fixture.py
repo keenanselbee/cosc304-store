@@ -59,11 +59,13 @@ class SqlAuctionCase(unittest.TestCase):
 
     def payload(self, action, **values):
         state = backend.get_room_state(self.alice)
-        return dict(action=action, generation=state['generation'], request_id=uuid4().hex, **values)
+        return dict(action=action, generation=state['generation'],
+                    finale_seen=(state.get('completed_finale') or {}).get('cue_id'), request_id=uuid4().hex, **values)
 
     def presence(self, actor, tab='test-tab-123', visible=True, session='a' * 64):
+        state = backend.get_room_state(actor)
         return backend.update_presence(actor, dict(tab_id=tab, visible=visible,
-            generation=backend.get_room_state(actor)['generation']), session)
+            generation=state['generation'], finale_seen=(state.get('completed_finale') or {}).get('cue_id')), session)
 
     def expire_phase(self):
         self.sql('UPDATE auction_room SET deadline=DATEADD(second,-1,SYSUTCDATETIME()) WHERE eventId=?', self.event)
@@ -112,6 +114,8 @@ class SqlAuctionCase(unittest.TestCase):
 
     def finish_result(self):
         for _ in range(2):
+            if backend.get_room_state(self.alice)['phase'] not in ('celebration', 'results'):
+                break
             self.expire_phase()
             backend.tick()
 

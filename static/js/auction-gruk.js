@@ -49,10 +49,18 @@
   // Keep the host outside the replaceable lot stage. Summoned scenery has its
   // own background depth; audience and light overlays stay in the foreground.
   scene.querySelector('.room-background').after(layer, desk);
-  const images = new Map();
+  const images = new Map(), loads = new Map();
   let ready = false;
-  const loaded = Promise.all(Object.entries(poses).map(async ([id, pose]) => {
+  function loadPose(id, priority = 'low') {
+    if (loads.has(id)) return loads.get(id);
+    const promise = decodePose(id, priority);
+    loads.set(id, promise);
+    return promise;
+  }
+  async function decodePose(id, priority) {
+    const pose = poses[id];
     const image = new Image();
+    image.fetchPriority = priority;
     image.className = 'gruk-pose'; image.alt = ''; image.draggable = false;
     image.width = 1254; image.height = 1254;
     const scale = pose.scale * figureScale;
@@ -66,7 +74,15 @@
     image.src = `/static/images/auction/gruk/${(pose.file || id + '.png').replace(/\.png$/, '.webp')}`;
     try { await image.decode(); images.set(id, image); }
     catch { /* Other decoded poses remain usable if one file is unavailable. */ }
-  }));
+  }
+  // Only the waiting/entrance pair gates the room reveal. Warm the remaining
+  // poses in small batches afterwards; requesting a pose starts its load early.
+  const entrance = ['waiting-a', 'presenting-a'];
+  const loaded = Promise.all(entrance.map(id => loadPose(id, 'high')));
+  async function warmPoses() {
+    const remaining = Object.keys(poses).filter(id => !entrance.includes(id));
+    for (let i = 0; i < remaining.length; i += 2) await Promise.all(remaining.slice(i, i + 2).map(id => loadPose(id)));
+  }
   let run = 0;
   const timers = new Set();
   const lastVariant = new Map();
@@ -87,6 +103,7 @@
     motion.style.transform = '';
   }
   function show(id) {
+    if (poses[id] && !images.has(id)) loadPose(id, 'high');
     const chosen = images.has(id) ? id : (images.has('waiting-a') ? 'waiting-a' : images.keys().next().value);
     if (!chosen) return false;
     motion.replaceChildren(images.get(chosen));
@@ -101,7 +118,7 @@
     show(variant('waiting'));
     if (!reduced.matches && !document.hidden) {
       motion.classList.add('is-idle');
-      if (images.has('waiting-a') && images.has('waiting-b')) later(5000, nextIdlePose);
+      later(5000, nextIdlePose);
     }
   }
   function nextIdlePose() {
@@ -230,5 +247,6 @@
   loaded.then(() => {
     ready = true;
     if (images.size) idle();
+    warmPoses();
   });
 })();

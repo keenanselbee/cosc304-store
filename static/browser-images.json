@@ -12,452 +12,737 @@
   "images/auction/characters/stylized/dragonborn-bronze.png": {
     "file": "images/auction/characters/stylized/dragonborn-bronze.webp",
     "source_sha256": "910a1a7d200a4b98b45eb1ec57f6485f7830f020c02531af327614f2b9a2a55a",
-    "sha256": "9e6ad1e933b65bc9b98e93048b0a968d1565c1e864587f3358574fd4f2c24428",
+    "sha256": "914d2a5ed9eeafb911a1ddbb40331bd5edda04f4661b6edac7e9faa57c450d4b",
     "lossless": false,
     "size": [
+      768,
+      768
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/characters/stylized/dragonborn-jade-guard.png": {
     "file": "images/auction/characters/stylized/dragonborn-jade-guard.webp",
     "source_sha256": "ac391275f5d09dce8f2bc186670cda7adddd231f95b3575994cb959e007d877b",
-    "sha256": "0f59720c7d9b1a46e71bf32949416dc2649b47856f0de1ac3c68fc856c4ab856",
+    "sha256": "8d15bc5d5df2546bf4d295e2462f57ad26d05ccedcf3eb036d009cf8a51c9a10",
     "lossless": false,
     "size": [
+      768,
+      768
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/characters/stylized/dragonborn-slate.png": {
     "file": "images/auction/characters/stylized/dragonborn-slate.webp",
     "source_sha256": "84cc430ef560a2e1060c2367a6a2d6e07e327708bd9a2ffbe2aa5f47b0e5a332",
-    "sha256": "a3121708c8d3cd2b74eab8976bd3524d7fe447be7053f43f9e086d0f92b0b2f2",
+    "sha256": "f82b315c85ee6dd879fce9d481679825aa06ed6681b1bbb6bd976742586966a9",
     "lossless": false,
     "size": [
+      768,
+      768
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/characters/stylized/durn.png": {
     "file": "images/auction/characters/stylized/durn.webp",
     "source_sha256": "58d6af9dd6d823e9fa296a34482126886d1e38715314a6961ef1dda8b5f0ff5d",
-    "sha256": "91c75090ebbdf5c2b318da111eb3b7aeb4c3070ff9be2c806931c62ecc7c733a",
+    "sha256": "ee576cccf12c3121e90cd35253aa2b2cd24986a19b79472bf49a5e645596eab9",
     "lossless": false,
     "size": [
+      768,
+      768
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/characters/stylized/elf-braided-v2.png": {
     "file": "images/auction/characters/stylized/elf-braided-v2.webp",
     "source_sha256": "840536a9a02acb7ad73de41f2656673b49331b18b7c379cbfced47dd8b9988d4",
-    "sha256": "9940a395f5b2730ad8b9ef71850b1fc5c79afe2c3b2c862981593379a2086590",
+    "sha256": "78df0fd3de7eb0c25fee4a3e57c0c1777adf8530f83b1f52c1486960f91ecf82",
     "lossless": false,
     "size": [
+      768,
+      768
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/characters/stylized/elf-greyhood-v2.png": {
     "file": "images/auction/characters/stylized/elf-greyhood-v2.webp",
     "source_sha256": "8b5d0ccd599560ed55c5a1e56e81147f5db6b87ba4e81e5ec721b24e44bc833a",
-    "sha256": "75dca8bd5d04799822873726ca1c06f49ed8f5dd13026e1253e34366fccf3ecd",
+    "sha256": "0bea5ef3c8b4e21d7199cb492f91d266df2c432956684cb99e1df9564335ca0a",
     "lossless": false,
     "size": [
+      768,
+      768
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/characters/stylized/goblin-armored-v2.png": {
     "file": "images/auction/characters/stylized/goblin-armored-v2.webp",
     "source_sha256": "64f376698d6c62e515deca46d6deb861a2648f35247b2a7d953166e0e3c4b345",
-    "sha256": "758135c0b0130fd9c4e765198e9ce1ebbfd5a1969745e520cf6c0ff231e045ad",
+    "sha256": "bb7039a94175a8a152b8e231681bb5dc2c594a69ffb1b81abfcca0f81f55b3f5",
     "lossless": false,
     "size": [
+      768,
+      768
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/characters/stylized/goblin-cowl.png": {
     "file": "images/auction/characters/stylized/goblin-cowl.webp",
     "source_sha256": "a4b040ba75d88d1eb940d5c300924c48ff32c3205cbc0f37e6d89868e19faca5",
-    "sha256": "2a9d8a9cbc9fd80d93b6b6b8e6b609dabc81d3d3482ccb6ef9ddc0608ddfc62a",
+    "sha256": "e6bf4ba9338ce16c41e5d4f438a533581a84602bf4242f7789e189b039e8d060",
     "lossless": false,
     "size": [
+      768,
+      768
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/characters/stylized/goblin-patches.png": {
     "file": "images/auction/characters/stylized/goblin-patches.webp",
     "source_sha256": "78907fe8b752bf225834ea722bb8f3cdd051446d18505bd4014366b9a0d86140",
-    "sha256": "1017ae4dba16759886a7995cde2a2824c8136a47b9a346849033ed4be4d71fa2",
+    "sha256": "2f1492a4184e57e1141c7a921ce649f1b63ed875409656ca8b39e292bf586ab1",
     "lossless": false,
     "size": [
+      768,
+      768
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/characters/stylized/goblin-scarf.png": {
     "file": "images/auction/characters/stylized/goblin-scarf.webp",
     "source_sha256": "9a2eccb4ed8c57b36d083895c935da3469ace4e025bb0340e2962e64ef332471",
-    "sha256": "948034e16e4a22579a8a1db709892eace5145987fbc82ece01435ae0ebe4271c",
+    "sha256": "0f425dba09c4c7bca3cf325171a1b178ffc5f4a63a6af5de1cfe645c3426c262",
     "lossless": false,
     "size": [
+      768,
+      768
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/characters/stylized/karr-crimson-armor.png": {
     "file": "images/auction/characters/stylized/karr-crimson-armor.webp",
     "source_sha256": "3bc9b038fd1d49fd2d860dfb921dd3408fc22f143d30086f53134eae525a2ef0",
-    "sha256": "b4a948f65993e486267aa32710503a44b3d01ce47fddd5ca17bf53ad1489f81a",
+    "sha256": "d6bfe108146b1cc3e30823a57ed0ab772d9df5678b0707ac40a7056018f4a154",
     "lossless": false,
     "size": [
+      768,
+      768
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/characters/stylized/morg.png": {
     "file": "images/auction/characters/stylized/morg.webp",
     "source_sha256": "bc429e738ca811f9a8fcb8be8a55d96232687144c54619aef8c09b13a7926710",
-    "sha256": "953a345c585dd05f67ff9e2596b970394083362bbf00fbf84154b602871792fc",
+    "sha256": "31f0ba6b975d6d3fa358234b20ec5d19e116caa643e53bfcabd3367b7001faed",
     "lossless": false,
     "size": [
+      768,
+      768
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/characters/stylized/nix.png": {
     "file": "images/auction/characters/stylized/nix.webp",
     "source_sha256": "f0fc5ca58cc668a54b688fb10c43768618694511042e4ca4c9baf275f30f1aa1",
-    "sha256": "7c29e493f4dbbbb023d607e9c61ab6a510502fde92a7f5bded3241a8dd6b0c3b",
+    "sha256": "e62455e101625d53d528f0fa011c00c3f92dbb1ceb3dcc9c5365055bfa03dba6",
     "lossless": false,
     "size": [
+      768,
+      768
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/characters/stylized/ogre-hood.png": {
     "file": "images/auction/characters/stylized/ogre-hood.webp",
     "source_sha256": "21cbdc20a10233aa9fdcd2f61106d8529d8d9fbe3f35a7b5ece7018f339c1440",
-    "sha256": "4de595d3922723fcd83d0c357d71b66299c40c4f6922f0a74be40b9c354a7c46",
+    "sha256": "0049770a527f040260196988faca38bb4e04dcec4811c1d0fb347f23a0483e4a",
     "lossless": false,
     "size": [
+      768,
+      768
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/characters/stylized/ogre-vest.png": {
     "file": "images/auction/characters/stylized/ogre-vest.webp",
     "source_sha256": "b71b8df652bb67a67d38c9e5375f165124ebc38ab32387344700d72059c7e470",
-    "sha256": "894f059ab8215d721f23f8d6b6b538df4820392c702244dcf9e0b707bb31d444",
+    "sha256": "46e54450d3d381509824ef82efd724157ff9dd96d2155fc1ad34c7cf31f392f2",
     "lossless": false,
     "size": [
+      768,
+      768
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/characters/stylized/orc-armored.png": {
     "file": "images/auction/characters/stylized/orc-armored.webp",
     "source_sha256": "5f0887e5a93262b1411d56207dab12f0511f452e30c82b56ef25e096125bfb07",
-    "sha256": "10c80c83ec751347f9dba7ed8e8b3d7af1553be4c407c61825af410c3231dc0c",
+    "sha256": "36f03e46c0537f159bbef21b805f339d7038b510147b5b1dd5cc533634ff5d45",
     "lossless": false,
     "size": [
+      768,
+      768
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/characters/stylized/orc-braid.png": {
     "file": "images/auction/characters/stylized/orc-braid.webp",
     "source_sha256": "f91d399511288f530df2e5caa8eccf67674653868ec38f123858ee2cc04d1938",
-    "sha256": "d90e04ac28e0286be9b4d4fb5b0bdd39237d5f32302488e75626097102b07220",
+    "sha256": "b2e58636d7f1c0730914f0538faa6b1618cb68caf075be70a281e22d260a701e",
     "lossless": false,
     "size": [
+      768,
+      768
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/characters/stylized/orc-bronze-lamellar.png": {
     "file": "images/auction/characters/stylized/orc-bronze-lamellar.webp",
     "source_sha256": "629a1c82161f929e7a95f42fcb57cd2e4020af3d32da85ec846080814d455ebf",
-    "sha256": "a5d5553f07eed7040d357edf9348e918aaafb11e5dc2a0ab3fbfed49de096e05",
+    "sha256": "e89203b4f93a398916f3d0215b01a27734670762fb28f4e39366f3964bcc80e3",
     "lossless": false,
     "size": [
+      768,
+      768
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/characters/stylized/orc-cowl.png": {
     "file": "images/auction/characters/stylized/orc-cowl.webp",
     "source_sha256": "26b6295c84f87a19d634ff154d3195a5720a53b8ceeaf8c3ee9866957d255d3a",
-    "sha256": "177c32d7e45a4a084101221caa3cdcca047e458b53d08401e65416ebc07b06d8",
+    "sha256": "4e2311bee239e401b6d2a85a3f0c6f82b996141be7776edca2538e12ab5ed660",
     "lossless": false,
     "size": [
+      768,
+      768
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/characters/stylized/orc-mantle.png": {
     "file": "images/auction/characters/stylized/orc-mantle.webp",
     "source_sha256": "13659b01e0422dc5693eef78396f41a03d0cbf5b165ac50845c051c5d38c123b",
-    "sha256": "58e8a00f8c7e7f34af16d286b92ee8738482502d317be05c4913ef9bd83c7d85",
+    "sha256": "6131edd72c0dbe75d4525298820d3a2a768f42b4dc1cc78ed7ba9e0f8a9faaba",
     "lossless": false,
     "size": [
+      768,
+      768
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/characters/stylized/orc-shaved.png": {
     "file": "images/auction/characters/stylized/orc-shaved.webp",
     "source_sha256": "d05eea582b983af95d5b46d9720fd896205f69d2e29f649a06d8d66471447288",
-    "sha256": "a6d838e290e53c809037d7903755e336c2818c2a3dcb19008b11431172f7167f",
+    "sha256": "e857e1dc3234ae2102073cb6f180e5a90e66bb712fe3341024286d61d1db9c54",
     "lossless": false,
     "size": [
+      768,
+      768
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/characters/stylized/thrak.png": {
     "file": "images/auction/characters/stylized/thrak.webp",
     "source_sha256": "05f6675f77ccc1cc0752549461edf844510e1a076e60d8f0c4a2e90a6fd9933d",
-    "sha256": "e3a660d2765a32b2b5653d679cc4a3b24bb4fb804ff43f682b77160e27a2a9ea",
+    "sha256": "091c47d6973c621640fb3248e1ae4b36bcfa3d556e3570d02500d9e72781a3b9",
     "lossless": false,
     "size": [
+      768,
+      768
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/characters/stylized/tiefling-braid.png": {
     "file": "images/auction/characters/stylized/tiefling-braid.webp",
     "source_sha256": "ef1ae41de1f085dadd1157920020d3661f8ce15bbc9fa578d3ef2981fd808a84",
-    "sha256": "bde236a75b1d0171a55e29027ed920eb52f126309a2d15076a0df71874b17f7d",
+    "sha256": "38d7db016a5f6ddd24e0b7bafbdf06519b3604520f1c3bf8ea605aa458c15467",
     "lossless": false,
     "size": [
+      768,
+      768
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/characters/stylized/tiefling-cowl.png": {
     "file": "images/auction/characters/stylized/tiefling-cowl.webp",
     "source_sha256": "0e636999030bf747657a7c1d5df2f24b00a75f9e3a634fca339989e6bad34203",
-    "sha256": "8e4dee9664b04bdaa9d34d408616459c9ba212409dce4edf20600f9db756d891",
+    "sha256": "16fa7469e88a213bd86e94b41b1bb44ab66f92cbef88bfb90752bbdff470b0df",
     "lossless": false,
     "size": [
+      768,
+      768
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/characters/stylized/tiefling-silver-duelist.png": {
     "file": "images/auction/characters/stylized/tiefling-silver-duelist.webp",
     "source_sha256": "0abbd8324d9e0f25f508698ee733e836a725d1dcb4570b61910206213f5093ca",
-    "sha256": "17420b0ffed88c6d8181c91c127240ff01ac5082821e5eaa4cf289ff0e89fac2",
+    "sha256": "3de397fed75ff80ddbc27aca886da6710e60a77a40b31d79d5e453a1a33ad249",
     "lossless": false,
     "size": [
+      768,
+      768
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/characters/stylized/troll-bone-iron.png": {
     "file": "images/auction/characters/stylized/troll-bone-iron.webp",
     "source_sha256": "48b82d9b7e8b20b9bfa48eaa56fde9041d6b436f1826536b96eb9b58d3aa12a7",
-    "sha256": "d036782b2519f3f206fdcfe1a88963e89ac61da5f2ab9bf1c0dee35671273e0e",
+    "sha256": "06da980dbda8b1c81366de4736ec84eed44a52f04aae49c690273187d07cbd8e",
     "lossless": false,
     "size": [
+      768,
+      768
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/characters/stylized/troll-braids.png": {
     "file": "images/auction/characters/stylized/troll-braids.webp",
     "source_sha256": "438ece87190d0fefa5b9e73a06c270dcd4e3464e339a030ea4957d8831cc3024",
-    "sha256": "49a477ec79b60f9f16f6d8d1e2c1e762258270b4983ccf10d73cb79656af458d",
+    "sha256": "beda727593f5a86090cc4ecc3f2a6ab3056b8fbf9834caa1621e93da9f65209e",
     "lossless": false,
     "size": [
+      768,
+      768
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/characters/stylized/troll-wrap-tusks.png": {
     "file": "images/auction/characters/stylized/troll-wrap-tusks.webp",
     "source_sha256": "5e06592a372c565c279ba3fcf7e54bb244dd076f274fcf8836da20be0c26a42e",
-    "sha256": "b940c9e91b8028cd37321afecbeecad647dde626f7090cf3d389994a516d5487",
+    "sha256": "519a934152bd71aa32dafaf3a28c3feaf64183f5d1938953fe0b08e53ea4ef13",
     "lossless": false,
     "size": [
+      768,
+      768
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/characters/stylized/vesh-v2.png": {
     "file": "images/auction/characters/stylized/vesh-v2.webp",
     "source_sha256": "e38c93f410c109e44124808c00616b0728b0074ad1c8be42fb3e53a159b07fa7",
-    "sha256": "4f05764237b76bf92578e3fec2c4301b85340189fa68bed3c74021fcc0f9690e",
+    "sha256": "63698ae9ff63d224d6d170b83cc9c77d0f5ca4835929d07c9b090533c228c890",
     "lossless": false,
     "size": [
+      768,
+      768
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/characters/stylized/zug.png": {
     "file": "images/auction/characters/stylized/zug.webp",
     "source_sha256": "84ef5e7465064d24b508f5894fc8b7a6efec3fa09fae9e8087f3b80867b2cf39",
-    "sha256": "6aebc892d43d64a3eb6a39c00d0a9316ef9744d0d8c9e473f3e6f755090e7d45",
+    "sha256": "5d7bfa21f30c388db4eaefafbde0f2e7ce963fad31f40f8e37bd175b79c77ca2",
     "lossless": false,
     "size": [
+      768,
+      768
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
+  },
+  "images/auction/fire/brazier-flame-sheet-right.png": {
+    "file": "images/auction/fire/brazier-flame-sheet-right.webp",
+    "source_sha256": "81b87738354aefd8b2e4a45a03a8d18a3bdfb08d047e7cfaad1051fae1eaee91",
+    "sha256": "f175144e4d4c4b3bb4a1a6960bbf4540417e68fe226a0c4d5d590635dc94bc8e",
+    "lossless": false,
+    "size": [
+      1024,
+      1536
+    ],
+    "source_size": [
+      1024,
+      1536
+    ],
+    "recipe": "webp-q90-sized-v2"
+  },
+  "images/auction/fire/brazier-flame-sheet.png": {
+    "file": "images/auction/fire/brazier-flame-sheet.webp",
+    "source_sha256": "5dbad73445d403bfc00a3ffe077b652e113da6f3e1ea19b2c2badcbed4077c74",
+    "sha256": "2093cae9532dcf3cc9ee8ee28de8044621e249028258b4bc8dd41ad4a04c9c43",
+    "lossless": false,
+    "size": [
+      1024,
+      1536
+    ],
+    "source_size": [
+      1024,
+      1536
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/gruk/bid-left-broad.png": {
     "file": "images/auction/gruk/bid-left-broad.webp",
     "source_sha256": "b369b8738b408b2ed749208724dfaa690409351f047edf57b8870652252db229",
-    "sha256": "5f65f33690f75ebfa3db85d3a2a43a1c0d71d2b177116dd59140aa33b56da637",
+    "sha256": "3f03e9d668a1fa1a46a6a43174eba3c3138a6ea138b4c803744934753ec85165",
     "lossless": false,
     "size": [
+      512,
+      512
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/gruk/bid-right-broad.png": {
     "file": "images/auction/gruk/bid-right-broad.webp",
     "source_sha256": "5dbfdb3895941f568aef7a90aef7c64452aefdb3bab76a069a4f9b594c887123",
-    "sha256": "b71ef04eb121d87b8b81d5356861087c24b8fcb24bcec6834cd0ec7557708d91",
+    "sha256": "7ebf96bbd00ece283b68fac699a4f4481ef1f2fc6bdebe3194bae0fbeb42032d",
     "lossless": false,
     "size": [
+      512,
+      512
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/gruk/duck-a.png": {
     "file": "images/auction/gruk/duck-a.webp",
     "source_sha256": "cc9a8a710eb646713bf688cb60c0b6187a87f85b887d61ce78b973b337dc5f22",
-    "sha256": "2b4b8426279b3a2099d68bf0f26443b55c16d8c1534516e9004d0fa60a868fb5",
+    "sha256": "3b591ea45cdc17bc2d716e707e80d23b26778e6854875965babcc6190b9a6231",
     "lossless": false,
     "size": [
+      512,
+      512
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/gruk/duck-b.png": {
     "file": "images/auction/gruk/duck-b.webp",
     "source_sha256": "f2b67cae452aea458995bb799479a419825fbe0a73f12b4ddb48c4905cc360fc",
-    "sha256": "774b5099fd9a745157340ac729600a5d2e06aa2de336cbfc04b17e7f0ad0c9c6",
+    "sha256": "b0386f415ddad7a2db993873c01cbdf2458cdb5c64efd332275c31e5fc34372d",
     "lossless": false,
     "size": [
+      512,
+      512
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/gruk/final-call-a.png": {
     "file": "images/auction/gruk/final-call-a.webp",
     "source_sha256": "dedae38454ddee34eca7b42393d96e8a3ee383a1722b235c8721e6fc8d30636b",
-    "sha256": "fdd1e0a6b9e402a593c5e8145bd14dec8582bad3c846d7f14ce63d8b905340a7",
+    "sha256": "bfa2fa2d81d3576b6fee9689fd16f282d8ed07c2daf42ac436ddef45350b000d",
     "lossless": false,
     "size": [
+      512,
+      512
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/gruk/final-call-b.png": {
     "file": "images/auction/gruk/final-call-b.webp",
     "source_sha256": "ca9b741e8a002cd84baca119f37bf3e7e751574ff2254cab107376d7d60375c8",
-    "sha256": "ba8eee8dcb5fdfae9d2b2d4f4b3d764657db6d401f44bf9d079f68d500e91c8c",
+    "sha256": "72955dab2612f752c6b33991d2465ed54c1cd337db5509ab9fc900aad2577983",
     "lossless": false,
     "size": [
+      512,
+      512
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/gruk/juice-drink.png": {
     "file": "images/auction/gruk/juice-drink.webp",
     "source_sha256": "bca929e4a59a016857b45ce4788fa3df292442e58fac341af2388dd81295b3e3",
-    "sha256": "3964889be1dae92099e805e3053a2252fc52001c289b510bac68b824ee55be23",
+    "sha256": "8af500564f9ba63132c6944666f819ad48985070275ea7d6e24d361654984ad7",
     "lossless": false,
     "size": [
+      512,
+      512
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/gruk/juice-reach.png": {
     "file": "images/auction/gruk/juice-reach.webp",
     "source_sha256": "78c81783425ac13d5e634ca376824b3e5859309d31dea178ee1c3e0857b695fc",
-    "sha256": "72fb4930d03810a41ffaad9112e349bf2976ce6f41ec3216d5e3baf844ce08a7",
+    "sha256": "f0b1405d9e52d740bde510ab3dc87da6e1e7fe883e66ee44f8912a4dc9c2d10e",
     "lossless": false,
     "size": [
+      512,
+      512
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/gruk/presenting-a-broad.png": {
     "file": "images/auction/gruk/presenting-a-broad.webp",
     "source_sha256": "d7a7b6831e08f2a43db343307b24aa6fea9f5daa0b4249864101b43e99a0bde7",
-    "sha256": "a96a695750d3e0145eed6f20803398d013ef24a5c2f327e51a656a067c4f58ba",
+    "sha256": "48db277547d29fd4b0e7b279944590151619cb9550067e47550e916d6675f58e",
     "lossless": false,
     "size": [
+      512,
+      512
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/gruk/presenting-b.png": {
     "file": "images/auction/gruk/presenting-b.webp",
     "source_sha256": "80572d67b20c2976c3829925d6a4fdcb7db7a8dac4826430b56a4ed1ca8923e6",
-    "sha256": "2f61aebcfb5a14c2a74f645b218f21d8c4b6447a6f0d400f32ce638905c06b8c",
+    "sha256": "39522882db7b7841c8f9a9990502e4ee102b5052dee0108ee277ef04494d3f90",
     "lossless": false,
     "size": [
+      512,
+      512
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
+  },
+  "images/auction/gruk/sheep-baa.png": {
+    "file": "images/auction/gruk/sheep-baa.webp",
+    "source_sha256": "2393c03c0a82a8d5f153b8417be262c15a13e152cd8c8aed70f8f1e7b8a524d1",
+    "sha256": "fb07901e35e729a3c3b7f041e2b401241c6c23db20ed894e4f411accb0b25416",
+    "lossless": false,
+    "size": [
+      512,
+      512
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
+  },
+  "images/auction/gruk/sheep.png": {
+    "file": "images/auction/gruk/sheep.webp",
+    "source_sha256": "b2992c493b46034691a870d28c71ec80279ab17b15dc36c2289e99a63b0e79a9",
+    "sha256": "85437be41ff716994197619338432c1e5116144e4166cf744586c2c448df57e5",
+    "lossless": false,
+    "size": [
+      512,
+      512
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/gruk/shocked.png": {
     "file": "images/auction/gruk/shocked.webp",
     "source_sha256": "df0c2d3b6d18da31f7e037429508d137932891cff3e978356ab74c9ee0ce0d88",
-    "sha256": "ebeab9b8cb203e280e6988901d37cb136802fb27e41a453dabe55ba5894d0abd",
+    "sha256": "413403762d9ff370a877b33407bdd18421f33f3dd969fc93678e2593d09bdaa9",
     "lossless": false,
     "size": [
+      512,
+      512
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/gruk/sold-a.png": {
     "file": "images/auction/gruk/sold-a.webp",
     "source_sha256": "71e0d9330f4b10950f2ee65943848318b4b6cbe94641787596aa59964faf330f",
-    "sha256": "13f1aa552006f9083202b1fc91a5042903ef443788bd2a6bfbaeed832688e063",
+    "sha256": "4f00c088ea78f3e2b4d268227105b02579c625318d755abe541d790b670661ea",
     "lossless": false,
     "size": [
+      512,
+      512
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/gruk/sold-b.png": {
     "file": "images/auction/gruk/sold-b.webp",
     "source_sha256": "5dbbca1ddeee9a338ff21a69651d3265103c8dcbae18ddaa905ece2c451c4e07",
-    "sha256": "586d674563d39bf820136ff669add2ccc419b8f98ecd327643271593ad718981",
+    "sha256": "f66436917ea70a9f7cfd3fd89a8fedb0f659cb0dc96a9381cf8f6bf30d8fca00",
     "lossless": false,
     "size": [
+      512,
+      512
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/gruk/waiting-a.png": {
     "file": "images/auction/gruk/waiting-a.webp",
     "source_sha256": "8b8bd19e3f699a3e41500f32582775bb0a2ad8169a00b4cca23a609665290d4b",
-    "sha256": "ba12b48a83121c11495c97e95e25d033d66230a64e5310b3872096f2943a1b44",
+    "sha256": "94052f029f39a89fa8d7b89f9f3423615fae3e6bc48def658d4e16d3eda5dc52",
     "lossless": false,
     "size": [
+      512,
+      512
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/gruk/waiting-b.png": {
     "file": "images/auction/gruk/waiting-b.webp",
     "source_sha256": "e4007d759cd28047537ccd170fd3578c4cef17132ad2953e3deaaa0db9d9c99b",
-    "sha256": "7a5a1b76ca6ae4a23007972eb736c764e63b0ae6c8bf81adfe01c59166d611cf",
+    "sha256": "fb80deea4c619c701da07656246464431394fe787ea7ae2f2940e23f6538b56a",
     "lossless": false,
     "size": [
+      512,
+      512
+    ],
+    "source_size": [
       1254,
       1254
-    ]
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/items/affectionate-cube.png": {
     "file": "images/auction/items/affectionate-cube.webp",
@@ -467,7 +752,12 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/items/astral-prism.png": {
     "file": "images/auction/items/astral-prism.webp",
@@ -477,7 +767,12 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/items/big-friendly-greeting-device.png": {
     "file": "images/auction/items/big-friendly-greeting-device.webp",
@@ -487,7 +782,12 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/items/demon-fruit.png": {
     "file": "images/auction/items/demon-fruit.webp",
@@ -497,7 +797,72 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
+  },
+  "images/auction/items/gruk-orange-juice-25.png": {
+    "file": "images/auction/items/gruk-orange-juice-25.webp",
+    "source_sha256": "0755f4d674919e7c1b2caa26b1f7336b12a8820404577f222e481933a937d32b",
+    "sha256": "789424e090d6f78bb6622f3e9a46d5bfecc8f0fe000dd21bc53cc9809a281f08",
+    "lossless": false,
+    "size": [
+      1254,
+      1254
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
+  },
+  "images/auction/items/gruk-orange-juice-50.png": {
+    "file": "images/auction/items/gruk-orange-juice-50.webp",
+    "source_sha256": "a7dba13320a93ac3bde469224ca39a6d23bd11345aa8ef8a29d70ac8b9d412dc",
+    "sha256": "47bb11132d99ce2fb87716d568f73f1ea0e55e99245f69bb5a03321ca66a31e6",
+    "lossless": false,
+    "size": [
+      1254,
+      1254
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
+  },
+  "images/auction/items/gruk-orange-juice-75.png": {
+    "file": "images/auction/items/gruk-orange-juice-75.webp",
+    "source_sha256": "03d7912a656c5df37dc7d3522ab35b4c6d2af608764de7dba3d38470ad085c90",
+    "sha256": "46ced6fa96393edb59ffa8eee437b91fc02932d75b5ceb2efa843f61621bd287",
+    "lossless": false,
+    "size": [
+      1254,
+      1254
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
+  },
+  "images/auction/items/gruk-orange-juice.png": {
+    "file": "images/auction/items/gruk-orange-juice.webp",
+    "source_sha256": "e24e95055414cfd1649dacbee98c32fce106d3fe3de548d59dbf770c682fa0ae",
+    "sha256": "b31f14fc34311a31ccc12e7a8732135d68f567d015e103f7c61ad28a554e4bd9",
+    "lossless": false,
+    "size": [
+      1254,
+      1254
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/items/holy-grail.png": {
     "file": "images/auction/items/holy-grail.webp",
@@ -507,7 +872,57 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
+  },
+  "images/auction/items/lightning-orb-sheet.png": {
+    "file": "images/auction/items/lightning-orb-sheet.webp",
+    "source_sha256": "8e96455c4803d29955851d7e639b4510c5e6bb7647ce4b9ae155593c63e0b1e5",
+    "sha256": "b91b0f9f27e8c772233d098080e5718f004d83ce54a54995f5dfc01241b89bd6",
+    "lossless": false,
+    "size": [
+      1254,
+      1254
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
+  },
+  "images/auction/items/necronomicon-smoke.png": {
+    "file": "images/auction/items/necronomicon-smoke.webp",
+    "source_sha256": "dadb58ed1be36cd1541340a13e8002cc2cc3d8c6819517ffcf97a1764bff57b0",
+    "sha256": "665fd57d26a728934770dfbee76ea6914a33354b08562ad8ece13827ea750127",
+    "lossless": false,
+    "size": [
+      1254,
+      1254
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
+  },
+  "images/auction/items/necronomicon-speaking.png": {
+    "file": "images/auction/items/necronomicon-speaking.webp",
+    "source_sha256": "0b1bc4297d341d8ab6e4c88d887ace0cecb075b7154e34c7d48e8264e4dc6d57",
+    "sha256": "744a7e08888ede8f9260e320cce2dc13eb40a1679fdd9b77fdd603fa99e47e01",
+    "lossless": false,
+    "size": [
+      1254,
+      1254
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/items/necronomicon.png": {
     "file": "images/auction/items/necronomicon.webp",
@@ -517,7 +932,27 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
+  },
+  "images/auction/items/ronni-talking-doll-front.png": {
+    "file": "images/auction/items/ronni-talking-doll-front.webp",
+    "source_sha256": "5750265c1e8f5dc3601fd0c7bbb970c45887b0db6522be96cd9ae48ca6be1de2",
+    "sha256": "8d67bc827892b7c7462fb50effeb5daf5cbcda0f62bdb7b3551916158e41e56e",
+    "lossless": false,
+    "size": [
+      1024,
+      1536
+    ],
+    "source_size": [
+      1024,
+      1536
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/items/ronni-talking-doll-left.png": {
     "file": "images/auction/items/ronni-talking-doll-left.webp",
@@ -527,7 +962,27 @@
     "size": [
       1024,
       1536
-    ]
+    ],
+    "source_size": [
+      1024,
+      1536
+    ],
+    "recipe": "webp-q90-sized-v2"
+  },
+  "images/auction/items/ronni-talking-doll-middle.png": {
+    "file": "images/auction/items/ronni-talking-doll-middle.webp",
+    "source_sha256": "50425077c81355b8d3a997de68bc397dcb423d9b992acda30fe1bf01c21eeded",
+    "sha256": "8f899dc2bd8c24c63681214d3fe4727ae9bc208d43fdaf0d308ea374ad9c7019",
+    "lossless": false,
+    "size": [
+      1024,
+      1536
+    ],
+    "source_size": [
+      1024,
+      1536
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/items/seven-wish-orbs.png": {
     "file": "images/auction/items/seven-wish-orbs.webp",
@@ -537,7 +992,12 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/items/thundergrumble.png": {
     "file": "images/auction/items/thundergrumble.webp",
@@ -547,7 +1007,12 @@
     "size": [
       1024,
       1536
-    ]
+    ],
+    "source_size": [
+      1024,
+      1536
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/items/unobtainium.png": {
     "file": "images/auction/items/unobtainium.webp",
@@ -557,7 +1022,42 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
+  },
+  "images/auction/items/wabbajack-blast.png": {
+    "file": "images/auction/items/wabbajack-blast.webp",
+    "source_sha256": "331bc7ae290ca8f958378ccbbc8fc7c28971c4cb482f63c99d4228f51bb43a63",
+    "sha256": "f73a87bb3a902f272162971b27840b0bd6426985282d409bbd582de60bca567a",
+    "lossless": false,
+    "size": [
+      1254,
+      1254
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
+  },
+  "images/auction/items/wabbajack-magic.png": {
+    "file": "images/auction/items/wabbajack-magic.webp",
+    "source_sha256": "3ace96bd2719385a271cb7e2a4229efcaef3356289eefb6f578a046ac035f326",
+    "sha256": "1b4479810216e6898b2ca443a4258400846580048ba86b7b1ce77813c49fbcae",
+    "lossless": false,
+    "size": [
+      1254,
+      1254
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/auction/items/wabbajack.png": {
     "file": "images/auction/items/wabbajack.webp",
@@ -567,7 +1067,192 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
+  },
+  "images/auction/items/wish-dragon-shadow.png": {
+    "file": "images/auction/items/wish-dragon-shadow.webp",
+    "source_sha256": "37932b00a7b58bad39350f6d38bc21d9fa260f344a984b0224c9a9e871ef5f71",
+    "sha256": "0951966502b6a9aef90edcac40219ba01e4403a399c4eea86248dbcbb6f0b4a5",
+    "lossless": false,
+    "size": [
+      1536,
+      1024
+    ],
+    "source_size": [
+      1536,
+      1024
+    ],
+    "recipe": "webp-q90-sized-v2"
+  },
+  "images/auction/lanterns/hanging-lantern-candlelit.png": {
+    "file": "images/auction/lanterns/hanging-lantern-candlelit.webp",
+    "source_sha256": "87a7bff8c1d392a14485a138febfb00c1970a2a97c3df17545ea2e07be8c7b7a",
+    "sha256": "1a333bbe9e71ec4c62197f01acf41315245ecf335cff170c75b74451902094c5",
+    "lossless": false,
+    "size": [
+      512,
+      768
+    ],
+    "source_size": [
+      1024,
+      1536
+    ],
+    "recipe": "webp-q90-sized-v2"
+  },
+  "images/auction/patron/shadow-patron-v2.png": {
+    "file": "images/auction/patron/shadow-patron-v2.webp",
+    "source_sha256": "8324d5d81bb41bf2709b2692625dfdf6c1cebcd56b814e8531af2271026d4c6d",
+    "sha256": "9cced82d38d10a0e609ec899b442836b6ef7692885b4013513244e3d49ab004a",
+    "lossless": false,
+    "size": [
+      887,
+      1774
+    ],
+    "source_size": [
+      887,
+      1774
+    ],
+    "recipe": "webp-q90-sized-v2"
+  },
+  "images/auction/reactions/loser-angry-v1.png": {
+    "file": "images/auction/reactions/loser-angry-v1.webp",
+    "source_sha256": "f6ec95c31426effdaa1814ba9d0f6242f2fc31cb5513caf4650fa0c1af9f4486",
+    "sha256": "2e0969b3d2cc92ec5e011af16497205aeb7b5f443a3a550c9b03337af9408beb",
+    "lossless": false,
+    "size": [
+      256,
+      171
+    ],
+    "source_size": [
+      1536,
+      1024
+    ],
+    "recipe": "webp-q90-sized-v2"
+  },
+  "images/auction/reactions/loser-furious-v1.png": {
+    "file": "images/auction/reactions/loser-furious-v1.webp",
+    "source_sha256": "2a7cf3982055864e21ea88c604aa30475eb7a2d5c412a6dd79a195de10479e7e",
+    "sha256": "96852c28ba0fbaa6c89115ac8c6c7f033af54846fff2e483b00e2e13d09f9d12",
+    "lossless": false,
+    "size": [
+      256,
+      256
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
+  },
+  "images/auction/reactions/loser-sad-v1.png": {
+    "file": "images/auction/reactions/loser-sad-v1.webp",
+    "source_sha256": "7d920a8199b4b0718910b4805acb5ccf517ffc5c839032738c22ada6f07b54c8",
+    "sha256": "5d6f93e38bdcb74887a6236fe6ca0f886ce7a1bfb00a91c80e977f8ff3910a40",
+    "lossless": false,
+    "size": [
+      256,
+      171
+    ],
+    "source_size": [
+      1536,
+      1024
+    ],
+    "recipe": "webp-q90-sized-v2"
+  },
+  "images/auction/reactions/loser-teary-v1.png": {
+    "file": "images/auction/reactions/loser-teary-v1.webp",
+    "source_sha256": "6cd97e2d8e2ddb4dca6dd9b81bac94847a4aa9954b803a638abae77b823e8b70",
+    "sha256": "e81bdae6929c04973f62553f6fc4da2a38803e4261ba909ea12fa8ca1cc0bd9a",
+    "lossless": false,
+    "size": [
+      256,
+      256
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
+  },
+  "images/auction/reactions/winner-crown-v1.png": {
+    "file": "images/auction/reactions/winner-crown-v1.webp",
+    "source_sha256": "d60b023d4494b8ce518adaab6fa6956c6692db5eb59077b1c44579bf8139874e",
+    "sha256": "c654faa5014cfa64ecff14f2c4bdb334ef0512f0045bf80d9b36814ac647047b",
+    "lossless": false,
+    "size": [
+      256,
+      151
+    ],
+    "source_size": [
+      1635,
+      962
+    ],
+    "recipe": "webp-q90-sized-v2"
+  },
+  "images/auction/shutter-handle-v1.png": {
+    "file": "images/auction/shutter-handle-v1.webp",
+    "source_sha256": "f22cd3f1c7a21f4627b37603cec5f27f8dda851d038f2a511b1b46c6e555eace",
+    "sha256": "9a4f7e3ab402fba084fdaadc11f7acecc9827f3ca5491e19b1a1cda1ff1ac60d",
+    "lossless": false,
+    "size": [
+      2172,
+      724
+    ],
+    "source_size": [
+      2172,
+      724
+    ],
+    "recipe": "webp-q90-sized-v2"
+  },
+  "images/auction/ui/bidding-iron-frame.png": {
+    "file": "images/auction/ui/bidding-iron-frame.webp",
+    "source_sha256": "d67b73d986e0adb2d05f6089cf231a105f574148a4927a6b50bfeedd19238703",
+    "sha256": "887f499bc5cad8d60f17a179d8cb2f7bd00527280309c07320c24a5e3b5c959d",
+    "lossless": false,
+    "size": [
+      2132,
+      240
+    ],
+    "source_size": [
+      2132,
+      240
+    ],
+    "recipe": "webp-q90-sized-v2"
+  },
+  "images/counter-plank.png": {
+    "file": "images/counter-plank.webp",
+    "source_sha256": "a8f1d389f1f5fae492ad676ed42bc67d9a63452521c3406b83976ca9486769f9",
+    "sha256": "b8481144c4a1b3604c6bf915600b6cb3c6700c46bb6ba967d6e2807a40bb7f8c",
+    "lossless": false,
+    "size": [
+      2172,
+      724
+    ],
+    "source_size": [
+      2172,
+      724
+    ],
+    "recipe": "webp-q90-sized-v2"
+  },
+  "images/elf-ear-bloody.png": {
+    "file": "images/elf-ear-bloody.webp",
+    "source_sha256": "6884dfd487cabe5a3c67fbfd46a6f886acda49e1aee3607cf3c3e28bbb68d590",
+    "sha256": "9c8dd713b543a9739cd029a8c79adfa93cd76017e90ff341c189d2fffb91b4e0",
+    "lossless": false,
+    "size": [
+      256,
+      247
+    ],
+    "source_size": [
+      1277,
+      1232
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/gruk.png": {
     "file": "images/gruk.webp",
@@ -577,7 +1262,57 @@
     "size": [
       1448,
       1086
-    ]
+    ],
+    "source_size": [
+      1448,
+      1086
+    ],
+    "recipe": "webp-q90-sized-v2"
+  },
+  "images/hanging-sign-forged-iron.png": {
+    "file": "images/hanging-sign-forged-iron.webp",
+    "source_sha256": "769e0f6a1edb5d9780de7cbce3e12daa5e6738429d511d846cb672e361df2b02",
+    "sha256": "1346fac3ad3168a90bb391267f48067717b9b766741f9622377904e3f2b4d1f4",
+    "lossless": false,
+    "size": [
+      2172,
+      724
+    ],
+    "source_size": [
+      2172,
+      724
+    ],
+    "recipe": "webp-q90-sized-v2"
+  },
+  "images/header-slab.png": {
+    "file": "images/header-slab.webp",
+    "source_sha256": "de52d60d6da75766dbeeec33a74cd406bfb4cca114665c55a46e52ec11db9f81",
+    "sha256": "7d1029612c4b9cad5d5fc871a0ba11c90dc1cbe9b7d65030a3b058b84f05d9f7",
+    "lossless": false,
+    "size": [
+      2172,
+      724
+    ],
+    "source_size": [
+      2172,
+      724
+    ],
+    "recipe": "webp-q90-sized-v2"
+  },
+  "images/parchment-background.png": {
+    "file": "images/parchment-background.webp",
+    "source_sha256": "b8177a41f097fce1e7d38d2a558e515c046b1a915be410c210fe809034ef5eaa",
+    "sha256": "71b406953f2a1203e8307ef160b6f3de195c911e60cd0f34a6a5b64bf7f14979",
+    "lossless": false,
+    "size": [
+      1254,
+      1254
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/products/blue-thinking-juice-gruk.png": {
     "file": "images/products/blue-thinking-juice-gruk.webp",
@@ -587,7 +1322,12 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/products/blue-thinking-juice.png": {
     "file": "images/products/blue-thinking-juice.webp",
@@ -597,7 +1337,12 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/products/boots-of-strategic-retreat-gruk.png": {
     "file": "images/products/boots-of-strategic-retreat-gruk.webp",
@@ -607,7 +1352,12 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/products/boots-of-strategic-retreat.png": {
     "file": "images/products/boots-of-strategic-retreat.webp",
@@ -617,7 +1367,12 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/products/bottled-bad-idea-gruk.png": {
     "file": "images/products/bottled-bad-idea-gruk.webp",
@@ -627,7 +1382,12 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/products/bottled-bad-idea.png": {
     "file": "images/products/bottled-bad-idea.webp",
@@ -637,7 +1397,12 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/products/cracked-crystal-ball-gruk.png": {
     "file": "images/products/cracked-crystal-ball-gruk.webp",
@@ -647,7 +1412,12 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/products/cracked-crystal-ball.png": {
     "file": "images/products/cracked-crystal-ball.webp",
@@ -657,7 +1427,12 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/products/dragonproof-mittens-gruk.png": {
     "file": "images/products/dragonproof-mittens-gruk.webp",
@@ -667,7 +1442,12 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/products/dragonproof-mittens.png": {
     "file": "images/products/dragonproof-mittens.webp",
@@ -677,7 +1457,12 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/products/goblin-lantern-gruk.png": {
     "file": "images/products/goblin-lantern-gruk.webp",
@@ -687,7 +1472,12 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/products/goblin-lantern.png": {
     "file": "images/products/goblin-lantern.webp",
@@ -697,7 +1487,12 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/products/goblin-lockpick-set-gruk.png": {
     "file": "images/products/goblin-lockpick-set-gruk.webp",
@@ -707,7 +1502,12 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/products/goblin-lockpick-set.png": {
     "file": "images/products/goblin-lockpick-set.webp",
@@ -717,7 +1517,12 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/products/helmet-of-almost-wisdom-gruk.png": {
     "file": "images/products/helmet-of-almost-wisdom-gruk.webp",
@@ -727,7 +1532,12 @@
     "size": [
       1181,
       1331
-    ]
+    ],
+    "source_size": [
+      1181,
+      1331
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/products/helmet-of-almost-wisdom.png": {
     "file": "images/products/helmet-of-almost-wisdom.webp",
@@ -737,7 +1547,12 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/products/politely-dented-shield-gruk.png": {
     "file": "images/products/politely-dented-shield-gruk.webp",
@@ -747,7 +1562,12 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/products/politely-dented-shield.png": {
     "file": "images/products/politely-dented-shield.webp",
@@ -757,7 +1577,12 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/products/potion-of-loud-snoring-gruk.png": {
     "file": "images/products/potion-of-loud-snoring-gruk.webp",
@@ -767,7 +1592,12 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/products/potion-of-loud-snoring.png": {
     "file": "images/products/potion-of-loud-snoring.webp",
@@ -777,7 +1607,12 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/products/secondhand-chainmail-gruk.png": {
     "file": "images/products/secondhand-chainmail-gruk.webp",
@@ -787,7 +1622,12 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/products/secondhand-chainmail.png": {
     "file": "images/products/secondhand-chainmail.webp",
@@ -797,7 +1637,12 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/products/slightly-cursed-compass-gruk.png": {
     "file": "images/products/slightly-cursed-compass-gruk.webp",
@@ -807,7 +1652,12 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/products/slightly-cursed-compass.png": {
     "file": "images/products/slightly-cursed-compass.webp",
@@ -817,7 +1667,12 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/products/slightly-used-war-axe-gruk.png": {
     "file": "images/products/slightly-used-war-axe-gruk.webp",
@@ -827,7 +1682,12 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/products/slightly-used-war-axe.png": {
     "file": "images/products/slightly-used-war-axe.webp",
@@ -837,7 +1697,12 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/products/suspicious-red-potion-gruk.png": {
     "file": "images/products/suspicious-red-potion-gruk.webp",
@@ -847,7 +1712,12 @@
     "size": [
       1312,
       1199
-    ]
+    ],
+    "source_size": [
+      1312,
+      1199
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/products/suspicious-red-potion.png": {
     "file": "images/products/suspicious-red-potion.webp",
@@ -857,7 +1727,12 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/products/the-bigger-argument-gruk.png": {
     "file": "images/products/the-bigger-argument-gruk.webp",
@@ -867,7 +1742,12 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   },
   "images/products/the-bigger-argument.png": {
     "file": "images/products/the-bigger-argument.webp",
@@ -877,6 +1757,56 @@
     "size": [
       1254,
       1254
-    ]
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
+  },
+  "images/shop-interior.png": {
+    "file": "images/shop-interior.webp",
+    "source_sha256": "f1eaa59d05e1817050cfb79f6acae3b87e78ab34e854debb33ac1711e4640ba4",
+    "sha256": "aa383b61f450fd970e2ea0e1751f97dd4a35608991e99cb435533d215cfbcfe5",
+    "lossless": false,
+    "size": [
+      2172,
+      724
+    ],
+    "source_size": [
+      2172,
+      724
+    ],
+    "recipe": "webp-q90-sized-v2"
+  },
+  "images/timber-post.png": {
+    "file": "images/timber-post.webp",
+    "source_sha256": "d1cc9d17e2963191ed56890cde24852286806e85a1f04e38b27209248c12bfdf",
+    "sha256": "2dbeac192850410945eae1c418168adda9e76669976d160901335b034cdc7b3e",
+    "lossless": false,
+    "size": [
+      724,
+      2172
+    ],
+    "source_size": [
+      724,
+      2172
+    ],
+    "recipe": "webp-q90-sized-v2"
+  },
+  "images/wood-background.png": {
+    "file": "images/wood-background.webp",
+    "source_sha256": "5c26e992c67c23aa683308dc4bf04890d5cf61b4cde35ad90a9e374dc874cd82",
+    "sha256": "0d588d343dda7c62e1dfc33f2eae8419602f385593ddc9c056bca47532366e0c",
+    "lossless": false,
+    "size": [
+      1254,
+      1254
+    ],
+    "source_size": [
+      1254,
+      1254
+    ],
+    "recipe": "webp-q90-sized-v2"
   }
 }

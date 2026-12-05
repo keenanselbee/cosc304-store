@@ -222,7 +222,7 @@ assisted rather than a self-service feature. These are class-demo limitations.
 - Reuse guest artwork as attendance grows; each guest still has a distinct identity and position. Scale figures by row depth and layer them behind the appropriate bench foreground. Generate one properly seated character and a bench mask before producing the full cast.
 - Keep labels as HTML text, separate from the artwork. Idle names are subdued. On an accepted bid, show the amount beside the bidder's name and make that label more opaque and place it above non-bidding labels. Highlight the leading bidder distinctly; a participant's older bid must not look like the current highest offer.
 - Crowded-room labels try nearby horizontal and upward offsets with short pointers. Winner, leader and current visitor retain priority; idle characters directly in front of a large NPC's colliding name are placed last. Remaining names use stable seat order. The Bidders list retains access to actual participants when all labels cannot fit. Host controls offer browser-only audience previews of 25, 50, 75 or 100 total seated characters, including actual attendees and NPCs; Actual or reload clears the preview. These extras never bid or affect SQL, balances, room activity, difficulty or crowd audio.
-- Cycle through the ten approved SQL collectibles in their stored order, then wrap to the first item. Keep this catalogue distinct from ordinary shop products. Show only the current item name, without a lot number or cycle counter. Use the [approved rotation](#approved-rotation-and-administrator-preview-order) to space major effects; do not randomize the order independently in browsers.
+- Run the ten enabled SQL items in stored order, ending with Astral Prism and returning everyone to the shuttered shop. Refreshing the shop and deliberately re-entering starts a new run without resetting balances or Loot. Keep this catalogue distinct from ordinary shop products. Show only the current item name, without a lot number or cycle counter. Use the [approved order](#approved-rotation-and-administrator-preview-order); do not randomize it independently in browsers.
 - Each appearance is a new lot with its own round ID, bids and result. A normal sold round represents one awarded collectible copy; repeated appearances can produce separate wins of the same catalogue item. Keep those wins independently addressable in Loot, without deducting ordinary shop inventory or maintaining a second authoritative winnings copy.
 - Target laptops. A mobile layout is outside the agreed scope.
 
@@ -471,9 +471,10 @@ Keep critical text literal and readable; Gruk's jokes and later speech supplemen
 
 ## Item presentation and catalogue
 
-**Manual finale:** Astral Prism is an eleventh catalogue entry, outside the normal
-ten-item rotation. Gruk's queue control inserts it after the current lot; cancellation
-works until it starts. NPC interest is High, one tier below the Grail. Only a sale
+**Final item:** Astral Prism ends the ten-item run. Big Friendly Greeting Device is
+temporarily disabled, with its artwork and saved deeds retained. Gruk's queue
+control brings the finale forward to the next lot; cancellation removes only that
+early queue. NPC interest is High, one tier below the Grail. Only a sale
 starts the 15-second transformation: glowing cracks, expanding plates, a growing
 blue-black vortex and plates sucked inward. The displayed name becomes **Sphere
 of Annihilation**; the winner's deed remains **Astral Prism**. Gruk reacts, hides,
@@ -481,10 +482,14 @@ the room and lanterns go dark, and the audience files out. Viewers arrive at the
 closed shop with its auction entrance locked; refresh restores normal presentation.
 The queue, sale and deadline are saved in SQL, but the closure is browser-only and
 does not reset accounts, balances or Loot. An unsold prism has no catastrophe.
+Either outcome ends the visit and clears all presence. A saved completion marker
+sends disconnected/background tabs to the shuttered shop when they return, even
+after another run has begun. Refreshing that shop and deliberately re-entering
+starts at Thundergrumble. An explicit host pause still requires Resume.
 
 ### Ownership deeds
 
-All ten collectible items, including the manual Astral Prism, have saved ownership deeds. The winner sees
+All ten collectible items, including Astral Prism, have saved ownership deeds. The winner sees
 the lightweight WebP deed preview and **Download PNG deed** in the shared between-round result interval,
 after Gruk's sale animation and item effects finish. The winner's popup stays open
 until they close it, while the shared auction continues. Keep the saved deed and
@@ -607,8 +612,11 @@ The current ten-item rotation spaces the major sale surprises at positions 3,
 | 6 | Unobtainium - Allegedly | Surprise disappearance; juice 25% full |
 | 7 | Demon Fruit - Forbidden Lunch | Colourful breather; juice removed |
 | 8 | Necronomicon - Slightly Used | Talking-book humour and dark smoke |
-| 9 | Big Friendly Greeting Device | Recognizable visual heavyweight |
-| 10 | Wabbajack - Results May Vary | Sheep transformation finale, then wrap to Thundergrumble |
+| 9 | Wabbajack - Results May Vary | Sheep transformation before the final lot |
+| 10 | Astral Prism | Sphere of Annihilation finale; ends the run |
+
+Big Friendly Greeting Device is temporarily disabled. These are active lot numbers;
+disabled catalogue entries keep their SQL identities and saved ownership records.
 
 Juice levels above apply after a successful wish; an unsold set
 creates no drink. Keep Ronni and Necronomicon apart. As the remaining ten items
@@ -717,9 +725,9 @@ The 50% and 25% sprites are prepared for round integration.
 
 ### Orange juice across rounds — approved plan
 
-Cycle through the enabled SQL event lineup in its stored order and wrap to the
-first item. Each appearance is a new round with its own increasing sequence
-number, bids and result; wrapping never restores balances or changes old wins.
+Run the enabled SQL event lineup in stored order through Astral Prism, then close
+the visit. Fresh entry from the shop begins a new run. Each appearance has its own increasing sequence
+number, bids and result; starting again never restores balances or changes old wins.
 Keep the rotation size/position out of the public UI.
 
 After a successful wish, keep the glass on the left of Gruk's desk.
@@ -755,7 +763,7 @@ level; changing accounts never resets the room prop. No juice table, per-sip
 updates or artwork migration is needed. Add this derivation with the planned
 round/result queries, not to the current catalogue-preview database schema.
 
-Verify 75% → 50% → 25% → absent, full lineup wrap, unsold lots, early wish-orb
+Verify 75% → 50% → 25% → absent, finale closure/re-entry, unsold lots, early wish-orb
 selection, reset/pause, two simultaneous viewers and reconnect at each phase.
 The prepared artwork and plan do not yet implement live rounds or these guards.
 
@@ -1366,7 +1374,7 @@ one-minute capacity checks, with separate complete enabled-lineup coverage, incl
   rollback. Confirm offline recipients receive exactly one intended adjustment,
   later arrivals receive none, and room reset never changes balances or winnings.
 - Customer and NPC wins, unsold and vanished results; private Loot/downloads; repeated copies;
-  full lineup wrap; sheep/dragon gags and deterministic juice progression.
+  full lineup ending; sheep/dragon gags and deterministic juice progression.
 - The default one-minute release workload uses 50/100 bidders, the actual winner's
   preview, and three staggered visits to existing Loot with occasional PNG downloads.
   Keep the 35-gallery/144-cold-deed burst as an explicit optional stress diagnostic
@@ -1575,18 +1583,31 @@ Coverage includes shared-network identity/limits, settlement/concurrency, immuta
 ownership, all ten deed designs, manual-only queueing, unsold fallback and normal
 ten-item rotation. No migration or database reset was needed.
 
-The optimization retains original PNGs and supplies 88 browser copies totaling
-24.4 MB instead of 149.5 MB. The original lit auction background remains
-pixel-identical at 1672×941. The separate dark room and unlit lantern total 145 KB
-and preload only for the manual prism round. Crowd layout is retained across
-unchanged polls; animation uses bounded transforms rather than per-frame layout.
+The **local optimization candidate, not yet deployed**, retains original PNGs and
+supplies 121 browser copies totaling 26.8 MB instead of 202.9 MB. The original lit
+auction background remains pixel-identical at 1672×941. Textures and sprite sheets
+retain their dimensions; audience sprites fit 768px, Gruk poses 512px and icons
+256px. The 45 matching dark character sprites total 1.93 MB. The separate dark
+room and unlit lantern total 145 KB and load only for the Prism round.
+Gruk's two entrance poses gate readiness; the rest warm in low-priority pairs.
+Crowd layout is retained across unchanged polls; animation uses bounded transforms
+rather than per-frame layout.
 
-The local production browser finale passed with 100 preview audience characters:
+The built image passed six static/artwork checks and 36 JavaScript checks. Local
+cold-cache artwork bodies fell from 19.7 to 6.5 MB for the shop and from 34.1 to
+6.7 MB for the auction. With 100 visual characters, the decoded RGBA estimate for
+26 unique crowd sprites fell from 163.5 to 61.3 MB. The ten-second headless sample
+had p95 10.1 ms frame intervals and none above 50 ms. Shop and crowd screenshots
+were inspected at 1400×900 and a 1280×720 viewport with 150% display scaling;
+no broken images or obvious quality loss appeared. This is local graphics evidence,
+not a new SQL capacity trial or a presentation-laptop guarantee.
+
+The optimized local production browser finale passed with 100 preview audience characters:
 plates open and collapse into the sphere, the displayed name changes while the
 deed stays Astral Prism, lights extinguish, Gruk hides and the audience exits.
 Late arrival, reduced motion, reloading during evacuation and one-visit shop
 closure/restoration passed with no JavaScript errors. The desktop sample had
-791 frame intervals, p95 10.1 ms and six intervals above 50 ms; this is a local
+855 frame intervals, p95 10.1 ms and five intervals above 50 ms; this is a local
 diagnostic with screenshots and a second tab, not a laptop FPS guarantee.
 
 A fresh **100-customer, 60-second** local capacity check passed on the four-CPU
@@ -1750,7 +1771,7 @@ Keep Flask, explicit SQL and short transactions. Do not reopen completed feature
 design or add infrastructure without a demonstrated need. The four-CPU/8-GB host
 upgrade is complete and the production resource limits are applied to the live
 services. Broader graphics/code optimization remains the user's later
-pass. Preserve the approved automatic start, looping lineup and existing artwork.
+pass. Preserve automatic start, the ten-item run through Astral Prism and existing artwork.
 
 ### Schema decisions for implementation
 
@@ -1929,9 +1950,10 @@ reset. Reset discards accounts, orders, balances and winnings; it is a maintenan
 choice, never automatic watchdog behavior. Auction recovery during the running
 demo must preserve settlement correctness and must not implicitly refill funds.
 
-For classroom use, retain automatic start on the first eligible arrival and the
-looping lineup. Manual pause is an optional recovery/control action, not a required
-registration step.
+For classroom use, retain automatic start on the first eligible arrival. Astral
+Prism ends the run and returns viewers to the shuttered shop. A deliberate fresh
+entry starts another run; stale tabs cannot restart it. An explicit host pause
+still requires Resume and is not a registration step.
 Provide a tested local fallback and a concise pause/recovery walkthrough. Finish
 the private marker credentials, screenshots and clean-install submission rehearsal
 in [Lab 10 TODO](lab10-todo.md); document significant assistance accurately in

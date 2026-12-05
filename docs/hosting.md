@@ -1,5 +1,23 @@
 # Public classroom demo
 
+Pending local change: the next configuration uses nine regular lots followed by
+Astral Prism, with Big Friendly Greeting Device disabled. After deploying that
+code, explicitly import with `--current-event --apply-lineup` through the active
+release's privileged setup service while writers are stopped. This applies the
+new enabled flags and file order without deleting accounts or awards. The recorded
+live release below still has the earlier looping lineup and manual-only prism.
+The local finale now clears presence and sends old visits to the shuttered shop,
+including tabs that reconnect after another run starts. Refreshing the shop and
+deliberately entering again starts a fresh run; explicit host pauses remain in effect.
+The local reset/re-entry candidate passed 397 Python tests, 34 JavaScript checks,
+packaging/startup checks and the focused Chrome finale check, including shared-IP
+entrance scenarios and offline tabs returning after fresh re-entry. Evidence is in
+`tmp/prism-return-full-suite.log` and `tmp/prism-return-browser.log`. The earlier
+explicit lineup import passed on a disposable database (`tmp/finale-lineup-import.log`).
+The subsequent smaller Prism/red-electricity presentation passed the focused browser
+check (`tmp/prism-small-browser.log`) and visual/motion inspection
+(`tmp/prism-small-visual.log`); no additional server behavior changed.
+
 Run the existing Flask and SQL Server containers on a DigitalOcean Droplet using
 `compose.production.yaml`. Cloudflare Tunnel connects `https://gruk.bid` to the app
 without publishing app or database ports. The home computer can be switched off.

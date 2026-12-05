@@ -35,9 +35,12 @@ OpenAI's built-in image generation tool creates and revises website artwork from
 the agreed cartoon fantasy theme and selected visual references. Artwork is
 reviewed for visual fit, readability at intended sizes and transparency where
 applicable; placement and texture repetition are checked during page styling.
-Pillow creates smaller browser WebP copies from selected original PNGs without
-generating new artwork; the auction background stays lossless. Originals remain
+Pillow creates browser WebP copies and resizes character, lantern and icon copies
+for their displayed sizes without generating new artwork. Textures and effect
+sheets retain their dimensions; the auction background stays lossless. Originals remain
 available for source editing and deed rendering.
+Pillow also creates cool, dark character variants for the Astral Prism finale
+using a fixed colour adjustment, preserving the original poses and transparency.
 
 - [Lab 8 asset log](lab8-asset-prompts.json): shop artwork, filenames and prompts.
 - [Lab 10 asset log](lab10-asset-prompts.json): auction artwork, references, manual
@@ -69,6 +72,7 @@ are recorded in the asset log; attribution does not imply publisher approval.
 | affectionate-cube | Suspiciously Affectionate Cube | Companion Cube — Portal (Valve) | Generated heart-panel cube, adjusted for tabletop perspective and lighting. |
 | necronomicon | Necronomicon | H. P. Lovecraft's fictional grimoire | Text-based AI generation with no reference image supplied to the image tool; adapted as a talking auction item. |
 | holy-grail | Holy Grail | Arthurian legend and Christian tradition | Generated golden chalice, adjusted for tabletop perspective and warm lighting. |
+| astral-prism | Astral Prism | Astral Prism — Baldur's Gate 3 (Larian Studios) | User-supplied generated prism artwork, adapted into the auction finale. |
 | unobtainium | Unobtainium | Unobtanium — Avatar | Generated mineral artwork informed by a user-supplied coal reference, with hovering and disappearance effects. |
 
 For Ronni, the [FromSoftware FAQ](https://www.fromsoftware.jp/ww/faq-other.html)

@@ -1,7 +1,7 @@
 /* Shared parchment and brass frame; each dialog keeps its own layout. */
 .auction-lock svg { transform-origin: 50% 20%; transform-box: fill-box; }
 body .gold-popup, body.auction-view dialog.gold-popup {
-  color: var(--ink, #3e230e); background: #f9e6b6 url('/static/images/parchment-background.png') center/600px;
+  color: var(--ink, #3e230e); background: #f9e6b6 url('/static/images/parchment-background.webp') center/600px;
   border: 5px solid #a77a30; border-radius: 10px;
   box-shadow: 0 9px 35px #10070299, inset 0 0 0 2px #ffe3a0, 0 0 0 1px #68471f;
   font-family: Georgia, 'Times New Roman', serif;

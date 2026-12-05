@@ -58,7 +58,7 @@
     let value = element.querySelector('.hud-balance-value');
     if (!value) {
       value = document.createElement('span'); value.className = 'hud-balance-value';
-      const ear = document.createElement('img'); ear.src = '/static/images/elf-ear-bloody.png'; ear.alt = '';
+      const ear = document.createElement('img'); ear.src = '/static/images/elf-ear-bloody.webp'; ear.alt = '';
       element.replaceChildren(value, ear); element.classList.add('hud-amount');
     }
     value.textContent = balance == null ? '-' : String(balance);
@@ -593,6 +593,12 @@
     if (!next || stopped) return false;
     if (next.me?.id !== config.actor_id) { stopIdentity(); return false; }
     if (state && (next.generation < state.generation || next.generation === state.generation && next.revision < state.revision)) return false;
+    if (room && window.auctionVisit?.expired(next)) {
+      stopped = true; clearTimeout(pollTimer); clearTimeout(heartbeatTimer);
+      clearDeedPreviews(true); resetEffects(); window.auctionAudio?.pause();
+      window.auctionVisit.close(next.completed_finale.cue_id);
+      return false;
+    }
     window.auctionLoot?.restore(next.result);
     const previous = state;
     state = next; lastReceived = Date.now(); clockOffset = next.server_time - Date.now(); failures = 0;
@@ -762,7 +768,7 @@
     }
     const level = String(state.juice.level);
     if (prop?.dataset.level === level) return;
-    const files = ['gruk-orange-juice.png', 'gruk-orange-juice-75.png', 'gruk-orange-juice-50.png', 'gruk-orange-juice-25.png'];
+    const files = ['gruk-orange-juice.webp', 'gruk-orange-juice-75.webp', 'gruk-orange-juice-50.webp', 'gruk-orange-juice-25.webp'];
     if (!prop) {
       prop = document.createElement('div'); prop.className = 'wish-juice auction-live-juice';
       const image = document.createElement('img'); image.alt = '';
@@ -879,7 +885,7 @@
     }
     if (visible && Date.now() < retryAt) { heartbeatTimer = setTimeout(() => presence(true), retryAt - Date.now()); return; }
     if (visible) presencePending = true;
-    try { const next = await request(config.presence_url, {tab_id: tabId, visible, generation: state.generation}, keepalive); if (visible) acceptState(next.state || next); }
+    try { const next = await request(config.presence_url, {tab_id: tabId, visible, generation: state.generation, finale_seen: window.auctionVisit?.finaleId ?? null}, keepalive); if (visible) acceptState(next.state || next); }
     catch (_) { /* Lease expiry covers lost departure notifications. */ }
     finally { if (visible) presencePending = false; }
     if (visible && !stopped && !document.hidden) heartbeatTimer = setTimeout(() => presence(true), 5000);
@@ -1030,7 +1036,7 @@
       const amount = document.createElement('span'); amount.className = 'auction-result-amount';
       amount.textContent = String(result.charge);
       const ear = document.createElement('img'); ear.className = 'ear-icon';
-      ear.src = '/static/images/elf-ear-bloody.png'; ear.alt = 'elf ears';
+      ear.src = '/static/images/elf-ear-bloody.webp'; ear.alt = 'elf ears';
       amount.append(' ', ear);
       copy.append(own ? 'You paid ' : 'Final price: ', amount);
     } else copy.textContent = result.outcome === 'vanished'
@@ -1176,7 +1182,7 @@
   $('.hud-bid').addEventListener('click', () => {
     if ($('.hud-bid').disabled || pendingBid) return;
     const amount = Number($('.hud-bid').dataset.amount);
-    pendingBid = {amount, payload: {action: 'bid', request_id: crypto.randomUUID(), generation: state.generation, round_id: state.round.id, amount}};
+    pendingBid = {amount, payload: {action: 'bid', request_id: crypto.randomUUID(), generation: state.generation, finale_seen: window.auctionVisit?.finaleId ?? null, round_id: state.round.id, amount}};
     renderBid(); sendBid();
   });
   for (const step of document.querySelectorAll('.hud-bid-step')) {

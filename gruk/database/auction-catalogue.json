@@ -260,6 +260,7 @@
   },
   {
     "slug": "big-friendly-greeting-device",
+    "enabled": false,
     "npc_interest": "high",
     "name": "Big Friendly Greeting Device",
     "kind": "Weapon",
@@ -317,6 +318,7 @@
   },
   {
     "slug": "astral-prism",
+    "enabled": true,
     "name": "Astral Prism",
     "kind": "Relic",
     "description": "An intricately sealed astral relic. Whatever is inside is now your problem.",

@@ -136,18 +136,23 @@ See [shop content](docs/shop-content.md#catalogue-import-and-stock).
 **Auction controls and local testing:**
 
 The SQL demo and live site use the same auction engine. The first participant
-starts the looping lineup. Approved defaults are Hard NPCs, crowd scaling and
+starts a ten-item run ending with Astral Prism. Approved defaults are Hard NPCs, crowd scaling and
 round funding, five-second introductions, 20-second initial bidding, five-second
 human extensions capped at 40 seconds, and six-second intermissions. Empty rooms
 drain the current lot before sleeping. Settings apply to the next round.
 
 Gruk can pause, select the next item, preview 25/50/75/100 audience characters,
 review voices, and grant a collectible to himself without replacing the live lot.
-**Queue Astral Prism finale** inserts one special lot after the current round.
-It is excluded from the normal ten-item loop. If sold, its plates open into the
+**Queue Astral Prism finale** brings the ending forward to the next round.
+Big Friendly Greeting Device is temporarily disabled, keeping ten active items.
+If the prism sells, its plates open into the
 Sphere of Annihilation, the lights go out and everyone flees. The winner keeps an
 **Astral Prism** deed. Viewers land at the shuttered shop; refreshing reopens it.
-The queued finale can be cancelled before its lot starts. An unsold prism has no finale.
+The early finale can be cancelled before its lot starts; the regular last lot stays.
+An unsold prism has no cinematic. Either outcome ends the run, sends viewers to
+the shuttered shop and clears room presence. Refresh the shop and enter again to
+start at Thundergrumble, preserving balances and Loot. Old tabs cannot restart it;
+an explicit administrator pause still requires **Resume**.
 **Sample deed** creates no award. Room resets preserve balances and Loot;
 balance changes are separate reviewed actions. Use the disposable SQL demo for
 these checks and resume its manifest to retain the same accounts and winnings.
@@ -187,6 +192,9 @@ node scripts/rehearse-auction-production.cjs check MANIFEST
 node --test tests/test-auction-bid-plan.cjs tests/test-auction-audio-cache.cjs
 node --test tests/test-auction-recovery.cjs tests/test-loot-notice.cjs
 node --test tests/test-auction-throws.cjs
+node --test tests/test-auction-finale-art.cjs
+node --test tests/test-auction-visit.cjs
+node --test tests/test-auction-gruk-loading.cjs
 ```
 
 Replace `MANIFEST` with the path printed by `demo`. Python tests use a new
@@ -195,7 +203,10 @@ The JavaScript checks require local Node.js and exercise bid voices, audio cachi
 account-scoped Loot notices and browser reconnect/presence recovery.
 
 After editing source artwork, regenerate the browser copies with
-`python scripts/optimize-browser-images.py` using the project's Python dependencies.
+`python scripts/optimize-browser-images.py` using the project's Python dependencies
+(Pillow 13, matching the built-image asset checks rather than an older global install).
+Rebuild the Prism finale's dark character copies with
+`python scripts/build-finale-character-art.py`; originals and transparency stay intact.
 See [browser artwork](docs/architecture.md#browser-artwork-and-audience-updates)
 for the lossless background rule and source preservation.
 

@@ -9,15 +9,15 @@
   const panel = document.createElement('aside');
   panel.id = 'auction-patron'; panel.hidden = true;
   panel.innerHTML = `<div class="patron-note"><strong>An Interested Party</strong><p>“Psst. Bid up the next lot.”</p>
-    <div class="patron-gift" aria-hidden="true"><b>+0</b><img src="/static/images/elf-ear-bloody.png" alt=""></div>
+    <div class="patron-gift" aria-hidden="true"><b>+0</b><img src="/static/images/elf-ear-bloody.webp" alt=""></div>
     <small class="patron-caption">A purse for your next bid</small></div>
-    <div class="patron-stream" aria-hidden="true">${[0, 1, 2].map(i => `<img style="--i:${i}" src="/static/images/elf-ear-bloody.png" alt="">`).join('')}</div>`;
+    <div class="patron-stream" aria-hidden="true">${[0, 1, 2].map(i => `<img style="--i:${i}" src="/static/images/elf-ear-bloody.webp" alt="">`).join('')}</div>`;
   const announcement = document.createElement('p'); announcement.className = 'sr-only'; announcement.setAttribute('role', 'status');
   document.body.append(panel, announcement);
   // The HUD's isolated stack places the cloak beneath its timber and iron frame.
   const figure = document.createElement('img');
   figure.className = 'patron-figure'; figure.alt = ''; figure.hidden = true;
-  figure.src = '/static/images/auction/patron/shadow-patron-v2.png';
+  figure.src = '/static/images/auction/patron/shadow-patron-v2.webp';
   hud.append(figure);
   let state, clock, showBalance, cue, frame = null, eventId = '', animate = false, sounded = false, announced = '', transferStart = null;
   const seen = new Set();

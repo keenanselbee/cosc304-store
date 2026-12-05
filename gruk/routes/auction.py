@@ -2,7 +2,7 @@
 
 import secrets
 
-from flask import Blueprint, abort, current_app, jsonify, redirect, render_template, request, session, url_for
+from flask import Blueprint, abort, current_app, g, jsonify, redirect, render_template, request, session, url_for
 from werkzeug.exceptions import HTTPException
 from gruk.security.auth import current_user, renew_session
 from gruk.security.names import validate_name
@@ -148,6 +148,9 @@ def auction_page():
         abort(403, description='Item previews require administrator access.')
     if not participant():
         return redirect(url_for("listprod.list_products", gruk="auction"))
+    if current_app.config.get('AUCTION_BACKEND') == 'sql':
+        g.auction_visit = current_app.extensions['auction_backend'].visit_state(
+            dict(id=f'customer:{current_user()["id"]}'))
     items = showcase_items(include_manual=current_app.config.get('AUCTION_BACKEND') == 'sql')
     selected = next((item for item in items if item['slug'] == request.args.get('item')),
                     items[0] if items else None)

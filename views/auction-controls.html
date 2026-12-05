@@ -38,7 +38,7 @@
     <button type="button" data-auction-action="cancel_finale">Cancel queued finale</button>
     <span id="auction-finale-status" role="status"></span>
   </div>
-  <p class="auction-control-note">Runs once after the current round. A winning bid triggers the evacuation; ears and Loot remain saved.</p>
+  <p class="auction-control-note">Astral Prism ends the ten-item run. Queue it to finish early after the current round. A winning bid triggers the evacuation. Refresh the shuttered shop and enter again to start a new run; ears and Loot stay saved.</p>
   <form id="auction-grant-form" class="auction-control-row">
     <label>Gift to yourself <select name="slug">{% for item in auction_items if item.slug != 'unobtainium' %}<option value="{{ item.slug }}"{% if item.slug == 'thundergrumble' %} selected{% endif %}>{{ item.name }}</option>{% endfor %}</select></label>
     <button>Grant item</button>

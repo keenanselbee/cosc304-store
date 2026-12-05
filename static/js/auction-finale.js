@@ -5,12 +5,27 @@
   if (!room) return;
   const scene = room.querySelector('.room-scene'), reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const paths = ['/static/images/auction/backgrounds/auction-room-dark.webp', '/static/images/auction/lanterns/hanging-lantern-unlit.webp'];
-  const art = paths.map(src => { const image = new Image(); image.dataset.src = src; return image; });
+  let art;
   let active = null, timer, animations = [], nodes = [], lastStage = -1;
   let latest, options, muted = false, windSource, windGain;
   const done = new Set();
   try { const id = sessionStorage.getItem('gruk-finale-seen'); if (id) done.add(id); } catch (_) {}
-  function preload() { for (const img of art) if (!img.src) { img.src = img.dataset.src; img.decode().catch(() => {}); } }
+  function preload() {
+    if (!art) art = paths.map(src => {
+      const image = new Image(); image.fetchPriority = 'low'; image.src = src;
+      return image.decode().then(() => image, () => null);
+    });
+  }
+  function sceneArt(index, className, parent = scene) {
+    const node = add('img', className, parent); node.alt = '';
+    art[index].then(image => {
+      if (!image || !node.isConnected) return;
+      node.src = image.src; node.classList.add('is-ready');
+      if (index === 0) room.classList.add('has-finale-room-art');
+      else parent.classList.add('has-finale-lantern-art');
+    });
+    return node;
+  }
   function stopWind() { try { windSource?.stop(); } catch (_) {} windSource = null; windGain?.disconnect(); windGain = null; }
   function wind(elapsed) {
     if (muted || reduced.matches || windSource || elapsed >= 13500) return;
@@ -33,9 +48,11 @@
     animation.currentTime = Math.max(0, elapsed); animations.push(animation);
   }
   function cleanup() {
+    window.auctionFinaleArt?.setDark(false);
     clearTimeout(timer); stopWind(); animations.forEach(a => a.cancel()); animations = [];
     nodes.forEach(n => n.remove()); nodes = []; lastStage = -1;
-    room.classList.remove('is-finale', 'is-finale-dark', 'is-finale-hiding', 'is-finale-evacuating');
+    room.classList.remove('is-finale', 'is-finale-dark', 'is-finale-hiding', 'is-finale-evacuating', 'has-finale-room-art');
+    room.querySelectorAll('.room-lantern').forEach(node => node.classList.remove('has-finale-lantern-art'));
     for (const node of room.querySelectorAll('.astral-prism > .auction-item-art,.prism-fragments,.annihilation-sphere')) node.style.removeProperty('opacity');
     if (active) window.auctionGruk?.play('waiting');
     active = null;
@@ -44,7 +61,9 @@
     if (!active) return;
     const id = active.cue_id; done.add(id);
     try { sessionStorage.setItem('gruk-finale-seen', id); sessionStorage.setItem('gruk-renovations', '1'); } catch (_) {}
-    cleanup(); window.auctionAudio?.pause(); location.replace('/listprod#renovations');
+    cleanup(); window.auctionAudio?.pause();
+    if (window.auctionVisit) window.auctionVisit.close(id);
+    else location.replace('/listprod#renovations');
   }
   function evacuation(elapsed) {
     const layer = add('div', 'finale-escape-layer'), bounds = scene.getBoundingClientRect();
@@ -71,8 +90,9 @@
   }
   function build(elapsed) {
     room.classList.add('is-finale'); preload();
-    const dark = add('img', 'finale-dark-room'); dark.src = paths[0]; dark.alt = '';
-    for (const lantern of room.querySelectorAll('.room-lantern')) { const img = add('img', 'finale-unlit-lantern', lantern); img.src = paths[1]; img.alt = ''; }
+    window.auctionFinaleArt?.prepare();
+    sceneArt(0, 'finale-dark-room');
+    for (const lantern of room.querySelectorAll('.room-lantern')) sceneArt(1, 'finale-unlit-lantern', lantern);
     const curtain = add('div', 'finale-curtain', room);
     const prism = room.querySelector('.astral-prism');
     if (!prism) return;
@@ -120,6 +140,7 @@
         }
       }
       room.classList.toggle('is-finale-dark', stage >= 2);
+      if (stage >= 2) window.auctionFinaleArt?.setDark(true);
       room.classList.toggle('is-finale-hiding', stage >= 3);
       room.classList.toggle('is-finale-evacuating', stage >= 3);
       if (stage >= 1) { const title = room.closest('.auction-panel')?.querySelector('.hud-item-group strong') || document.querySelector('.hud-item-group strong'); if (title) title.textContent = 'Sphere of Annihilation'; }
@@ -132,7 +153,7 @@
   }
   function update(state, callbacks) {
     latest = state; options = callbacks;
-    if (state.round?.item?.slug === 'astral-prism') preload();
+    if (state.round?.item?.slug === 'astral-prism') { preload(); window.auctionFinaleArt?.prepare(); }
     const result = state.round?.result || state.result;
     if (!result?.finale_ends_at || result.item?.slug !== 'astral-prism' || result.outcome !== 'sold') {
       if (active && state.generation === active.generation && options.now() >= active.finale_ends_at) finish();

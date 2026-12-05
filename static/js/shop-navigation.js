@@ -1,5 +1,6 @@
 // Run before the shop markup so old auction links cannot jump to the hidden bubble.
 (() => {
+  try { sessionStorage.removeItem('gruk-auction-visit'); } catch (_) {}
   let renovations = location.hash === '#renovations';
   try { renovations ||= sessionStorage.getItem('gruk-renovations') === '1'; sessionStorage.removeItem('gruk-renovations'); } catch (_) {}
   if (renovations) {

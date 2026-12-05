@@ -12,7 +12,7 @@ CATALOGUE = Path(__file__).with_name('auction-catalogue.json')
 STATIC = Path(__file__).resolve().parents[2] / 'static'
 FIELDS = ('slug', 'name', 'kind', 'description', 'image', 'effect',
           'display_height', 'introduction', 'sales_pitch')
-PRESENTATION_FIELDS = {'presentation', 'speaker', 'lines', 'deed', 'npc_interest', 'unsold_comment'}
+PRESENTATION_FIELDS = {'presentation', 'speaker', 'lines', 'deed', 'npc_interest', 'unsold_comment', 'enabled'}
 
 
 def load_catalogue(path=CATALOGUE):
@@ -27,6 +27,8 @@ def load_catalogue(path=CATALOGUE):
         item.setdefault('speaker', '')
         item.setdefault('lines', [])
         item.setdefault('npc_interest', 'low')
+        if type(item.get('enabled', True)) is not bool:
+            raise ValueError('Enabled must be a boolean')
         if 'unsold_comment' in item and (not isinstance(item['unsold_comment'], str)
                 or not 1 <= len(item['unsold_comment']) <= 240
                 or any(ord(char) < 32 for char in item['unsold_comment'])):
@@ -110,7 +112,7 @@ def import_catalogue(cursor, items, event_id):
                               event_id, item_id).fetchone():
             cursor.execute('''INSERT INTO auction_event_item(eventId,itemId,position,isEnabled)
                 SELECT ?,?,COALESCE(MAX(position),0)+1,? FROM auction_event_item WHERE eventId=?''',
-                           event_id, item_id, item['slug'] != 'astral-prism', event_id)
+                           event_id, item_id, item.get('enabled', True), event_id)
 
 
 def reorder_lineup(cursor, slugs, event_id):
@@ -134,14 +136,26 @@ def reorder_lineup(cursor, slugs, event_id):
                        position, event_id, item_id)
 
 
+def apply_lineup(cursor, items, event_id):
+    """Explicitly adopt file order and enabled flags; preserve item/award identities."""
+    reorder_lineup(cursor, [item['slug'] for item in items], event_id)
+    for item in items:
+        cursor.execute('''UPDATE q SET isEnabled=? FROM auction_event_item q
+            JOIN auction_item i ON i.itemId=q.itemId WHERE q.eventId=? AND i.slug=?''',
+                       item.get('enabled', True), event_id, item['slug'])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--file', type=Path, default=CATALOGUE)
     target = parser.add_mutually_exclusive_group(required=True)
     target.add_argument('--event', type=int)
     target.add_argument('--current-event', action='store_true', help='Import into the single open auction event')
-    parser.add_argument('--reorder-only', action='store_true',
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--reorder-only', action='store_true',
                         help='Apply file order to existing lineup; do not change item content or enabled flags')
+    mode.add_argument('--apply-lineup', action='store_true',
+                      help='Import content and explicitly adopt file order and enabled flags')
     args = parser.parse_args()
     items = load_catalogue(args.file)
     connection = get_connection()
@@ -158,6 +172,8 @@ def main():
             reorder_lineup(cursor, [item['slug'] for item in items], args.event)
         else:
             import_catalogue(cursor, items, args.event)
+            if args.apply_lineup:
+                apply_lineup(cursor, items, args.event)
         connection.commit()
     except Exception:
         connection.rollback()
@@ -166,6 +182,8 @@ def main():
         close_connection(connection, cursor)
     if args.reorder_only:
         print(f'Reordered event {args.event}; item content, IDs and enabled flags preserved.')
+    elif args.apply_lineup:
+        print(f'Imported {len(items)} items; event {args.event} order and enabled flags applied.')
     else:
         print(f'Imported {len(items)} items; event {args.event} lineup preserved and extended.')
 

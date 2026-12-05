@@ -196,10 +196,11 @@ class SqlPresentationTests(unittest.TestCase):
             self.assertEqual(result['crowd_throws'], [])
             self.drain()
 
-    def test_ten_item_cycle_and_wrap_keep_complete_sale_effect_windows(self):
+    def test_ten_item_run_finishes_at_prism_with_complete_sale_effect_windows(self):
         slugs = [row[0] for row in self.sql('''SELECT i.slug FROM auction_event_item q JOIN auction_item i ON i.itemId=q.itemId
             WHERE q.eventId=? AND q.isEnabled=1 ORDER BY q.position''', self.event)]
         self.assertEqual(len(slugs), 10)
+        self.assertEqual(slugs[-1], 'astral-prism')
         seed = self.state()['appearance_seed']
         self.core.open_round(slugs[0])
         for slug in slugs:
@@ -211,16 +212,19 @@ class SqlPresentationTests(unittest.TestCase):
                 result = self.settle()
                 window = self.state()['deadline'] - result['post_sale_at']
                 closing = next((line['text'] for line in result['item']['lines'] if line['cue'] == 'sold'), 'Sold. Good purchase. No refunds.')
-                minimum = {'seven-wish-orbs': 15000, 'wabbajack': 8000, 'unobtainium': 7500}.get(slug, reading_ms(closing))
+                minimum = {'astral-prism': 15000, 'seven-wish-orbs': 15000, 'wabbajack': 8000, 'unobtainium': 7500}.get(slug, reading_ms(closing))
                 self.assertGreaterEqual(window, minimum)
                 self.assertEqual(result['outcome'], 'vanished' if slug == 'unobtainium' else 'sold')
                 self.assertEqual(result['charge'], 0 if slug == 'unobtainium' else 5)
                 self.assertEqual(self.state()['appearance_seed'], seed)
                 self.drain()
                 backend.tick()
-                self.core.expire_phase()
-                backend.tick()
-        self.assertEqual(self.state()['round']['item']['slug'], slugs[0])
+                if slug != 'astral-prism':
+                    self.core.expire_phase()
+                    backend.tick()
+        self.assertFalse(self.state()['paused'])
+        self.assertIsNotNone(self.state()['completed_finale'])
+        self.assertIsNone(self.state()['round'])
         winnings = backend.get_winnings(self.alice)
         self.assertEqual(sum(row['outcome'] == 'sold' for row in winnings), 9)
         self.assertEqual(sum(row['outcome'] == 'vanished' for row in winnings), 1)
@@ -229,7 +233,9 @@ class SqlPresentationTests(unittest.TestCase):
 
     def test_unsold_items_reserve_full_comment_without_charge_or_award(self):
         # The separate manual-finale tests cover its unsold path through queue_finale.
-        slugs = [row[0] for row in self.sql("SELECT slug FROM auction_item WHERE slug<>'astral-prism' ORDER BY itemId")]
+        slugs = [row[0] for row in self.sql('''SELECT i.slug FROM auction_event_item q
+            JOIN auction_item i ON i.itemId=q.itemId WHERE q.eventId=? AND q.isEnabled=1
+            AND i.slug<>'astral-prism' ORDER BY q.position''', self.event)]
         for slug in slugs:
             with self.subTest(item=slug):
                 self.core.open_round(slug)

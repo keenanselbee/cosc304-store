@@ -36,18 +36,27 @@ README; the auction keeps its full-height layout without a footer.
 
 ## Browser artwork and audience updates
 
-`scripts/optimize-browser-images.py` creates checked-in, full-resolution WebP
-copies of the active shop/auction catalogue art, audience characters, Gruk poses
-and shop Gruk. Run it with the project's Pillow installation after changing these
+`scripts/optimize-browser-images.py` creates checked-in quality-90 WebP
+copies of active shop/auction art, textures, lights, effects and characters.
+Textures, item art and animation sheets retain full resolution. Audience copies
+fit 768 pixels square, Gruk's auction poses fit 512, lanterns fit 768 and reaction/ear
+icons fit 256. Lanczos resizing preserves the full canvas and registered placement;
+dark finale sprites use the same dimensions. Run with Pillow after changing these
 source PNGs; restart the app to reload `static/browser-images.json`. The manifest
 records source/output hashes and dimensions. Template static URLs and local shop
 image URLs select those copies; the two character loaders use the matching WebP
 files directly. The background and desk mask share the same **lossless** WebP at
-1672×941, verified pixel-identical. Other copies use quality 90 with unchanged
-alpha and embedded colour profiles. Original PNGs, catalogue/database paths, binary product images and saved
+1672×941, verified pixel-identical. Other copies retain exact alpha from the
+full-size or resized source and preserve embedded colour profiles.
+Original PNGs, catalogue/database paths, binary product images and saved
 deed artwork remain authoritative and unchanged. Encoding is an offline utility,
 not startup or request work. Asset tests reject stale derivatives, missing files,
-dimension/alpha changes and any loss in the background.
+unexpected dimensions/alpha changes and any loss in the background.
+
+Gruk's waiting and presenting poses load at high priority and gate his readiness.
+Remaining poses warm two at a time at low priority; an action can request its pose
+early and uses an already decoded fallback until available. Late image completion
+never replays an obsolete action. The server's auction clock remains authoritative.
 
 Audience polls compare presentation state before requesting layout. Unchanged
 names, bids, leaders and reactions retain their labels and running idle motion.
@@ -211,12 +220,18 @@ production imports require the privileged setup connection. Normal restarts neve
 overwrite catalogue edits. Initial setup follows the approved catalogue order:
 Thundergrumble, Suspiciously Affectionate Cube, Seven Orbs of Questionable Wishes,
 The Holy Grail, Ronni, Unobtainium, Demon Fruit, Necronomicon,
-Big Friendly Greeting Device and Wabbajack.
-Astral Prism is appended disabled and explicitly excluded from automatic selection.
+Wabbajack and Astral Prism. Big Friendly Greeting Device remains in the catalogue
+with `enabled: false`; its art and existing awards are preserved. New event entries
+use the optional boolean `enabled` field (default true). Existing flags are preserved
+unless `--apply-lineup` explicitly adopts file order and enabled flags in the same
+transaction as the import. Use `--current-event --apply-lineup` through privileged
+setup to update an existing event without resetting data; ordinary imports do not
+silently replace operator choices.
+Astral Prism is the tenth active and final item. Automatic selection never wraps.
 Accepted viewers receive its presentation template so an administrator can queue
 it using the existing action endpoint. `queue_finale`/`cancel_finale` use the room
 lock, CSRF, administrator check and request receipts; one saved presentation flag
-is consumed by the next round without advancing the ordinary lineup position.
+is consumed by the next round, bringing the ending forward.
 Reset clears the queue. Unsold prisms use the ordinary result path. A sold prism
 uses normal exactly-once settlement and an immutable **Astral Prism** deed, then
 publishes a 15-second `finale_ends_at` interval after the three-second sale.
@@ -227,7 +242,42 @@ transform-animated audience copies; no per-frame geometry reads. Reduced motion
 uses static beats. Navigation, reset and visibility changes cancel animations and
 wind audio. A one-use session marker opens the shuttered shop; refresh consumes
 that presentation state and restores normal access, without changing SQL identity,
-funds or unlocks. The normal scheduler resumes the saved lineup afterward.
+funds or unlocks. At the sold Prism cinematic deadline (or after an unsold result),
+SQL atomically retires the round, clears every presence lease and stage clutter,
+increments the generation and resets the lineup position. It retains one bounded
+`completed_finale` marker in `presentationState`, including through later room
+resets/runs. The empty room waits for fresh admission; any explicit host pause and
+auto-start setting remain respected. Reaching the end of a custom lineup without
+Prism still pauses instead of wrapping. No new schema or worker is needed.
+
+Each auction document receives the latest completion ID once on entry. Its
+`auction-visit.js` admission is fixed across polls and stored per tab/account/event
+through reloads. A shop visit clears that tab's admission. State updates redirect
+expired visits to `/listprod#renovations` before sending presence, even after another
+run has begun. SQL checks the same completion ID on presence and new bids, so stale
+heartbeats cannot repopulate the cleared room. Identity, CSRF, eligibility, timing
+and funds checks still apply; this marker is not an authentication credential.
+With browser storage blocked, the current document remains protected, but a full
+reload cannot retain its earlier visit marker. The shop closure is presentation-only;
+refreshing the shop allows deliberate re-entry without resetting balances or awards.
+
+Finale character lighting is baked into sibling `dark/*.webp` files by
+`scripts/build-finale-character-art.py`, using the original PNGs, a shared cool
+colour matrix and the lit browser copies' dimensions and exact resized alpha. No image processing runs on the
+server or during animation. `auction-finale-art.js` starts low-priority loading
+when the Prism round appears, with four concurrent decodes and one cached copy per
+unique sprite. It loads the seated audience and Gruk's finale poses, then applies
+decoded variants at lights-out to both seated and escaping characters. Pose changes
+and arriving audience members use the same path. Late/failed loads retain a dimmed
+original; they never block the server timeline. Cleanup restores original sources
+and filters, and rejects stale asynchronous swaps. Room/lantern replacements also
+wait for decoding, with dim originals as fallbacks.
+
+The Prism shell is displayed at 40% of its original height and centered on the
+pedestal anchor. Its electrical halo reuses the existing 4-by-4 lightning atlas
+with a fixed red CSS tint and a 1.8-second stepped loop. It stops for hidden tabs,
+is static for reduced motion and disappears when the finale starts. The released
+sphere retains its original scale independently of the smaller shell.
 
 Auction releases refresh content using `--current-event` through privileged setup
 with writers stopped. This requires exactly one open event and preserves existing
@@ -509,7 +559,7 @@ offers, Karr, crowd policy, finite funds, restrictions and actual process recove
 `test_auction_patron_sql.py` covers private decisions, concurrent
 delivery, rollback, eligibility, pity/cooldown, reset and retry-safe host tests.
 `test_auction_presentation_sql.py` covers shared speech, rollback,
-bounded crowd state, all ten sold/unsold outcomes, natural lineup wrap and juice
+bounded crowd state, all ten sold/unsold outcomes, finale closure/re-entry and juice
 after human/NPC wins. Deed-job checks additionally cover private ownership, queue
 bounds, atomic award rollback, duplicate claims, expired leases, retries and cache
 recovery. Skipped tests and simulation results are not durability evidence. See the delivery plan's
@@ -1111,7 +1161,7 @@ including GET polls without a JSON content type. Include `Retry-After` seconds f
 429. Codes include `unauthenticated`/401; `not_joined`, `forbidden`, `restricted`/403;
 `not_owned`/404; `stale_generation`, `stale_round`, `round_closed`, `not_present`,
 `already_leading`, `too_low`, `insufficient_funds`, `request_conflict`,
-`stale_settings`, `not_paused`, `room_full`/409; `invalid_input`, `invalid_settings`,
+`stale_settings`, `not_paused`, `room_full`, `finale_complete`/409; `invalid_input`, `invalid_settings`,
 `invalid_request`, `invalid_action`, and
 `no_recipients`/422; and `too_many_tabs`, `throttled`/429. Malformed/non-dictionary
 JSON is `invalid_input`/400, CSRF failures are `http_error`/403, unavailable routes
@@ -2114,7 +2164,7 @@ npm install --prefix tmp/browser-tools --no-save --package-lock=false playwright
 node scripts/auction-renderer-browser.cjs tmp/gruk-auction-check-ID/manifest.json
 ```
 
-The manual finale has a separate focused browser check (Chrome by default;
+The Prism finale has a separate focused browser check (Chrome by default;
 `BROWSER_CHANNEL=msedge` selects Edge). Run it only on a disposable stack:
 
 ```powershell
@@ -2122,8 +2172,17 @@ node scripts/auction-finale-browser.cjs tmp/gruk-auction-check-ID/manifest.json
 ```
 
 It verifies a real sale, 100 preview audience characters, lights-out, unchanged
-deed title, late arrival, reduced motion, reload seeking and one-visit shop closure.
+deed title, late arrival, reduced motion, reload seeking, one-visit shop closure,
+fresh re-entry, stale heartbeat rejection and two offline tabs returning after
+the next run starts (including one reloaded tab).
 Preview characters exercise graphics; they are not 100 concurrent SQL customers.
+
+Add `--art` to that command for a short artwork diagnostic instead of the finale:
+it measures cold-cache shop/auction image bytes, room readiness and a ten-second
+100-character frame sample, then captures the shop, crowd and a 1280×720 viewport
+at 150% display scaling. Set `ART_CHECK_LABEL=before` or `after` to keep separate
+`tmp/art-*-metrics.json` and screenshot files. These local headless measurements
+are comparative diagnostics, not presentation-laptop or network capacity guarantees.
 
 This check uses three isolated sessions, controlled short rounds, real customer
 bids, private deeds and worker restarts. It changes only that disposable room's

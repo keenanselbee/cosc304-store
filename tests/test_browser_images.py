@@ -11,7 +11,7 @@ ROOT = Path(app.static_folder)
 
 
 class BrowserImageTests(unittest.TestCase):
-    def test_shipped_copies_match_sources_and_keep_dimensions_and_alpha(self):
+    def test_shipped_copies_match_sources_and_keep_registered_alpha(self):
         manifest = json.loads((ROOT / 'browser-images.json').read_text(encoding='utf-8'))
         self.assertTrue(manifest)
         for source, entry in manifest.items():
@@ -22,11 +22,26 @@ class BrowserImageTests(unittest.TestCase):
                 self.assertEqual(sha256(variant.read_bytes()).hexdigest(), entry['sha256'])
                 self.assertLess(variant.stat().st_size, original.stat().st_size)
                 with Image.open(original) as a, Image.open(variant) as b:
-                    self.assertEqual(a.size, b.size)
                     self.assertEqual(a.info.get('icc_profile', b''), b.info.get('icc_profile', b''))
-                    self.assertEqual(list(a.size), entry['size'])
-                    self.assertEqual(a.convert('RGBA').getchannel('A').tobytes(),
+                    self.assertEqual(list(b.size), entry['size'])
+                    expected = a.convert('RGBA')
+                    maximum = (768 if '/characters/' in source or '/lanterns/' in source else
+                               512 if '/auction/gruk/' in source else
+                               256 if '/reactions/' in source or source == 'images/elf-ear-bloody.png' else None)
+                    if maximum:
+                        expected.thumbnail((maximum, maximum), Image.Resampling.LANCZOS)
+                    self.assertEqual(expected.size, b.size)
+                    self.assertEqual(expected.getchannel('A').tobytes(),
                                      b.convert('RGBA').getchannel('A').tobytes())
+
+    def test_dark_characters_match_lit_registration_and_alpha(self):
+        files = list((ROOT / 'images/auction/characters/stylized/dark').glob('*.webp'))
+        files += list((ROOT / 'images/auction/gruk/dark').glob('*.webp'))
+        self.assertEqual(len(files), 45)
+        for dark in files:
+            with self.subTest(file=dark.name), Image.open(dark) as a, Image.open(dark.parent.parent / dark.name) as b:
+                self.assertEqual(a.size, b.size)
+                self.assertEqual(a.convert('RGBA').getchannel('A').tobytes(), b.convert('RGBA').getchannel('A').tobytes())
 
     def test_auction_background_is_full_resolution_and_pixel_identical(self):
         manifest = json.loads((ROOT / 'browser-images.json').read_text(encoding='utf-8'))
