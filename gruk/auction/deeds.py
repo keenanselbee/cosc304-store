@@ -62,7 +62,7 @@ def deed_details(result):
     gift = result.get('source') == 'admin_grant'
     return dict(content, owner=result['winner_name'], lot=result.get('award_id', result['round_id']) if gift else result['round_id'],
                 paid=result['charge'], deed_id=result['deed_id'],
-                simulation=result.get('simulation', True) is not False,
+                sample=result.get('sample', False) is True,
                 grant=gift,
                 awarded=f'{awarded:%B} {awarded.day}, {awarded.year}')
 
@@ -212,8 +212,8 @@ def _paint_layout(saved):
         _text_box(draw, scale, details[field], (385, y + 56, 945, y + 131), 32, 24,
                  italic=True, top_aligned=True)
 
-    if details['simulation']:
-        _text_box(draw, scale, 'REHEARSAL - SIMULATED AWARD', (160, 1459, 864, 1480), 21, 18, weight=600)
+    if details['sample']:
+        _text_box(draw, scale, 'SAMPLE - NOT AN AWARD', (160, 1459, 864, 1480), 21, 18, weight=600)
     canvas = canvas.convert('RGB')
     return canvas, canvas.resize((512, 768), Image.Resampling.LANCZOS)
 
@@ -223,7 +223,7 @@ def _render_image(saved, variant):
     from PIL import Image, ImageDraw, ImageFont, PngImagePlugin
     import zlib
     details = json.loads(saved)
-    fixed = {key: value for key, value in details.items() if key in DEED_FIELDS | {'delivery', 'simulation'}}
+    fixed = {key: value for key, value in details.items() if key in DEED_FIELDS | {'delivery', 'sample'}}
     base, preview = _layout(json.dumps(fixed, sort_keys=True, ensure_ascii=False))
     canvas = base.copy()
     draw = ImageDraw.Draw(canvas)
@@ -242,11 +242,10 @@ def _render_image(saved, variant):
              f"Lot {details['lot']:02d}   |   Paid: {details['paid']} ears")
     _text_box(draw, scale, price, (392 + owner_offset, 617, 929 + owner_offset, 660), 35, 23)
     _text_box(draw, scale, 'Awarded: ' + details['awarded'], (392 + owner_offset, 678, 929 + owner_offset, 723), 33, 23)
-    # Live deeds use the freed footer for their full reference. Rehearsal keeps
-    # its explicit simulated-award line above the smaller reference.
-    reference_box = (160, 1483, 864, 1502) if details['simulation'] else (160, 1464, 864, 1501)
+    # Owned deeds use the full footer; samples reserve space for their watermark.
+    reference_box = (160, 1483, 864, 1502) if details['sample'] else (160, 1464, 864, 1501)
     _text_box(draw, scale, 'Deed ' + details['deed_id'], reference_box,
-              17 if details['simulation'] else 24, 15 if details['simulation'] else 19)
+              17 if details['sample'] else 24, 15 if details['sample'] else 19)
     output = BytesIO()
     if variant in ('preview', 'display'):
         # Keep identical layout and award details across formats. Only popup/Loot
@@ -266,7 +265,7 @@ def _render_image(saved, variant):
     metadata = PngImagePlugin.PngInfo()
     metadata.add_itxt('Description', '\n'.join([
         "Gruk's Glorious Gear - Deed of Ownership",
-        *(['REHEARSAL - SIMULATED AWARD'] if details['simulation'] else []),
+        *(['SAMPLE - NOT AN AWARD'] if details['sample'] else []),
         *[f'{key}: {details[key]}' for key in ('title', 'subtitle', 'owner', 'lot', 'paid',
                                              'awarded', 'deed_id', 'grant', 'origin', 'contents', 'care')],
         *([f'{key}: {value}' for key, value in details['delivery'].items() if key != 'status'] if delivery else []),
@@ -283,7 +282,7 @@ def compile_layouts():
     for item in load_catalogue():
         if not item.get('deed'):
             continue
-        saved = json.dumps(dict(item['deed'], simulation=False), sort_keys=True, ensure_ascii=False)
+        saved = json.dumps(dict(item['deed'], sample=False), sort_keys=True, ensure_ascii=False)
         key = sha256(Path(__file__).read_bytes() + saved.encode()).hexdigest()
         # Internal public backgrounds trade image-layer disk space for cheap
         # loading during a cold burst. Export formats and pixels are unchanged.

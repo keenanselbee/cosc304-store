@@ -10,7 +10,7 @@ The live site is `https://gruk.bid`, running the SQL auction on the 4-vCPU/8-GB
 DigitalOcean Droplet. Deployment completed December 5, 2026, with schema **19**,
 release `ac073519d2ee6971416da3ab2942e6b4dab8b054-3d2050a3` and image
 `sha256:602bc69cdd6206e9b7fbe35a231e5722b60c7c1934c268059aedcc739427e6ce`.
-The ten-item catalogue, nine deed designs and approved rehearsal settings are
+The ten-item catalogue, nine deed designs and approved auction settings are
 installed. The shop catalogue import is also applied: all fifteen active products
 appear across five categories, including two Magic & Curios and two Adventuring
 Gear items. The seven additions retain zero shipping stock; prices, inventory,
@@ -138,7 +138,7 @@ Cloudflare rejects Python's default client identification from this Droplet;
 the named checker and real browsers pass without relaxing Cloudflare settings.
 
 Setup preserves existing catalogue content and room settings. A schema upgrade
-alone does not adopt newer artwork/deed content or rehearsal defaults. For this
+alone does not adopt newer artwork/deed content or auction defaults. For this
 first release, the existing catalogue importer and lineup ordering were applied
 with writers stopped, and the previously unset room settings were explicitly set
 to the approved defaults. Saved accounts, bids and awards were preserved. Future

@@ -222,6 +222,33 @@ class SqlPatronTests(unittest.TestCase):
                 self.assertEqual(self.decision(self.admin)[-1][0], 'cancelled')
                 self.next_round()
 
+    def test_pity_guarantee_includes_twenty_but_not_twenty_one_ears(self):
+        for balance in (20, 21):
+            with self.subTest(balance=balance):
+                self.fixture.set_balance(self.alice['id'], balance)
+                self.sql('UPDATE auction_patron_history SET misses=0,lastGrantedNumber=NULL,queuedTest=0 WHERE eventId=?', self.event)
+                with patch('gruk.auction.sql_patron.random', return_value=1):
+                    for index in range(3):
+                        self.results()
+                        expected = 'scheduled' if balance == 20 and index == 2 else 'passed'
+                        self.assertEqual(self.decision()[-1][0], expected)
+                        self.next_round()
+
+    def test_planned_large_gift_survives_setting_changes_without_reroll(self):
+        self.settings(patron_max=400)
+        with patch('gruk.auction.sql_patron.random', return_value=0), \
+                patch('gruk.auction.sql_patron.gift_amount', return_value=400) as choose:
+            self.results()
+            self.assertEqual(self.decision()[0][1], 400)
+            self.settings(patron_max=80)
+            for _ in range(3):
+                backend.get_room_state(self.alice)
+                backend.tick()
+            self.due()
+            backend.tick()
+            choose.assert_called_once_with(55, 400)
+        self.assertEqual(self.decision()[0][:4], ('granted', 400, 10, 410))
+
     def test_unjoined_host_test_does_not_create_participation(self):
         self.sql('DELETE FROM auction_participant WHERE eventId=? AND customerId=?', self.event, int(self.admin['id'].split(':')[1]))
         before = self.core.snapshot()

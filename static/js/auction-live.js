@@ -33,7 +33,7 @@
   let lotArtRun = 0;
   const spokenLines = new Set();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const adminControls = '[data-auction-action], .auction-live-admin form button, .auction-live-admin form input, .auction-live-admin form select, #auction-settlement-fault, #auction-throws-preview';
+  const adminControls = '[data-auction-action], .auction-live-admin form button, .auction-live-admin form input, .auction-live-admin form select';
   if (config.is_admin) {
     document.querySelectorAll(adminControls).forEach(button => { button.disabled = true; });
     const status = $('#auction-admin-status');
@@ -985,7 +985,7 @@
         }
         target.append(row);
       }
-      if (!entries.length) target.textContent = config.simulation ? 'No rehearsal winnings yet.' : 'No winnings yet.';
+      if (!entries.length) target.textContent = 'No winnings yet.';
     } catch (error) { target.textContent = error.message; }
   }
   function showResult(result) {
@@ -1059,10 +1059,6 @@
         row.textContent = `${labels[entry.action] || 'Host control'}: ${entry.status}${count != null && entry.action === 'adjust_balances' ? ` · ${count} recipients` : ''}${entry.error ? ` · ${entry.error}` : ''}`; queue.append(row);
       }
     }
-    const fault = $('#auction-settlement-fault');
-    if (fault && !pendingAdmin) fault.checked = Boolean(state.admin?.settlement_fault);
-    const throwPreview = $('#auction-throws-preview');
-    if (throwPreview) throwPreview.disabled = state.phase !== 'waiting' || Boolean(pendingAdmin);
     const select = $('#auction-restrict-form select');
     if (select) {
       const chosen = select.value;
@@ -1147,7 +1143,6 @@
     adminAction('adjust_balances', {mode: form.elements.mode.value, scope: form.elements.scope.value, include_admin: form.elements.include_admin.checked, amount: Number(form.elements.amount.value), reason: form.elements.reason.value, recipient_token: form.dataset.recipientToken});
   });
   $('#auction-restrict-form')?.addEventListener('submit', event => { event.preventDefault(); const form = event.currentTarget; adminAction('restrict', {actor_id: form.elements.actor_id.value, restricted: form.elements.restricted.checked}); });
-  $('#auction-settlement-fault')?.addEventListener('change', event => adminAction('fault', {enabled: event.target.checked}));
   if (!room) { poll(); return; }
   const speechLayout = new ResizeObserver(positionSpeech);
   speechLayout.observe(room);
@@ -1195,30 +1190,6 @@
   document.addEventListener('pointerup', stopBidHold, true);
   document.addEventListener('pointercancel', stopBidHold, true);
   window.addEventListener('blur', stopBidHold);
-  $('#auction-throws-preview')?.addEventListener('click', async () => {
-    if (!connected || pendingAdmin || state?.phase !== 'waiting') return;
-    await window.auctionGruk?.ready;
-    if (!connected || pendingAdmin || state?.phase !== 'waiting') return;
-    const people = state.roster.filter(person => person.present && person.kind !== 'admin').slice(0, 14);
-    if (!people.length) { message('#auction-throws-status', 'A seated audience is needed for the preview.'); return; }
-    if (reduced.matches) { message('#auction-throws-status', 'Throwing motion is disabled by your reduced-motion preference.'); return; }
-    const token = cueRun, visible = room.classList.contains('is-host-visible'), cue = `throw-preview:${crypto.randomUUID()}`;
-    const props = ['boot', 'tomato', 'cabbage', 'parchment', 'mug'];
-    const plan = people.map((person, index) => ({actor_id: person.id, prop: props[index % props.length],
-      delay_ms: 200 + Math.floor(index / (people.length > 7 ? 2 : 1)) * 25,
-      flight_ms: 700, target_x: index % 3 === 0 ? 50 : index % 3 === 1 ? 33 : 66.5,
-      target_y: index % 3 === 0 ? 44 + (index % 5) : 38.25, spin: index % 2 ? -1 : 1}));
-    room.classList.add('is-host-visible');
-    message('#auction-throws-status', 'Local preview - no bid, charge or award.');
-    window.auctionGruk?.play('sold', undefined, () => {
-      if (token !== cueRun) return;
-      room.classList.toggle('is-host-visible', visible);
-      message('#auction-throws-status', 'Preview complete. The room is still paused.');
-    }, () => {
-      if (token !== cueRun || state.phase !== 'waiting') return;
-      emitCue(`${cue}:desk`, 'desk_impact'); window.auctionThrows?.play(plan, cue, 2450);
-    });
-  });
   const secondary = [...document.querySelectorAll('.hud-secondary button')];
   secondary.forEach(button => { button.disabled = false; });
   message('.hud-secondary button span', '');

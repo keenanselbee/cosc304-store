@@ -298,6 +298,33 @@ class SqlNpcTests(unittest.TestCase):
                          [('limited Grail counters',4,250,2000)])
         self.assertTrue(all(180 <= cap <= 250 for (cap,) in self.sql('SELECT ceiling FROM auction_npc_cap WHERE roundId=?', round_id)))
 
+    def test_host_alone_enables_npcs_and_departure_stops_them(self):
+        presence = self.core.presence
+        with patch.object(self.core, 'presence', side_effect=lambda *_: presence(self.host)):
+            round_id = self.start()
+            self.assertGreater(self.sql('SELECT budget FROM auction_npc_round WHERE roundId=?', round_id)[0][0], 0)
+            state = self.npc_offer()
+        self.assertEqual(len(state['bids']), 1)
+        self.sql('DELETE FROM auction_presence WHERE eventId=?', self.event)
+        self.sql('UPDATE auction_npc_round SET nextAt=DATEADD(second,-1,SYSUTCDATETIME()),lastBidAt=NULL WHERE roundId=?', round_id)
+        backend.tick()
+        self.assertEqual(backend.get_room_state(self.host)['bids'], state['bids'])
+
+    def test_unfunded_customers_without_host_cannot_enable_npcs(self):
+        self.fixture.set_balance(self.alice['id'], 0)
+        self.fixture.set_balance(self.bob['id'], 0)
+        round_id = self.start(npc_round_funding=True)
+        self.assertEqual(self.sql('SELECT budget,karrBudget FROM auction_npc_round WHERE roundId=?', round_id), [(0, 0)])
+        self.assertEqual(self.npc_offer()['bids'], [])
+
+    def test_grail_can_bid_four_seconds_before_close_but_not_inside_two(self):
+        round_id = self.start('holy-grail', npc_round_funding=True)
+        self.sql('UPDATE auction_round SET bidDeadline=DATEADD(second,4,SYSUTCDATETIME()) WHERE roundId=?', round_id)
+        first = self.npc_offer()
+        self.assertEqual(len(first['bids']), 1)
+        self.sql('UPDATE auction_round SET bidDeadline=DATEADD(second,1,SYSUTCDATETIME()) WHERE roundId=?', round_id)
+        self.assertEqual(self.npc_offer()['bids'], first['bids'])
+
     def test_off_mode_and_higher_balances_are_preserved_without_funding(self):
         self.sql('UPDATE auction_npc_participant SET balance=999 WHERE eventId=?', self.event)
         self.start(difficulty='off', npc_round_funding=True)

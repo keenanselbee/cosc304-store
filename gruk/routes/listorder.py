@@ -117,8 +117,7 @@ def list_orders():
         if has_next:
             output.append(f'<p><a href="{escape_html(url_for("listorder.list_orders", page=page+1, mine=int(own_orders)))}">More orders</a></p>')
         winnings = ['<h2 id="winnings">Auction winnings</h2>']
-        if (current_app.config.get('AUCTION_BACKEND') == 'sql' or
-                (current_app.config.get('AUCTION_BACKEND') == 'rehearsal' and not current_app.config['PRODUCTION'])):
+        if current_app.config.get('AUCTION_BACKEND') == 'sql':
             actor = {'id': f'customer:{user["id"]}'}
             wins = current_app.extensions['auction_backend'].get_winnings(actor)
             if not wins:

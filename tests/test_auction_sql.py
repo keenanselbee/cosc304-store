@@ -1,11 +1,8 @@
 """basic auction transactions on the test runner's disposable sql database"""
 from concurrent.futures import ThreadPoolExecutor
 import importlib
-import os
-import re
 import secrets
 import time
-import unittest
 from unittest.mock import patch
 from uuid import uuid4
 
@@ -15,92 +12,10 @@ from gruk.database.connection import get_connection
 from gruk.security.passwords import hash_password
 from gruk.database.auction_catalogue import import_catalogue, load_catalogue
 from auction_process import AuctionServer, HttpSession
+from auction_sql_fixture import SqlAuctionCase
 
 
-class SqlAuctionTests(unittest.TestCase):
-    def sql(self, query, *parameters):
-        connection = get_connection()
-        try:
-            cursor = connection.cursor().execute(query, *parameters)
-            rows = [tuple(row) for row in cursor.fetchall()] if cursor.description else []
-            connection.commit()
-            return rows
-        finally:
-            connection.close()
-
-    def setUp(self):
-        if not re.fullmatch(r'test_run_[0-9a-f]{32}', os.getenv('DB_NAME', '')):
-            self.skipTest('use scripts/test.py with a disposable database')
-        self.original = self.sql('SELECT eventId FROM auction_event WHERE isOpen=1')[0][0]
-        self.sql('UPDATE auction_event SET isOpen=0 WHERE eventId=?', self.original)
-        self.event = self.sql("INSERT INTO auction_event(eventName,isOpen) OUTPUT INSERTED.eventId VALUES ('sql test',1)")[0][0]
-        self.sql('INSERT INTO auction_room(eventId) VALUES (?)', self.event)
-        self.sql('''INSERT INTO auction_npc_participant(eventId,npcId,name,seat)
-            SELECT ?,npcId,name,seat FROM auction_npc_participant WHERE eventId=?''', self.event, self.original)
-        self.sql('''INSERT INTO auction_event_item(eventId,itemId,position,isEnabled)
-            SELECT ?,itemId,position,isEnabled FROM auction_event_item WHERE eventId=?''', self.event, self.original)
-        self.actors = []
-        for index in range(3):
-            name = 'sql' + uuid4().hex[:16]
-            customer = self.sql('''INSERT INTO customer(userid,isAdmin,isActive)
-                OUTPUT INSERTED.customerId VALUES (?,?,1)''', name, index == 2)[0][0]
-            self.sql('''INSERT INTO auction_participant(eventId,customerId,elfCount,startingEars,balance)
-                VALUES (?,?,'hundreds',100,100)''', self.event, customer)
-            self.actors.append(dict(id=f'customer:{customer}', name=name, is_admin=index == 2))
-        self.alice, self.bob, self.admin = self.actors
-        self.addCleanup(self.cleanup)
-
-    def cleanup(self):
-        self.sql('''DELETE j FROM auction_deed_render j JOIN auction_award a ON a.awardId=j.awardId
-            WHERE a.eventId=?''', self.event)
-        for table in ('auction_patron_decision', 'auction_patron_history', 'auction_scheduler_state', 'auction_npc_cap', 'auction_npc_round', 'auction_adjustment_row', 'auction_adjustment_batch', 'auction_host_operation', 'auction_award', 'auction_request_receipt', 'auction_bid', 'auction_round', 'auction_npc_participant', 'auction_presence',
-                      'auction_participant', 'auction_room', 'auction_event_item', 'auction_event'):
-            self.sql(f'DELETE FROM {table} WHERE eventId=?', self.event)
-        for actor in self.actors:
-            self.sql('DELETE FROM customer WHERE customerId=?', int(actor['id'].split(':')[1]))
-        self.sql('UPDATE auction_event SET isOpen=1 WHERE eventId=?', self.original)
-
-    def payload(self, action, **values):
-        state = backend.get_room_state(self.alice)
-        return dict(action=action, generation=state['generation'], request_id=uuid4().hex, **values)
-
-    def presence(self, actor, tab='test-tab-123', visible=True, session='a' * 64):
-        return backend.update_presence(actor, dict(tab_id=tab, visible=visible,
-            generation=backend.get_room_state(actor)['generation']), session)
-
-    def expire_phase(self):
-        self.sql('UPDATE auction_room SET deadline=DATEADD(second,-1,SYSUTCDATETIME()) WHERE eventId=?', self.event)
-
-    def open_round(self, slug='thundergrumble'):
-        position = self.sql('''SELECT q.position FROM auction_event_item q JOIN auction_item i ON i.itemId=q.itemId
-            WHERE q.eventId=? AND i.slug=?''', self.event, slug)[0][0]
-        self.sql('UPDATE auction_room SET lineupPosition=? WHERE eventId=?', position, self.event)
-        self.presence(self.alice)
-        self.presence(self.bob)
-        backend.tick()
-        for _ in range(2):
-            if backend.get_room_state(self.alice)['phase'] == 'bidding':
-                break
-            self.expire_phase()
-            backend.tick()
-        state = backend.get_room_state(self.alice)
-        self.assertEqual(state['phase'], 'bidding')
-        self.assertFalse(state['simulation'])
-        return state['round']['id']
-
-    def close_bidding(self):
-        self.sql('''UPDATE auction_round SET bidStartedAt=DATEADD(second,-30,SYSUTCDATETIME()),
-            bidDeadline=DATEADD(second,-1,SYSUTCDATETIME()) WHERE eventId=? AND isCurrent=1''', self.event)
-        self.expire_phase()
-
-    def bid(self, actor, amount, round_id):
-        return backend.place_bid(actor, self.payload('bid', round_id=round_id, amount=amount))
-
-    def assert_error(self, code, function, *args):
-        with self.assertRaises(AuctionError) as caught:
-            function(*args)
-        self.assertEqual(caught.exception.code, code)
-
+class SqlAuctionTests(SqlAuctionCase):
     def test_transaction_clock_is_read_after_waiting_for_room_lock(self):
         def read_clock():
             with backend.transaction(True) as (_, _, now):
@@ -124,10 +39,17 @@ class SqlAuctionTests(unittest.TestCase):
         finally:
             blocker.close()
 
-    def snapshot(self):
-        return [self.sql(f'SELECT * FROM {table} WHERE eventId=?', self.event) for table in
-                ('auction_patron_decision', 'auction_patron_history', 'auction_npc_cap', 'auction_npc_round', 'auction_adjustment_row', 'auction_adjustment_batch', 'auction_host_operation', 'auction_award', 'auction_room', 'auction_round', 'auction_bid', 'auction_participant', 'auction_npc_participant',
-                 'auction_presence', 'auction_request_receipt')]
+    def test_selected_race_is_shared_in_sql_roster_after_reconnect(self):
+        self.sql('UPDATE customer SET characterRace=? WHERE customerId=?',
+                 'dragonborn', int(self.alice['id'].split(':')[1]))
+        self.presence(self.alice)
+        for viewer in (self.alice, self.bob, self.admin):
+            roster = backend.get_room_state(viewer)['roster']
+            self.assertEqual(next(p for p in roster if p['id'] == self.alice['id'])['race'], 'dragonborn')
+        self.presence(self.alice, visible=False)
+        self.presence(self.alice, session='b' * 64)
+        roster = backend.get_room_state(self.bob)['roster']
+        self.assertEqual(next(p for p in roster if p['id'] == self.alice['id'])['race'], 'dragonborn')
 
     def test_customer_state_hides_other_balances_and_restrictions(self):
         self.presence(self.alice)
@@ -556,18 +478,6 @@ class SqlAuctionTests(unittest.TestCase):
         self.assertEqual(after['bid_started_at'], before['bid_started_at'])
         self.assertEqual(backend.place_bid(self.alice, payload)['state']['round']['bid_deadline'], after['bid_deadline'])
 
-    def empty_room(self):
-        self.sql('DELETE FROM auction_presence WHERE eventId=?', self.event)
-        backend.tick()
-
-    def expire_grace(self):
-        self.sql('UPDATE auction_room SET emptyDeadline=DATEADD(second,-1,SYSUTCDATETIME()) WHERE eventId=?', self.event)
-
-    def finish_result(self):
-        for _ in range(2):
-            self.expire_phase()
-            backend.tick()
-
     def test_empty_introduction_sleeps_and_one_return_wakes_without_reopening_a_sale(self):
         self.presence(self.alice)
         backend.tick()
@@ -718,21 +628,6 @@ class SqlAuctionTests(unittest.TestCase):
         self.assertEqual(self.snapshot(), before)
         self.assertEqual(backend.perform_action(self.admin, reset)['status'], 'applied')
         self.assertEqual(backend.perform_action(self.admin, reset)['state']['generation'], 2)
-
-    def adjustment_payload(self, *, mode='grant', scope='customers', include_admin=False, amount=20):
-        preview = backend.get_room_state(self.admin)['admin']['balance_preview']
-        return self.payload('adjust_balances', mode=mode, scope=scope, include_admin=include_admin,
-                            amount=amount, reason='Class demo adjustment',
-                            recipient_token=preview[scope + ('_admin' if include_admin else '')]['token'])
-
-    def extra_participant(self):
-        name = 'late' + uuid4().hex[:16]
-        customer = self.sql('INSERT INTO customer(userid,isAdmin,isActive) OUTPUT INSERTED.customerId VALUES (?,0,1)', name)[0][0]
-        self.sql("INSERT INTO auction_participant(eventId,customerId,elfCount,startingEars,balance) VALUES (?,?,'dozens',50,50)",
-                 self.event, customer)
-        actor = dict(id=f'customer:{customer}', name=name, is_admin=False)
-        self.actors.append(actor)
-        return actor
 
     def test_balance_grant_freezes_offline_recipients_and_applies_once_after_charge(self):
         # Neither customer has an assigned seat yet; both must be in the preview.

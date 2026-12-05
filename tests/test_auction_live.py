@@ -1,4 +1,4 @@
-"""HTTP rehearsal boundaries with mocked account reads and an isolated Flask app."""
+"""HTTP SQL boundaries with mocked account reads and an isolated Flask app."""
 import unittest
 from unittest.mock import Mock, patch
 
@@ -14,22 +14,18 @@ class AuctionLiveTests(unittest.TestCase):
     def setUp(self):
         self.app = Flask(__name__)
         self.app.config.update(TESTING=True, SECRET_KEY='isolated-test-session',
-                               PRODUCTION=False, AUCTION_BACKEND='rehearsal', RATE_LIMIT_ENABLED=False)
+                               PRODUCTION=False, AUCTION_BACKEND='sql', RATE_LIMIT_ENABLED=False)
         configure_request_limits(self.app)
         self.app.register_blueprint(auction_live.bp)
         self.backend = Mock()
         self.app.extensions['auction_backend'] = self.backend
         self.user = dict(id=12, username='Actual account', is_admin=False)
-        self.guest = dict(balance=40, starting_ears=40)
         self.user_patch = patch.object(auction_live, 'current_user', return_value=self.user)
-        self.guest_patch = patch.object(auction_live, 'participant', return_value=self.guest)
         self.current_user = self.user_patch.start()
-        self.participant = self.guest_patch.start()
         self.addCleanup(self.user_patch.stop)
-        self.addCleanup(self.guest_patch.stop)
         self.client = self.app.test_client()
         with self.client.session_transaction() as saved:
-            saved['csrf_token'] = 'isolated-csrf-token'
+            saved.update(csrf_token='isolated-csrf-token', customer_id=12, auth_version=1)
         self.headers = {'X-CSRF-Token': 'isolated-csrf-token'}
 
     def post(self, path, data, **kwargs):
@@ -41,24 +37,28 @@ class AuctionLiveTests(unittest.TestCase):
         self.assertEqual(response.json['code'], code)
         self.assertEqual(response.headers['Cache-Control'], 'no-store')
 
-    def test_state_and_winnings_require_current_account_and_participation(self):
-        self.current_user.return_value = None
-        for route in ('state', 'winnings', 'winnings/1/image'):
-            self.assert_error(self.client.get('/auction/live/' + route), 401, 'unauthenticated')
-        self.participant.assert_not_called()
-        self.current_user.return_value = self.user
-        self.participant.return_value = None
-        self.assert_error(self.client.get('/auction/live/state'), 403, 'not_joined')
+    def test_state_uses_signed_session_and_sql_checks_participation(self):
+        with self.client.session_transaction() as saved:
+            saved.pop('customer_id')
+        self.assert_error(self.client.get('/auction/live/state'), 401, 'unauthenticated')
         self.backend.get_room_state.assert_not_called()
+        self.current_user.return_value = None
+        for route in ('winnings', 'winnings/1/image'):
+            self.assert_error(self.client.get('/auction/live/' + route), 401, 'unauthenticated')
+        with self.client.session_transaction() as saved:
+            saved.update(customer_id=12, auth_version=1)
+        self.backend.get_room_state.side_effect = AuctionError('not_joined', 'Join first.', 403)
+        self.assert_error(self.client.get('/auction/live/state'), 403, 'not_joined')
+        self.backend.get_room_state.assert_called_once_with(dict(id='customer:12', auth_version=1))
 
     def test_state_uses_server_identity_and_is_private(self):
-        self.backend.get_room_state.return_value = dict(me={'balance': 40}, simulation=True)
+        self.backend.get_room_state.return_value = dict(me={'balance': 40}, simulation=False)
         response = self.client.get('/auction/live/state?customer_id=999&is_admin=true')
         self.assertEqual(response.status_code, 200)
-        self.assertTrue(response.json['simulation'])
+        self.assertFalse(response.json['simulation'])
         self.assertEqual(response.headers['Cache-Control'], 'no-store')
         self.backend.get_room_state.assert_called_once_with(dict(
-            id='customer:12', name='Actual account', balance=40, starting_ears=40, is_admin=False, race=None))
+            id='customer:12', auth_version=1))
 
     def test_posts_require_csrf_and_json_before_backend_mutation(self):
         for path in ('action', 'presence'):
@@ -83,7 +83,7 @@ class AuctionLiveTests(unittest.TestCase):
         authenticated, data = self.backend.perform_action.call_args.args
         self.assertEqual(authenticated['id'], 'customer:12')
         self.assertFalse(authenticated['is_admin'])
-        self.assertEqual(authenticated['balance'], 40)
+        self.assertNotIn('balance', authenticated)
         self.assertEqual(data, payload)
 
     def test_admin_action_uses_authenticated_admin(self):
@@ -95,11 +95,10 @@ class AuctionLiveTests(unittest.TestCase):
 
     def test_store_host_controls_do_not_require_auction_presence_or_entry(self):
         self.current_user.return_value = dict(self.user, is_admin=True)
-        self.participant.return_value = None
         self.backend.perform_action.return_value = dict(ok=True)
         self.assertEqual(self.post('action', dict(action='reset_room')).status_code, 200)
         actor = self.backend.perform_action.call_args.args[0]
-        self.assertEqual(actor['starting_ears'], 56723)
+        self.assertEqual(actor, dict(id='customer:12', name='Actual account', is_admin=True))
         self.backend.update_presence.assert_not_called()
 
     def test_scheduler_failure_returns_unavailable_without_stale_success(self):
@@ -128,7 +127,6 @@ class AuctionLiveTests(unittest.TestCase):
         self.assert_error(self.post('action', dict(action='bid')), 429, 'throttled')
         self.assertEqual(self.post('presence', {}).headers['Retry-After'], '12')
         self.current_user.assert_not_called()
-        self.participant.assert_not_called()
         self.backend.perform_action.assert_not_called()
 
     def test_global_guard_returns_json_for_get_polling_without_content_type(self):
@@ -143,7 +141,6 @@ class AuctionLiveTests(unittest.TestCase):
         self.assertEqual(response.headers['Retry-After'], '8')
         self.assertEqual(response.headers['Cache-Control'], 'no-store')
         self.current_user.assert_not_called()
-        self.participant.assert_not_called()
         self.backend.get_room_state.assert_not_called()
 
     def test_winnings_previews_only_owned_sold_items_and_checks_identity(self):
@@ -170,7 +167,7 @@ class AuctionLiveTests(unittest.TestCase):
         send.assert_called_once_with(auction_live.STATIC, 'saved/sword.png', as_attachment=False,
                                      download_name='saved-sword.png')
 
-    def test_production_showcase_or_missing_backend_cannot_expose_simulation(self):
+    def test_unsupported_or_missing_backend_cannot_expose_auction(self):
         for config in (dict(PRODUCTION=True, AUCTION_BACKEND='rehearsal'),
                        dict(PRODUCTION=False, AUCTION_BACKEND='showcase'),
                        dict(PRODUCTION=True, AUCTION_BACKEND='showcase')):
@@ -180,7 +177,7 @@ class AuctionLiveTests(unittest.TestCase):
                     self.assert_error(self.client.get('/auction/live/' + route), 404, 'http_error')
                 self.assert_error(self.post('action', dict(action='pause')), 404, 'http_error')
                 self.assert_error(self.post('presence', {}), 404, 'http_error')
-        self.app.config.update(PRODUCTION=False, AUCTION_BACKEND='rehearsal')
+        self.app.config.update(PRODUCTION=False, AUCTION_BACKEND='sql')
         del self.app.extensions['auction_backend']
         self.assert_error(self.client.get('/auction/live/state'), 404, 'http_error')
         self.backend.get_room_state.assert_not_called()

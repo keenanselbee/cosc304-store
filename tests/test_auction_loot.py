@@ -1,35 +1,24 @@
-"""Rehearsal awards remain separate and private on the existing Loot page."""
+"""SQL Loot presentation escapes saved text and releases the shop connection."""
 import unittest
 from unittest.mock import Mock, patch
 
 from app import app
-from gruk.auction.rehearsal import RehearsalRoom
 
 
-class RehearsalLootTests(unittest.TestCase):
-    def test_loot_lists_only_own_escaped_awards_without_raw_image_downloads(self):
-        self.check_loot('rehearsal')
-
-    def test_basic_sql_shows_owned_artwork_without_a_deed(self):
-        self.check_loot('sql')
-
-    def check_loot(self, mode):
-        room = RehearsalRoom([dict(slug='test', name='test')])
-        room.results = [dict(round_id=1, winner_id='customer:12', outcome='sold',
-                             charge=15, item={'name': '<b>Own sword</b>'}),
-                        dict(round_id=2, winner_id='customer:12', outcome='vanished',
-                             charge=0, item={'name': 'Vanished ore'}),
-                        dict(round_id=3, winner_id='customer:99', outcome='sold',
-                             charge=10, item={'name': 'Someone else prize'})]
+class SqlLootPresentationTests(unittest.TestCase):
+    def test_owned_rows_are_escaped_and_shop_connection_is_released(self):
+        room = Mock()
+        rows = [dict(round_id=1, award_id=10, outcome='sold', charge=15, item={'name': '<b>Own sword</b>'}),
+                dict(round_id=2, outcome='vanished', charge=0, item={'name': 'Vanished ore'})]
         connection = Mock()
         connection.cursor.return_value.execute.return_value.fetchall.return_value = []
-        winnings = room.get_winnings
         def read_winnings(actor):
             # A gallery must release its shop session before an auction read
             # checks out another session from the production pool.
             connection.close.assert_called_once()
-            return winnings(actor)
-        with patch.dict(app.config, AUCTION_BACKEND=mode, PRODUCTION=False), \
+            self.assertEqual(actor, dict(id='customer:12'))
+            return rows
+        with patch.dict(app.config, AUCTION_BACKEND='sql', PRODUCTION=False), \
                 patch.object(room, 'get_winnings', side_effect=read_winnings), \
                 patch.dict(app.extensions, auction_backend=room), \
                 patch('gruk.routes.listorder.get_connection', return_value=connection), \
@@ -41,10 +30,7 @@ class RehearsalLootTests(unittest.TestCase):
         self.assertIn('&lt;b&gt;Own sword&lt;/b&gt;', response.text)
         self.assertNotIn('<b>Own sword</b>', response.text)
         self.assertNotIn('Someone else prize', response.text)
-        if mode == 'sql':
-            self.assertIn('src="/auction/live/winnings/1/image"', response.text)
-        else:
-            self.assertNotIn('/auction/live/winnings/1/image', response.text)
+        self.assertIn('src="/auction/live/awards/10/image"', response.text)
         self.assertNotIn('/auction/live/winnings/2/image', response.text)
         self.assertNotIn('Download image', response.text)
         self.assertIn('<strong>Vanished ore</strong>', response.text)

@@ -1,4 +1,4 @@
-"""Authenticated HTTP adapter. The rehearsal never writes auction SQL balances."""
+"""Authenticated HTTP adapter for the SQL auction."""
 from collections import OrderedDict
 from hashlib import sha256
 from io import BytesIO
@@ -13,7 +13,6 @@ from gruk.auction.contracts import AuctionError
 from gruk.auction.deeds import deed_details, render_deed
 from gruk.auction.links import award_url
 from gruk.auction.audio import voice_durations
-from gruk.database.auction import HOST_STARTING_EARS, participant
 from gruk.database.auction_catalogue import STATIC, load_catalogue
 from gruk.presentation import html_page
 from gruk.security.auth import clear_identity, current_user
@@ -25,7 +24,7 @@ bp = Blueprint('auction_live', __name__, url_prefix='/auction/live')
 
 
 class ActionGuard:
-    """Bounded rehearsal limits. SQL global limits are part of the SQL handoff."""
+    """Bounded local SQL limits; production uses shared SQL request limits."""
     def __init__(self):
         self.buckets, self.lock = OrderedDict(), Lock()
 
@@ -52,8 +51,7 @@ class ActionGuard:
 
 
 def enabled():
-    return (current_app.config.get('AUCTION_BACKEND') in ('rehearsal', 'sql')
-            and (not current_app.config['PRODUCTION'] or current_app.config['AUCTION_BACKEND'] == 'sql')
+    return (current_app.config.get('AUCTION_BACKEND') == 'sql'
             and 'auction_backend' in current_app.extensions)
 
 
@@ -66,10 +64,8 @@ def live_context():
         backend = current_app.extensions['auction_backend']
         actor_id = f'customer:{user["id"]}'
         loot_notice = backend.get_loot_notice(dict(id=actor_id))
-    simulation = current_app.config.get('AUCTION_BACKEND') == 'rehearsal'
-    return dict(auction_live=live, auction_simulation=simulation, loot_notice=loot_notice,
+    return dict(auction_live=live, loot_notice=loot_notice,
         background_deeds=live and current_app.config['PRODUCTION'], auction_live_config=dict(
-        simulation=simulation,
         csrf=csrf_token() if live else '', state_url=url_for('auction_live.state'),
         action_url=url_for('auction_live.action'), presence_url=url_for('auction_live.presence'),
         winnings_url=url_for('auction_live.winnings'),
@@ -79,12 +75,12 @@ def live_context():
         is_admin=bool(user and user['is_admin'])))
 
 
-def access(*, ownership_read=False, state_read=False):
+def access(*, state_read=False):
     if not enabled():
         abort(404)
     if current_app.extensions.get('auction_scheduler_failed'):
         raise AuctionError('unavailable', 'The auction scheduler stopped. Restart the auction server.', 503)
-    if state_read and current_app.config['AUCTION_BACKEND'] == 'sql':
+    if state_read:
         customer, version = session.get('customer_id'), session.get('auth_version')
         if type(customer) is not int or not 1 <= customer <= 2147483647 or type(version) is not int or version < 1:
             raise AuctionError('unauthenticated', 'Sign in again to use the auction.', 401)
@@ -95,21 +91,9 @@ def access(*, ownership_read=False, state_read=False):
     user = current_user()
     if not user:
         raise AuctionError('unauthenticated', 'Sign in again to use the auction.', 401)
-    if current_app.config['AUCTION_BACKEND'] == 'sql':
-        # SQL person() checks enrollment/eligibility in the operation's transaction.
-        # Repeating the entrance lookup here adds a connection to every poll and
-        # supplies no authority: the backend never trusts the submitted balance.
-        return current_app.extensions['auction_backend'], dict(
-            id=f'customer:{user["id"]}', name=user['username'], is_admin=user['is_admin'])
-    guest = participant()
-    if guest is None and user['is_admin']:
-        # Store-page host controls do not require entering or keeping the room awake.
-        guest = dict(balance=HOST_STARTING_EARS, starting_ears=HOST_STARTING_EARS)
-    if not guest:
-        raise AuctionError('not_joined', 'Speak to Gruk before entering the auction.', 403)
-    actor = dict(id=f'customer:{user["id"]}', name=user['username'], is_admin=user['is_admin'],
-                 balance=guest['balance'], starting_ears=guest['starting_ears'], race=user.get('race'))
-    return current_app.extensions['auction_backend'], actor
+    # SQL rechecks enrollment/eligibility inside the operation's transaction.
+    return current_app.extensions['auction_backend'], dict(
+        id=f'customer:{user["id"]}', name=user['username'], is_admin=user['is_admin'])
 
 
 def body():
@@ -183,7 +167,7 @@ def action():
 @bp.get('/winnings')
 @bp.get('/awards', endpoint='awards')
 def winnings():
-    backend, actor = access(ownership_read=True)
+    backend, actor = access()
     rows = backend.get_winnings(actor)
     for row in rows:
         row['deed_url'] = (award_url(row, 'deed')
@@ -191,13 +175,11 @@ def winnings():
         row['image_url'] = (award_url(row, 'download')
                                if row['outcome'] == 'sold' else None)
         row['download_url'] = None  # Retained response key; only deeds offer downloads.
-    return jsonify(simulation=current_app.config['AUCTION_BACKEND'] == 'rehearsal', winnings=rows)
+    return jsonify(simulation=False, winnings=rows)
 
 
 def owned_result(backend, actor, round_id, award_id, *, require_deed):
     if award_id is not None:
-        if current_app.config['AUCTION_BACKEND'] != 'sql':
-            raise AuctionError('not_owned', 'No owned SQL award exists here.', 404)
         return backend.owned_award(actor, award_id, require_deed=require_deed)
     return backend.owned_deed(actor, round_id) if require_deed else dict(item=backend.owned_image(actor, round_id))
 
@@ -205,7 +187,7 @@ def owned_result(backend, actor, round_id, award_id, *, require_deed):
 @bp.get('/winnings/<int:round_id>/image')
 @bp.get('/awards/<int:award_id>/image', endpoint='award_download')
 def download(round_id=None, award_id=None):
-    backend, actor = access(ownership_read=True)
+    backend, actor = access()
     item = owned_result(backend, actor, round_id, award_id, require_deed=False)['item']
     return send_from_directory(STATIC, item['image'], as_attachment=False,
                                download_name=f'{item["slug"]}.png')
@@ -214,7 +196,7 @@ def download(round_id=None, award_id=None):
 @bp.get('/winnings/<int:round_id>/deed')
 @bp.get('/awards/<int:award_id>/deed', endpoint='award_deed')
 def deed(round_id=None, award_id=None):
-    backend, actor = access(ownership_read=True)
+    backend, actor = access()
     result = owned_result(backend, actor, round_id, award_id, require_deed=True)
     return html_page('Your auction deed', render_template('auction-deed.html',
         deed=deed_details(result), sample=False,
@@ -226,7 +208,7 @@ def deed(round_id=None, award_id=None):
 @bp.get('/awards/<int:award_id>/deed.png', endpoint='award_deed_png')
 def deed_png(round_id=None, award_id=None):
     limit('deed')
-    backend, actor = access(ownership_read=True)
+    backend, actor = access()
     result = owned_result(backend, actor, round_id, award_id, require_deed=True)
     return send_file(deed_image(result), mimetype='image/png',
                      as_attachment=request.args.get('download') == '1',
@@ -237,7 +219,7 @@ def deed_png(round_id=None, award_id=None):
 @bp.get('/awards/<int:award_id>/deed.webp', endpoint='award_deed_preview')
 def deed_preview(round_id=None, award_id=None):
     limit('deed_preview')
-    backend, actor = access(ownership_read=True)
+    backend, actor = access()
     result = owned_result(backend, actor, round_id, award_id, require_deed=True)
     return send_file(deed_image(result, variant='preview'), mimetype='image/webp',
                      as_attachment=False, max_age=0)
@@ -247,7 +229,7 @@ def deed_preview(round_id=None, award_id=None):
 @bp.get('/awards/<int:award_id>/deed-full.webp', endpoint='award_deed_display')
 def deed_display(round_id=None, award_id=None):
     limit('deed')
-    backend, actor = access(ownership_read=True)
+    backend, actor = access()
     result = owned_result(backend, actor, round_id, award_id, require_deed=True)
     return send_file(deed_image(result, variant='display'), mimetype='image/webp',
                      as_attachment=False, max_age=0)

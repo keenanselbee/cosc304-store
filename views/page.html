@@ -23,7 +23,7 @@
   <script defer src="{{ url_for('static', filename='js/auction-room.js') }}"></script>
   <script defer src="{{ url_for('static', filename='js/auction-room-effects.js') }}"></script>
   <script defer src="{{ url_for('static', filename='js/auction-ronni.js') }}"></script>
-  <script defer src="{{ url_for('static', filename='js/auction-items.js') }}"></script>
+  {% if not auction_live %}<script defer src="{{ url_for('static', filename='js/auction-items.js') }}"></script>{% endif %}
   {% endif %}
   {% if auction_live %}
   {% if loot_notice %}
@@ -110,7 +110,6 @@
         {% if auction_live %}
         <div id="auction-store-control">
           <script type="application/json" id="auction-live-config">{{ auction_live_config|tojson }}</script>
-          {% if auction_simulation %}<p>Development rehearsal - simulated bids and balances</p>{% endif %}
           <button type="button" class="tools-action button button-warning" data-auction-action="reset_room">Reset auction room</button>
           <small>Restart the lineup after the current result. Balances and winnings are kept.</small>
           <p id="auction-admin-status" role="status"></p>

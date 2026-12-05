@@ -79,7 +79,7 @@ def preview(cursor, result):
 def sample_result():
     from gruk.database.auction_catalogue import load_catalogue
     item = next(item for item in load_catalogue() if item['slug'] == 'thundergrumble')
-    return dict(item=item, outcome='sold', winner_id='sample', winner_name='Sample Collector',
+    return dict(item=item, sample=True, outcome='sold', winner_id='sample', winner_name='Sample Collector',
                 round_id=1, charge=25, settled_at=1796256000000, deed_id='SAMPLE-THUNDERGRUMBLE')
 
 
