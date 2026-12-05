@@ -1,59 +1,52 @@
 # Public classroom demo
 
-Pending local change: the next configuration uses nine regular lots followed by
-Astral Prism, with Big Friendly Greeting Device disabled. After deploying that
-code, explicitly import with `--current-event --apply-lineup` through the active
-release's privileged setup service while writers are stopped. This applies the
-new enabled flags and file order without deleting accounts or awards. The recorded
-live release below still has the earlier looping lineup and manual-only prism.
-The local finale now clears presence and sends old visits to the shuttered shop,
-including tabs that reconnect after another run starts. Refreshing the shop and
-deliberately entering again starts a fresh run; explicit host pauses remain in effect.
-The local reset/re-entry candidate passed 397 Python tests, 34 JavaScript checks,
-packaging/startup checks and the focused Chrome finale check, including shared-IP
-entrance scenarios and offline tabs returning after fresh re-entry. Evidence is in
-`tmp/prism-return-full-suite.log` and `tmp/prism-return-browser.log`. The earlier
-explicit lineup import passed on a disposable database (`tmp/finale-lineup-import.log`).
-The subsequent smaller Prism/red-electricity presentation passed the focused browser
-check (`tmp/prism-small-browser.log`) and visual/motion inspection
-(`tmp/prism-small-visual.log`); no additional server behavior changed.
+The live site is https://gruk.bid on the 4-vCPU/8-GB DigitalOcean Droplet.
+Verified December 5, 2026: schema **19**, application source `6401435cedf260e68318ff8c62cac0caa56913bb`,
+release `6401435cedf260e68318ff8c62cac0caa56913bb-a5af91bf`, image
+`sha256:f6d83503310ef9f3f909d1e25210f95314b0068e75490d04ad95ad8f23d5c6cf`.
 
-Run the existing Flask and SQL Server containers on a DigitalOcean Droplet using
-`compose.production.yaml`. Cloudflare Tunnel connects `https://gruk.bid` to the app
-without publishing app or database ports. The home computer can be switched off.
-The normal `docker compose up` setup remains local with a separate database volume.
-Workers, D1 and a separately managed database are not used.
+The first arrival starts ten active lots: nine regular items followed by Astral
+Prism. Big Friendly Greeting Device is disabled; the host can still queue the
+Prism for the next round. The smaller Prism, red electrical halo and matching
+dark character art are installed. The finale clears presence and sends old
+visits to the shuttered shop, including tabs returning after a later run starts.
+Refresh the shop and deliberately enter again to begin a fresh run. Explicit
+host pauses remain respected. The approved settings and six-second intermissions
+are unchanged.
 
-The live site is https://gruk.bid, running the SQL auction on the 4-vCPU/8-GB
-DigitalOcean Droplet. Deployment was verified December 5, 2026, with schema **19**,
-release `e3e0233cdc8e00c6417d27e676443e52f637c6d2-c0ca9c8f` and image
-`sha256:b9438bf3cb71db6a46f8522174908ef35b97d487c97e404becf5bdd51941a06e`.
-The ten-item rotation, manual Astral Prism finale, ten deed designs, fifteen shop products and approved room
-settings remain installed. The first arrival starts the looping auction, with
-six-second intermissions and normal empty-room sleep/wake behavior.
+The release passed **398 Python tests**, **36 JavaScript checks**, built-image
+packaging and disposable SQL production activation/startup/HTTP checks. Local
+browser checks cover the 100-character finale, dark-art swaps, reduced motion,
+reload seeking, shop closure and stale/offline visits. Optimized artwork preserves
+the pixel-identical lossless base auction background and original PNGs.
 
-The old in-memory rehearsal engine, launcher and simulation-only controls are
-retired. Local auction demos use the production SQL topology. Shop/showcase
-development and a small shared NPC-policy sampler remain available.
+Normal public DNS/HTTPS and real browsers verified two quick accounts, competing
+bids, one winner charge, a deed ready within the popup target, private Loot/PNG,
+cross-account denial, reconnect, password claiming/relogin, the fifteen-product
+shop and private Gruk login. Public artwork hashes match the optimized copies;
+host controls retain the dedicated Prism queue action and omit the disabled BFG. The global
+finale was exercised locally, not deliberately triggered on the public room.
 
-SQL, web, scheduler and renderer are healthy; the tunnel is running. Memory caps
-remain SQL **4,608 MiB** (engine **4,096 MiB**), web **768 MiB**, scheduler **256 MiB**,
-renderer **768 MiB** and tunnel **128 MiB**. The database volume, SQL/tunnel image
-pins and private Gruk password were retained. Deployment used `--skip-backup`;
-no migration or database reset was needed. No activation remains pending.
+Deployment used `--skip-backup`, with no schema migration or database reset.
+The explicit one-time lineup import ran with writers stopped and checked that
+account, bid and award counts and participant balances were preserved. SQL, web,
+scheduler and renderer are healthy; the tunnel is running. Memory caps remain
+SQL **4,608 MiB** (engine **4,096 MiB**), web **768 MiB**, scheduler **256 MiB**,
+renderer **768 MiB**, tunnel **128 MiB**. The database volume, image pins and
+private Gruk password were retained. No activation remains pending.
 
-Normal public DNS/HTTPS and Chrome verified the full shop, private Gruk login,
-manual finale controls and the new prism, dark-room, unlit-lantern and voice assets.
-Read-only SQL checks confirmed the approved settings, ten enabled rotating items
-and the disabled manual prism with High NPC interest. The global finale was not
-triggered on the public room. Its complete behavior was verified against the exact
-release image locally, including 100 preview characters, late arrival, reduced
-motion, reload seeking, the Astral Prism deed and refresh restoration.
+Evidence: `tmp/prism-optimized-release-verify.log`,
+`tmp/prism-optimized-release-deploy.log`, `tmp/prism-optimized-lineup.log`,
+`tmp/prism-optimized-server-health.log` (including completed upload cleanup),
+`tmp/prism-optimized-live-result.json`,
+`tmp/release-prism-optimized-live-browser-ready.json` and
+`tmp/art-after-metrics.json`. The presentation laptop and classroom network
+remain separate checks; the earlier one-minute capacity result below was not
+repeated for this release.
 
-Evidence: `tmp/prism-final-release-verify.log`, `tmp/prism-release-deploy.log`,
-`tmp/prism-live-result.json`, `tmp/prism-live-sql.log` and
-`tmp/prism-browser-result.json`. The presentation laptop and classroom network
-remain separate checks.
+Local auction demos use the same production SQL topology with separate disposable
+data. The old in-memory rehearsal engine and simulation-only controls are retired;
+shop/showcase development and the small NPC-policy sampler remain available.
 
 SSH is `root@165.227.52.171`, project `/opt/gruk`, with verified ED25519 fingerprint
 `SHA256:yxI4/xsr6WvivLZwjmQev/5FIrJd9iBCh0B/OXJcmU8`. The private environment contains
@@ -73,13 +66,13 @@ Normal setup preserves compatible records. If a clean reset becomes necessary,
 perform it deliberately during maintenance: it erases accounts, orders, balances
 and winnings. Do not reset automatically when activation fails.
 
-The current bundle is `tmp/releases/e3e0233cdc8e00c6417d27e676443e52f637c6d2`.
-Its committed image passed **393 Python tests**, **25 JavaScript tests**, packaging
-and SQL production activation/startup/HTTP checks. This includes the 35-client
-shared-network identity/limit scenarios and all ten collectible deed designs.
-The release records `smoke_checked: true` and `checked_backend: sql`.
+The current bundle is `tmp/releases/6401435cedf260e68318ff8c62cac0caa56913bb`.
+Its committed image passed **398 Python tests**, **36 JavaScript checks**,
+packaging and SQL production activation/startup/HTTP checks, including shared-IP
+identity/limit scenarios. The release records `smoke_checked: true` and
+`checked_backend: sql`.
 
-A fresh **100-customer, 60-second** local test on the four-CPU production topology
+The preceding **100-customer, 60-second** local test on the four-CPU production topology
 passed: state p95 **59.9 ms**, no missed polls/heartbeats, unavailable states or
 failed scheduler ticks. The real browser winner's image was decoded **1.87 seconds
 before opening**, with **0 ms observed popup wait**. Three staggered Loot visitors
@@ -141,9 +134,10 @@ Setup preserves existing catalogue content and room settings. During auction
 activation, the release helper runs the existing privileged catalogue importer
 with `--current-event`, while writers are stopped. This brings current item art
 and dialogue into the open event without changing saved rounds, awards, balances,
-settings or existing lineup order/enabled flags. The newly inserted Astral Prism
-is disabled in the automatic lineup and available through its dedicated queue
-control. No schema migration or reset is needed for content updates. Verify
+settings or existing lineup order/enabled flags. The approved nine-plus-Prism
+lineup was explicitly applied for this release. Future deliberate lineup changes
+use `--current-event --apply-lineup` through privileged setup with writers stopped.
+No schema migration or reset is needed for content updates. Verify
 settings and winner deeds after publishing rather than relying on health alone.
 Shop content uses the separate `gruk.database.shop_catalogue` preview and `--apply`
 commands through the active release's privileged setup service. Use that release's
@@ -349,25 +343,12 @@ another network. Run the 35-browser shared-IP scenarios after authentication or
 request-limit changes, and focused activation/startup checks after publishing changes.
 These checks do not replace mixed-load or actual-host capacity testing.
 
-Before enabling the SQL auction publicly, verify the
-[production deed queue/cache handoff](architecture.md#production-deed-queue-and-cache).
-The two Gunicorn processes have independent Python semaphores, caches and guards;
-shared action quotas remain in SQL. The candidate packages a separate
-supervised renderer and private shared artifact volume,
-preserving the web container's read-only filesystem and cached-image authorization.
-It defines disk/queue quotas, restricted job permissions and restart recovery.
-Exercise cold and cached deed galleries and PNG requests alongside bidding under
-the [classroom acceptance workload](auction-plan.md#classroom-traffic-and-acceptance),
-including normal classroom DNS/tunnel access. None of this rendering deployment
-work is installed or verified by the existing showcase release.
-
-Recorded private-server and public-endpoint checks passed on 2026-12-01 against
-the earlier guest-entry/shared-Grog release, including administrator isolation,
-CSRF and backup recovery. They do not verify the newer individual-account flow
-or item showcase in this branch. Those public checks used a resolved Cloudflare
-address while local DNS caches expired; normal classroom DNS/browser access still
-needs verification. Detailed past measurements are not a substitute for checking
-the current release.
+The deployed [production deed queue/cache](architecture.md#production-deed-queue-and-cache)
+uses two Gunicorn processes and a separate supervised renderer with a private
+shared artifact volume, disk/queue quotas, restricted job permissions and restart
+recovery. Web filesystems remain read-only and cached deeds retain ownership checks.
+Use the [classroom acceptance workload](auction-plan.md#classroom-traffic-and-acceptance)
+for later capacity changes, including normal classroom DNS/tunnel access.
 
 See [architecture](architecture.md#accounts-and-request-protection) for the
 current browser/network limits and their scope.

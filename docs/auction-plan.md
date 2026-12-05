@@ -551,8 +551,8 @@ winner's small WebP once and reuse it in the popup/gallery. Generate and cache t
 full WebP when the deed page opens, and the PNG when downloaded.
 Rendering must not occupy all bid-serving threads, delay the room,
 or depend on the winner keeping a tab open. Ownership checks apply to cache hits.
-SQL auctions and queued rendering are implemented and checked in disposable
-production-mode stacks. The deployed site still runs the older showcase release.
+SQL auctions and queued rendering are deployed and checked in disposable
+production-mode stacks and through the public customer flow.
 The [production queue/cache handoff](architecture.md#production-deed-queue-and-cache)
 assigns SQL and application responsibilities, restart recovery, and bounded work.
 Keep the private cache quota, queue cap and request budgets bounded, and verify
@@ -1488,7 +1488,9 @@ Complete C before calling the live goal achieved.
 `gruk/auction/contracts.py` unchanged: Hard NPCs, crowd scaling, NPC round
 funding, patron visits, crowd throws, 20-second bidding with five-second late-bid
 extension and a 40-second cap. The first arrival starts the room automatically;
-the ten-item lineup loops. No manual class-start procedure or new preset is needed.
+nine regular lots lead to the Astral Prism finale. After it closes the shop,
+refreshing and entering again starts a fresh run. No manual class-start procedure
+or new preset is needed.
 
 Customers must register, enter, bid against customers and the seven NPCs, receive
 the correct saved result and private Loot/deed, and return after logout or restart
@@ -1507,7 +1509,7 @@ tested local fallback before the release checkpoint.
 
 | Gate | Completion evidence | Current status |
 | --- | --- | --- |
-| A. Complete local candidate | All agreed behavior runs against disposable SQL in the production topology, including patron recovery, durable item presentation and background deed rendering. Existing shop/account flows remain correct. All ten items, customer/NPC wins, unsold/vanished outcomes, private Loot/deeds, host actions and restart/reconnect pass. | Current release: 381 Python tests, 20 JavaScript tests, packaging and SQL production startup/HTTP checks passed. Desktop/mobile quick-account, claiming, race appearance and lock/reduced-motion browser checks passed. Earlier recovery and browser evidence is distinguished below. |
+| A. Complete local candidate | All agreed behavior runs against disposable SQL in the production topology, including patron recovery, durable item presentation and background deed rendering. Existing shop/account flows remain correct. All ten items, customer/NPC wins, unsold/vanished outcomes, private Loot/deeds, host actions and restart/reconnect pass. | Current release: 398 Python tests, 36 JavaScript tests, packaging and SQL production startup/HTTP checks passed. Desktop/mobile quick-account, claiming, race appearance and lock/reduced-motion browser checks passed. Earlier recovery and browser evidence is distinguished below. |
 | B. Verified demo capacity and review package | The same candidate passes the measurable acceptance table below, 35-browser identity/limit scenarios, the normal one-minute 100-customer workload (50 selectable) and production activation/startup checks. Provide exact source/image identity, SQL walkthrough, private demo access, fallback and unresolved human decisions. Database backup/restoration is optional. | An earlier image passed the normal 100-customer workload and winner-popup check with 0 ms observed wait. That load trial was not repeated for this cleanup. The current release passed SQL, startup/recovery and two-customer public checks; the presentation laptop remains a separate check. |
 | C. Approved live release | After manual review and separately authorized release actions, deploy the exact verified image using the disposable-data demo path. Verify shop regression and two real customer entry/bid/settlement/private Loot/deed/reconnect flows through normal `gruk.bid` HTTPS/DNS and the actual tunnel; confirm scheduler/renderer health and host resources. | Complete December 5: schema 19 and tested image deployed without backup/reset; all services healthy with resource caps. Public quick signup, two-customer bids, one charge, ready-at-opening deed, private Loot/PNG, guest password claiming/relogin, reconnect, shop and private Gruk login passed. Public 100-user load and the presentation laptop are not established by this check. |
 
@@ -1576,14 +1578,15 @@ listening review are not reasons to hand unfinished implementation back to the u
 
 ### Current verification evidence
 
-The deployed application source is `e3e0233cdc8e00c6417d27e676443e52f637c6d2`, schema 19.
-Its exact image passed **393 Python tests**, **25 JavaScript tests**, packaging
+The deployed application source is `6401435cedf260e68318ff8c62cac0caa56913bb`, schema 19.
+Its exact image passed **398 Python tests**, **36 JavaScript tests**, packaging
 and production activation/startup/HTTP checks, including the catalogue import.
 Coverage includes shared-network identity/limits, settlement/concurrency, immutable
-ownership, all ten deed designs, manual-only queueing, unsold fallback and normal
-ten-item rotation. No migration or database reset was needed.
+ownership, deed designs, finale queueing, unsold fallback, session closure and
+stale-visit rejection. The approved ten-lot run ends with Astral Prism.
+No migration or database reset was needed.
 
-The **local optimization candidate, not yet deployed**, retains original PNGs and
+The deployed optimization retains original PNGs and
 supplies 121 browser copies totaling 26.8 MB instead of 202.9 MB. The original lit
 auction background remains pixel-identical at 1672×941. Textures and sprite sheets
 retain their dimensions; audience sprites fit 768px, Gruk poses 512px and icons
