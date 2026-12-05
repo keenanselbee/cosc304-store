@@ -147,7 +147,9 @@ review voices, and grant a collectible to himself without replacing the live lot
 Big Friendly Greeting Device is temporarily disabled, keeping ten active items.
 If the prism sells, its plates open into the
 Sphere of Annihilation, the lights go out and everyone flees. The winner keeps an
-**Astral Prism** deed. Viewers land at the shuttered shop; refreshing reopens it.
+**Astral Prism** deed. Continuous vortex sound and a blackout lead to the damaged,
+unlit shop: its shutter briefly stays open, then closes and displays the renovation note.
+The parchment keeps a Loot link; refreshing restores the normal shop.
 The early finale can be cancelled before its lot starts; the regular last lot stays.
 An unsold prism has no cinematic. Either outcome ends the run, sends viewers to
 the shuttered shop and clears room presence. Refresh the shop and enter again to
@@ -207,6 +209,7 @@ After editing source artwork, regenerate the browser copies with
 (Pillow 13, matching the built-image asset checks rather than an older global install).
 Rebuild the Prism finale's dark character copies with
 `python scripts/build-finale-character-art.py`; originals and transparency stay intact.
+Rebuild the selected storm effect with `python scripts/render-prism-audio.py`.
 See [browser artwork](docs/architecture.md#browser-artwork-and-audience-updates)
 for the lossless background rule and source preservation.
 

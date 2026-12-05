@@ -1,48 +1,54 @@
 # Public classroom demo
 
 The live site is https://gruk.bid on the 4-vCPU/8-GB DigitalOcean Droplet.
-Verified December 5, 2026: schema **19**, application source `6401435cedf260e68318ff8c62cac0caa56913bb`,
-release `6401435cedf260e68318ff8c62cac0caa56913bb-a5af91bf`, image
-`sha256:f6d83503310ef9f3f909d1e25210f95314b0068e75490d04ad95ad8f23d5c6cf`.
+Verified December 5, 2026: schema **19**, application source `ea7f644c5764346ab81a7cf397fcdaa3133e1f6d`,
+release `ea7f644c5764346ab81a7cf397fcdaa3133e1f6d-33b96686`, image
+`sha256:eeec620fae4c71c4951e7adc1366d7701e08a998197c6a1be99a92557515123a`.
 
 The first arrival starts ten active lots: nine regular items followed by Astral
-Prism. Big Friendly Greeting Device is disabled; the host can still queue the
-Prism for the next round. The smaller Prism, red electrical halo and matching
-dark character art are installed. The finale clears presence and sends old
-visits to the shuttered shop, including tabs returning after a later run starts.
-Refresh the shop and deliberately enter again to begin a fresh run. Explicit
-host pauses remain respected. The approved settings and six-second intermissions
-are unchanged.
+Prism. Big Friendly Greeting Device is disabled; the host can queue Prism next.
+Its red electricity overlays the shell at 50% opacity; zigzag hovering settles
+into the plate collapse and lights-out flash. Annihilation Storm plays continuously
+under Gruk's revised dialogue, and the audience takes longer to reach the aisle.
+A full-screen blackout reveals the damaged unlit shop without Gruk, briefly shows
+the damage, then closes the shutter and displays the renovation note. The existing
+parchment contains the event message and Loot link. Refresh and deliberately
+re-enter to start a new run; balances, Loot, explicit host pauses and the approved
+settings remain intact, including six-second intermissions.
 
-The release passed **398 Python tests**, **36 JavaScript checks**, built-image
-packaging and disposable SQL production activation/startup/HTTP checks. Local
-browser checks cover the 100-character finale, dark-art swaps, reduced motion,
-reload seeking, shop closure and stale/offline visits. Optimized artwork preserves
-the pixel-identical lossless base auction background and original PNGs.
+The release passed **398 Python tests**, **36 JavaScript checks**, image packaging
+and disposable SQL production activation/startup/HTTP checks. The local browser
+check passed with 100 audience characters: continuous sound under dialogue,
+mute/resume, dark art, slower evacuation, reduced motion, reload seeking,
+stale/offline visits, delayed aftermath artwork and shutter/refresh recovery.
+The base auction background remains lossless and unchanged. The new compressed
+shop aftermath is **183,730 bytes**; sound uses one pre-rendered stereo buffer.
 
-Normal public DNS/HTTPS and real browsers verified two quick accounts, competing
-bids, one winner charge, a deed ready within the popup target, private Loot/PNG,
-cross-account denial, reconnect, password claiming/relogin, the fifteen-product
-shop and private Gruk login. Public artwork hashes match the optimized copies;
-host controls retain the dedicated Prism queue action and omit the disabled BFG. The global
-finale was exercised locally, not deliberately triggered on the public room.
+Normal public DNS/HTTPS verified the new artwork/audio hashes, served finale
+script, private Gruk controls, the damaged-shop reveal and refresh recovery.
+The initial host check hit a full-page load timeout; retrying with DOM and room
+readiness checks reached the room in about five seconds and passed. Edge browsers
+also verified two quick customers, competing bids, one winner charge, the winner
+preview, private Loot/PNG and cross-account denial, reconnect and password claiming.
+The fifteen-product shop and private administrator login passed. The full global
+finale was exercised locally; the public aftermath was checked through its own
+presentation URL without deliberately ending the live auction.
 
-Deployment used `--skip-backup`, with no schema migration or database reset.
-The explicit one-time lineup import ran with writers stopped and checked that
-account, bid and award counts and participant balances were preserved. SQL, web,
-scheduler and renderer are healthy; the tunnel is running. Memory caps remain
-SQL **4,608 MiB** (engine **4,096 MiB**), web **768 MiB**, scheduler **256 MiB**,
-renderer **768 MiB**, tunnel **128 MiB**. The database volume, image pins and
-private Gruk password were retained. No activation remains pending.
+Deployment used `--skip-backup`, without schema migration or database reset.
+The normal catalogue import ran with writers stopped and installed the revised
+dialogue while retaining lineup flags/order. SQL confirmed the approved settings
+and ten enabled items with Prism last. SQL, web, scheduler and renderer are healthy;
+the tunnel is running. Memory limits remain SQL **4,608 MiB**, web **768 MiB**,
+scheduler **256 MiB**, renderer **768 MiB** and tunnel **128 MiB**. No activation
+remains pending; existing private credentials and database volumes were retained.
 
-Evidence: `tmp/prism-optimized-release-verify.log`,
-`tmp/prism-optimized-release-deploy.log`, `tmp/prism-optimized-lineup.log`,
-`tmp/prism-optimized-server-health.log` (including completed upload cleanup),
-`tmp/prism-optimized-live-result.json`,
-`tmp/release-prism-optimized-live-browser-ready.json` and
-`tmp/art-after-metrics.json`. The presentation laptop and classroom network
-remain separate checks; the earlier one-minute capacity result below was not
-repeated for this release.
+Evidence: `tmp/finale-aftermath-release-verify.log`,
+`tmp/finale-aftermath-js-tests.log`, `tmp/finale-aftermath-browser.log`,
+`tmp/finale-aftermath-release-deploy.log`, `tmp/aftermath-postdeploy-audit.log`,
+`tmp/aftermath-public-host-result.json` and
+`tmp/release-aftermath-live-browser-ready.json`. Presentation-laptop and classroom
+network checks remain separate. The previous one-minute capacity result below
+was not repeated for this presentation change.
 
 Local auction demos use the same production SQL topology with separate disposable
 data. The old in-memory rehearsal engine and simulation-only controls are retired;
@@ -66,7 +72,7 @@ Normal setup preserves compatible records. If a clean reset becomes necessary,
 perform it deliberately during maintenance: it erases accounts, orders, balances
 and winnings. Do not reset automatically when activation fails.
 
-The current bundle is `tmp/releases/6401435cedf260e68318ff8c62cac0caa56913bb`.
+The current bundle is `tmp/releases/ea7f644c5764346ab81a7cf397fcdaa3133e1f6d`.
 Its committed image passed **398 Python tests**, **36 JavaScript checks**,
 packaging and SQL production activation/startup/HTTP checks, including shared-IP
 identity/limit scenarios. The release records `smoke_checked: true` and

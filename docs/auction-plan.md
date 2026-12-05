@@ -1619,10 +1619,10 @@ plates open and collapse into the sphere, the displayed name changes while the
 deed stays Astral Prism, lights extinguish, Gruk hides and the audience exits.
 Late arrival, reduced motion, reloading during evacuation and one-visit shop
 closure/restoration passed with no JavaScript errors. The desktop sample had
-855 frame intervals, p95 10.1 ms and five intervals above 50 ms; this is a local
+908 frame intervals, p95 10.1 ms and seven intervals above 50 ms; this is a local
 diagnostic with screenshots and a second tab, not a laptop FPS guarantee.
 
-A fresh **100-customer, 60-second** local capacity check passed on the four-CPU
+The preceding **100-customer, 60-second** local capacity check passed on the four-CPU
 production topology: state p95 59.9 ms, no missed polls or heartbeats, unavailable
 states, failed scheduler ticks or missing update observations. The real winner's
 WebP was ready 1.87 seconds before popup opening (**0 ms observed wait**). Three
@@ -1630,8 +1630,10 @@ staggered Loot galleries and PNG exports also passed. This short sample includes
 one completed sale, not the complete rotation or public classroom network.
 
 Actual public DNS/HTTPS and Chrome verified the new controls/assets, private Gruk
-login and full shop. SQL confirmed the approved settings, ten enabled normal lots
-and disabled manual prism. The finale was deliberately exercised only locally.
+login, damaged-shop reveal and full shop. SQL confirmed the approved settings,
+ten enabled lots ending in Prism, the revised dialogue and disabled BFG.
+Continuous finale audio, mute/resume and delayed aftermath artwork also passed
+locally. The full finale was deliberately exercised only locally.
 See [hosting](hosting.md) for the live image/release and evidence paths. Capacity
 evidence is under `tmp/auction-capacity-prism-*`; browser finale results are in
 `tmp/prism-browser-result.json`. Presentation-laptop and classroom checks remain.
