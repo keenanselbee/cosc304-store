@@ -170,6 +170,11 @@ when it disappears. Fresh rehearsals vary customer appearances; reconnects keep 
 Pause the room, then use **Auction controls > Participants & diagnostics >
 Preview crowd throws** to try the effect locally; its next-round toggle is under
 **Bidding & timing**. Throws never spend ears or consume items.
+**Auction controls > Participants & diagnostics > Audience preview** fills this
+browser's room to 25, 50, 75 or 100 seated characters, including actual attendees
+and NPCs. Extras are visual only: no accounts, bids or auction-state changes.
+Choose **Actual** or reload to clear them. This checks crowd layout/rendering,
+not server capacity; crowded views may still hide some idle nameplates.
 Try bidding from both customers, reconnecting, and opening
 Winnings or Loot after a sale. Gruk's **Auction controls** can pause/resume, change
 next-round settings, select an item while paused, grant/reset balances, restrict
