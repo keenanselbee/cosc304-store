@@ -4,13 +4,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 function fixture({storage = new Map(), actor = 'customer:1', finale = null, blocked = false} = {}) {
-  const window = {}, redirects = [];
+  const window = {}, redirects = [], classes = new Set();
   const config = {actor_id: actor, visit: {event_id: 1, finale_id: finale}};
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../static/js/auction-visit.js'), 'utf8'), {
-    window, document: {querySelector: selector => selector === '#auction-live-config' ? {textContent: JSON.stringify(config)} : {}},
+    window, document: {documentElement: {classList: {add: name => classes.add(name)}}, querySelector: selector => selector === '#auction-live-config' ? {textContent: JSON.stringify(config)} : {}},
     sessionStorage: {getItem(key) { if (blocked) throw Error('blocked'); return storage.get(key) ?? null; },
       setItem(key, value) { if (blocked) throw Error('blocked'); storage.set(key, value); }},
-    location: {replace: target => redirects.push(target)},
+    location: {replace: target => { assert(classes.has('is-finale-leaving'), 'Blackout must precede navigation'); redirects.push(target); }},
   });
   return {api: window.auctionVisit, redirects, storage};
 }

@@ -3927,6 +3927,26 @@
       "tool": "Existing approved artwork, copied unchanged",
       "source": "static/images/auction/items/wabbajack.png",
       "validation": "Versioned deed copy preserves the approved item silhouette and transparency. Composed with the existing royal parchment renderer; no new image generation."
+    },
+    {
+      "files": [
+        "assets/design/shop-aftermath.png",
+        "static/images/shop-aftermath.webp"
+      ],
+      "date": "2026-12-05",
+      "tool": "OpenAI built-in image_gen",
+      "reference": "static/images/shop-interior.png",
+      "prompt_summary": "Edit the same wide 3:1 painterly shop into the aftermath of a destructive magical vortex. Preserve architecture, framing and shelf positions. All lights extinguished, dim cool ambient light, cracked shelves, smashed and toppled bottles, torn cloth, crooked shield and scattered stock. No characters, text, UI, shutter, extra counter, fire or new hole in the building.",
+      "validation": {
+        "dimensions": [
+          2172,
+          724
+        ],
+        "webp_quality": 84,
+        "webp_bytes": 183730,
+        "sha256": "8cd4d86065aaf8db5416d8f32ad093b768d6728cdb2334476c1e1396bcf9dd2b",
+        "original_preserved": true
+      }
     }
   ],
   "location_manifest": "docs/history/artifact-locations-2026-12-01.json",

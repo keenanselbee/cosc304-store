@@ -148,8 +148,24 @@ input:not([type=submit]) { padding: 9px 13px; color: var(--ink); background: #ff
 .shop-shutter::before { left: calc(10% - 16px); } .shop-shutter::after { right: calc(10% - 16px); }
 .shop-shutter.is-closed { transform: translateY(0); }
 .renovation-notice { display: none; }
-.is-renovations .shop-shutter { transform: translateY(0); transition: none; }
-.is-renovations .renovation-notice { display: block; position: absolute; z-index: 3; left: 50%; top: 46%; transform: translate(-50%,-50%) rotate(-3deg); width: min(75%,680px); padding: 24px; text-align: center; color: #321b0c; background: #fae9c7 url('/static/images/parchment-background.webp') center/cover; border: 3px solid #a77c2e; box-shadow: 0 8px 22px #0008; }
+.is-renovations .shop-shutter { transform: translateY(-103%); }
+.is-renovations-closing .shop-shutter { transform: translateY(0); }
+.is-renovations .renovation-notice { display: block; opacity: 0; transition: opacity 250ms; position: absolute; z-index: 3; left: 50%; top: 46%; transform: translate(-50%,-50%) rotate(-3deg); width: min(75%,680px); padding: 24px; text-align: center; color: #321b0c; background: #fae9c7 url('/static/images/parchment-background.webp') center/cover; border: 3px solid #a77c2e; box-shadow: 0 8px 22px #0008; }
+.is-renovations-closed .renovation-notice { opacity: 1; }
+.is-renovations .shop-scene { background: #131820 url('/static/images/shop-aftermath.webp') center/cover no-repeat; }
+.is-renovations .shop-scene::after { display: none; }
+.is-renovations :is(.welcome-gruk,.shop-title) { display: none; }
+.is-renovations .counter { filter: brightness(.45) saturate(.35); }
+.renovation-message { display: none; }
+.is-renovations .shop-stock > :not(.renovation-message) { display: none !important; }
+.is-renovations .renovation-message { display: block; text-align: center; padding: 20px 12px 24px; }
+.renovation-message h2 { margin-bottom: 14px; }
+.is-renovations::after, .is-finale-leaving::after { content: ''; position: fixed; inset: 0; z-index: 20000; background: #000; opacity: 0; pointer-events: none; transition: opacity 500ms ease; }
+.is-renovations-loading::after, .is-finale-leaving::after { opacity: 1; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .is-renovations .shop-shutter, .is-renovations .renovation-notice { transition: none; }
+  .is-renovations::after { transition-duration: 200ms; }
+}
 .renovation-notice h1 { font-size: clamp(24px,3vw,46px); margin: 0 0 12px; }
 .renovation-notice p { margin: 8px 0; }
 .renovation-loot { font-size: 16px; }

@@ -311,7 +311,7 @@
     if (state.phase === 'celebration') emitCue(cue, 'settled_result', {outcome: result.outcome});
     clearSpeech();
     if (result.finale_ends_at && connected && state.phase === 'celebration' && now() < result.post_sale_at) {
-      speak('Sold! Whatever is inside is now your problem.', {id: 'prism-sold', priority: 5});
+      speak(soldLines(result.item || state.round.item).at(-1)?.text || 'Sold! Ownership includes whatever happens next.', {id: 'prism-sold', priority: 5});
     }
     if (result.outcome === 'unsold') {
       window.auctionGruk?.play('waiting');
@@ -595,6 +595,7 @@
     if (state && (next.generation < state.generation || next.generation === state.generation && next.revision < state.revision)) return false;
     if (room && window.auctionVisit?.expired(next)) {
       stopped = true; clearTimeout(pollTimer); clearTimeout(heartbeatTimer);
+      document.documentElement.classList.add('is-finale-leaving');
       clearDeedPreviews(true); resetEffects(); window.auctionAudio?.pause();
       window.auctionVisit.close(next.completed_finale.cue_id);
       return false;

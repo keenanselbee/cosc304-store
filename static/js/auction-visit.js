@@ -18,6 +18,8 @@
   function close(cueId) {
     if (closing) return;
     closing = true;
+    document.documentElement.classList.add('is-finale-leaving');
+    window.auctionAudio?.pause();
     try {
       sessionStorage.setItem('gruk-finale-seen', cueId);
       sessionStorage.setItem('gruk-renovations', '1');

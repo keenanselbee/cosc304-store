@@ -80,7 +80,7 @@ if (prismOnly) {
   gruk(item.slug + '-pitch', item.slug, item.sales_pitch, 'boastful');
   gruk(item.slug + '-unsold', item.slug, item.unsold_comment, 'dismissive');
   item.lines.forEach((line, i) => gruk(item.slug + '-line-' + i, item.slug, line.text, 'casual'));
-  gruk(item.slug + '-cracking', item.slug, 'That... should not open itself.', 'suspicious');
+  gruk(item.slug + '-cracking', item.slug, 'No. No opening. Gruk specifically paid for sealed.', 'suspicious');
   gruk(item.slug + '-panic', item.slug, 'Nobody touch the nothing!', 'excited');
   writePartial();
   console.log('Prepared Astral Prism performances; existing voices and effects preserved.');

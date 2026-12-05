@@ -9,14 +9,32 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   await action(page, 'resume');
   const bidding = await waitState(page, s => s.phase === 'bidding');
   assert.equal(bidding.round.item.slug, 'astral-prism');
+  if (await page.locator('#auction-live-sound').getAttribute('aria-pressed') === 'true') await page.locator('#auction-live-sound').click();
+  await page.locator('#auction-room').click({position: {x: 50, y: 50}});
+  await page.waitForFunction(() => window.auctionAudio.snapshot().running);
+  await page.evaluate(() => {
+    window.finaleSoundSamples = []; window.finaleLines = [];
+    document.querySelector('#auction-room').addEventListener('auction-cue', e => {
+      if (e.detail.type === 'dialogue') window.finaleLines.push(e.detail.text);
+    });
+    const monitor = setInterval(() => {
+      const state = window.auctionFinale?.snapshot();
+      if (state?.elapsed !== null) window.finaleSoundSamples.push(state);
+      if (window.finaleSoundSamples.length > 200) clearInterval(monitor);
+    }, 100);
+    setTimeout(() => clearInterval(monitor), 60000);
+  });
   const prismLayout = await page.locator('.astral-prism').evaluate(prism => {
     const room = document.querySelector('.room-scene').getBoundingClientRect(), shell = prism.getBoundingClientRect();
-    return {height: shell.height / room.height * 941, center: (shell.x + shell.width / 2 - room.x) / room.width,
-      animation: getComputedStyle(prism.querySelector('.prism-electricity img')).animationName};
+    return {height: parseFloat(getComputedStyle(prism).height) / room.height * 941, center: parseFloat(getComputedStyle(prism.closest('.auction-item')).left) / room.width,
+      animation: getComputedStyle(prism.querySelector('.prism-electricity img')).animationName,
+      electricity: getComputedStyle(prism.querySelector('.prism-electricity')).opacity,
+      overlay: getComputedStyle(prism.querySelector('.prism-electricity')).zIndex};
   });
   assert(Math.abs(prismLayout.height - 60) < 1, 'Prism should be 40% of its old 150px height');
   assert(Math.abs(prismLayout.center - .564) < .001, 'Prism must center above the pedestal');
   assert.equal(prismLayout.animation, 'fire-sprite');
+  assert.equal(prismLayout.electricity, '0.5'); assert.equal(prismLayout.overlay, '3');
   // These tabs miss the entire ending. One reconnects and one reloads only
   // after a fresh visitor has already started the next run.
   const missedContext = await page.context().browser().newContext({storageState: await page.context().storageState(),
@@ -68,16 +86,37 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
     return {samples: gaps.length, p95Ms: gaps[Math.floor(gaps.length * .95)],
       over50Ms: gaps.filter(ms => ms > 50).length};
   });
+  const sound = await page.evaluate(() => ({samples: window.finaleSoundSamples, lines: window.finaleLines}));
+  assert(sound.lines.includes('Sold! Ownership includes whatever happens next.'));
+  assert(sound.lines.includes('No. No opening. Gruk specifically paid for sealed.'));
+  assert(sound.lines.includes('Nobody touch the nothing!'));
+  const underVoice = sound.samples.filter(s => s.elapsed > 5350 && s.elapsed < 6250);
+  assert(underVoice.length && underVoice.every(s => s.playing && Math.abs(s.gain - .85) < .001), 'Wind stays at full gain under dialogue');
+  await page.locator('#auction-live-sound').click();
+  assert.equal(await page.evaluate(() => window.auctionFinale.snapshot().playing), false);
+  await page.locator('#auction-live-sound').click();
+  await page.waitForFunction(() => window.auctionFinale.snapshot().playing);
   // Reload seeks the saved server deadline instead of replaying the cracking beat.
   await page.reload();
   await page.waitForFunction(() => document.querySelector('#auction-room').classList.contains('is-finale-evacuating'));
   await page.waitForURL('**/listprod', {timeout: 25000});
   await page.waitForFunction(() => document.documentElement.classList.contains('is-renovations'));
+  await page.waitForFunction(() => !document.documentElement.classList.contains('is-renovations-loading'));
+  assert(!await page.locator('.welcome-gruk').first().isVisible());
+  assert(!await page.locator('#shop-products').isVisible());
+  assert(await page.locator('.renovation-message').isVisible());
+  assert((await page.locator('.renovation-message').innerText()).includes('following the event'));
+  assert(!await page.evaluate(() => document.documentElement.classList.contains('is-renovations-closing')));
+  await page.waitForTimeout(550);
+  await page.screenshot({path: 'tmp/prism-aftermath-open.png'});
+  await page.waitForFunction(() => document.documentElement.classList.contains('is-renovations-closed'));
+  await page.waitForFunction(() => Number(getComputedStyle(document.querySelector('.renovation-notice')).opacity) > .99);
   assert(await page.locator('.renovation-notice').isVisible());
   assert.equal(await page.locator('[data-gruk-auction]').getAttribute('aria-disabled'), 'true');
   assert(!await page.locator('#talk-to-gruk').isVisible());
   await page.screenshot({path: 'tmp/prism-closed-shop.png'});
   await reduced.waitForURL('**/listprod', {timeout: 25000});
+  await reduced.waitForFunction(() => document.documentElement.classList.contains('is-renovations-closed'));
   assert(await reduced.locator('.renovation-notice').isVisible());
   await reducedContext.close();
   await page.reload();
@@ -102,11 +141,27 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   for (const tab of [missed, missedReload]) {
     await tab.waitForURL('**/listprod', {timeout: 25000});
     await tab.waitForFunction(() => document.documentElement.classList.contains('is-renovations'));
+    await tab.waitForFunction(() => document.documentElement.classList.contains('is-renovations-closed'));
     assert(await tab.locator('.renovation-notice').isVisible());
   }
   await missedContext.close();
+  const aftermath = await page.context().newPage();
+  await aftermath.route('**/static/images/shop-aftermath.webp', async route => {
+    await new Promise(resolve => setTimeout(resolve, 1200)); await route.continue();
+  });
+  await aftermath.goto(new URL('/listprod#renovations', page.url()).href, {waitUntil: 'domcontentloaded'});
+  assert(await aftermath.evaluate(() => document.documentElement.classList.contains('is-renovations-loading')));
+  await aftermath.waitForFunction(() => document.documentElement.classList.contains('is-renovations-closed'));
+  assert(!await aftermath.locator('.welcome-gruk').first().isVisible());
+  await aftermath.emulateMedia({reducedMotion: 'reduce'});
+  await aftermath.goto('about:blank');
+  await aftermath.goto(new URL('/listprod#renovations', page.url()).href);
+  await aftermath.waitForFunction(() => document.documentElement.classList.contains('is-renovations-closed'));
+  assert.equal(await aftermath.locator('.shop-shutter').evaluate(el => getComputedStyle(el).transitionDuration), '0s');
+  await aftermath.close();
   return {round: bidding.round.id, escapees: moving, titleChanged: true, lightsOut: true, darkCharacterArt: true,
     deedTitle: sale.result.item.deed.title, closedShop: true, refreshRestored: true, identityPreserved: true,
     reducedMotion: true, lateArrival: true, reloadSeeks: true, freshEntryRestarts: true,
-    missedFinaleRedirects: true, stalePresenceRejected: true, frames};
+    missedFinaleRedirects: true, stalePresenceRejected: true, continuousWind: true, muteAndResume: true,
+    updatedDialogue: true, openThenClosedAftermath: true, slowAftermathArt: true, frames};
 };

@@ -274,10 +274,31 @@ and filters, and rejects stale asynchronous swaps. Room/lantern replacements als
 wait for decoding, with dim originals as fallbacks.
 
 The Prism shell is displayed at 40% of its original height and centered on the
-pedestal anchor. Its electrical halo reuses the existing 4-by-4 lightning atlas
-with a fixed red CSS tint and a 1.8-second stepped loop. It stops for hidden tabs,
-is static for reduced motion and disappears when the finale starts. The released
-sphere retains its original scale independently of the smaller shell.
+pedestal anchor. Its red electricity overlays the shell at 50% opacity, using
+the existing 4-by-4 lightning atlas and a 1.8-second stepped loop. A gentle
+zigzag hover settles from its sampled transform over 400 ms at finale entry.
+Hidden tabs pause motion; reduced motion uses a static shell. The released
+sphere retains its original scale independently of the smaller shell. Plates
+collapse at 4.6 seconds under one 450-ms pale flash, masking the dark-art swap.
+Each escaping character takes 3.4 seconds, reaching the aisle halfway through;
+cohorts start at 6.5 seconds and finish before the closing blackout.
+
+`render-prism-audio.py` builds one 15-second stereo Annihilation Storm buffer.
+It contains no dialogue, seal strain or shutter sound. The browser preloads it
+only for Prism, decodes once through the existing AudioContext and seeks the
+server elapsed time. Its independent gain is not ducked by speech. Muting and
+hidden tabs stop it; resuming seeks rather than replaying the impact. Audio is
+independent of reduced-motion preference. The existing voice importer prepares
+caption-matched opening/panic lines separately.
+
+Normal completion and stale visits share a full-viewport black handoff before
+navigation; cleanup never exposes the lit room during that handoff. The shop's
+early head script covers first paint, decodes `shop-aftermath.webp` with a bounded
+four-second wait, then reveals the damaged unlit room with Gruk and his title
+hidden. After 1.8 seconds the shutter closes over 850 ms, followed by its notice.
+Reduced motion uses a shorter dissolve and instant closure after a brief view.
+The unchanged parchment panel replaces products/filters/dialogue with the event
+message and a Loot link. Refresh consumes the one-visit marker as before.
 
 Auction releases refresh content using `--current-event` through privileged setup
 with writers stopped. This requires exactly one open event and preserves existing

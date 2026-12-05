@@ -2247,11 +2247,11 @@
       "id": "astral-prism-introduction",
       "item_slug": "astral-prism",
       "speaker": "Gruk",
-      "text": "Astral Prism. Keeps something very powerful inside. Gruk assumes that is where it stays.",
+      "text": "Astral Prism. Very powerful. Very sealed. Gruk paid extra for the sealed part.",
       "intent": "casual",
       "gain": 0.85,
       "url": "/static/audio/auction/astral-prism-introduction.wav",
-      "seconds": 4.661666666666667,
+      "seconds": 4.616708333333333,
       "words": [
         {
           "at": 0.08,
@@ -2263,51 +2263,47 @@
         },
         {
           "at": 0.8063556948696546,
-          "word": "Keeps"
+          "word": "Very"
         },
         {
           "at": 1.0483874410281402,
-          "word": "something"
+          "word": "powerful."
         },
         {
-          "at": 1.4668474254778767,
-          "word": "very"
+          "at": 1.7479772407153509,
+          "word": "Very"
         },
         {
-          "at": 1.7257973810591953,
-          "word": "powerful"
+          "at": 1.9439945138663333,
+          "word": "sealed."
         },
         {
-          "at": 2.07819628455686,
-          "word": "inside."
-        },
-        {
-          "at": 2.554253225773393,
+          "at": 2.4203917645055286,
           "word": "Gruk"
         },
         {
-          "at": 2.9385281467994506,
-          "word": "assumes"
+          "at": 2.8006195223683443,
+          "word": "paid"
         },
         {
-          "at": 3.1850524814191665,
-          "word": "that"
+          "at": 2.9931916024997154,
+          "word": "extra"
         },
         {
-          "at": 3.4770757823502585,
-          "word": "is"
+          "at": 3.3762216839634718,
+          "word": "for"
         },
         {
-          "at": 3.67395600307726,
-          "word": "where"
+          "at": 3.6748222144844696,
+          "word": "the"
         },
         {
-          "at": 4.058722269134621,
-          "word": "it"
+          "at": 4.054885450945367,
+          "word": "sealed"
         },
         {
-          "at": 4.294760329809638,
-          "word": "stays."
+          "at": 4.298388726786384,
+          "word": "part."
         }
       ]
     },
@@ -2315,39 +2311,51 @@
       "id": "astral-prism-pitch",
       "item_slug": "astral-prism",
       "speaker": "Gruk",
-      "text": "No opening it until you have paid.",
+      "text": "You are buying the box. Whatever is inside comes free.",
       "intent": "boastful",
       "gain": 0.85,
       "url": "/static/audio/auction/astral-prism-pitch.wav",
-      "seconds": 1.9997083333333334,
+      "seconds": 3.441666666666667,
       "words": [
         {
           "at": 0.08,
-          "word": "No"
+          "word": "You"
         },
         {
           "at": 0.33982331518415343,
-          "word": "opening"
+          "word": "are"
         },
         {
           "at": 0.6828929826579677,
-          "word": "it"
+          "word": "buying"
         },
         {
           "at": 0.9470024325806985,
-          "word": "until"
+          "word": "the"
         },
         {
           "at": 1.158275547125269,
-          "word": "you"
+          "word": "box."
         },
         {
-          "at": 1.4229994846661422,
-          "word": "have"
+          "at": 1.7242097298408794,
+          "word": "Whatever"
         },
         {
-          "at": 1.6814850493959164,
-          "word": "paid."
+          "at": 2.147495641036536,
+          "word": "is"
+        },
+        {
+          "at": 2.4080888053524494,
+          "word": "inside"
+        },
+        {
+          "at": 2.806871708561337,
+          "word": "comes"
+        },
+        {
+          "at": 3.1239551709952935,
+          "word": "free."
         }
       ]
     },
@@ -2399,39 +2407,35 @@
       "id": "astral-prism-line-0",
       "item_slug": "astral-prism",
       "speaker": "Gruk",
-      "text": "Very secure. Gruk counted all the corners.",
+      "text": "That wobbling means it is valuable.",
       "intent": "casual",
       "gain": 0.85,
       "url": "/static/audio/auction/astral-prism-line-0.wav",
-      "seconds": 2.292125,
+      "seconds": 2.0853333333333333,
       "words": [
         {
           "at": 0.08,
-          "word": "Very"
+          "word": "That"
         },
         {
           "at": 0.3237581278444092,
-          "word": "secure."
+          "word": "wobbling"
         },
         {
-          "at": 0.8063556948696546,
-          "word": "Gruk"
+          "at": 0.7334979288445489,
+          "word": "means"
         },
         {
-          "at": 1.1861643218967415,
-          "word": "counted"
+          "at": 1.1108487890862297,
+          "word": "it"
         },
         {
-          "at": 1.4316796495668926,
-          "word": "all"
+          "at": 1.4062145645865256,
+          "word": "is"
         },
         {
-          "at": 1.669662241182981,
-          "word": "the"
-        },
-        {
-          "at": 1.9739269727522173,
-          "word": "corners."
+          "at": 1.6025467537065776,
+          "word": "valuable."
         }
       ]
     },
@@ -2439,27 +2443,39 @@
       "id": "astral-prism-line-1",
       "item_slug": "astral-prism",
       "speaker": "Gruk",
-      "text": "A wise investment. Probably.",
+      "text": "Good bid. It seems to like you.",
       "intent": "casual",
       "gain": 0.85,
       "url": "/static/audio/auction/astral-prism-line-1.wav",
-      "seconds": 1.7456666666666667,
+      "seconds": 2.076208333333333,
       "words": [
         {
           "at": 0.08,
-          "word": "A"
+          "word": "Good"
         },
         {
           "at": 0.3237581278444092,
-          "word": "wise"
+          "word": "bid."
         },
         {
-          "at": 0.5675415716447785,
-          "word": "investment."
+          "at": 0.8063556948696546,
+          "word": "It"
         },
         {
-          "at": 1.2607400567778722,
-          "word": "Probably."
+          "at": 1.0483874410281402,
+          "word": "seems"
+        },
+        {
+          "at": 1.308151082134016,
+          "word": "to"
+        },
+        {
+          "at": 1.4987973084895696,
+          "word": "like"
+        },
+        {
+          "at": 1.7566928286667576,
+          "word": "you."
         }
       ]
     },
@@ -2467,11 +2483,11 @@
       "id": "astral-prism-line-2",
       "item_slug": "astral-prism",
       "speaker": "Gruk",
-      "text": "Sold! Whatever is inside is now your problem.",
+      "text": "Sold! Ownership includes whatever happens next.",
       "intent": "casual",
       "gain": 0.85,
       "url": "/static/audio/auction/astral-prism-line-2.wav",
-      "seconds": 2.7254583333333335,
+      "seconds": 2.604791666666667,
       "words": [
         {
           "at": 0.08,
@@ -2479,31 +2495,23 @@
         },
         {
           "at": 0.558862168940967,
-          "word": "Whatever"
+          "word": "Ownership"
         },
         {
           "at": 1.0257373607254163,
-          "word": "is"
+          "word": "includes"
         },
         {
-          "at": 1.46837983252568,
-          "word": "inside"
+          "at": 1.6316875541555007,
+          "word": "whatever"
         },
         {
-          "at": 1.6663348141260461,
-          "word": "is"
+          "at": 2.0449682819007418,
+          "word": "happens"
         },
         {
-          "at": 1.91389705651281,
-          "word": "now"
-        },
-        {
-          "at": 2.1549891540682053,
-          "word": "your"
-        },
-        {
-          "at": 2.407627351970356,
-          "word": "problem."
+          "at": 2.285182306734296,
+          "word": "next."
         }
       ]
     },
@@ -2511,31 +2519,43 @@
       "id": "astral-prism-cracking",
       "item_slug": "astral-prism",
       "speaker": "Gruk",
-      "text": "That... should not open itself.",
+      "text": "No. No opening. Gruk specifically paid for sealed.",
       "intent": "suspicious",
       "gain": 0.85,
       "url": "/static/audio/auction/astral-prism-cracking.wav",
-      "seconds": 2.27575,
+      "seconds": 3.9141666666666666,
       "words": [
         {
           "at": 0.4428075601374571,
-          "word": "That..."
+          "word": "No."
         },
         {
           "at": 1.1280183898532128,
-          "word": "should"
+          "word": "No"
         },
         {
           "at": 1.4242290528659933,
-          "word": "not"
+          "word": "opening."
         },
         {
-          "at": 1.7162995669656587,
-          "word": "open"
+          "at": 2.0582964832908575,
+          "word": "Gruk"
         },
         {
-          "at": 1.953897866555806,
-          "word": "itself."
+          "at": 2.482977151661516,
+          "word": "specifically"
+        },
+        {
+          "at": 2.991541728626319,
+          "word": "paid"
+        },
+        {
+          "at": 3.287572286795353,
+          "word": "for"
+        },
+        {
+          "at": 3.592537931577039,
+          "word": "sealed."
         }
       ]
     },

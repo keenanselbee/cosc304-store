@@ -2,7 +2,7 @@
 .auction-item[data-item-slug="astral-prism"] { height: calc(var(--item-height) * .4); top: calc(32.3% - var(--item-height) * .4); }
 .astral-prism { position: absolute; left: 50%; height: 100%; aspect-ratio: 1; transform: translateX(-50%); }
 .astral-prism > .auction-item-art { position: relative; width: 100%; height: 100%; object-fit: contain; }
-.prism-electricity { position: absolute; inset: -32%; overflow: hidden; contain: layout paint; pointer-events: none; opacity: .75; filter: sepia(1) saturate(9) hue-rotate(320deg); }
+.prism-electricity { position: absolute; inset: -12%; z-index: 3; overflow: hidden; contain: layout paint; pointer-events: none; opacity: .5; filter: sepia(1) saturate(9) hue-rotate(320deg); }
 .prism-electricity img { position: absolute; left: 0; top: 0; width: 400%; height: 400%; max-width: none; animation: fire-sprite 1.8s steps(1, end) infinite; }
 .is-paused .prism-electricity img { animation-play-state: paused; }
 .is-finale .prism-electricity { display: none; }
@@ -36,11 +36,21 @@
 .finale-escapee img { width: 100%; height: 100%; object-fit: contain; }
 .finale-wind { z-index: 4; overflow: hidden; }
 .finale-wind i { position: absolute; width: 12%; height: 2px; border-radius: 50%; background: linear-gradient(90deg, transparent, #aecbff77, transparent); opacity: 0; }
-.finale-curtain { position: absolute; inset: 0; z-index: 12; background: #000; opacity: 0; pointer-events: none; }
-.is-finale .auction-item-float { animation: none; }
+.finale-curtain, .finale-flash { position: fixed; inset: 0; z-index: 10000; background: #000; opacity: 0; pointer-events: none; }
+.finale-flash { background: #e9f2ff; z-index: 9999; }
+.auction-item[data-item-slug="astral-prism"] .auction-item-float { animation: prism-hover 5.6s ease-in-out infinite; }
+@keyframes prism-hover {
+  0%,100% { transform: translate(0,0) rotate(-1deg); }
+  25% { transform: translate(4%,-5%) rotate(2deg); }
+  50% { transform: translate(-3%,-9%) rotate(-2deg); }
+  75% { transform: translate(3%,-3%) rotate(1deg); }
+}
+.is-paused .auction-item[data-item-slug="astral-prism"] .auction-item-float { animation-play-state: paused; }
+.is-finale .auction-item .auction-item-float { animation: none; }
 .auction-room.is-finale + .auction-hud .hud-action-group { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
-  .prism-electricity { opacity: .4; }
+  .auction-item[data-item-slug="astral-prism"] .auction-item-float { animation: none; }
+  .finale-dark-room, .finale-unlit-lantern, .brazier-fire { transition: opacity 400ms; }
   .prism-electricity img { animation: none; }
   .finale-escape-layer, .finale-wind { display: none; }
   .is-finale-evacuating .audience-labels { transition: none; }

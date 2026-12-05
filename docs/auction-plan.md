@@ -478,8 +478,17 @@ early queue. NPC interest is High, one tier below the Grail. Only a sale
 starts the 15-second transformation: glowing cracks, expanding plates, a growing
 blue-black vortex and plates sucked inward. The displayed name becomes **Sphere
 of Annihilation**; the winner's deed remains **Astral Prism**. Gruk reacts, hides,
-the room and lanterns go dark, and the audience files out. Viewers arrive at the
-closed shop with its auction entrance locked; refresh restores normal presentation.
+the room and lanterns go dark, and the audience files out. Red electricity overlays
+the hovering Prism at 50% opacity; a single collapse flash masks lights-out.
+The Annihilation Storm audio continues through Gruk's speech without ducking,
+then fades during blackout. Audience members take 1.7 seconds to reach the aisle
+and 3.4 seconds to exit, with staggered starts. A full-screen blackout carries
+viewers into the damaged, unlit shop with Gruk absent. Its shutter starts open
+briefly, then closes and displays the renovation note, without a shutter sound.
+The existing parchment shows: **Gruk is assessing the damage. Shopping is
+temporarily suspended following the event. Your ears and Loot are safe.**
+It provides **View your Loot** in place of products, filters and dialogue.
+The auction entrance stays locked; refresh restores normal presentation.
 The queue, sale and deadline are saved in SQL, but the closure is browser-only and
 does not reset accounts, balances or Loot. An unsold prism has no catastrophe.
 Either outcome ends the visit and clears all presence. A saved completion marker

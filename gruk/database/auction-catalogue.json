@@ -325,8 +325,8 @@
     "image": "images/auction/items/astral-prism.png",
     "effect": "none",
     "display_height": 150,
-    "introduction": "Astral Prism. Keeps something very powerful inside. Gruk assumes that is where it stays.",
-    "sales_pitch": "No opening it until you have paid.",
+    "introduction": "Astral Prism. Very powerful. Very sealed. Gruk paid extra for the sealed part.",
+    "sales_pitch": "You are buying the box. Whatever is inside comes free.",
     "speaker": "Gruk",
     "presentation": "floating",
     "npc_interest": "high",
@@ -334,15 +334,15 @@
     "lines": [
       {
         "cue": "idle",
-        "text": "Very secure. Gruk counted all the corners."
+        "text": "That wobbling means it is valuable."
       },
       {
         "cue": "bid",
-        "text": "A wise investment. Probably."
+        "text": "Good bid. It seems to like you."
       },
       {
         "cue": "sold",
-        "text": "Sold! Whatever is inside is now your problem."
+        "text": "Sold! Ownership includes whatever happens next."
       }
     ],
     "deed": {
