@@ -46,6 +46,12 @@ class RehearsalTests(unittest.TestCase):
     def admin_action(self, action, **values):
         return self.action(self.admin, action, **values)
 
+    def test_selected_customer_race_is_shared_with_other_viewers(self):
+        self.alice['race'] = 'dragonborn'
+        self.room.get_room_state(self.alice)
+        roster = self.room.get_room_state(self.bob)['roster']
+        self.assertEqual(next(p for p in roster if p['id'] == self.alice['id'])['race'], 'dragonborn')
+
     def presence(self, person, visible=True, tab='test-tab-0001', session='session-one'):
         return self.room.update_presence(person, dict(tab_id=tab, visible=visible,
                                                     generation=self.room.generation), session)

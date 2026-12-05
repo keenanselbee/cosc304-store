@@ -688,7 +688,7 @@ class RehearsalRoom:
             state['patron'] = deepcopy(self.round.get('patron_events', {}).get(actor['id'])) if self.round else None
             for person in self.people.values():
                 row = {k: person[k] for k in ('id', 'name', 'kind', 'seat')}
-                row.update(present=person['kind'] == 'npc' or person['id'] in present,
+                row.update(race=person.get('race'), present=person['kind'] == 'npc' or person['id'] in present,
                            leading=bool(self.round and self.round['leader'] and
                                         self.round['leader']['id'] == person['id']))
                 if actor['is_admin']:
