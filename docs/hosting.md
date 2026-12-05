@@ -8,8 +8,8 @@ Workers, D1 and a separately managed database are not used.
 
 The live site is `https://gruk.bid`, running the SQL auction on the 4-vCPU/8-GB
 DigitalOcean Droplet. Deployment completed December 5, 2026, with schema **19**,
-release `5b282360fe2de32e3fc47f7f974e9167f9baeee7-163c2f04` and image
-`sha256:aeb9bafe6dabd198377685c69100ebfb8e331e9ca0a14788ce26d43533dcdac4`.
+release `ac073519d2ee6971416da3ab2942e6b4dab8b054-3d2050a3` and image
+`sha256:602bc69cdd6206e9b7fbe35a231e5722b60c7c1934c268059aedcc739427e6ce`.
 The ten-item catalogue, nine deed designs and approved rehearsal settings are
 installed. The shop catalogue import is also applied: all fifteen active products
 appear across five categories, including two Magic & Curios and two Adventuring
@@ -26,7 +26,7 @@ database volume and SQL/tunnel image pins were retained. Deployment used
 
 Normal public DNS/HTTPS and two real Edge customer sessions verified quick signup,
 entry, competing bids, one winner charge, private Loot, full deed/PNG download,
-cross-account denial and reconnect. The winner WebP decoded about **1.00 second
+cross-account denial and reconnect. The winner WebP decoded about **1.82 seconds
 before popup opening**, with **0 ms observed wait**. The shop and private Gruk
 administrator login/report passed with the existing password. The guest winner
 added a password, signed out/in and retained the same customer ID, balance and
@@ -35,20 +35,17 @@ cards appear in five desktop columns. The winner price is 24px with a 36px ear
 icon; classroom captions are absent, and the deed page has Loot at left and PNG
 download centered. A real winning sale triggered all four lanterns and both flame
 bursts; fire cleared before the result popup while lanterns settle independently.
-The public 1280-by-620 browser
-check showed Gruk's speech and dialogue choices together, with the entire desktop
-signup form fitting the viewport. The first dialogue option pulses and quick-account
-headers show their account type, disappearing after password claiming. Live host
-controls verified Actual and 25/50/75/100 visual crowd targets without adding extras
-to the audio roster. These are two-user
+The public 1280-by-620 browser check showed five aligned, gold-icon conversation
+choices with matching text sizes. Equipment and shop follow-ups, Something else
+and Escape return worked. The first option's text pulses from its normal size to
+102.5%; quick-account headers show their account type and lose that marker after
+password claiming. Host controls retain Actual and 25/50/75/100 browser-only
+audience previews. These are two-user
 public functional checks; the 100-user capacity result remains local evidence,
 and the presentation laptop/classroom network still needs its later check.
-Evidence is the completed customer checks in `tmp/release-audience-live-browser-ready.json`,
-its winner/Loot/deed screenshots, `tmp/release-audience-live-layout.json`,
-`tmp/release-audience-live-host.json`, `tmp/audience-release-deploy.log` and
-`tmp/audience-live-status.log`. The combined browser runner timed out only when
-its added host check skipped the required entrance dialogue; the separate host
-check followed that dialogue and passed. No application change was needed.
+Evidence is `tmp/release-conversation-live-browser-ready.json`, its conversation,
+winner/Loot/deed screenshots, `tmp/conversation-release-deploy.log` and
+`tmp/conversation-live-status.log`.
 
 SSH is `root@165.227.52.171`, project `/opt/gruk`, with verified ED25519 fingerprint
 `SHA256:yxI4/xsr6WvivLZwjmQev/5FIrJd9iBCh0B/OXJcmU8`. The private environment contains
@@ -68,21 +65,20 @@ Normal setup preserves compatible records. If a clean reset becomes necessary,
 perform it deliberately during maintenance: it erases accounts, orders, balances
 and winnings. Do not reset automatically when activation fails.
 
-The current bundle is `tmp/releases/5b282360fe2de32e3fc47f7f974e9167f9baeee7`.
+The current bundle is `tmp/releases/ac073519d2ee6971416da3ab2942e6b4dab8b054`.
 Its application image passed **443 tests**, packaging checks and the SQL-mode
 production startup/HTTP rehearsal. This includes 35-browser shared-network
 identity checks and quick-account signup, claiming, rollback and ownership tests.
-The existing JavaScript checks passed. Actual Edge checks covered the updated
-button styles and keyboard actions, dialogue pulse and reduced motion, four-second
-lantern settling over uninterrupted idle sway, and audience previews at 25/50/75/100
-seats at widths 1672 and 1280 (the latter at height 620). Preview checks verified
-stable real seats through polling and arrivals, no extras in the audio roster,
-keyboard Actual reset, reload clearing and preservation of 107 actual attendees
-when choosing a smaller target. Displayed nameplates did not overlap; crowded
-layouts still hide some idle names after trying nearby offsets.
+The existing JavaScript checks passed. Actual Edge checks covered all twelve
+conversation replies, their icons, shared typography and exact 100–102.5% pulse,
+keyboard focus/close/reset, reduced motion and the existing auction entrance
+handoff. Ordinary conversation sent no entrance requests. Desktop checks at
+1280-by-620, 1280-by-720 and 1920-by-1080 kept the bubble and choices visible;
+the 390-by-844 check retained horizontal bounds and working choices. Presentation
+laptop and classroom-network validation remains separate.
 Race preference remains unchanged. Catalogue checks run before entrance dialogue
 because visiting the shop resets an unfinished dialogue.
-Evidence is `tmp/audience-release-verify.log` and `tmp/audience-preview-results.json`.
+Evidence is `tmp/conversation-release-verify.log` and `tmp/conversation-browser-results.json`.
 The bundle's `release.json` records
 `smoke_checked: true` and `checked_backend: sql`.
 
