@@ -1485,9 +1485,9 @@ tested local fallback before the release checkpoint.
 
 | Gate | Completion evidence | Current status |
 | --- | --- | --- |
-| A. Complete local candidate | All agreed behavior runs against disposable SQL in the production topology, including patron recovery, durable item presentation and background deed rendering. Existing shop/account flows remain correct. All ten items, customer/NPC wins, unsold/vanished outcomes, private Loot/deeds, host actions and restart/reconnect pass. | Verified locally on the release candidate: 424 Python tests, 12 JavaScript tests, packaging and 14 production-browser cases. The exact bundle also passed activation, rollback and backup restoration. |
+| A. Complete local candidate | All agreed behavior runs against disposable SQL in the production topology, including patron recovery, durable item presentation and background deed rendering. Existing shop/account flows remain correct. All ten items, customer/NPC wins, unsold/vanished outcomes, private Loot/deeds, host actions and restart/reconnect pass. | Current release: 443 Python tests, 20 JavaScript tests, packaging and SQL production startup/HTTP checks passed. Desktop/mobile quick-account, claiming, race appearance and lock/reduced-motion browser checks passed. Earlier recovery and browser evidence is distinguished below. |
 | B. Verified demo capacity and review package | The same candidate passes the measurable acceptance table below, 35-browser identity/limit scenarios, the normal one-minute 100-customer workload (50 selectable) and production activation/startup checks. Provide exact source/image identity, SQL walkthrough, private demo access, fallback and unresolved human decisions. Database backup/restoration is optional. | Normal traffic, functional checks and recovery pass. The mandatory 100-customer winner-popup check also passed: the image was decoded before opening, with 0 ms observed wait. The verified image is deployed and public functional checks pass; the deferred presentation laptop remains a separate check. |
-| C. Approved live release | After manual review and separately authorized release actions, deploy the exact verified image using the disposable-data demo path. Verify shop regression and two real customer entry/bid/settlement/private Loot/deed/reconnect flows through normal `gruk.bid` HTTPS/DNS and the actual tunnel; confirm scheduler/renderer health and host resources. | Complete December 5: schema 18 and tested image deployed without backup/reset, current catalogue and approved settings applied, all services healthy with resource caps. Public two-customer bids, one charge, ready-at-opening deed, private Loot/PNG, reconnect, shop and private Gruk login passed. Public 100-user load and the presentation laptop are not established by this check. |
+| C. Approved live release | After manual review and separately authorized release actions, deploy the exact verified image using the disposable-data demo path. Verify shop regression and two real customer entry/bid/settlement/private Loot/deed/reconnect flows through normal `gruk.bid` HTTPS/DNS and the actual tunnel; confirm scheduler/renderer health and host resources. | Complete December 5: schema 19 and tested image deployed without backup/reset; all services healthy with resource caps. Public quick signup, two-customer bids, one charge, ready-at-opening deed, private Loot/PNG, guest password claiming/relogin, reconnect, shop and private Gruk login passed. Public 100-user load and the presentation laptop are not established by this check. |
 
 Track each requirement as **implemented**, **verified for a named environment**,
 or **blocked by a named dependency**, with its test/log/image evidence. A passing
@@ -1554,30 +1554,26 @@ listening review are not reasons to hand unfinished implementation back to the u
 
 ### Current verification evidence
 
-Release source is `025e5872a154d6b7e13dd3b914ee2d8bfc80e560`, image
-`sha256:847ddaaf01cdca8846d3a78370cb070a7cccf2edadbae12f3f6ad711f71dd1a2`,
-schema 18. The exported bundle in `tmp/releases/025e5872a154d6b7e13dd3b914ee2d8bfc80e560`
-passed **424 Python tests**, packaging, SQL activation, deliberately broken-release
-rejection, compatible-image recovery, explicit rollback and actual backup
-restoration with matching table digests. Its manifest records SQL smoke and
-recovery verification. The current demo publishing bundle is the sibling
-`tmp/releases/025e5872a154d6b7e13dd3b914ee2d8bfc80e560-demo`: same image and Compose,
-updated release helper for `--skip-backup`. That helper passed 24 focused release
-tests and an actual disposable SQL activation/startup check without creating a
-backup. The original bundle remains intact. These publishing-tool changes do
-not require rebuilding the application or repeating the capacity trial.
+Current source is `37c161171baba1202a4579401751b03df2b06844`, schema 19.
+The exported bundle passed **443 Python tests**, **20 JavaScript tests**, packaging
+and disposable SQL production startup/HTTP checks. Its manifest records SQL smoke
+verification. The new quick-account checks cover 35 clients sharing one network,
+browser-bound signup, retry/concurrency, password claiming and ownership. Desktop
+and mobile Edge checks cover signup, race appearance, claiming/relogin and the
+lock-only animation with reduced motion. See [hosting](hosting.md) for the exact
+live image, release ID and evidence files.
 
-The same image is now live as release
-`025e5872a154d6b7e13dd3b914ee2d8bfc80e560-9f72b57c`, schema 18. Public two-customer
-checks passed with **0 ms observed winner-popup wait**, WebP decoded **0.84 seconds
-before opening**, one charge, private Loot/deeds/PNG, reconnect and private Gruk
-login. The catalogue and approved defaults were explicitly applied after the old
-schema upgrade; schema setup alone preserves legacy content/settings. The release
-checker now identifies its HTTP requests, resolving Cloudflare's rejection of
-Python's default client. See [hosting](hosting.md) for current health and evidence.
+Public two-customer checks on this release passed with **0 ms observed winner-popup
+wait**, WebP decoded **1.74 seconds before opening**, one charge, private Loot/deeds/PNG,
+reconnect and private Gruk login. A guest winner added a password and signed out/in
+without changing customer ID, balance or deed ownership. The additive migration
+preserved the database; the catalogue and approved room defaults remain installed.
 
-All **12 JavaScript tests** and **14 local HTTPS browser cases** pass. Browser
-checks cover real competing bids and one winner charge, pending images across
+Earlier verification of `025e5872a154d6b7e13dd3b914ee2d8bfc80e560` established
+broken-release rejection, compatible-image recovery, explicit rollback and backup
+restoration with matching table digests. Those optional recovery drills were not
+repeated for this update. Its **14 local HTTPS browser cases** covered
+real competing bids and one winner charge, pending images across
 worker restarts, ownership isolation, keyboard/text fallback, reconnect, Loot
 and reduced motion. The PNG regression forces five busy replies before a successful
 download. There were no JavaScript errors. The 512-pixel previews were visually
@@ -1592,7 +1588,8 @@ Previews and PNG requests allow six bounded attempts; full-page images allow
 four. The existing rate limits, cancellation and ownership checks remain active.
 See [architecture](architecture.md#dynamic-ownership-deeds) for implementation.
 
-The **normal 100-customer, 60-second release profile passed** on the same image:
+The **normal 100-customer, 60-second release profile passed** on that earlier image
+(`025e5872a154d6b7e13dd3b914ee2d8bfc80e560`); it was not repeated for this update:
 state/bid p95 **88/54 ms**, maximum accepted-update delay **1,006 ms**, preview
 preparation p95 **2.30 seconds**, PNG preparation p95 **1.25 seconds**, and successful
 preview-response p95 **78 ms**. Three customers opened existing Loot at 15-second
@@ -1604,7 +1601,7 @@ scheduler tick p95 was **59 ms**. Across all 125 observer snapshots, p95 maximum
 lock wait was **5 ms**; the positive-wait-only tail reached 834 ms, which is a
 different conditional population and not a per-transaction latency distribution.
 Evidence is under `tmp/auction-capacity-normal-*`; the generated fixture was removed.
-No further long trial or application rebuild is required for these test-tool changes.
+The current public two-customer checks do not establish 100-user public capacity.
 
 **Mandatory release performance check: winner popup readiness.** The
 2.30-second figure above combines gallery and winner preview preparation; it is

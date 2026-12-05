@@ -7,9 +7,9 @@ The normal `docker compose up` setup remains local with a separate database volu
 Workers, D1 and a separately managed database are not used.
 
 The live site is `https://gruk.bid`, running the SQL auction on the 4-vCPU/8-GB
-DigitalOcean Droplet. Deployment completed December 5, 2026, with schema **18**,
-release `50df3f4755f3db9c0831c08f4bfbd3f939b9996c-6d908c01` and image
-`sha256:177e053f39607fb1701e79ff7bc1f95d6601501259589f21dda5fecf966183b8`.
+DigitalOcean Droplet. Deployment completed December 5, 2026, with schema **19**,
+release `37c161171baba1202a4579401751b03df2b06844-608403de` and image
+`sha256:34b711f88f31e7821988cc1071253468e63af45fd7b9d589eec0be017d813309`.
 The ten-item catalogue, nine deed designs and approved rehearsal settings are
 installed. The shop catalogue import is also applied: all fifteen active products
 appear across five categories, including two Magic & Curios and two Adventuring
@@ -22,20 +22,23 @@ memory caps are SQL **4,608 MiB** (engine limit **4,096 MiB**), web **768 MiB**,
 scheduler **256 MiB**, renderer **768 MiB** and tunnel **128 MiB**. Final inspection
 reported roughly 6.1 GiB available RAM and no pending activation. The original
 database volume and SQL/tunnel image pins were retained. Deployment used
-`--skip-backup`; no schema migration or database reset was performed.
+`--skip-backup --migrate`; the additive quick-account migration and runtime grants
+were applied without resetting the database.
 
-Normal public DNS/HTTPS and two real Edge customer sessions verified registration,
+Normal public DNS/HTTPS and two real Edge customer sessions verified quick signup,
 entry, competing bids, one winner charge, private Loot, full deed/PNG download,
-cross-account denial and reconnect. The winner WebP decoded about **1.42 seconds
+cross-account denial and reconnect. The winner WebP decoded about **1.74 seconds
 before popup opening**, with **0 ms observed wait**. The shop and private Gruk
-administrator login/report passed with the existing password. All fifteen shop
+administrator login/report passed with the existing password. The guest winner
+added a password, signed out/in and retained the same customer ID, balance and
+private deed; the other customer remained denied. All fifteen shop
 cards appear in five desktop columns. The winner price is 24px with a 36px ear
 icon; classroom captions are absent, and the deed page has Loot at left and PNG
 download centered. These are two-user
 public functional checks; the 100-user capacity result remains local evidence,
 and the presentation laptop/classroom network still needs its later check.
-Evidence is `tmp/release-50df3f4-live-browser-ready.json`, its winner/Loot/deed
-screenshots and `tmp/release-50df3f4-deploy.log`.
+Evidence is `tmp/release-quick-accounts-live-browser-ready.json`, its winner/Loot/deed
+screenshots, `tmp/quick-release-deploy.log` and `tmp/quick-live-status.log`.
 
 SSH is `root@165.227.52.171`, project `/opt/gruk`, with verified ED25519 fingerprint
 `SHA256:yxI4/xsr6WvivLZwjmQev/5FIrJd9iBCh0B/OXJcmU8`. The private environment contains
@@ -55,15 +58,17 @@ Normal setup preserves compatible records. If a clean reset becomes necessary,
 perform it deliberately during maintenance: it erases accounts, orders, balances
 and winnings. Do not reset automatically when activation fails.
 
-The current bundle is `tmp/releases/50df3f4755f3db9c0831c08f4bfbd3f939b9996c`.
-Its application image passed **431 tests** and packaging checks. The separately
-recorded helper commit `63595c5` passed **26 focused tests** and the SQL-mode
-startup/HTTP rehearsal. Catalogue checks run before the entrance dialogue because
-visiting the shop resets an unfinished dialogue. The bundle manifest records the
-helper commit and checksums; the tested application image was unchanged by that fix.
-Evidence is `tmp/release-50df3f4-verify.log` and `tmp/release-50df3f4-smoke.log`.
-PowerShell labels Docker's progress on stderr as `NativeCommandError`; the latter
-log reached PASS and the manifest records `smoke_checked: true` for SQL mode.
+The current bundle is `tmp/releases/37c161171baba1202a4579401751b03df2b06844`.
+Its application image passed **443 tests**, packaging checks and the SQL-mode
+production startup/HTTP rehearsal. This includes 35-browser shared-network
+identity checks and quick-account signup, claiming, rollback and ownership tests.
+All **20 JavaScript tests** passed. Actual Edge checks covered desktop/mobile
+signup, chosen-race appearance, password claiming and sign-in, plus lock-only
+animation and reduced motion. Catalogue checks run before entrance dialogue
+because visiting the shop resets an unfinished dialogue.
+Evidence is `tmp/quick-release-verify-ready.log`, `tmp/quick-browser-result.json`
+and `tmp/lock-browser.log`. The bundle's `release.json` records
+`smoke_checked: true` and `checked_backend: sql`.
 
 The one-minute 100-customer result belongs to the preceding verified image; it
 was not repeated for this presentation update. The current public winner check
@@ -93,7 +98,7 @@ python scripts/release.py status --host root@165.227.52.171
 ```
 
 Add `--migrate` only for schema upgrades or changed worker grants. The first
-schema-4-to-18 upgrade and resource-limit configuration are complete.
+schema-4-to-19 upgrades and resource-limit configuration are complete.
 The tool verifies bundle hashes, loads the tested image, records the old image,
 stops public access and writers, runs authorized setup, starts the candidate and
 checks SQL-backed HTTP before reopening the tunnel. It never rebuilds on the
