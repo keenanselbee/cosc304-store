@@ -19,8 +19,8 @@
 .is-finale-dark .gruk-desk-mask { background-image: url('/static/images/auction/backgrounds/auction-room-dark.webp'); }
 .is-finale-dark .audience-person.is-winner { filter: none; }
 .is-finale-hiding :is(.auction-host-name,#auction-speech,#auction-item-speech) { visibility: hidden !important; }
-.is-finale-evacuating .audience-labels { opacity: 0; transition: opacity 300ms; }
-.is-finale-evacuating .room-audience { visibility: hidden; }
+.is-finale-evacuating .audience-labels { animation: none; opacity: 0; transition: opacity 300ms; }
+.is-finale-evacuating .room-audience { opacity: 0; }
 .finale-escape-layer, .finale-wind { position: absolute; inset: 0; pointer-events: none; }
 .finale-escape-layer { z-index: 8; overflow: hidden; visibility: hidden; }
 .is-finale-evacuating .finale-escape-layer { visibility: visible; }
@@ -30,7 +30,7 @@
 .finale-wind i { position: absolute; width: 12%; height: 2px; border-radius: 50%; background: linear-gradient(90deg, transparent, #aecbff77, transparent); opacity: 0; }
 .finale-curtain { position: absolute; inset: 0; z-index: 12; background: #000; opacity: 0; pointer-events: none; }
 .is-finale .auction-item-float { animation: none; }
-.auction-panel:has(.is-finale) .hud-action-group { visibility: hidden; }
+.auction-room.is-finale + .auction-hud .hud-action-group { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .finale-escape-layer, .finale-wind { display: none; }
   .is-finale-evacuating .audience-labels { transition: none; }

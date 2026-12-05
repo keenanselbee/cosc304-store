@@ -228,10 +228,12 @@ class SqlPresentationTests(unittest.TestCase):
         self.assertEqual(self.state()['me']['balance'], 55)
 
     def test_unsold_items_reserve_full_comment_without_charge_or_award(self):
-        slugs = [row[0] for row in self.sql('SELECT slug FROM auction_item ORDER BY itemId')]
+        # The separate manual-finale tests cover its unsold path through queue_finale.
+        slugs = [row[0] for row in self.sql("SELECT slug FROM auction_item WHERE slug<>'astral-prism' ORDER BY itemId")]
         for slug in slugs:
             with self.subTest(item=slug):
                 self.core.open_round(slug)
+                self.assertEqual(self.state()['round']['item']['slug'], slug)
                 result = self.settle()
                 self.assertEqual((result['outcome'], result['charge'], result['post_sale_at']), ('unsold', 0, None))
                 if result['item'].get('unsold_comment'):

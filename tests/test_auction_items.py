@@ -13,6 +13,7 @@ from support import DatabaseTest, read_rows
 
 class AuctionItemTests(DatabaseTest):
     def test_catalogue_persists_deed_interest_and_unsold_copy(self):
+        self.assertNotIn('astral-prism', {item['slug'] for item in showcase_items()})
         rows = {row[0]: row[1:] for row in read_rows(
             'SELECT slug,deedContent,npcInterest,unsoldComment FROM auction_item')}
         for item in load_catalogue():
@@ -20,7 +21,7 @@ class AuctionItemTests(DatabaseTest):
             self.assertEqual(json.loads(deed) if deed else None, item.get('deed'))
             self.assertEqual(interest, item['npc_interest'])
             self.assertEqual(comment, item.get('unsold_comment'))
-        previews = {item['slug']: item for item in showcase_items()}
+        previews = {item['slug']: item for item in showcase_items(include_manual=True)}
         for item in load_catalogue():
             self.assertEqual(previews[item['slug']].get('deed'), item.get('deed'))
             self.assertEqual(previews[item['slug']]['npc_interest'], item['npc_interest'])
@@ -165,6 +166,7 @@ class AuctionItemTests(DatabaseTest):
         self.assertIn(b'Thundergrumble', self.client.get('/auction?item=unknown').data)
         connection = get_connection()
         try:
+            flags = connection.cursor().execute('SELECT isEnabled,eventId,itemId FROM auction_event_item').fetchall()
             connection.cursor().execute("UPDATE auction_item SET itemName=?, introduction=?, imagePath=? WHERE slug='thundergrumble'",
                                         '<img src=x onerror=alert(1)>', '<script>bad()</script>', 'https://invalid.example/item.png')
             connection.cursor().execute("UPDATE auction_item_line SET lineText=? WHERE cue='reply'",
@@ -183,7 +185,8 @@ class AuctionItemTests(DatabaseTest):
             self.assertIn('Awaiting auction', html)
             self.assertNotIn('id="auction-speech"', html)
         finally:
-            connection.cursor().execute('UPDATE auction_event_item SET isEnabled=1')
+            connection.cursor().executemany('UPDATE auction_event_item SET isEnabled=? WHERE eventId=? AND itemId=?',
+                                           [tuple(row) for row in flags])
             event = read_rows('SELECT eventId FROM auction_event WHERE isOpen=1')[0][0]
             import_catalogue(connection.cursor(), load_catalogue(), event)
             connection.commit()

@@ -59,7 +59,7 @@ def main():
             # restarting the workers, without backup/restore drills.
             with release.release_lock(root):
                 target = server.candidate(args.bundle)
-                server.activate(target, skip_backup=True)
+                server.activate(target, skip_backup=True, refresh_catalogue=True)
                 assert server.current()['backup'] is None
                 assert not (root / 'backups').exists()
         else:

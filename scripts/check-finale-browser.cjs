@@ -12,6 +12,15 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   await page.screenshot({path: 'tmp/prism-before-sale.png'});
   await action(page, 'bid', {round_id: bidding.round.id, amount: bidding.round.opening});
   const sale = await waitState(page, s => s.phase === 'celebration');
+  await page.evaluate(() => {
+    const gaps = []; let previous = performance.now();
+    window.finaleFrameGaps = gaps;
+    function sample(now) {
+      gaps.push(now - previous); previous = now;
+      if (document.querySelector('#auction-room') && gaps.length < 1200) requestAnimationFrame(sample);
+    }
+    requestAnimationFrame(sample);
+  });
   assert.equal(sale.result.item.deed.title, 'Astral Prism');
   assert.equal(sale.result.finale_ends_at - sale.result.post_sale_at, 15000);
   await page.waitForFunction(() => document.querySelector('.hud-item-group strong')?.textContent === 'Sphere of Annihilation', null, {timeout: 20000});
@@ -31,7 +40,14 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   const moving = await page.locator('.finale-escapee').count();
   assert(moving > 0 && moving <= 100);
   await page.waitForTimeout(1100);
+  assert.equal(await page.locator('.room-audience').evaluate(el => getComputedStyle(el).opacity), '0');
+  assert.equal(await page.locator('.audience-labels').evaluate(el => getComputedStyle(el).opacity), '0');
   await page.screenshot({path: 'tmp/prism-evacuation.png'});
+  const frames = await page.evaluate(() => {
+    const gaps = window.finaleFrameGaps.slice(1).sort((a,b) => a-b);
+    return {samples: gaps.length, p95Ms: gaps[Math.floor(gaps.length * .95)],
+      over50Ms: gaps.filter(ms => ms > 50).length};
+  });
   // Reload seeks the saved server deadline instead of replaying the cracking beat.
   await page.reload();
   await page.waitForFunction(() => document.querySelector('#auction-room').classList.contains('is-finale-evacuating'));
@@ -52,5 +68,5 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   assert.equal(after.me.balance, before.me.balance - bidding.round.opening);
   return {round: bidding.round.id, escapees: moving, titleChanged: true, lightsOut: true,
     deedTitle: sale.result.item.deed.title, closedShop: true, refreshRestored: true, identityPreserved: true,
-    reducedMotion: true, lateArrival: true, reloadSeeks: true};
+    reducedMotion: true, lateArrival: true, reloadSeeks: true, frames};
 };
