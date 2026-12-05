@@ -94,6 +94,14 @@ input:not([type=submit]) { padding: 9px 13px; color: var(--ink); background: #ff
 .gruk-dialogue { min-height: 345px; padding: 20px 12px 30px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
 .dialogue-option { position: relative; max-width: 100%; padding: 7px 32px; border: 0; border-radius: 3px; background: transparent; color: var(--ink); font-size: clamp(22px, 2.2vw, 32px); font-weight: bold; line-height: 1.3; }
 .dialogue-option[data-gruk-topic=backroom] { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.is-conversing:not([data-entry-busy=true]) #gruk-dialogue:not([hidden]) [data-dialogue-step=main]:not([hidden]) .dialogue-option[data-gruk-topic=backroom]:not(:disabled) {
+  animation: backroom-invitation 3.4s ease-in-out infinite;
+}
+.is-conversing:not([data-entry-busy=true]) #gruk-dialogue:not([hidden]) [data-dialogue-step=main]:not([hidden]) .dialogue-option[data-gruk-topic=backroom]:not(:disabled):is(:hover, :focus-visible) { animation-play-state: paused; }
+@keyframes backroom-invitation {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.025); }
+}
 .dialogue-unlock-icon { order: 1; flex: none; width: .85em; height: .85em; color: #94611f; }
 .dialogue-option:hover .dialogue-unlock-icon, .dialogue-option:focus-visible .dialogue-unlock-icon { color: inherit; }
 .dialogue-option::before { content: ''; position: absolute; left: 8px; top: 50%; width: 10px; height: 10px; border-top: 3px solid #8b5508; border-right: 3px solid #8b5508; transform: translateY(-50%) rotate(45deg); opacity: 0; }
@@ -103,6 +111,8 @@ input:not([type=submit]) { padding: 9px 13px; color: var(--ink); background: #ff
 .dialogue-return:hover { color: #60204f; }
 .dialogue-options { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .gruk-dialogue[aria-busy=true] { cursor: progress; }
+.is-conversing .shop-filters { display: none; }
+.is-conversing .gruk-dialogue { min-height: 0; }
 .entry-error { max-width: 540px; margin: 12px auto; color: #842b20; font-size: 16px; }
 .auction-link { min-width: 82px; text-align: center; }
 .auction-lock { position: absolute; inset: 3px -5px; display: flex; align-items: center; justify-content: center; color: #f1c565; border: 2px solid #6e451c; border-radius: 3px; background: #613b20 url('/static/images/wood-background.png') center/260px; box-shadow: inset 0 0 0 1px #b4803b, 0 3px 5px #170b05a6; transform: rotate(-3deg); transform-origin: 12% 15%; }
@@ -299,5 +309,25 @@ footer a { color: #f0d6a5; margin-left: 15px; } footer a:hover { color: white; }
   .product-grid { grid-template-columns: minmax(0, 1fr); }
   .product-art { height: 240px; }
   .category-button { font-size: 15px; }
+}
+/* Display scaling reduces the available CSS viewport. Spend short-window space
+   on readable conversation controls, rather than the decorative sign and hero. */
+@media (min-width: 901px) and (max-height: 800px) {
+  :is(.shop-view, .auction-view) .site-header { min-height: 96px; padding-bottom: 8px; }
+  :is(.shop-view, .auction-view) .wood-sign { flex-basis: clamp(300px, 32vw, 460px); height: 80px; transform: translateY(12px); }
+  :is(.shop-view, .auction-view) .wood-sign::before { inset: -16px 0 0; background-size: 100% 126px; }
+  .shop-view .shop-scene { height: clamp(180px, calc(100dvh - 400px), 300px); }
+  .shop-view .shop-title { top: calc(50% - 12px); padding: 14px 20px; width: 40%; }
+  .shop-view .shop-title h1 { font-size: clamp(30px, 3.2vw, 48px); margin-bottom: 12px; letter-spacing: -1px; }
+  .shop-view .tagline { font-size: 15px; padding: 6px; }
+  .shop-view .welcome-gruk { height: calc(100% - 12px); bottom: 24px; }
+  .shop-view .counter { height: 42px; }
+  .shop-view .speech-bubble { left: 43%; width: 28%; height: 118px; padding: 12px 0; }
+  .shop-view #gruk-quote { font-size: 18px; }
+  .shop-view.is-conversing .shop-stock { padding-top: 8px; padding-bottom: 8px; }
+  .shop-view.is-conversing .gruk-dialogue { padding: 8px; gap: 4px; }
+  .shop-view.is-conversing .dialogue-options { gap: 2px; }
+  .shop-view.is-conversing .dialogue-option { padding: 5px 28px; font-size: 20px; }
+  .shop-view.is-conversing .dialogue-return { margin-top: 2px; padding: 5px 14px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

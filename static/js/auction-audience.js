@@ -396,6 +396,9 @@
     }
   }
   let sharedRoster = room.dataset.live === 'true' ? [] : null;
+  let previewCount = 0;
+  const previewStarts = ['Bor', 'Vel', 'Gar', 'Mor', 'Zar', 'Ner', 'Kor', 'Ruk', 'Vor', 'Tal', 'Drak'];
+  const previewEnds = ['an', 'eth', 'ok', 'in', 'ash', 'or', 'ul', 'ek', 'ar', 'oth', 'en'];
 
   function customerAppearances(roster) {
     const available = [...liveSeatOrder], assigned = new Map();
@@ -432,6 +435,14 @@
           : assigned.get(person.id);
         return appearance ? {...appearance, id: person.id, name: person.name, latestBid: person.latest_bid} : null;
       }).filter(Boolean);
+    // Browser-only extras never enter the shared roster, SQL or bid logic.
+    const occupiedSeats = new Set(people.map(person => person.seat.id));
+    for (const [index, appearance] of liveSeatOrder.entries()) {
+      if (people.length >= previewCount) break;
+      if (occupiedSeats.has(appearance.seat.id)) continue;
+      people.push({...appearance, id: `preview-${appearance.seat.id}`, preview: true,
+        name: previewStarts[index % previewStarts.length] + previewEnds[Math.floor(index / previewStarts.length) % previewEnds.length]});
+    }
     attendees = people.map(person => {
       const key = person.npc ? person.name.toLowerCase()
         : appearanceKey(person);
@@ -527,6 +538,10 @@
       rowElements[person.seat.row].append(element);
     });
     scheduleLayout();
+    const previewStatus = document.querySelector('#auction-audience-preview-status');
+    if (previewStatus) previewStatus.textContent = previewCount
+      ? `Audience preview: ${people.length} seated (${people.filter(person => person.preview).length} visual extras). This browser only.`
+      : 'Actual audience. Preview characters do not bid or affect the auction.';
   }
 
   const intersects = (a, b) => a.left < b.right + 3 && a.right > b.left - 3 && a.top < b.bottom + 3 && a.bottom > b.top - 3;
@@ -546,11 +561,11 @@
       if (top < bounds.height && bottom > 0 && x >= 0 && x <= bounds.width) visible.push({person, x, top});
     }
     labels.replaceChildren();
-    // Reserve the selected name first, then NPCs; hide colliding idle labels.
-    // The current visitor and NPC names are also listed for assistive technology.
+    // Important names reserve space first. A foreground idle character in a
+    // large NPC's sightline gets the last choice of nearby label positions.
     const priority = person => person.id === winner || person.id === confusedId ? 4 : person.id === selected ? 3 : person.id === visitor ? 2 : Number(person.npc);
-    visible.sort((a, b) => priority(b.person) - priority(a.person));
-    for (const {person, x, top} of visible) {
+    for (const entry of visible) {
+      const {person} = entry;
       const label = document.createElement('span');
       label.className = `audience-name${person.npc ? ' audience-name--npc' : ''}${person.id === selected ? ' is-selected' : ''}${person.id === winner ? ' is-winner' : ''}`;
       decorateName(label, person.id, person.latestBid ? `${person.name} · ${person.latestBid}` : person.name);
@@ -559,17 +574,40 @@
       label.dataset.seat = person.seat.id;
       label.dataset.person = person.id;
       labels.append(label);
-      const w = label.offsetWidth, h = label.offsetHeight;
-      const left = Math.max(4, Math.min(bounds.width - w - 4, x - w / 2));
+      Object.assign(entry, {label, w: label.offsetWidth, h: label.offsetHeight});
+    }
+    const baseBox = entry => ({left: entry.x - entry.w / 2, right: entry.x + entry.w / 2,
+      top: entry.top - entry.h - 4, bottom: entry.top - 4});
+    const placementPriority = entry => priority(entry.person) >= 2 ? priority(entry.person)
+      : visible.some(other => other.person.npc && ['troll', 'ogre', 'dragonborn'].includes(other.person.race)
+        && entry.person.seat.row > other.person.seat.row && intersects(baseBox(entry), baseBox(other)))
+        ? -1 : priority(entry.person);
+    visible.forEach(entry => { entry.priority = placementPriority(entry); });
+    visible.sort((a, b) => b.priority - a.priority || a.person.seat.row - b.person.seat.row
+      || a.person.seat.id.localeCompare(b.person.seat.id));
+    for (const {person, x, top, label, w, h} of visible) {
       let placed = false;
-      // Every name, including goblins near the stage, stays above its head.
-      for (const y of [top - h - 4, top - h - 14]) {
-        const hasReaction = Boolean(label.querySelector('.audience-reaction'));
-        const extra = hasReaction ? 40 : 0;
-        const sideSpace = Math.max(0, (extra - w) / 2);
+      const hasReaction = Boolean(label.querySelector('.audience-reaction'));
+      const sideSpace = Math.max(0, ((hasReaction ? 40 : 0) - w) / 2);
+      // Bounded, deterministic search: nearby positions before wider offsets.
+      const candidates = [[0, 0], [-24, 0], [24, 0], [0, 14], [-24, 14], [24, 14]];
+      for (const rise of [h + 8, 2 * (h + 8), 3 * (h + 8)]) {
+        for (const shift of [0, -40, 40, -72, 72]) candidates.push([shift, rise]);
+      }
+      for (const [shift, rise] of candidates) {
+        const left = Math.max(4, Math.min(bounds.width - w - 4, x - w / 2 + shift));
+        const y = top - h - 4 - rise;
         const candidate = {left: left - sideSpace, top: y - (hasReaction ? 42 : 0), right: left + w + sideSpace, bottom: y + h};
         if (candidate.top < 0 || candidate.bottom > bounds.height || occupied.some(other => intersects(candidate, other))) continue;
         label.style.left = `${left}px`; label.style.top = `${y}px`;
+        const startX = Math.max(5, Math.min(w - 5, x - left));
+        const dx = x - left - startX, dy = top - 2 - (y + h);
+        if (Math.abs(left + w / 2 - x) > 12 || rise > 12) {
+          label.classList.add('is-offset');
+          label.style.setProperty('--pointer-x', `${startX}px`);
+          label.style.setProperty('--pointer-length', `${Math.hypot(dx, dy)}px`);
+          label.style.setProperty('--pointer-angle', `${Math.atan2(dy, dx)}rad`);
+        }
         occupied.push(person.id === selected ? {...candidate, top: candidate.top - 8 * scale} : candidate);
         placed = true; break;
       }
@@ -807,12 +845,23 @@
       updateRosterText();
     },
     members: () => attendees.map(({id, name, race, seat}) => ({id, name, race, seat: seat.id})),
-    audioRoster: () => attendees.map(({id, race, seat}) => ({id, race,
+    audioRoster: () => attendees.filter(person => !person.preview).map(({id, race, seat}) => ({id, race,
       pan: seat.side === 'left' ? -.55 : .55, depth: 1 - seat.row / (rows.length - 1)})),
   };
   new ResizeObserver(scheduleLayout).observe(room);
   new MutationObserver(idleMotion).observe(room, {attributes: true, attributeFilter: ['class']});
   window.addEventListener('pagehide', () => { stopDuck(); stopIdleMotion(); stopBounces(); });
+  document.querySelectorAll('[data-audience-preview]').forEach(button => {
+    button.addEventListener('click', () => {
+      const count = Number(button.dataset.audiencePreview);
+      if (![0, 25, 50, 75, 100].includes(count)) return;
+      previewCount = count;
+      document.querySelectorAll('[data-audience-preview]').forEach(option => {
+        option.setAttribute('aria-pressed', String(option === button));
+      });
+      render();
+    });
+  });
   render();
   const roster = document.createElement('p');
   roster.className = 'sr-only';

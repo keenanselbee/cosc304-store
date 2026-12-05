@@ -120,14 +120,16 @@ remain outstanding; production integration is implemented and tested locally.
 | Prompt | Gruk's reply |
 | --- | --- |
 | Open conversation | What you want to know? |
+| Show me the good stuff. | You not an elf, are you? |
 | What gear do you recommend? | Axe for problems. Shield for problems with friends. |
 | Why do you hate elves? | Elf called Gruk uncultured. Then asked for discount. |
-| Show me the good stuff. | You not an elf, are you? |
 | Just browsing / Back to products / close | Browse away. Gruk will be here counting ears. |
 
 ## Implemented trust dialogue
 
-All preset choices use the existing conversation area in place of the products. This includes the Yes/No question and the elf-count answers. Gruk continues to speak through his existing bubble. **Only registration/sign-in opens a popup dialog; signed-in customers skip it.** Center it horizontally and as close to the viewport center as possible while keeping the entire speech bubble visible above it. The backdrop is lightly shaded. The popup contains neutral form labels and validation feedback; all visible Gruk dialogue stays in his original bubble. Focus is contained in the popup, with an invisible live announcement of Gruk's line for screen readers.
+All preset choices use the existing conversation area in place of the products. This includes the Yes/No question and the elf-count answers. Gruk continues to speak through his existing bubble. Search/category controls hide during conversation and return with the products. Desktop viewports at most 800 CSS pixels high use a shorter decorative header and shop scene, with tighter dialogue spacing, so the speech and choices fit together at normal browser zoom. Narrow screens retain readable scrolling layouts.
+
+**Only registration/sign-in opens a popup dialog; signed-in customers skip it.** Center it horizontally and as close to the viewport center as possible, keeping Gruk's bubble clear when space permits. The complete form takes priority on short screens; its content can scroll on mobile. The popup contains neutral form labels and validation feedback; all visible Gruk dialogue stays in his original bubble. Focus is contained in the popup, with an invisible live announcement of Gruk's line for screen readers.
 
 | Step | Gruk and the visitor | Result |
 | --- | --- | --- |
@@ -219,7 +221,7 @@ assisted rather than a self-service feature. These are class-demo limitations.
 - Each joining guest adds an audience character at a stable bench position, with their accepted name above their head. Keep seat assignment and appearance consistent across browsers and reconnects. Plan capacity for 100 guests in addition to the NPCs.
 - Reuse guest artwork as attendance grows; each guest still has a distinct identity and position. Scale figures by row depth and layer them behind the appropriate bench foreground. Generate one properly seated character and a bench mask before producing the full cast.
 - Keep labels as HTML text, separate from the artwork. Idle names are subdued. On an accepted bid, show the amount beside the bidder's name and make that label more opaque and place it above non-bidding labels. Highlight the leading bidder distinctly; a participant's older bid must not look like the current highest offer.
-- Proposed crowded-room behavior: stagger labels into nearby free space with short pointers, prioritizing the current visitor, leader and recent bidders. Avoid overlap between high-priority bid labels. A searchable or scrollable Bidders list gives access to everyone when all names cannot remain readable at once. Test with 7, 25, 50 and 100 guests before finalizing the rule.
+- Crowded-room labels try nearby horizontal and upward offsets with short pointers. Winner, leader and current visitor retain priority; idle characters directly in front of a large NPC's colliding name are placed last. Remaining names use stable seat order. The Bidders list retains access to actual participants when all labels cannot fit. Host controls offer browser-only audience previews of 25, 50, 75 or 100 total seated characters, including actual attendees and NPCs; Actual or reload clears the preview. These extras never bid or affect SQL, balances, room activity, difficulty or crowd audio.
 - Cycle through the ten approved SQL collectibles in their stored order, then wrap to the first item. Keep this catalogue distinct from ordinary shop products. Show only the current item name, without a lot number or cycle counter. Use the [approved rotation](#approved-rotation-and-administrator-preview-order) to space major effects; do not randomize the order independently in browsers.
 - Each appearance is a new lot with its own round ID, bids and result. A normal sold round represents one awarded collectible copy; repeated appearances can produce separate wins of the same catalogue item. Keep those wins independently addressable in Loot, without deducting ordinary shop inventory or maintaining a second authoritative winnings copy.
 - Target laptops. A mobile layout is outside the agreed scope.
@@ -274,8 +276,9 @@ mode. The seven showcase NPCs remain fixed.
   and larger races follow the same depth progression. Rows 7–8 retain their
   existing displayed sizes, including Vesh. Allocation footprints stay fixed.
   Row clips allow room for the adjusted height; race proportions stay intact.
-- Names sit over heads and use race colours. Colliding idle labels are hidden,
-  while an active bidder takes priority. A screen-reader roster includes every
+- Names sit over heads and use race colours. A bounded search tries nearby
+  offsets before hiding colliding idle labels; displaced names use short pointers.
+  An active bidder takes priority. A screen-reader roster includes every
   displayed name and race. The current visitor's name comes from their authenticated
   SQL account and is inserted as text, never HTML.
 - Exposure follows the four lantern pools, two braziers and row depth. Rear seats
@@ -378,8 +381,11 @@ the hops run at a constant cadence from Gruk's hand impact until the server's
 sale, so the outburst lasts at most about 2.45 seconds (less with polling delay).
 It never extends into the dragon, staff transformation or closing dialogue.
 The winner glow remains until the next round. Reduced motion keeps
-the winner highlight without the jumping. Faster lanterns and larger flames
-remain future work.
+the winner highlight without the jumping. The same impact cue swings the four
+lanterns sharply with decreasing amplitude and erupts both braziers upward with
+a bright flame layer and a short warm glow. The effect ends within the existing
+outburst cutoff. It reuses the cached flame atlases; the extra layers pause when
+idle, and reconnects do not replay the effect.
 New actions cancel old timers. Hidden tabs cancel sequences; reduced motion uses
 static poses. Missing poses fall back to a decoded image. No controls, bids,
 settlement or balance mutations are introduced by this presentation layer.
@@ -1554,20 +1560,24 @@ listening review are not reasons to hand unfinished implementation back to the u
 
 ### Current verification evidence
 
-Current source is `37c161171baba1202a4579401751b03df2b06844`, schema 19.
+Current source is `20e3a3e6bb0f51560fcb1051e5794ec1305687a4`, schema 19.
 The exported bundle passed **443 Python tests**, **20 JavaScript tests**, packaging
 and disposable SQL production startup/HTTP checks. Its manifest records SQL smoke
-verification. The new quick-account checks cover 35 clients sharing one network,
+verification. Quick-account checks cover 35 clients sharing one network,
 browser-bound signup, retry/concurrency, password claiming and ownership. Desktop
-and mobile Edge checks cover signup, race appearance, claiming/relogin and the
-lock-only animation with reduced motion. See [hosting](hosting.md) for the exact
+and mobile Edge checks cover compact dialogue/signup, the shared guest reminder,
+auction controls, and cancellation/reduced-motion behavior for the new flame and
+lantern effects. Race preference remains unchanged. See [hosting](hosting.md) for the exact
 live image, release ID and evidence files.
 
 Public two-customer checks on this release passed with **0 ms observed winner-popup
-wait**, WebP decoded **1.74 seconds before opening**, one charge, private Loot/deeds/PNG,
+wait**, WebP decoded **2.09 seconds before opening**, one charge, private Loot/deeds/PNG,
 reconnect and private Gruk login. A guest winner added a password and signed out/in
-without changing customer ID, balance or deed ownership. The additive migration
-preserved the database; the catalogue and approved room defaults remain installed.
+without changing customer ID, balance or deed ownership. The live winning outburst
+triggered all four lanterns and both flame bursts, ending before the result popup.
+At 1280-by-620 CSS pixels, the public dialogue and desktop signup fit the viewport.
+This release required no migration/reset; the catalogue and approved room defaults
+remain installed.
 
 Earlier verification of `025e5872a154d6b7e13dd3b914ee2d8bfc80e560` established
 broken-release rejection, compatible-image recovery, explicit rollback and backup

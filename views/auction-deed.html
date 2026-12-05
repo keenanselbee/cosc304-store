@@ -6,7 +6,7 @@
 <section class="deed-preview" aria-labelledby="deed-title">
   <h1 id="deed-title" class="sr-only">{{ deed.title }} deed</h1>
   {% if background_deeds %}<p class="deed-status" role="status">Gruk is preparing your deed...</p>
-  <button class="deed-retry" type="button" hidden>Retry image</button>{% endif %}
+  <button class="button button-secondary deed-retry" type="button" hidden>Retry image</button>{% endif %}
   <img class="deed-image" {% if background_deeds %}data-deed-image="{{ image_url }}" hidden{% else %}src="{{ image_url }}"{% endif %} width="2048" height="3072"
        alt="{{ deed.title }} ownership deed for {{ deed.owner }}.">
   <div class="deed-text sr-only">

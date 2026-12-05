@@ -31,6 +31,7 @@
 .has-character-art .audience-character-art { visibility: visible; }
 .audience-name { position: absolute; display: block; max-width: 174.57px; padding: 2.645px 6.6125px; white-space: nowrap; border-radius: 3.9675px; color: var(--race-color); background: #110e0bd9; font: 15.87px/1.2 Georgia, serif; text-shadow: 0 1px #000; }
 .audience-name-text { display: block; overflow: hidden; text-overflow: ellipsis; }
+.audience-name.is-offset::before { content: ''; position: absolute; left: var(--pointer-x); top: 100%; width: var(--pointer-length); height: 1px; background: var(--race-color); opacity: .55; transform-origin: 0 0; transform: rotate(var(--pointer-angle)); pointer-events: none; }
 .audience-name.is-selected { z-index: 2; max-width: 290.95px; background: #241b16f5; outline: 1px solid var(--race-color); }
 .audience-name[data-race="goblin"] { font-size: 14.5475px; }
 .audience-reaction { position: absolute; left: 50%; bottom: calc(100% + 2px); width: 40px; height: 40px; max-width: none; object-fit: cover; transform: translateX(-50%); pointer-events: none; }

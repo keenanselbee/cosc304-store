@@ -157,7 +157,13 @@
       {% endfor %}
       {% for side in ['left', 'right'] %}
       <div class="brazier-fire brazier-fire--{{ side }}">
+        <span class="brazier-glow" aria-hidden="true"></span>
+        <span class="brazier-bed">
         <img class="flame" src="{{ url_for('static', filename='images/auction/fire/brazier-flame-sheet-right.png' if side == 'right' else 'images/auction/fire/brazier-flame-sheet.png') }}" width="1024" height="1536" alt="" draggable="false">
+        </span>
+        <span class="brazier-burst" aria-hidden="true">
+          <img class="flame" src="{{ url_for('static', filename='images/auction/fire/brazier-flame-sheet-right.png' if side == 'right' else 'images/auction/fire/brazier-flame-sheet.png') }}" width="1024" height="1536" alt="" draggable="false">
+        </span>
       </div>
       {% endfor %}
     </div>

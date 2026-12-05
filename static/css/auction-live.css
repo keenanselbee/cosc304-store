@@ -61,6 +61,9 @@
 .auction-live-admin input[type=checkbox] { flex: none; margin: 0; accent-color: #d6af68; }
 .auction-live-admin .auction-control-note, #auction-settings-current, #auction-adjustment-preview { color: #cdb58e; font-size: 12px; }
 .auction-control-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 8px; margin-top: 12px; }
+.auction-audience-preview-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.auction-audience-preview > * { grid-column: 1 / -1; }
+.auction-audience-preview-options [aria-pressed=true] { outline: 2px solid #f1ca76; outline-offset: 2px; }
 .auction-control-group { border-top: 1px solid #725834; padding: 9px 0; }
 .auction-control-group > summary { font-weight: 600; }
 .auction-control-group form { margin-top: 9px; }
@@ -129,5 +132,13 @@
   .hud-balance { grid-column: 2; grid-row: 1; }
   .hud-bidding { grid-column: 1 / -1; grid-row: 2; }
   .auction-hud .hud-bid { padding: 8px; font-size: 20px; height: 64px; min-height: 64px; }
+}
+@media (min-width: 901px) and (max-height: 800px) {
+  .auction-hud { grid-template-columns: minmax(160px, 1fr) minmax(370px, 2fr) minmax(160px, .9fr); gap: 12px; padding: 16px 44px; }
+  .hud-item-group > strong { font-size: 18px; min-block-size: 2.3em; }
+  .hud-action-group { grid-template-columns: minmax(48px, .6fr) minmax(210px, 2.5fr) minmax(70px, .8fr); gap: 8px; }
+  .auction-hud .hud-bid { height: 48px; min-height: 48px; font-size: 18px; }
+  .hud-secondary { grid-column: auto; gap: 6px; justify-content: center; }
+  .hud-secondary button { padding: 6px 9px; font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) { .auction-room.is-result .room-scene { transition: none; } }

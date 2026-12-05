@@ -184,6 +184,7 @@
   function closeConversation() {
     if (entryBusy()) return;
     conversationOpen = false;
+    document.body.classList.remove('is-conversing');
     dialogue.hidden = true;
     products.hidden = false;
     talk.setAttribute('aria-expanded', 'false');
@@ -211,11 +212,13 @@
     try { localStorage.setItem('gruk-talk-seen', 'true'); } catch (_) { /* Optional preference. */ }
     const wasOpen = conversationOpen;
     conversationOpen = true;
+    document.body.classList.add('is-conversing');
     products.hidden = true;
     dialogue.hidden = false;
     talk.setAttribute('aria-expanded', 'true');
     if (!wasOpen) document.dispatchEvent(new Event('gruk:reset'));
     reply(text);
+    if (!wasOpen) window.scrollTo({top: 0, behavior: 'instant'});
     dialogue.querySelector('[data-dialogue-step]:not([hidden]) button')?.focus({preventScroll: true});
   }
   talk.addEventListener('click', () => {

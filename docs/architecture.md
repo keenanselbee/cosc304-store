@@ -1851,6 +1851,34 @@ The locked navigation board opens the existing dialogue menu and speaks the
 distrust line without resetting active questions. Only its lock SVG shakes at
 random three-to-six-second idle intervals; unlock, hidden tabs and reduced motion
 cancel it. Account and auction dialogs share the parchment/gold frame.
+Explicit primary, secondary and warning button classes in `popups.css` keep
+account actions green, retry/close actions brass and sign-out/reset warnings
+rust-red across links, buttons and submit inputs. Dialogue and navigation retain
+their existing treatments; the back-room question is first in DOM/tab order.
+My Account and Loot use the same guest reminder above their headings; claiming
+the account removes it. Short desktop windows (at most 800 CSS pixels high) use
+compact shop/auction headers. Conversation hides shop filters and reduces scene
+height and menu spacing; the auction keeps its stage visible with compact bidding
+controls. Signup remains bounded by the viewport and scrollable when necessary.
+
+Host audience previews are local additions inside `auction-audience.js`, after
+real seat assignment. The 25/50/75/100 targets include existing seated attendees;
+no real attendee is removed. Preview entries never enter the shared roster or
+audio roster, and disappear on Actual/reload. Label placement measures once per
+layout and searches a bounded list of nearby positions in stable priority/seat
+order; it does not run a per-frame collision simulation. Winner, leader and self
+reserve space first. Idle labels in front of large NPCs with conflicting default
+positions get the last choice, with pointers connecting displaced labels.
+
+`auction-room-effects.js` consumes the existing deduplicated `sale_impact` cue.
+Four lanterns add a damped four-second rotation over their uninterrupted idle
+sway, easing at each reversal and settling to zero extra rotation. Two clipped
+flame-burst layers and two local glows run for at most 2,450 ms, bounded by the
+cue's remaining outburst time. The ordinary fire beds briefly grow too. Burst
+layers reuse the existing atlases and pause outside the effect. Post-sale cues
+end the fire burst while lanterns finish settling independently. Live-controller
+cancellation, hidden tabs, page exit and reduced motion cancel all effect animations. No new database state,
+server timing, image download or per-frame lighting calculation is involved.
 
 Separate browsers may log into the same account concurrently, including Gruk.
 They share one SQL participant, balance, winnings and permissions; login does not

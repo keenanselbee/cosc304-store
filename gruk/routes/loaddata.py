@@ -46,7 +46,7 @@ def render_status(message="", counts=None):
         <form method="post" action="/loaddata"
           data-confirm="Reset database and delete existing data?">
           <input type="hidden" name="csrf_token" value="{tools_csrf()}">
-          <input type="submit" value="Reset Database"></form>
+          <input class="button button-warning" type="submit" value="Reset Database"></form>
         <p><a href="/">Back to Shop</a></p>""")
 
 
