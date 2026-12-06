@@ -51,7 +51,9 @@ The main menu keeps **Show me the good stuff** first, followed by equipment,
 elves, the shop, and **Just browsing**. Engraved-gold SVG icons sit to the left in
 matching slots. The locked auction doorway identifies the secret entrance;
 the text stays still at the shared font size, with an unlocked gold padlock on its
-right pulsing gently from 100% to 115%. Reduced motion keeps the padlock still.
+right pulsing gently from 100% to 115%. The padlock is hidden once that account
+has auction access, including an unlock during the current visit. Reduced motion
+keeps the padlock still. The browser favicon uses the approved Gruk grin artwork.
 
 Equipment offers weapons, protection and potions. The elf story offers the
 insult, discount and forgiveness follow-ups. The shop story covers Gruk's trade,

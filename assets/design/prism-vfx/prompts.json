@@ -1,0 +1,23 @@
+{
+  "tool": "OpenAI built-in image_gen",
+  "date": "2026-12-06",
+  "reference": "static/images/auction/items/astral-prism.png (fragments only)",
+  "prompts": [
+    [
+      "sphere",
+      "Use case: stylized-concept. Production game VFX sprite sheet, exactly 4 columns by 4 rows, 16 equally sized square animation cells, no labels or grid lines. All cells aligned to identical centre and scale, generous transparent gutters within every cell. A Sphere of Annihilation: opaque pitch-black destructive mass, generally spherical but its silhouette violently undulates, irregular bulges pinch inward, tiny tendrils tear back into the mass. Its centre is SOLID BLACK, not a transparent hole. Sparse intermittent cobalt blue/icy-white shredded wisps around its uneven edge. NOT a symmetrical portal or a smooth circular ring, NOT a grey smoky ball, no stars, no scenery. Consecutive frames evolve smoothly from left to right then next row, with small progressive contour changes and turbulence, last frame approaches first for a seamless cycle. Maintain same overall footprint in every frame, outermost wisps within central 78% of each cell, no artwork touching other cells. Transparent exterior, richly painted fantasy VFX to match a hand-painted dark tavern game. 1536x1536 square desired."
+    ],
+    [
+      "dust",
+      "Use case: stylized-concept. Production game VFX sprite sheet exactly 4 columns by 4 rows, sixteen equally sized square cells, no labels or drawn grid. A translucent dusty suction stream being pulled from LEFT to RIGHT toward a black hole outside the image. Broad diffuse smoky blue-grey wisps on left converge into a tight faint trail on right. Irregular spiralling eddies and sparse amber dust flecks; NOT thin drawn lines, NOT lightning, NOT a solid white swoosh, NOT a tornado cone. Each frame same fixed centre and framing, transparent fading edges, all pixels inside the central 80% of each cell. 16 consecutive smoothly evolving loop frames, read left to right then next row; final approaches first. Soft painted volumetric fantasy smoke, restrained luminosity for a dark room, genuine transparent background. No objects, background, text or shadows outside the wisps."
+    ],
+    [
+      "electricity",
+      "Use case: stylized-concept. Production 4x4 sprite sheet, 16 equal square cells in exact grid without labels or lines. A low-density red electrical corona around an INVISIBLE small faceted magical prism. Transparent hollow centre and transparent exterior. Each cell contains a few organic jagged crimson branches with bright tiny orange-white cores crawling across the centre as well as around it; animated discharge, not a smooth ring, not a fireball. Same size and anchored centre in every cell, always within the central 78% so there is generous clear margin and no clipping. Successive frames change branching paths progressively with some intermittent sparks; loopable16frames left to right then next row. Painted fantasy game VFX, sharp branching filaments and soft minimal red glow, all background actually transparent."
+    ],
+    [
+      "fragments",
+      "Use case: stylized-concept. Production fantasy VFX asset atlas, EXACT 4 columns by 4 rows, 16 equal square transparent cells with invisible boundaries. Reference image shows the Astral Prism's metal, colour, engraving and construction. First TWO rows (8 cells): eight individually isolated thick shell plates from that same prism, copper-edged triangular/irregular faceted metal panels, dark inner backs visible on some, engraved outer faces on others, warm red cracks along edges; slightly different tumbling angles, believable thickness, not slices of a flat picture. Bottom TWO rows (8 cells): two weathered wood splinters, two torn parchment scraps, two stone chips, two cloth scraps from a medieval tavern, each one isolated and textured. One object per cell, all centrally placed, clear margins on all four sides, no overlapping cells, no labels/grid/scenery. Painted dimensional game art, match reference's material style; cool shadow sides, restrained warm highlights. Transparent background."
+    ]
+  ]
+}

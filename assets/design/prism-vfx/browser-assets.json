@@ -1,0 +1,42 @@
+[
+  {
+    "file": "static/images/auction/items/annihilation-mass-sheet.webp",
+    "size": [
+      1536,
+      1536
+    ],
+    "bytes": 420344,
+    "decoded_mib": 9.0,
+    "sha256": "488da4655ea8e3fbf518360f697724d24a93a3e0c504f5f09512fab808fc639b"
+  },
+  {
+    "file": "static/images/auction/items/annihilation-dust-sheet.webp",
+    "size": [
+      1024,
+      1024
+    ],
+    "bytes": 358700,
+    "decoded_mib": 4.0,
+    "sha256": "d37d1d93ecf579aa19ed614f52df5c61e30b9eec4adc42562cbf33f01d4f2ef2"
+  },
+  {
+    "file": "static/images/auction/items/prism-electricity-sheet.webp",
+    "size": [
+      1024,
+      1024
+    ],
+    "bytes": 396064,
+    "decoded_mib": 4.0,
+    "sha256": "a74e3b82462de712cd0afcf25dd394514a264546bc0b0ecfee127ac5cb89ef45"
+  },
+  {
+    "file": "static/images/auction/items/prism-fragments-sheet.webp",
+    "size": [
+      512,
+      512
+    ],
+    "bytes": 104644,
+    "decoded_mib": 1.0,
+    "sha256": "adeec006ab945b4bdb0c23884e8bba940aee8841cdbf1ac2c71ab02bb839ed65"
+  }
+]

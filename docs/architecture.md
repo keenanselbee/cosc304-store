@@ -273,28 +273,39 @@ original; they never block the server timeline. Cleanup restores original source
 and filters, and rejects stale asynchronous swaps. Room/lantern replacements also
 wait for decoding, with dim originals as fallbacks.
 
-The Prism shell is displayed at 40% of its original height and centered on the
-pedestal anchor. Its red electricity overlays the shell at 50% opacity, using
-the existing 4-by-4 lightning atlas and a 1.8-second stepped loop. A gentle
-zigzag hover settles from its sampled transform over 400 ms at finale entry.
-Hidden tabs pause motion; reduced motion uses a static shell. The released
-sphere retains its scale independently of the smaller shell. SVG seams follow
-the six plate boundaries. Plates open, hold under tension, then accelerate inward
-at 4.6 seconds under one 450-ms pale flash, masking the dark-art swap. One 768px
-transparent WebP provides the irregular vortex; a dark core, narrow rim and six
-short infall streaks replace the repeated star pattern. Its final contraction and
-accelerating expansion fill the remaining time before blackout.
+The Prism shell remains at 40% of its original height above the table. SQL's latest
+accepted leader maps through the existing audience `sideFor` lookup to a maximum
+18% of the small shell's width left or right, keeping its entire hover above the
+pedestal. One 1.3-second CSS translate transition retargets from its current
+position; the independent inner hover never restarts. Gruk/unknown seats stay
+central. Settlement recentres it before opening. Reduced motion keeps it central.
+Its generated red electricity atlas overlays the shell at 50% opacity.
+
+Four generated 4-by-4 WebP atlases supply a deforming opaque black mass with torn
+blue edges, dusty suction streams, red electricity and eight dimensional shell
+plates plus eight textured scraps. `scripts/build-prism-art.py` registers frames,
+adds transparent gutters and prepares the browser copies offline. The atlas budget
+is 18 MiB decoded RGBA; sources and prompts are under `assets/design/prism-vfx/`.
+The sphere's changing silhouette and internal turbulence replace the rigid CSS
+disc and spinning ring. Finite stepped transform animations seek the server clock.
+The eight plates open, hold, and tumble inward at 4.6 seconds under the existing
+450-ms pale flash. The final contraction and accelerating surge retain the same
+15-second deadline. Hidden/reduced-motion fallbacks remain static and readable.
 
 Four lanterns lean toward the sphere; both flames bend before lights-out. One
-420-ms room translation supplies the impact without moving the HUD. Ten curved
-wind streaks and eighteen small scraps use precomputed transform/opacity keyframes,
-independent of audience size. There is no particle loop, animated blur or runtime
-image processing. Audience labels fade at finale entry to keep the sphere clear.
+420-ms room translation supplies the impact without moving the HUD. Six animated
+dust streams, eighteen textured scraps and at most eight existing loose floor/desk
+props use precomputed transform/opacity paths, independent of audience size. The
+props are cloned and their originals hidden only locally; wall stains stay fixed,
+and cleanup restores visibility. SQL still owns clutter lifetime. There is no
+particle loop, animated blur or runtime image processing. Nameplates and winner
+glow clear at finale entry to keep the sphere readable.
 All loops end before the final blackout; reduced motion omits
 the moving effects, shake and flash.
 
-Escaping characters recoil, lift slightly, bob toward two nearby aisle lanes and
-accelerate out. Deterministic timing varies from 3.18 to 3.62 seconds; twelve-person
+Escaping characters recoil, lift slightly, bob toward four nearby aisle lanes and
+accelerate out. Foreground characters leave first; lower sprite edges stay clipped
+until reaching the aisle. Deterministic timing varies from 3.18 to 3.62 seconds; twelve-person
 cohorts start at 6.5 seconds with small individual delays. Sprites and debris are
 removed when their animations finish, and late arrivals skip completed paths.
 All hundred characters finish before 13 seconds. Cleanup cancels animations and

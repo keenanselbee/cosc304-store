@@ -101,6 +101,7 @@ input:not([type=submit]) { padding: 9px 13px; color: var(--ink); background: #ff
 .gruk-icon-detail { fill: none; }
 .dialogue-option-label { display: block; font: inherit; }
 .dialogue-unlock-icon { width: .85em; height: .85em; margin-left: .1em; vertical-align: -.12em; transform-origin: center; }
+body:has([data-gruk-auction][data-unlocked="true"]) .dialogue-unlock-icon { display: none; }
 .dialogue-options:has(.dialogue-option--icon) { align-items: stretch; max-width: 100%; }
 .is-conversing:not([data-entry-busy=true]) #gruk-dialogue:not([hidden]) [data-dialogue-step=main]:not([hidden]) .dialogue-option[data-gruk-topic=backroom]:not(:disabled) .dialogue-unlock-icon {
   animation: backroom-invitation 3.4s ease-in-out infinite;

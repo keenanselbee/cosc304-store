@@ -479,10 +479,15 @@ starts the 15-second transformation: glowing cracks, expanding plates, a growing
 blue-black vortex and plates sucked inward. The displayed name becomes **Sphere
 of Annihilation**; the winner's deed remains **Astral Prism**. Gruk reacts, hides,
 the room and lanterns go dark, and the audience files out. Red electricity overlays
-the hovering Prism at 50% opacity; a single collapse flash masks lights-out.
+the hovering Prism at 50% opacity. During bidding it drifts slightly toward the
+latest accepted bidder's side, staying above its own table; its hover continues
+without restarting. Settlement recentres it before the collapse flash masks lights-out.
 The Annihilation Storm audio continues through Gruk's speech without ducking,
 then fades during blackout. The irregular dark vortex pulls lanterns, bent flames,
-curved wind streaks and a bounded set of scraps inward. Plates briefly hold apart
+generated dusty streams, textured scraps and a few existing loose props inward.
+An animated sprite sheet makes the black silhouette undulate and tear inward,
+with intermittent blue edge turbulence instead of a rigid circular portal.
+Dimensional metal plates briefly hold apart
 before snapping inward at the impact; the empty room ends with accelerating sphere
 growth. Audience members recoil and bob toward the aisle, then accelerate out in
 staggered groups; each takes roughly 3.2–3.6 seconds. Gruk says **“Gruk outta here!”**

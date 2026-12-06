@@ -9,7 +9,9 @@
   <title>{{ title }} · Gruk's Glorious Gear</title>
   {% if shop %}<script src="{{ url_for('static', filename='js/shop-navigation.js') }}"></script>{% endif %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/shop.css') }}">
-  <link rel="icon" href="{{ url_for('static', filename='images/elf-ear-bloody.png') }}">
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon/gruk-grin.ico') }}">
+  {% for size in [16,32,48] %}<link rel="icon" type="image/png" sizes="{{ size }}x{{ size }}" href="{{ url_for('static', filename='images/favicon/gruk-grin-' ~ size ~ '.png') }}">{% endfor %}
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='images/favicon/gruk-grin-180.png') }}">
   {% if auction %}
   <link rel="preload" as="image" href="{{ url_for('static', filename='images/auction/backgrounds/auction-room.png') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/auction-room.css') }}">

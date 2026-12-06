@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 module.exports = async function checkFinale(page, {action, json, waitState}) {
   const before = await json(page, '/auction/live/state');
   await action(page, 'settings', {settings_revision: before.settings_revision,
-    settings: {difficulty: 'off', intro_seconds: 3, gathering_seconds: 3, bid_seconds: 10, bid_max_seconds: 10, bid_extension_seconds: 0}});
+    settings: {difficulty: 'off', intro_seconds: 3, gathering_seconds: 3, bid_seconds: 20, bid_max_seconds: 20, bid_extension_seconds: 0}});
   await action(page, 'queue_finale');
   await page.locator('[data-audience-preview="100"]').evaluate(el => el.click());
   await action(page, 'resume');
@@ -35,6 +35,31 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   assert(Math.abs(prismLayout.center - .564) < .001, 'Prism must center above the pedestal');
   assert.equal(prismLayout.animation, 'fire-sprite');
   assert.equal(prismLayout.electricity, '0.5'); assert.equal(prismLayout.overlay, '3');
+  // Exercise both real seat banks through the presentation API. No fake SQL bid.
+  const drift = await page.evaluate(async () => {
+    const state = await (await fetch('/auction/live/state')).json();
+    const api = window.auctionFinale, original = api.update;
+    api.update = () => false; // Pause only polling's presentation call during this check.
+    const prism = document.querySelector('.astral-prism');
+    const motion = prism.closest('.auction-item-float').getAnimations()[0];
+    const startTime = motion?.startTime;
+    const offsets = [];
+    try {
+      for (const side of ['left','right']) {
+        const bidder = state.roster.find(person => window.auctionAudience.sideFor(person.id) === side);
+        if (!bidder) throw Error('Missing ' + side + ' bidder');
+        original({...state, phase:'bidding', round:{...state.round, leader:bidder}}, {now:()=>Date.now()});
+        await new Promise(resolve=>setTimeout(resolve,1450));
+        offsets.push(getComputedStyle(prism).translate);
+      }
+      original({...state, phase:'celebration'}, {now:()=>Date.now()});
+      await new Promise(resolve=>setTimeout(resolve,1450));
+      return {offsets, centered:getComputedStyle(prism).translate, hoverContinuous:motion?.startTime===startTime};
+    } finally {api.update=original;original(state,{now:()=>Date.now()});}
+  });
+  assert.deepEqual(drift.offsets, ['-18%', '18%']);
+  assert.equal(drift.centered, '0%');
+  assert(drift.hoverContinuous, 'Bid-following must not restart the inner hover');
   // These tabs miss the entire ending. One reconnects and one reloads only
   // after a fresh visitor has already started the next run.
   const missedContext = await page.context().browser().newContext({storageState: await page.context().storageState(),
@@ -76,10 +101,13 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   assert.equal(await page.locator('.brazier-fire').first().evaluate(el => getComputedStyle(el).opacity), '0');
   assert.equal(await page.locator('.finale-unlit-lantern').count(), 4);
   assert.equal(await page.locator('.sphere-stars').count(), 0);
-  assert(await page.locator('.sphere-vortex').evaluate(el => getComputedStyle(el).backgroundImage.includes('annihilation-vortex.webp')));
+  assert((await page.locator('.sphere-vortex img').getAttribute('src')).includes('annihilation-mass-sheet.webp'));
+  assert.equal(await page.locator('.sphere-core,.sphere-rim,.prism-cracks').count(),0);
+  assert.equal(await page.locator('.prism-fragment').count(),8);
   assert((await page.locator('.finale-debris-piece').count()) <= 18);
-  assert.equal(await page.locator('.finale-wind-streak').count(), 10);
-  assert.equal(await page.locator('.sphere-infall').count(), 6);
+  assert.equal(await page.locator('.finale-wind-streak').count(), 6);
+  assert.equal(await page.locator('.sphere-infall').count(), 0);
+  assert((await page.locator('.finale-loose-prop').count()) <= 8);
   // The impact briefly throws the lanterns back through zero before suction wins.
   await page.waitForFunction(() => [...document.querySelectorAll('.room-lantern')]
     .every(el => Math.abs(parseFloat(getComputedStyle(el).rotate)) > 3));
@@ -183,5 +211,5 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
     reducedMotion: true, lateArrival: true, reloadSeeks: true, freshEntryRestarts: true,
     missedFinaleRedirects: true, stalePresenceRejected: true, continuousWind: true, muteAndResume: true,
     updatedDialogue: true, openThenClosedAftermath: true, slowAftermathArt: true,
-    vortexTexture: true, boundedDebris: true, lanternSuction: true, retiredEscapees: true, frames};
+    vortexTexture: true, undulatingAtlas: true, tableConfinedDrift: drift, boundedDebris: true, lanternSuction: true, retiredEscapees: true, frames};
 };

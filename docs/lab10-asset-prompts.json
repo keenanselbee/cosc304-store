@@ -3988,6 +3988,110 @@
       "date": "2026-12-06",
       "tool": "Codex-authored SVG",
       "purpose": "Three overlaid strokes follow the existing six Prism fragment boundaries; no external source or generated bitmap."
+    },
+    {
+      "date": "2026-12-06",
+      "asset": "annihilation-mass-sheet",
+      "tool": "OpenAI built-in image_gen",
+      "source": "assets/design/prism-vfx/annihilation-mass.png",
+      "source_sha256": "b2c13f8103c15db8119688e67e0d9cecc0bed157026d6603699e2621f61b4a4a",
+      "prompt": "Use case: stylized-concept. Production game VFX sprite sheet, exactly 4 columns by 4 rows, 16 equally sized square animation cells, no labels or grid lines. All cells aligned to identical centre and scale, generous transparent gutters within every cell. A Sphere of Annihilation: opaque pitch-black destructive mass, generally spherical but its silhouette violently undulates, irregular bulges pinch inward, tiny tendrils tear back into the mass. Its centre is SOLID BLACK, not a transparent hole. Sparse intermittent cobalt blue/icy-white shredded wisps around its uneven edge. NOT a symmetrical portal or a smooth circular ring, NOT a grey smoky ball, no stars, no scenery. Consecutive frames evolve smoothly from left to right then next row, with small progressive contour changes and turbulence, last frame approaches first for a seamless cycle. Maintain same overall footprint in every frame, outermost wisps within central 78% of each cell, no artwork touching other cells. Transparent exterior, richly painted fantasy VFX to match a hand-painted dark tavern game. 1536x1536 square desired.",
+      "reference": null,
+      "processing": "scripts/build-prism-art.py: 4x4 cell registration, transparent gutters, perimeter alpha feather for soft dust/electricity, WebP quality 88; generated artwork is not drawn at runtime.",
+      "validation": {
+        "file": "static/images/auction/items/annihilation-mass-sheet.webp",
+        "size": [
+          1536,
+          1536
+        ],
+        "bytes": 420344,
+        "decoded_mib": 9,
+        "sha256": "488da4655ea8e3fbf518360f697724d24a93a3e0c504f5f09512fab808fc639b",
+        "alpha": "Encoded WebP alpha byte-identical to packed atlas",
+        "frames": 16
+      }
+    },
+    {
+      "date": "2026-12-06",
+      "asset": "annihilation-dust-sheet",
+      "tool": "OpenAI built-in image_gen",
+      "source": "assets/design/prism-vfx/annihilation-dust.png",
+      "source_sha256": "8e755cf178af36d6686162c16f1f83bc725b6fb8b28a3a17d53d0c594cd07cc9",
+      "prompt": "Use case: stylized-concept. Production game VFX sprite sheet exactly 4 columns by 4 rows, sixteen equally sized square cells, no labels or drawn grid. A translucent dusty suction stream being pulled from LEFT to RIGHT toward a black hole outside the image. Broad diffuse smoky blue-grey wisps on left converge into a tight faint trail on right. Irregular spiralling eddies and sparse amber dust flecks; NOT thin drawn lines, NOT lightning, NOT a solid white swoosh, NOT a tornado cone. Each frame same fixed centre and framing, transparent fading edges, all pixels inside the central 80% of each cell. 16 consecutive smoothly evolving loop frames, read left to right then next row; final approaches first. Soft painted volumetric fantasy smoke, restrained luminosity for a dark room, genuine transparent background. No objects, background, text or shadows outside the wisps.",
+      "reference": null,
+      "processing": "scripts/build-prism-art.py: 4x4 cell registration, transparent gutters, perimeter alpha feather for soft dust/electricity, WebP quality 88; generated artwork is not drawn at runtime.",
+      "validation": {
+        "file": "static/images/auction/items/annihilation-dust-sheet.webp",
+        "size": [
+          1024,
+          1024
+        ],
+        "bytes": 358700,
+        "decoded_mib": 4,
+        "sha256": "d37d1d93ecf579aa19ed614f52df5c61e30b9eec4adc42562cbf33f01d4f2ef2",
+        "alpha": "Encoded WebP alpha byte-identical to packed atlas",
+        "frames": 16
+      }
+    },
+    {
+      "date": "2026-12-06",
+      "asset": "prism-electricity-sheet",
+      "tool": "OpenAI built-in image_gen",
+      "source": "assets/design/prism-vfx/prism-electricity.png",
+      "source_sha256": "4c0fb13616a28765f2e4a41e919303fa1e8ed5255a31c0e6e835766a7f7c2510",
+      "prompt": "Use case: stylized-concept. Production 4x4 sprite sheet, 16 equal square cells in exact grid without labels or lines. A low-density red electrical corona around an INVISIBLE small faceted magical prism. Transparent hollow centre and transparent exterior. Each cell contains a few organic jagged crimson branches with bright tiny orange-white cores crawling across the centre as well as around it; animated discharge, not a smooth ring, not a fireball. Same size and anchored centre in every cell, always within the central 78% so there is generous clear margin and no clipping. Successive frames change branching paths progressively with some intermittent sparks; loopable16frames left to right then next row. Painted fantasy game VFX, sharp branching filaments and soft minimal red glow, all background actually transparent.",
+      "reference": null,
+      "processing": "scripts/build-prism-art.py: 4x4 cell registration, transparent gutters, perimeter alpha feather for soft dust/electricity, WebP quality 88; generated artwork is not drawn at runtime.",
+      "validation": {
+        "file": "static/images/auction/items/prism-electricity-sheet.webp",
+        "size": [
+          1024,
+          1024
+        ],
+        "bytes": 396064,
+        "decoded_mib": 4,
+        "sha256": "a74e3b82462de712cd0afcf25dd394514a264546bc0b0ecfee127ac5cb89ef45",
+        "alpha": "Encoded WebP alpha byte-identical to packed atlas",
+        "frames": 16
+      }
+    },
+    {
+      "date": "2026-12-06",
+      "asset": "prism-fragments-sheet",
+      "tool": "OpenAI built-in image_gen",
+      "source": "assets/design/prism-vfx/prism-fragments.png",
+      "source_sha256": "fd0ad8644bfc94448691e08465374dcb21a563594c2d5af27a215c779fbab365",
+      "prompt": "Use case: stylized-concept. Production fantasy VFX asset atlas, EXACT 4 columns by 4 rows, 16 equal square transparent cells with invisible boundaries. Reference image shows the Astral Prism's metal, colour, engraving and construction. First TWO rows (8 cells): eight individually isolated thick shell plates from that same prism, copper-edged triangular/irregular faceted metal panels, dark inner backs visible on some, engraved outer faces on others, warm red cracks along edges; slightly different tumbling angles, believable thickness, not slices of a flat picture. Bottom TWO rows (8 cells): two weathered wood splinters, two torn parchment scraps, two stone chips, two cloth scraps from a medieval tavern, each one isolated and textured. One object per cell, all centrally placed, clear margins on all four sides, no overlapping cells, no labels/grid/scenery. Painted dimensional game art, match reference's material style; cool shadow sides, restrained warm highlights. Transparent background.",
+      "reference": "static/images/auction/items/astral-prism.png (fragments only)",
+      "processing": "scripts/build-prism-art.py: 4x4 cell registration, transparent gutters, perimeter alpha feather for soft dust/electricity, WebP quality 88; generated artwork is not drawn at runtime.",
+      "validation": {
+        "file": "static/images/auction/items/prism-fragments-sheet.webp",
+        "size": [
+          512,
+          512
+        ],
+        "bytes": 104644,
+        "decoded_mib": 1,
+        "sha256": "adeec006ab945b4bdb0c23884e8bba940aee8841cdbf1ac2c71ab02bb839ed65",
+        "alpha": "Encoded WebP alpha byte-identical to packed atlas",
+        "frames": 16
+      }
+    },
+    {
+      "date": "2026-12-06",
+      "asset": "gruk-grin-favicon",
+      "tool": "OpenAI built-in image_gen",
+      "source": "assets/design/gruk-favicon.png",
+      "prompt": "Use case: logo-brand. Asset: one standalone square browser favicon concept for Gruk's Glorious Gear. Input image is CHARACTER IDENTITY and palette reference only, not an edit target. Gruk is the same yellow-olive green orc merchant, huge confident mischievous grin, two ivory upward tusks, swept-back dark brown hair with red tie, dark eyebrows and pointed goatee. Match this specific friendly roguish character, not a generic goblin. Simplified richly shaded fantasy game icon, crisp chunky silhouette, bold separated shapes, very few details, designed to survive 16px and 32px downscaling. Transparent background, centered with 7% clear margin, no scene, no lettering except when explicitly requested, no ear currency symbol, no watermark. Head only, near-front three-quarter view. Fill almost the entire square with head silhouette, large face, ears kept compact, broad ivory tusks and cheeky asymmetrical grin. No border, no shoulders, no hands. A recognisable small mascot icon with restrained painted highlights and a strong deep-brown outline.",
+      "selection": "User selected option A, Gruk’s grin.",
+      "files": [
+        "static/images/favicon/gruk-grin-16.png",
+        "static/images/favicon/gruk-grin-32.png",
+        "static/images/favicon/gruk-grin-48.png",
+        "static/images/favicon/gruk-grin-180.png",
+        "static/images/favicon/gruk-grin.ico"
+      ],
+      "processing": "Trim transparent exterior, preserve aspect ratio and alpha, downsample with Lanczos; scripts/build-prism-art.py."
     }
   ],
   "location_manifest": "docs/history/artifact-locations-2026-12-01.json",

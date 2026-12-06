@@ -4,11 +4,25 @@
   const room = document.querySelector('#auction-room');
   if (!room) return;
   const scene = room.querySelector('.room-scene'), reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const paths = ['/static/images/auction/backgrounds/auction-room-dark.webp', '/static/images/auction/lanterns/hanging-lantern-unlit.webp', '/static/images/shop-aftermath.webp', '/static/images/auction/items/annihilation-vortex.webp'];
+  const paths = ['/static/images/auction/backgrounds/auction-room-dark.webp', '/static/images/auction/lanterns/hanging-lantern-unlit.webp', '/static/images/shop-aftermath.webp',
+    ...['annihilation-mass', 'annihilation-dust', 'prism-electricity', 'prism-fragments'].map(name => `/static/images/auction/items/${name}-sheet.webp`)];
   let art;
   let active = null, timer, animations = [], nodes = [], lastStage = -1;
   let latest, options, muted = false, windSource, windGain, soundBytes, soundBuffer, decoding, leaving = false;
   const done = new Set();
+  let drifting = null, driftSide = null;
+  function followBid(state) {
+    const prism = room.querySelector('.astral-prism');
+    if (!prism) { drifting = null; driftSide = null; return; }
+    // One small table-local offset; the inner hover keeps its original phase.
+    // Accepted SQL leadership includes human and NPC bids. Gruk stays central.
+    const side = !reduced.matches && state.phase === 'bidding'
+      ? window.auctionAudience?.sideFor(state.round?.leader?.id) : null;
+    if (prism !== drifting || side !== driftSide) {
+      prism.style.translate = `${side === 'left' ? -18 : side === 'right' ? 18 : 0}% 0`;
+      drifting = prism; driftSide = side;
+    }
+  }
   try { const id = sessionStorage.getItem('gruk-finale-seen'); if (id) done.add(id); } catch (_) {}
   function preload() {
     if (!soundBytes) soundBytes = fetch('/static/audio/auction/annihilation-storm.wav')
@@ -62,6 +76,13 @@
       nodes = nodes.filter(value => value !== node);
     };
   }
+  function sheet(node, elapsed, duration = 1600, delay = 0, iterations = 10) {
+    const frames = Array.from({length: 17}, (_, i) => ({
+      transform: `translate(${-((i % 16) % 4) * 25}%,${-Math.floor((i % 16) / 4) * 25}%)`,
+      offset: i / 16, easing: 'steps(1, end)',
+    }));
+    return animate(node, frames, duration, elapsed, delay, iterations);
+  }
   function cleanup() {
     if (leaving) return;
     window.auctionFinaleArt?.setDark(false);
@@ -69,6 +90,7 @@
     nodes.forEach(n => n.remove()); nodes = []; lastStage = -1;
     room.classList.remove('is-finale', 'is-finale-dark', 'is-finale-hiding', 'is-finale-evacuating', 'has-finale-room-art');
     room.querySelectorAll('.room-lantern').forEach(node => node.classList.remove('has-finale-lantern-art'));
+    room.querySelectorAll('.is-finale-consumed').forEach(node => node.classList.remove('is-finale-consumed'));
     for (const node of room.querySelectorAll('.astral-prism > .auction-item-art,.prism-fragments,.annihilation-sphere')) node.style.removeProperty('opacity');
     if (active) window.auctionGruk?.play('waiting');
     active = null;
@@ -88,7 +110,8 @@
     const people = [...scene.querySelectorAll('.audience-person')].slice(0, 100);
     // Read geometry together before inserting clones; no layout work per frame.
     const actors = people.map(el => el.querySelector('.audience-character-art')).filter(Boolean)
-      .map(img => ({box: img.getBoundingClientRect(), img}));
+      .map(img => ({box: img.getBoundingClientRect(), img}))
+      .sort((a, b) => b.box.bottom - a.box.bottom || a.box.left - b.box.left);
     actors.forEach(({box, img}, i) => {
       const delay = 6500 + Math.floor(i / 12) * 350 + i % 12 * 12;
       const duration = 3400 + (i % 5 - 2) * 110;
@@ -97,20 +120,20 @@
       artwork.removeAttribute('style'); artwork.removeAttribute('class'); clone.append(artwork);
       const x = box.left - bounds.left, y = box.top - bounds.top;
       Object.assign(clone.style, {left: `${x / bounds.width * 100}%`, top: `${y / bounds.height * 100}%`, width: `${box.width / bounds.width * 100}%`, height: `${box.height / bounds.height * 100}%`});
-      const lane = (i % 2 ? 1 : -1) * bounds.width * .012;
+      const lane = (i % 4 - 1.5) * bounds.width * .013;
       const aisle = bounds.width * .5 + lane - x - box.width / 2, exit = bounds.height - y;
       const lean = aisle > 0 ? 1 : -1, lift = Math.min(20, box.height * .09);
       retire(animate(clone, [
-        {transform: 'translate(0,0)', opacity: 1, offset: 0},
+        {transform: 'translate(0,0)', clipPath: 'inset(0 0 11% 0)', opacity: 1, offset: 0},
         {transform: `translate(${-lean * 4}px,${-lift * .3}px) rotate(${-lean * 6}deg)`, offset: .07},
         {transform: `translate(${aisle * .12}px,${-lift}px) rotate(${lean * 4}deg)`, offset: .16},
         {transform: `translate(${aisle * .36}px,${-lift * .4}px) rotate(${-lean * 3}deg)`, offset: .3},
-        {transform: `translate(${aisle * .72}px,${-lift * .7}px) rotate(${lean * 3}deg)`, offset: .42},
-        {transform: `translate(${aisle}px,12px) rotate(${-lean * 2}deg)`, offset: .53, easing: 'ease-in'},
+        {transform: `translate(${aisle * .72}px,${-lift * .7}px) rotate(${lean * 3}deg)`, clipPath: 'inset(0 0 11% 0)', offset: .42},
+        {transform: `translate(${aisle}px,12px) rotate(${-lean * 2}deg)`, clipPath: 'inset(0 0 0% 0)', offset: .53, easing: 'ease-in'},
         {transform: `translate(${aisle + 5}px,${exit * .22}px) rotate(4deg) scale(1.05)`, offset: .66},
         {transform: `translate(${aisle - 5}px,${exit * .48}px) rotate(-4deg) scale(1.12)`, offset: .78},
         {transform: `translate(${aisle + 3}px,${exit * .8}px) rotate(3deg) scale(1.2)`, opacity: 1, offset: .9},
-        {transform: `translate(${aisle}px,${exit + box.height}px) rotate(-2deg) scale(1.25)`, opacity: 0, offset: 1},
+        {transform: `translate(${aisle}px,${exit + box.height}px) rotate(-2deg) scale(1.25)`, clipPath: 'inset(0 0 0% 0)', opacity: 0, offset: 1},
       ], duration, elapsed, delay), clone);
     });
   }
@@ -143,30 +166,35 @@
   }
   function suction(elapsed, bounds, target) {
     const field = add('div', 'finale-wind');
-    animate(field, [{opacity: .3}, {opacity: .55, offset: .55}, {opacity: 1}], 15000, elapsed);
-    for (let i = 0; i < 10; i++) {
-      const duration = 950 + i % 3 * 110, delay = 4200 + i * 100;
+    animate(field, [{opacity: .2}, {opacity: .45, offset: .55}, {opacity: .85}], 15000, elapsed);
+    for (let i = 0; i < 6; i++) {
+      const duration = 1350 + i % 3 * 130, delay = 4200 + i * 150;
       const iterations = Math.max(1, Math.floor((14000 - delay) / duration));
       if (elapsed >= delay + duration * iterations) continue;
-      const streak = add('i', 'finale-wind-streak', field);
-      const x = bounds.width * (i % 2 ? .94 : .04), y = bounds.height * (.24 + i * .062);
+      const streak = add('span', 'finale-wind-streak', field);
+      const clip = add('span', 'prism-sheet', streak), image = add('img', '', clip);
+      image.src = paths[4]; image.alt = '';
+      sheet(image, elapsed, duration, delay, iterations);
+      const x = bounds.width * (i % 2 ? .85 : .12), y = bounds.height * (.26 + i * .09);
       const dx = target.x - x, dy = target.y - y, angle = Math.atan2(dy, dx) * 180 / Math.PI;
-      Object.assign(streak.style, {left: `${x}px`, top: `${y}px`});
+      Object.assign(streak.style, {left: `${x - bounds.width * .09}px`, top: `${y - bounds.height * .05}px`});
       retire(animate(streak, [
-        {opacity: 0, transform: `translate(0,0) rotate(${angle - 10}deg) scale(.65)`},
-        {opacity: .7, transform: `translate(${dx * .3}px,${dy * .12}px) rotate(${angle - 5}deg) scale(.8)`, offset: .32},
-        {opacity: .8, transform: `translate(${dx * .68}px,${dy * .55}px) rotate(${angle}deg) scale(.45)`, offset: .7},
+        {opacity: 0, transform: `translate(0,0) rotate(${angle - 12}deg) scale(.8)`},
+        {opacity: .65, transform: `translate(${dx * .25}px,${dy * .12}px) rotate(${angle - 5}deg) scale(1)`, offset: .32},
+        {opacity: .8, transform: `translate(${dx * .68}px,${dy * .55}px) rotate(${angle}deg) scale(.5)`, offset: .7},
         {opacity: 0, transform: `translate(${dx}px,${dy}px) rotate(${angle + 12}deg) scale(.02)`},
       ], duration, elapsed, delay, iterations), streak);
     }
     const debris = add('div', 'finale-debris');
     for (let i = 0; i < 18; i++) {
-      const delay = 5100 + i * 330, duration = 1650 + i % 3 * 140;
+      const delay = 5100 + i * 350, duration = 1650 + i % 3 * 140;
       if (elapsed >= delay + duration) continue;
-      const piece = add('i', `finale-debris-piece debris-${i % 3}`, debris);
+      const piece = add('i', 'finale-debris-piece', debris), frame = 8 + i % 8;
       const x = bounds.width * (.1 + ((i * 37) % 81) / 100), y = bounds.height * (.36 + ((i * 13) % 45) / 100);
       const dx = target.x - x, dy = target.y - y;
-      Object.assign(piece.style, {left: `${x}px`, top: `${y}px`, width: `${5 + i % 5}px`, height: `${3 + i % 4}px`});
+      Object.assign(piece.style, {left: `${x}px`, top: `${y}px`, width: `${12 + i % 5 * 2}px`, height: `${12 + i % 5 * 2}px`});
+      piece.style.setProperty('--fragment-x', `${frame % 4 * 100 / 3}%`);
+      piece.style.setProperty('--fragment-y', `${Math.floor(frame / 4) * 100 / 3}%`);
       retire(animate(piece, [
         {opacity: 0, transform: 'translate(0,0) rotate(0deg)'},
         {opacity: 1, transform: `translate(${dx * -.02}px,-8px) rotate(${i * 17}deg)`, offset: .12},
@@ -175,6 +203,24 @@
         {opacity: 0, transform: `translate(${dx}px,${dy}px) rotate(${450 + i * 17}deg) scale(.02)`},
       ], duration, elapsed, delay), piece);
     }
+    // Consume recognizable loose props too. This is visual only; SQL owns their
+    // lifetime and still clears the run normally. Wall stains stay attached.
+    const props = [...room.querySelectorAll('.stage-remnant:not(.is-stain):not(.stage-remnant--wall)')].slice(0, 8)
+      .map(node => ({node, box: node.getBoundingClientRect()}));
+    props.forEach(({node, box}, i) => {
+      node.classList.add('is-finale-consumed');
+      const delay = 6500 + i * 550, duration = 2100;
+      if (elapsed >= delay + duration) return;
+      const clone = add('span', 'finale-loose-prop', debris);
+      clone.append(node.querySelector('img').cloneNode());
+      Object.assign(clone.style, {left: `${box.left-bounds.left}px`, top: `${box.top-bounds.top}px`, width: `${box.width}px`, height: `${box.height}px`});
+      const dx = target.x - (box.left-bounds.left) - box.width/2, dy = target.y - (box.top-bounds.top) - box.height/2;
+      retire(animate(clone, [{transform: 'translate(0,0)', opacity: 1},
+        {transform: 'translate(-3px,-8px) rotate(-10deg)', offset: .2},
+        {transform: `translate(${dx*.25}px,${dy*.25-20}px) rotate(45deg) scale(.9)`, offset: .5},
+        {transform: `translate(${dx*.7}px,${dy*.7}px) rotate(180deg) scale(.45)`, opacity: 1, offset: .8},
+        {transform: `translate(${dx}px,${dy}px) rotate(310deg) scale(0)`, opacity: 0}], duration, elapsed, delay), clone);
+    });
   }
   function build(elapsed) {
     const floater = room.querySelector('.auction-item-float');
@@ -196,15 +242,14 @@
     const flash = add('div', 'finale-flash', document.body);
     animate(flash, [{opacity: 0}, {opacity: .88, offset: .12}, {opacity: 0}], 450, elapsed, 4550);
     animate(original, [{opacity: 1}, {opacity: 1, offset: .073}, {opacity: 0, offset: .087}, {opacity: 0}], 15000, elapsed);
-    animate(prism.querySelector('.prism-cracks'), [{opacity: 0}, {opacity: .35, offset: .035}, {opacity: 1, offset: .073}, {opacity: 0, offset: .14}, {opacity: 0}], 15000, elapsed);
     animate(fragments, [{opacity: 0}, {opacity: 1, offset: .073}, {opacity: 1, offset: .3}, {opacity: 0, offset: .31}, {opacity: 0}], 15000, elapsed);
     for (const [i, fragment] of [...fragments.children].entries()) {
-      const angle = i * Math.PI / 3 - Math.PI / 2, x = Math.cos(angle) * 70, y = Math.sin(angle) * 70;
-      animate(fragment, [{transform: 'translate(0,0) scale(1)'}, {transform: 'translate(0,0) scale(1)', offset: .087, easing: 'ease-out'},
+      const angle = i * Math.PI / 4 - Math.PI / 2, x = Math.cos(angle) * 105, y = Math.sin(angle) * 105;
+      animate(fragment, [{transform: `translate(${x*.15}%,${y*.15}%) scale(.8)`}, {transform: `translate(${x*.15}%,${y*.15}%) scale(.8)`, offset: .087, easing: 'ease-out'},
         {transform: `translate(${x}%,${y}%) rotate(${i % 2 ? 18 : -18}deg) scale(.95)`, offset: .21},
         {transform: `translate(${x * 1.06}%,${y * 1.06}%) rotate(${i % 2 ? 21 : -21}deg) scale(.95)`, offset: .277},
         {transform: `translate(${x * 1.15}%,${y * 1.15}%) rotate(${i % 2 ? 24 : -24}deg) scale(.95)`, offset: .287, easing: 'cubic-bezier(.7,0,1,1)'},
-        {transform: 'translate(0,0) rotate(150deg) scale(0)', offset: .307}, {transform: 'scale(0)'}], 15000, elapsed);
+        {transform: `translate(0,0) rotate(${150+i*20}deg) scale(0)`, offset: .301 + i*.0015}, {transform: 'scale(0)'}], 15000, elapsed);
     }
     animate(sphere, [{opacity: 0, transform: 'scale(.05)'}, {opacity: .2, transform: 'scale(.12)', offset: .08},
       {opacity: 1, transform: 'scale(.5)', offset: .2}, {transform: 'scale(.56)', offset: .277},
@@ -213,21 +258,12 @@
       {transform: 'scale(1.62)', offset: .733}, {transform: 'scale(1.85)', offset: .847},
       {transform: 'scale(1.65)', offset: .88, easing: 'ease-in'},
       {transform: 'scale(2)', offset: .913, easing: 'ease-in'}, {opacity: 1, transform: 'scale(3.8)'}], 15000, elapsed);
-    animate(sphere.querySelector('.sphere-vortex'), [{transform: 'rotate(0deg)'}, {transform: 'rotate(-90deg)', offset: .3},
-      {transform: 'rotate(-400deg)', offset: .65}, {transform: 'rotate(-1150deg)'}], 15000, elapsed);
-    animate(sphere.querySelector('.sphere-rim'), [{transform: 'rotate(15deg) scale(.98)'}, {transform: 'rotate(155deg) scale(1.05)'}], 15000, elapsed);
-    for (const [i, angle] of [12, 73, 148, 206, 251, 323].entries()) {
-      const delay = 4800 + i * 130, duration = 1000 + i % 3 * 160;
-      const iterations = Math.floor((14000 - delay) / duration);
-      if (elapsed >= delay + duration * iterations) continue;
-      const fleck = add('i', 'sphere-infall', sphere), radians = angle * Math.PI / 180;
-      const x = Math.cos(radians) * 38, y = Math.sin(radians) * 38;
-      Object.assign(fleck.style, {left: `${50 + x}%`, top: `${50 + y}%`});
-      retire(animate(fleck, [{opacity: 0, transform: `rotate(${angle + 120}deg) scale(1)`},
-        {opacity: .8, offset: .2},
-        {opacity: 0, transform: `translate(${-x / 6 * 100}%,${-y * 100}%) rotate(${angle + 185}deg) scale(.05)`}],
-      duration, elapsed, delay, iterations), fleck);
-    }
+    // The atlas supplies deformation and internal turbulence, not a spinning disc.
+    sheet(sphere.querySelector('.sphere-vortex img'), elapsed, 1280, 0, 12);
+    animate(sphere.querySelector('.sphere-vortex'), [
+      {transform: 'rotate(-8deg) scale(1)'}, {transform: 'rotate(3deg) scale(1.03,.98)', offset: .3},
+      {transform: 'rotate(-5deg) scale(.98,1.04)', offset: .6},
+      {transform: 'rotate(7deg) scale(1.06,.96)', offset: .82}, {transform: 'rotate(-10deg) scale(1)'}], 15000, elapsed);
     const bounds = scene.getBoundingClientRect(), box = prism.getBoundingClientRect();
     const target = {x: box.left + box.width / 2 - bounds.left, y: box.top + box.height / 2 - bounds.top};
     roomReaction(elapsed, bounds, target); suction(elapsed, bounds, target);
@@ -272,7 +308,8 @@
   function update(state, callbacks) {
     if (leaving) return true;
     latest = state; options = callbacks;
-    if (state.round?.item?.slug === 'astral-prism') { preload(); window.auctionFinaleArt?.prepare(); }
+    followBid(state);
+    if ((state.round?.item || state.upcoming_item)?.slug === 'astral-prism') { preload(); window.auctionFinaleArt?.prepare(); }
     const result = state.round?.result || state.result;
     if (!result?.finale_ends_at || result.item?.slug !== 'astral-prism' || result.outcome !== 'sold') {
       if (active && state.generation === active.generation && options.now() >= active.finale_ends_at) finish();
