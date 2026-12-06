@@ -1,58 +1,64 @@
 # Public classroom demo
 
 The live site is https://gruk.bid on the 4-vCPU/8-GB DigitalOcean Droplet.
-Verified December 6, 2026: schema **19**, application source `732b3e485e7e0aaa7e0a077af77e21fd5142376d`,
-release `732b3e485e7e0aaa7e0a077af77e21fd5142376d-2b2bad1e`, image
-`sha256:7741f2dea6cdd5939034fa5cff070b4f10c5f52513e2b5d0926d7a0697a38a43`.
+Verified December 6, 2026: schema **19**, application source `566a45744f9394e2b9f98a53f2f76fbbb45e2eb0`,
+release `566a45744f9394e2b9f98a53f2f76fbbb45e2eb0-52c36d61`, image
+`sha256:f43e5b427b858bd662e3abbbef4f2daa3626216318312b3231fae0dd22369f0c`.
 
 The first arrival starts ten active lots: nine regular items followed by Astral
 Prism. Big Friendly Greeting Device is disabled; the host can queue Prism next.
-The finale has an irregular vortex around a black core, opening plates that snap
-inward at the impact, lantern/flame suction, bounded wind and debris, and staggered
-audience recoil/escape. Gruk finishes “Gruk outta here!” before ducking. The
-Annihilation Storm remains continuous under speech; mute and reduced motion work.
-Its 15-second server deadline and six-second intermissions are unchanged.
+The ten-second introduction previews Thundergrumble by default. Choosing another
+item or queuing Prism changes that preview across connected browsers without
+restarting the introduction or revealing a stale item after intermission.
 
-The blackout reveals the damaged unlit shop without Gruk, then uses the same
-1.915-second shutter descent, landing shake and recording as normal entry.
-The renovation note and existing parchment's event message retain the Loot link.
-Refresh and deliberately re-enter to start a new run; balances, Loot, explicit
-host pauses and approved settings remain intact.
+Prism drifts toward the latest accepted bidder's side of its own display table,
+then recentres before opening. Generated sprite artwork supplies the undulating
+black mass, electricity, dust, metal plates and loose debris. Foreground audience
+members escape first through four nearby aisle paths. Gruk finishes “Gruk outta
+here!” before ducking. Annihilation Storm remains continuous under speech; mute
+and reduced motion work. The 15-second finale and six-second intermissions remain.
 
-The committed image passed **398 Python tests**, **39 JavaScript checks**, image
-packaging and disposable SQL production activation/startup/HTTP checks. The final
-local browser run used 100 audience characters and covered new artwork, lantern
-motion, bounded debris, sprite retirement, uninterrupted wind under dialogue,
+Blackout reveals the damaged unlit shop without Gruk, then uses the normal
+1.915-second shutter descent, landing shake and recording. The renovation note
+and parchment's event message retain the Loot link. Refresh and deliberately
+re-enter to start a new run; balances, Loot, host pauses and settings remain intact.
+The selected Gruk's grin favicon replaces the ear. The dialogue's small unlock
+icon disappears as soon as the account gains auction access.
+
+The committed image passed **402 Python tests**, **39 JavaScript checks**, image
+packaging and disposable SQL production activation/startup/HTTP checks. The local
+100-character browser run covered table-confined drift without restarting hover,
+generated animation art, bounded debris, sprite retirement, uninterrupted wind,
 mute/resume, reduced motion, late/reloaded/stale visits, delayed aftermath artwork,
-the shared shutter and refresh recovery. The desktop diagnostic recorded
-**1561 frame intervals**, p95 **10.1 ms**, and
-**6 intervals above 50 ms**, with screenshots and another tab
-active. This is not a presentation-laptop or classroom-network guarantee.
+the shared shutter and refresh recovery. It recorded **1589 frame intervals**,
+p95 **10.1 ms**, and **7 intervals above 50 ms**. This desktop diagnostic does not
+establish performance on the presentation laptop or classroom network.
 
-The new vortex WebP is **196,122 bytes** and decodes to **2.25 MiB RGBA**; its resized
-alpha matches the preserved source. Effects use transform/opacity animation and
-fixed element counts, with no particle simulation or extra backend traffic.
-The base auction background remains unchanged and lossless.
+All **684 runtime files** matched the browser-tested candidate and committed image
+(text line endings normalized). A separate browser check verified all favicon links
+and locked, unlocked and same-page unlock states. The four VFX WebP atlases total
+**1,279,752 bytes**, decoding to **18 MiB RGBA**. Six dust streams, eighteen scraps
+and at most eight existing loose props bound the effects. There is no particle
+simulation or added backend traffic. The base auction background stays lossless.
 
 Normal public DNS/HTTPS and Chrome verified private Gruk access, host controls,
-new image/audio/script/style content, both updated dialogue entries in the audio
-manifest, the damaged-shop reveal, the shared shutter timing and refresh recovery.
-The full global finale was exercised locally; no finale was deliberately queued
-on the live room. The previous live two-customer bid, winner deed, private Loot/PNG
-and password-claiming check remains the customer-flow baseline.
+new artwork/favicon/script/style content, the unlocked icon, damaged-shop reveal,
+shared shutter timing and refresh recovery. The full global finale was exercised
+locally; no finale was deliberately queued on live. The earlier live two-customer
+bid, winner deed, private Loot/PNG and password-claiming check remains the
+customer-flow baseline.
 
-Deployment used `--skip-backup` without schema migration or database reset. The
-catalogue import installed “That wobbling means it valuable.” with writers stopped,
-preserving lineup flags/order. SQL confirmed the approved settings and ten enabled
-items with Prism last. SQL, web, scheduler and renderer are healthy; the tunnel is
-running, and no activation remains pending. Memory limits remain SQL **4,608 MiB**,
-web **768 MiB**, scheduler **256 MiB**, renderer **768 MiB**, tunnel **128 MiB**.
+Deployment used `--skip-backup` without schema migration or database reset.
+SQL confirmed approved settings and ten enabled items with Prism last. SQL, web,
+scheduler and renderer are healthy; the tunnel is running and no activation is
+pending. Memory limits remain SQL **4,608 MiB**, web **768 MiB**, scheduler **256 MiB**,
+renderer **768 MiB**, tunnel **128 MiB**.
 
-Evidence: `tmp/vortex-release-verify.log`, `tmp/vortex-js-tests.log`,
-`tmp/vortex-final-browser.log`, `tmp/vortex-final-browser-result.json`,
-`tmp/vortex-release-deploy.log`, `tmp/vortex-postdeploy-audit.log` and
-`tmp/vortex-public-host-result.json`. The preceding one-minute backend capacity
-result below was not repeated for this presentation change.
+Evidence: `tmp/prism-art-release-verify.log`, `tmp/prism-art-js-tests.log`,
+`tmp/prism-atlas-browser.log`, `tmp/prism-shop-ui.log`,
+`tmp/prism-runtime-equivalence.json`, `tmp/prism-art-release-deploy.log`,
+`tmp/prism-art-postdeploy-audit.log` and `tmp/prism-art-public-host-result.json`.
+The preceding one-minute backend capacity result below was not repeated.
 
 Local auction demos use the same production SQL topology with separate disposable
 data. The old in-memory rehearsal engine and simulation-only controls are retired;
@@ -76,8 +82,8 @@ Normal setup preserves compatible records. If a clean reset becomes necessary,
 perform it deliberately during maintenance: it erases accounts, orders, balances
 and winnings. Do not reset automatically when activation fails.
 
-The current bundle is `tmp/releases/732b3e485e7e0aaa7e0a077af77e21fd5142376d`.
-Its committed image passed **398 Python tests**, **39 JavaScript checks**,
+The current bundle is `tmp/releases/566a45744f9394e2b9f98a53f2f76fbbb45e2eb0`.
+Its committed image passed **402 Python tests**, **39 JavaScript checks**,
 packaging and SQL production activation/startup/HTTP checks, including shared-IP
 identity/limit scenarios. The release records `smoke_checked: true` and
 `checked_backend: sql`.
