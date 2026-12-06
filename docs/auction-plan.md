@@ -670,7 +670,12 @@ result blackout. They appear only after the room's 2.2-second fade from black
 finishes; reduced motion shows them immediately once the room is ready. Explicit
 blackout visibility rules override animation fill and item-effect inline styles.
 In the live room, bubble visibility follows the scene fade; changing a line does
-not start another fade. The introduction gets 4-6 visible seconds according to
+not start another fade. The ten-second gathering countdown displays the upcoming
+SQL item (Thundergrumble by default). Queuing Prism or selecting another item
+during gathering updates everyone's table preview without restarting the timer;
+the latest explicit item selection replaces a queued early finale. The five-second
+lot introduction locks the current item and begins its dialogue as usual.
+The introduction gets 4-6 visible seconds according to
 length, then the pitch follows during bidding. The five-second introduction and
 shared bid deadline stay independent of local reading time. Optional chatter
 waits for both. The server gives the opening reply its fixed place, then an idle

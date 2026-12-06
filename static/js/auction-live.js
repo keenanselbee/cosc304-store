@@ -656,6 +656,7 @@
   }
   function render(previous) {
     const round = state.round;
+    const item = round?.item || state.upcoming_item;
     // SQL retires the old round in one tick and creates the next in another.
     // Keep that no-round handoff behind the existing intermission blackout.
     // Pausing, disabling auto-start or an empty room must still reveal waiting.
@@ -669,12 +670,12 @@
       room.classList.remove('is-dialogue-ready');
     }
     if (!round) room.classList.remove('is-host-visible');
-    const key = round ? `${state.generation}:${round.id}` : 'waiting';
+    const key = round ? `${state.generation}:${round.id}` : `${state.generation}:waiting:${item?.slug || ''}`;
     if (key !== currentLot) {
       resetEffects(); currentLot = key; selectedOffer = null; restoringResultCue = '';
       spokenLines.clear(); lastLargeBidReaction = -Infinity; introductionReady = false; pitchPending = false;
-      // Only mount an authoritative current lot; waiting is an empty table.
-      const template = round ? document.getElementById(`auction-lot-${round.item.slug}`) : null;
+      // SQL supplies the gathering preview too; never guess a default lot here.
+      const template = item ? document.getElementById(`auction-lot-${item.slug}`) : null;
       $('#auction-stage').replaceChildren(...(template ? [template.content.cloneNode(true)] : []));
       window.auctionRonni?.mount();
       $('#auction-stage').querySelectorAll('img').forEach(image => image.addEventListener('error', () => image.hidden = true, {once: true}));
@@ -713,8 +714,8 @@
           if (mouth?.complete && mouth.naturalWidth) $('.auction-item').classList.add('has-speaking-art');
         }
       } else {
-        message('.hud-item-group strong', 'Auction');
-        message('.hud-item-group small', 'Waiting for bidders');
+        message('.hud-item-group strong', item?.name || 'Auction');
+        message('.hud-item-group small', item ? 'Up next' : 'Waiting for bidders');
       }
       if ($('#auction-result').open && !$('#auction-result').lootAward) $('#auction-result').close();
     }

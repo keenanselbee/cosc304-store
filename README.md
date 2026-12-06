@@ -141,7 +141,9 @@ round funding, five-second introductions, 20-second initial bidding, five-second
 human extensions capped at 40 seconds, and six-second intermissions. Empty rooms
 drain the current lot before sleeping. Settings apply to the next round.
 
-Gruk can pause, select the next item, preview 25/50/75/100 audience characters,
+Gruk can select the opening item during the ten-second gathering countdown, or
+pause between rounds to select the next item. The table previews that selection
+for everyone; Thundergrumble is the default. He can preview 25/50/75/100 audience characters,
 review voices, and grant a collectible to himself without replacing the live lot.
 **Queue Astral Prism finale** brings the ending forward to the next round.
 Big Friendly Greeting Device is temporarily disabled, keeping ten active items.

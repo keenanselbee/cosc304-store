@@ -169,12 +169,16 @@ def get_room_state(actor):
                                  amount=amount, time=milliseconds(accepted)))
             bids.reverse()
         presentation = sql_presentation.room_state(room)
+        upcoming = None
+        if not lot and room['phase'] in ('gathering', 'waking'):
+            upcoming = catalogue_item(cursor, room,
+                'astral-prism' if presentation.get('finale_queued') else None, preview=True)
         state = dict(simulation=False, available=os.getenv('APP_ENV') != 'production' or health.available(room, now),
                     server_time=milliseconds(now), generation=room['generation'],
                     revision=room['revision'], phase=room['phase'], deadline=milliseconds(room['deadline']),
                     event_id=room['eventId'], completed_finale=presentation.get('completed_finale'),
                     empty_deadline=milliseconds(room['emptyDeadline']), paused=bool(room['paused']), settings=room['rules'],
-                    settings_revision=room['settingsRevision'], round=round_state, result=result, bids=bids,
+                    settings_revision=room['settingsRevision'], round=round_state, upcoming_item=upcoming, result=result, bids=bids,
                     roster=roster, appearance_seed=f'sql-{room["eventId"]}',
                     stage_clutter=presentation.get('older', []) + presentation['previous'] + presentation['current'], patron=None,
                     juice=presentation['juice'], me=dict(id=actor['id'], name=user['userid'],
@@ -412,8 +416,9 @@ def admin_action(cursor, room, user, action, data, receipt, now):
         preview(cursor, award)
         receipt['award'] = award
     elif action == 'select_item':
-        if room['phase'] != 'waiting' or not room['paused']:
-            raise AuctionError('round_busy', 'Pause and wait for the current result to finish first.')
+        choosing = room['phase'] in ('gathering', 'waking') or (room['phase'] == 'waiting' and room['paused'])
+        if not choosing or current_round(cursor, room):
+            raise AuctionError('round_busy', 'Choose during gathering, or pause and wait for the current result to finish.')
         if not isinstance(data.get('slug'), str) or len(data['slug']) > 64:
             raise AuctionError('invalid_item', 'Choose an enabled auction item.', 422)
         item = one(cursor, '''SELECT q.position FROM auction_event_item q JOIN auction_item i ON i.itemId=q.itemId
@@ -421,11 +426,16 @@ def admin_action(cursor, room, user, action, data, receipt, now):
         if not item:
             raise AuctionError('invalid_item', 'Choose an enabled auction item.', 422)
         cursor.execute('UPDATE auction_room SET lineupPosition=? WHERE eventId=?', item['position'], event)
+        # The latest explicit selection wins, including a previously queued finale.
+        presentation = sql_presentation.room_state(room)
+        if presentation.get('finale_queued'):
+            presentation['finale_queued'] = False
+            sql_presentation.save_room(cursor, room, presentation)
     else:
         raise AuctionError('unsupported_action', 'That control is not part of the basic SQL auction.', 422)
 
 
-def catalogue_item(cursor, room, slug=None):
+def catalogue_item(cursor, room, slug=None, *, preview=False):
     item = one(cursor, '''SELECT TOP (1) i.itemId AS id,i.slug,i.itemName AS name,i.kind,i.description,
         i.imagePath AS image,i.effectKey AS effect,i.displayHeight AS height,i.introduction,
         i.salesPitch AS sales_pitch,i.presentation,i.speakerName AS speaker,q.position,
@@ -436,6 +446,9 @@ def catalogue_item(cursor, room, slug=None):
         ORDER BY q.position''', room['eventId'], slug, slug, slug, slug, room['lineupPosition'])
     if not item:
         return
+    if preview:
+        # Public display metadata only; no round, speech, bid or settlement exists yet.
+        return {key: item[key] for key in ('slug', 'name', 'kind')}
     deed = item.pop('deedContent')
     if deed:
         item['deed'] = json.loads(deed)

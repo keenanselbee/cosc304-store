@@ -5,6 +5,7 @@ const {execFileSync}=require('node:child_process');
 const crypto=require('node:crypto');
 const manifest=path.resolve(process.argv[2]);
 const artOnly=process.argv.includes('--art');
+const gatheringOnly=process.argv.includes('--gathering');
 const fixture=JSON.parse(fs.readFileSync(manifest,'utf8'));
 assert(/^gruk-auction-check-[a-f0-9]{12}$/.test(fixture.project));
 assert.equal(path.dirname(manifest),path.resolve('tmp',fixture.project));
@@ -73,9 +74,10 @@ async function waitState(page,predicate) {
     await waitState(page,s=>s.roster.some(p=>p.id===s.me.id&&p.present));
     await action(page,'pause');await waitState(page,s=>s.phase==='waiting');
     if (artOnly) diagnostics.art=await require('../scripts/check-browser-art.cjs')(page);
+    else if (gatheringOnly) diagnostics.gathering=await require('../scripts/check-gathering-browser.cjs')(page,{action,json,waitState});
     else diagnostics.finale=await require('../scripts/check-finale-browser.cjs')(page,{action,json,waitState});
     assert.deepEqual(diagnostics.errors,[]);
-    fs.writeFileSync(artOnly ? 'tmp/art-browser-result.json' : 'tmp/prism-browser-result.json',JSON.stringify(diagnostics,null,2));
+    fs.writeFileSync(artOnly ? 'tmp/art-browser-result.json' : gatheringOnly ? 'tmp/gathering-browser-result.json' : 'tmp/prism-browser-result.json',JSON.stringify(diagnostics,null,2));
     console.log(JSON.stringify(diagnostics,null,2));
   } finally {
     await browser.close();proxy.close();

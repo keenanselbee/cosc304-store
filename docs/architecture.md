@@ -1009,7 +1009,7 @@ administrator in SQL, protected by the same authenticated request receipt.
 Neither action trusts client-supplied identity.
 
 State keys are `simulation`, `server_time`, `generation`, `revision`, `phase`,
-nullable `deadline`/`empty_deadline`, `paused`, nullable `round`/`result`, `settings`,
+nullable `deadline`/`empty_deadline`, `paused`, nullable `round`/`result`/`upcoming_item`, `settings`,
 `settings_revision`, `me`, `roster`, `juice`, `appearance_seed`, `stage_clutter`,
 nullable caller-only `patron`, and the last ten `bids`. The compatibility response field `simulation` is always false. `me` contains only
 the current actor's id/name/balance/eligible/is_admin. Public roster rows contain
@@ -1022,6 +1022,12 @@ production stack and live release. SQL Loot notices use a stable event/account s
 query. Other participants' balances and eligibility are exposed only to the
 SQL-verified administrator; a caller's submitted role cannot change that view.
 State reads do not enroll or fund the host; SQL reads persisted balances.
+During gathering or waking without a current round, one catalogue lookup returns
+`upcoming_item` with only slug, name and kind. It follows the same lineup position
+and queued-Prism priority used to create the next round. Host selection is allowed
+during this countdown or paused waiting, only with no current round. A valid item
+selection clears an early-Prism override without resetting the countdown. Once a
+round exists its saved item remains authoritative; previews cannot open bidding.
 
 A round saves id, item snapshot, settings snapshot, opening/increment, nullable
 leader `{id, name}`, amount, nullable result, `intro_started_at`, fixed
@@ -1574,7 +1580,10 @@ no-current-round waiting tick, until the next authoritative lot is mounted and
 decoded. Repeated waiting responses retain that hold while auto-start and human
 presence remain active. Pausing, an empty room, disabling auto-start or a generation
 reset releases it to an empty table. Live waiting never substitutes Thundergrumble
-for an unknown next lot. The hold transfers to the artwork gate before fading in.
+for an unknown next lot. During gathering, SQL's upcoming item is shown instead:
+Thundergrumble for the default opening, or the host's selected item/queued Prism.
+The preview changes on the next accepted state without restarting the room fade.
+The intermission hold transfers to the artwork gate before fading in.
 The room decodes each lot's table artwork before starting its reveal and
 preloads only the next catalogue lot's table artwork at low priority, including
 Ronni's heads and the wish-orb sprite. Effects and audio are not part of this
@@ -2213,6 +2222,7 @@ The Prism finale has a separate focused browser check (Chrome by default;
 
 ```powershell
 node scripts/auction-finale-browser.cjs tmp/gruk-auction-check-ID/manifest.json
+node scripts/auction-finale-browser.cjs tmp/gruk-auction-check-ID/manifest.json --gathering
 ```
 
 It verifies a real sale, 100 preview audience characters, lights-out, unchanged
@@ -2220,6 +2230,12 @@ deed title, late arrival, reduced motion, reload seeking, one-visit shop closure
 fresh re-entry, stale heartbeat rejection and two offline tabs returning after
 the next run starts (including one reloaded tab).
 Preview characters exercise graphics; they are not 100 concurrent SQL customers.
+
+Use `--gathering` for the shorter opening-preview regression instead: default
+Thundergrumble, queued Prism, a fresh joining tab, switching both tabs to the
+Cube without changing the ten-second deadline, closed bidding before the round,
+and the next intermission without a stale sword. It uses the same disposable
+SQL harness and records `tmp/gathering-browser-result.json`.
 
 Add `--art` to that command for a short artwork diagnostic instead of the finale:
 it measures cold-cache shop/auction image bytes, room readiness and a ten-second

@@ -84,7 +84,7 @@
   </details>
   <details class="auction-control-group">
     <summary>Choose next item</summary>
-    <p class="auction-control-note">Pause between rounds first.</p>
+    <p class="auction-control-note">Choose during gathering, or pause between rounds. Selecting an item replaces a queued early finale.</p>
     <form id="auction-item-form" class="auction-control-row"><label>Next item <select name="slug">{% for item in auction_items if item.slug != 'astral-prism' %}<option value="{{ item.slug }}">{{ item.name }}</option>{% endfor %}</select></label><button>Select</button></form>
   </details>
   <details class="auction-control-group">
