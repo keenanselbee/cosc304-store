@@ -1,13 +1,14 @@
 # Public classroom demo
 
 The live site is https://gruk.bid on the 4-vCPU/8-GB DigitalOcean Droplet.
-Verified December 6, 2026: schema **19**, application source `11bad290c28c18f6005b0372b850f2fd16086947`,
-release `11bad290c28c18f6005b0372b850f2fd16086947-d905f19c`, image `sha256:a47c1cbe506156b56769aee0fa2d9ffcfe789a8aa64934dc67442d0030b00bb0`.
+Verified December 6, 2026: schema **19**, application source `3d372169ff8ec5525014e7311a9602ab7e30b452`,
+release `3d372169ff8ec5525014e7311a9602ab7e30b452-05ab09f9`, image `sha256:1ba2282d5e92c766a72ff615804fc3bcaaeb6a46dc440669b382f73cec6395f2`.
 
 The first arrival starts the normal ten-item run, with Thundergrumble shown during
 the ten-second gathering countdown and Astral Prism last. Big Friendly Greeting
 Device remains disabled. **Class demo mode** is off by default and can be enabled
-during any item: the current round finishes normally, then Ronni, Seven Wish
+during any item: even the item already displayed during gathering keeps its turn
+and original timing. The current round finishes normally, then Ronni, Seven Wish
 Orbs, Wabbajack and Holy Grail lead the demo order. Thundergrumble is excluded.
 Demo bidding uses 15 seconds initially, five-second replies and a 30-second maximum.
 Queue Prism during Wabbajack or Grail according to presentation time. After Prism,
@@ -16,27 +17,38 @@ Accounts, balances, Loot and host pauses remain intact.
 
 Prism plates open at staggered distances with blue sprite tethers, clear of Gruk
 and the braziers. Generated wind ribbons curve and accelerate into the animated
-black mass. Gruk finishes the combined departure line before hiding. The normal
+black mass. Gruk holds his shocked pose through the combined departure line before hiding. The normal
 15-second finale, continuous storm audio, mute/reduced-motion behavior and shared
 shutter animation remain. The aftermath briefly reveals the damaged unlit shop,
-then closes its shutter; refresh and deliberately re-enter to start another run.
+then closes its shutter. Its note says shopping is suspended following **the event**.
+The parchment shows 15 damaged stock cards with captions and **Not for sale**,
+without prices or purchase links. A Loot link stays above them. Their optimized
+WebPs total 2,712,552 bytes and load only for aftermath visits; source PNGs remain
+under `assets/design/shop-aftermath-stock/`. Refresh restores the ordinary shop;
+deliberately re-enter the auction to start another run.
 The five VFX atlases total 1,144,642 bytes / 19 MiB decoded, with fixed effect counts.
 
 Broad popup frames retain the gold texture; small controls use smooth brass borders.
 Thundergrumble sits farther left on its deed. Spectator result popups say **Sold for:**.
+Gruk never displays losing-bid reaction emojis, but retains his winning crown.
+The sale-flare glow now reaches full transparency at every paint-box edge,
+removing the horizontal bottom cutoff while preserving the flame atlas masks.
 Forty-one smaller browser copies save 56% (15.25 MB to 6.72 MB), while original
 art and the lossless auction background stay intact. Matching SQL product images
 can use those prebuilt WebPs. Current artwork gates the fade; nearby item art/audio
 warms in bounded queues, including revised demo order.
 
-The committed image passed **413 Python tests**, **42 JavaScript checks**,
+The committed image passed **416 Python tests**, **42 JavaScript checks**,
 packaging and disposable SQL production activation/startup/HTTP checks. The local
-100-character finale passed, including automatic demo-off, late/reloaded/stale
-visits, muted/reduced motion and shutter recovery: 1,556 sampled frame intervals,
-p95 10.1 ms, five intervals above 50 ms. Both flame atlases were inspected across
-all 16 frames under enlarged flare and distorted finale masks.
+100-character finale passed, including the held shocked pose, automatic demo-off,
+late/reloaded/stale visits, muted/reduced motion and shutter recovery. Browser checks
+confirmed all damaged artwork, five-column desktop and single-column mobile cards,
+no purchase controls, no damaged-image requests on normal visits, and refresh recovery.
+The gathering check confirmed that demo mode queues without replacing the displayed
+item or countdown, while explicit item and finale selections still work. Peak-flare
+inspection confirmed transparent glow edges, versus 40% opacity at the old bottom edge.
 
-The **100-customer, 60-second** local check passed with no missed polls/heartbeats,
+The previous **100-customer, 60-second** local capacity baseline passed with no missed polls/heartbeats,
 unavailable states or missing accepted-bid observations. State p95 was **401.2 ms**
 and bid p95 **33.3 ms**; state latency was higher than the earlier local sample.
 The real browser winner's deed decoded **1.70 seconds before opening**, with
@@ -44,21 +56,22 @@ The real browser winner's deed decoded **1.70 seconds before opening**, with
 This is a short local sample, not classroom-network or presentation-laptop capacity
 validation. Six-second intermissions remain; the extreme gallery burst is optional.
 
-Chrome checked public HTTPS, current asset bytes, host controls, default-off demo
-mode and aftermath recovery. Smooth borders, focus, selection and forced colours
-were checked at 1440x1000, 1280x720 and 390x844. Two live customers exercised competing
-bids, one winner charge, private Loot/WebP/PNG, reconnect and password claiming.
-The public winner popup image wait was **0 ms**.
+Chrome checked public HTTPS, exact current asset bytes, host controls and aftermath
+recovery, including 1440x1000 and 390x844 layouts. The earlier two-customer live check
+covered competing bids, one winner charge, private Loot/WebP/PNG, reconnect and
+password claiming, with **0 ms** public winner-popup image wait. Capacity and customer
+purchase trials were not repeated for this presentation release.
 
 Deployment used `--skip-backup` without schema migration or database reset.
 SQL, web, scheduler and renderer are healthy; the tunnel is running with no pending
 activation. Limits remain SQL **4,608 MiB**, web **768 MiB**, scheduler **256 MiB**,
 renderer **768 MiB** and tunnel **128 MiB**.
 
-Current evidence: `tmp/demo-release-verify.log`, `tmp/demo-finale-final.log`,
-`tmp/demo-capacity.log`, `tmp/demo-release-deploy.log`,
-`tmp/demo-postdeploy-audit.log`, `tmp/demo-public-host-result.json`,
-`tmp/smooth-browser-live.json` and `tmp/release-demo-live-browser-ready.json`.
+Current evidence: `tmp/aftermath-release-verify.log`, `tmp/aftermath-all-js-tests.log`,
+`tmp/aftermath-finale-browser.log`, `tmp/aftermath-gathering-browser.log`,
+`tmp/aftermath-release-deploy.log`, `tmp/aftermath-postdeploy-audit.json` and
+`tmp/aftermath-public-host-result.json`. The retained capacity baseline is
+`tmp/demo-capacity.log`; live customer evidence is `tmp/release-demo-live-browser-ready.json`.
 
 Local auction demos use the same production SQL topology with separate disposable
 data. The old in-memory rehearsal engine and simulation-only controls are retired;
