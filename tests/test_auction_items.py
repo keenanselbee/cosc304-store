@@ -50,7 +50,7 @@ class AuctionItemTests(DatabaseTest):
             orbs = self.client.get('/auction?item=seven-wish-orbs').get_data(as_text=True)
             self.assertIn('id="preview-wish-dragon"', orbs)
             self.assertIn('Gruk wishes for orange juice.', orbs)
-            self.assertIn('Mmmm, tasty. Gruk get those to you. Eventually. Congratulations.', orbs)
+            self.assertIn('Ahhh, refreshing. Gruk get those to you. Eventually. Congratulations.', orbs)
             cursor.execute('UPDATE customer SET isAdmin=0 WHERE customerId=?', self.customer_id)
             connection.commit()
             self.assertNotIn(b'class="auction-admin-controls"', self.client.get('/auction').data)
