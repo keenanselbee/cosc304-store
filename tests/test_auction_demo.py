@@ -133,6 +133,25 @@ class DemoTests(SqlAuctionCase):
         self.expire_phase(); backend.tick()
         self.assertEqual(backend.get_room_state(self.alice)['round']['item']['slug'], 'astral-prism')
 
+    def test_demo_uses_displayed_queued_item_not_previous_cursor(self):
+        self.sql('UPDATE auction_room SET lineupPosition=8 WHERE eventId=?', self.event)
+        backend.perform_action(self.admin, self.payload('select_item', slug='thundergrumble'))
+        self.presence(self.alice); backend.tick()
+        state = self.settings(demo_mode=True)
+        self.assertEqual(state['upcoming_item']['slug'], 'thundergrumble')
+        self.assertTrue(state['demo_jump_pending'])
+        self.expire_phase(); backend.tick()
+        self.assertEqual(backend.get_room_state(self.alice)['round']['item']['slug'], 'thundergrumble')
+        self.assertEqual(self.advance()['round']['item']['slug'], 'ronni-the-witch')
+
+    def test_new_explicit_choice_overrides_gathering_demo_jump(self):
+        self.presence(self.alice); backend.tick()
+        self.settings(demo_mode=True)
+        backend.perform_action(self.admin, self.payload('select_item', slug='affectionate-cube'))
+        self.assertFalse(backend.get_room_state(self.alice)['demo_jump_pending'])
+        self.expire_phase(); backend.tick()
+        self.assertEqual(self.advance()['round']['item']['slug'], 'unobtainium')
+
     def test_enable_during_prism_still_ends_and_clears_pending_restart(self):
         self.open_round('astral-prism')
         self.settings(demo_mode=True)

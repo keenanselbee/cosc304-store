@@ -362,7 +362,9 @@ def admin_action(cursor, room, user, action, data, receipt, now):
         if rules['demo_mode'] != room['rules']['demo_mode']:
             lot = current_round(cursor, room)
             presentation = sql_presentation.room_state(room)
-            preview = None if lot or room['phase'] not in ('gathering', 'waking') else catalogue_item(cursor, room)
+            preview = None if lot or room['phase'] not in ('gathering', 'waking') else catalogue_item(cursor, room,
+                'astral-prism' if presentation.get('finale_queued') else
+                presentation.get('next_item') or presentation.get('demo_preview', {}).get('slug'))
             if lot or preview:
                 # Gathering already displays a lot. Keep that lot and its timing
                 # even though its SQL round is created only after gathering ends.
@@ -370,7 +372,7 @@ def admin_action(cursor, room, user, action, data, receipt, now):
                     presentation.setdefault('demo_preview', dict(slug=preview['slug'],
                         settings=demo.effective_settings(room['rules'])))
                 presentation['demo_start_pending'] = bool(rules['demo_mode'] and
-                    room['lineupPosition'] < demo.start_position(cursor, event))
+                    (preview['position'] if preview else room['lineupPosition']) < demo.start_position(cursor, event))
                 sql_presentation.save_room(cursor, room, presentation)
             elif rules['demo_mode'] and not presentation.get('next_item') and not presentation.get('finale_queued'):
                 cursor.execute('UPDATE auction_room SET lineupPosition=? WHERE eventId=?',
@@ -463,6 +465,7 @@ def admin_action(cursor, room, user, action, data, receipt, now):
         presentation = sql_presentation.room_state(room)
         presentation['next_item'] = data['slug']
         presentation['finale_queued'] = False
+        presentation.pop('demo_start_pending', None)
         if presentation.get('demo_preview'):
             presentation['demo_preview']['slug'] = data['slug']
         sql_presentation.save_room(cursor, room, presentation)
@@ -506,7 +509,7 @@ def new_round(cursor, room, now):
         return
     if queued or next_item or preview:
         presentation['finale_queued'] = False
-        if next_item:
+        if next_item and not preview:
             presentation.pop('demo_start_pending', None)
         sql_presentation.save_room(cursor, room, presentation)
     round_rules = preview['settings'] if preview and not queued else demo.effective_settings(room['rules'])
