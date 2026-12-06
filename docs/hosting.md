@@ -1,8 +1,8 @@
 # Public classroom demo
 
 The live site is https://gruk.bid on the 4-vCPU/8-GB DigitalOcean Droplet.
-Verified December 6, 2026: schema **19**, application source `bafc8fdd09c018b128c23b286fae28cfddbed744`,
-release `bafc8fdd09c018b128c23b286fae28cfddbed744-8b71ba92`, image `sha256:f25f2017653ee25e65f3b6f8db67ffcf293ebca5fd4938637fa707b60664b226`.
+Verified December 6, 2026: schema **19**, application source `e3b490a1ce08ef7760149376ab3cfca819356aff`,
+release `e3b490a1ce08ef7760149376ab3cfca819356aff-89fb24a0`, image `sha256:afcadcc96303c781e1cefddcb0e05706916259a792fb0d07a64dd0ec1308a17a`.
 
 The first arrival starts the normal ten-item run, with Thundergrumble shown during
 the ten-second gathering countdown and Astral Prism last. Big Friendly Greeting
@@ -90,6 +90,10 @@ item or countdown, including an earlier item queued from a later position. Expli
 item and finale selections still work. The late destruction surge uses ten wind
 ribbons and thirty-six darker scraps, all retired before blackout. Peak-flare
 inspection confirmed transparent glow edges, versus 40% opacity at the old bottom edge.
+Public Chrome through normal `gruk.bid` DNS and HTTPS confirmed the deployed
+CSS/JavaScript/artwork, shared item order, private host controls, paperwork joke
+followed by the explanation, persistent menu, shutter and normal-shop refresh.
+No live bids were placed by this release check.
 
 The previous **100-customer, 60-second** local capacity baseline passed with no missed polls/heartbeats,
 unavailable states or missing accepted-bid observations. State p95 was **401.2 ms**
@@ -196,8 +200,9 @@ Setup preserves existing catalogue content and room settings. During auction
 activation, the release helper runs the existing privileged catalogue importer
 with `--current-event`, while writers are stopped. This brings current item art
 and dialogue into the open event without changing saved rounds, awards, balances,
-settings or existing lineup order/enabled flags. The approved nine-plus-Prism
-lineup was explicitly applied for this release. Future deliberate lineup changes
+settings or existing lineup order/enabled flags. The approved shared ten-item
+lineup was explicitly applied at an idle opening boundary for this release,
+preserving the current position and queued overrides. Future deliberate lineup changes
 use `--current-event --apply-lineup` through privileged setup with writers stopped.
 No schema migration or reset is needed for content updates. Verify
 settings and winner deeds after publishing rather than relying on health alone.
