@@ -1,8 +1,8 @@
 # Public classroom demo
 
 The live site is https://gruk.bid on the 4-vCPU/8-GB DigitalOcean Droplet.
-Verified December 6, 2026: schema **19**, application source `07fe1632e31a4848ade938c5b07e9d2022a28ae0`,
-release `07fe1632e31a4848ade938c5b07e9d2022a28ae0-8dbad509`, image `sha256:d4d2e2f772fc88f32fcf5a898a899bfd983c346c5d8136d31097f84e2b5f528b`.
+Verified December 6, 2026: schema **19**, application source `92d2aec5279743e8925be194e7e00f52454903f2`,
+release `92d2aec5279743e8925be194e7e00f52454903f2-301aa00c`, image `sha256:54dd218d1161127343d98aa97ec951dff7892538d70357df4072b1e9b8a31272`.
 
 The first arrival starts the normal ten-item run, with Thundergrumble shown during
 the ten-second gathering countdown and Astral Prism last. Big Friendly Greeting
@@ -64,7 +64,9 @@ keeps the paperwork joke before naming the actual caster and explaining the book
 then gives the no-cursed-books punchline its own speech beat.
 The viewer's own nameplate uses a warm ivory frame; Bid hover/focus highlights
 their seat without changing character scale. The balance caption names its owner
-as plain text, with no separate badge or find-seat action.
+as plain text, with no separate badge or find-seat action. The private administrator
+shows as Gruk in the header and balance caption without renaming its login. Its
+nameplate stays centered during Bid hover; the balance amount and ear sit 3 px farther right.
 
 The sale-flare glow now reaches full transparency at every paint-box edge,
 removing the horizontal bottom cutoff while preserving the flame atlas masks.
@@ -73,7 +75,7 @@ art and the lossless auction background stay intact. Matching SQL product images
 can use those prebuilt WebPs. Current artwork gates the fade; nearby item art/audio
 warms in bounded queues, including revised demo order.
 
-The committed image passed **437 Python tests**, **48 JavaScript checks**,
+The committed image passed **438 Python tests**, **57 JavaScript checks**,
 packaging and disposable SQL production activation/startup/HTTP checks. The local
 100-character finale passed, including BREAK / UNMAKE, the curse rune, the held
 shocked pose, automatic demo-off, late/reloaded/stale visits, muted/reduced motion
@@ -97,12 +99,19 @@ item and finale selections still work. The late destruction surge uses twenty wi
 ribbons and seventy-two darker scraps, all retired before blackout. Peak-flare
 inspection confirmed transparent glow edges, versus 40% opacity at the old bottom edge.
 Public Chrome through normal `gruk.bid` DNS and HTTPS confirmed the deployed
-static assets, including the updated speaking pose and storm audio, public sound
-credits and the named balance. Queue next item is visible in the main controls;
+changed JavaScript/CSS assets, public sound credits, the capitalized Gruk header
+and named balance. The shop Tools reset control initializes without the
+auction-only queue form. Queue next item is visible in the main controls;
 Gift to yourself expands by keyboard. No find-seat badge is present.
 No live bids were placed by this release check.
 
-The current sound component check covered all six word-timed book lines, two
+The current sound component check covered all six word-timed book lines, both
+Sheep Gruk recordings, complete BREAK / UNMAKE playback despite a delayed first
+word, and skipping expired spell audio. Shutter checks covered cold decoding,
+slow audio-context resume, blocked/missing audio, mute, tab restoration and
+reduced motion. The unchanged 1.915-second descent and recording start together
+after at most one second of readiness waiting. No pose URL versioning was added;
+the approved aftermath artwork is unchanged. Other checks covered two
 simultaneous distinct fire recordings on opposite sides, duplicate suppression,
 mute cancellation and reduced motion. The fire pair is preloaded and uses the
 existing slam cue, with gains raised by about 6 dB. A rising stereo howl is mixed
@@ -131,10 +140,10 @@ SQL, web, scheduler and renderer are healthy; the tunnel is running with no pend
 activation. Limits remain SQL **4,608 MiB**, web **768 MiB**, scheduler **256 MiB**,
 renderer **768 MiB** and tunnel **128 MiB**.
 
-Current evidence: `tmp/sound-epilogue-release-verify.log`,
-`tmp/sound-epilogue-js-tests.log`, `tmp/sound-epilogue-finale.log`,
-`tmp/sound-epilogue-deploy.log`, `tmp/sound-epilogue-postdeploy-status.json` and
-`tmp/sound-epilogue-public-result.json`. The retained capacity baseline is
+Current evidence: `tmp/feedback-release-verify-final.log`,
+`tmp/audio-readiness-js.log`, `tmp/feedback-finale.log`,
+`tmp/feedback-deploy.log`, `tmp/feedback-postdeploy-status.json` and
+`tmp/feedback-public-result.json`. The retained capacity baseline is
 `tmp/demo-capacity.log`; live customer evidence is `tmp/release-demo-live-browser-ready.json`.
 
 Local auction demos use the same production SQL topology with separate disposable
@@ -159,7 +168,7 @@ Normal setup preserves compatible records. If a clean reset becomes necessary,
 perform it deliberately during maintenance: it erases accounts, orders, balances
 and winnings. Do not reset automatically when activation fails.
 
-The current bundle is `tmp/releases/07fe1632e31a4848ade938c5b07e9d2022a28ae0`.
+The current bundle is `tmp/releases/92d2aec5279743e8925be194e7e00f52454903f2`.
 Its release manifest records `smoke_checked: true` and `checked_backend: sql`.
 
 For a new application build, commit intended runtime changes, then verify once:
