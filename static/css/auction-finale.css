@@ -30,8 +30,8 @@
 @keyframes curse-word { 25%,75% { transform: translateX(-1px); } 50% { transform: translateX(1px); } }
 @keyframes curse-unmake { 25%,75% { transform: translateX(-2px); } 50% { transform: translateX(2px); } }
 .auction-room .audience-person.is-cursed { filter: drop-shadow(0 0 6px #ff5e78) drop-shadow(0 0 12px #b20a2d); }
-.auction-room .audience-name.is-cursed { outline: 1px solid #ff7790; border-color: #ff7790; box-shadow: 0 0 10px #c20d35; color: #ffe4e8; }
-.auction-room .gruk-layer.is-cursed { --gruk-glow-color: #ff4165; filter: drop-shadow(0 0 6px #ff4165) drop-shadow(0 0 12px #b20a2d); }
+.auction-room .audience-name.is-cursed { outline: 1px solid #ff7790; border-color: #ff7790; box-shadow: 0 0 10px #c20d35; color: #ffe4e8; background: #3b101cf5; }
+.auction-room .gruk-layer.is-cursed { --gruk-bid-glow: 9px; --gruk-glow-color: #ff4165; filter: drop-shadow(0 0 6px #ff4165) drop-shadow(0 0 12px #b20a2d); }
 .audience-reaction--curse { width: 56px; object-fit: contain; translate: -50% 0; transform: none; animation: curse-rune 2s ease-in-out infinite; }
 @keyframes curse-rune { 50% { opacity: .65; transform: scale(.96); } }
 .is-spell-unmaking .audience-reaction--curse { animation: curse-unmake 350ms linear; }
@@ -61,10 +61,10 @@
 .is-finale-dark :is(.stage-clutter,.auction-live-juice) { filter: brightness(.38) saturate(.35); }
 .is-finale-dark .gruk-desk-mask { filter: brightness(.25) saturate(.3); }
 .is-finale-dark.has-finale-room-art .gruk-desk-mask { background-image: url('/static/images/auction/backgrounds/auction-room-dark.webp'); filter: none; }
-.is-finale-dark .audience-person.is-winner { filter: none; }
+.is-finale-dark .audience-person.is-winner:not(.is-cursed) { filter: none; }
 .is-finale-hiding :is(.auction-host-name,#auction-speech,#auction-item-speech) { visibility: hidden !important; }
 .is-finale .audience-labels { animation: none; }
-.is-finale .audience-person.is-winner { filter: none; }
+.is-finale .audience-person.is-winner:not(.is-cursed) { filter: none; }
 .is-finale-evacuating .room-audience { opacity: 0; }
 .finale-escape-layer, .finale-wind, .finale-debris { position: absolute; inset: 0; pointer-events: none; }
 .finale-escape-layer { z-index: 8; overflow: hidden; visibility: hidden; }

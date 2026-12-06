@@ -291,10 +291,16 @@ uses its present customer or NPC owner; unsold, skipped, absent-owner and previo
 cases possess Gruk. Both origins use the approved Necronomicon Command voice;
 Gruk's ordinary reactions keep his own voice. The result freezes `spell` (origin ID, caster name, voice and word times),
 `collapse_at` and `finale_ends_at`. No schema or ownership changes are needed.
+The browser arms the spell clock from the sale snapshot, before `post_sale_at`,
+so a subsequent state poll cannot skip BREAK. Both recordings take priority in
+the bounded Prism preload queue. UNMAKE lets a slightly delayed BREAK finish
+only when both fit their scene windows; stale audio is skipped without moving
+the authoritative destruction timeline.
 The possessed character receives scarlet glow and the curse rune 250 ms after
 settlement, before BREAK. The existing quarter-second presentation clock updates
 this styling without waiting for a state poll or rescheduling either spell word.
-The Prism winner retains gold and a crown unless also possessed. These independent
+The Prism winner retains gold and a crown unless also possessed; scarlet styling
+overrides gold during both the sale and dark finale. These independent
 presentation roles do not change ownership, payment or the deed.
 The rune's centering uses a separate CSS translate so pulse and shudder transforms
 cannot move it off the nameplate. Spell captions reuse the existing parchment
@@ -428,8 +434,12 @@ from the result, including late visits; textContent and the local shop voice han
 it without HTML interpolation or a new audio service. The existing
 `shop-shutter.js` then supplies the same 1.915-second descent, landing shake and
 recording, followed by the notice. Page exit stops voice and invalidates callbacks.
-The shared controller respects mute and attempts to restore this tab's audio unlock;
-blocked or missing audio never delays closure. Reduced motion uses a shorter
+The shared controller respects mute, primes audio on the first shop interaction
+and attempts to restore this tab's audio unlock. Closure allows up to one second
+for decoding and audio-context resume, then schedules the unchanged animation
+and recording together. Missing or blocked audio falls back to silent closure;
+returning to the tab restores the unmuted gain without replaying a missed slam.
+Reduced motion uses a shorter
 dissolve and instant closure with only the recording's impact and tail after a brief view.
 The shutter notice says shopping is suspended following **the event**. The
 parchment retains normal search/category controls, plus Talk to Gruk until closure. Fifteen damaged

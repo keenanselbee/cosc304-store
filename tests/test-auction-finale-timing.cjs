@@ -46,6 +46,12 @@ test('A late viewer skips expired spell words rather than replaying them', () =>
   assert.deepEqual(f.spoken.map(line=>line.text),['No. No opening. Gruk specifically paid for sealed.']);
 });
 
+test('The sale snapshot arms spell timing before post-sale without another poll', () => {
+  const f=fixture(false,-3000,true);
+  for(let t=-2900;t<=3100;t+=100) f.advance(t);
+  assert.deepEqual(f.spoken.map(line=>[line.text,line.at]),[['BREAK.',200],['UNMAKE.',1600]]);
+});
+
 for (const reduced of [false, true]) test(`Gruk finishes his departure before hiding (reduced motion: ${reduced})`, () => {
   const f = fixture(reduced);
   for (let t = 100; t <= 9900; t += 100) f.advance(t);

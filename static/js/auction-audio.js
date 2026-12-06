@@ -83,11 +83,14 @@
   }
   function preload() {
     if (!data || !ctx || muted || document.hidden || stopped) return;
+    const slug = current?.round?.item?.slug || current?.upcoming_item?.slug || '';
+    if (slug === 'astral-prism') {
+      for (const line of data.lines) if (line.id.startsWith('astral-prism-spell-')) load(line.url);
+    }
     load(bidUrl);
     Object.values(notifications).forEach(load);
     if (data.effects.deskKnock) load(data.effects.deskKnock.url);
     for (const name of ['fireBurst', 'fireRush']) if (data.effects[name]) load(data.effects[name].url);
-    const slug = current?.round?.item?.slug || current?.upcoming_item?.slug || '';
     data.lines.filter(l => l.item_slug === slug || l.item_slug === '*').forEach(l => load(l.url));
     if (slug === 'seven-wish-orbs') load(data.effects.elderArrival.url);
     if (slug === 'holy-grail') load(data.effects.grail.url);
@@ -252,17 +255,31 @@
     const node = notice; node.id = name;
     node.source.addEventListener('ended', () => { if (notice === node) notice = null; });
   }
-  async function say(clip, isReview = false) {
+  async function say(clip, isReview = false, voiceWindow = null) {
     if (!clip || !permitted() || audition && !isReview) return;
+    const deadline = Number.isFinite(voiceWindow) ? performance.now() + voiceWindow : Infinity;
+    // A small decoding/timer delay must not make UNMAKE cut off BREAK. Only
+    // finish this paired word when both recordings still fit their scene window.
+    if (!isReview && clip.id === 'astral-prism-spell-book-unmake' && voice?.id === 'astral-prism-spell-book-break') {
+      const previous = voice, previousRun = voiceRun;
+      const remaining = Math.max(0, (previous.endsAt - ctx.currentTime) * 1000);
+      if (remaining > 700 || performance.now() + remaining + clip.seconds * 1000 > deadline) return;
+      if (remaining > 0) await new Promise(resolve => {
+        const timer = setTimeout(resolve, Math.min(700, remaining + 20));
+        previous.source.addEventListener('ended', () => { clearTimeout(timer); resolve(); }, {once: true});
+      });
+      if (previousRun !== voiceRun || !permitted()) return;
+    }
     stopVoice({keepMouth: true}); const run = voiceRun, started = performance.now(), lot = activeSlug;
     const buffer = await load(clip.url);
     // A cold/slow request must not start an old line after the next cue or fade.
-    if (!buffer || run !== voiceRun || !permitted() || (!isReview && (lot !== activeSlug || performance.now() - started > 700))) { if (isReview && run === voiceRun) audition = false; return; }
+    if (!buffer || run !== voiceRun || !permitted() || performance.now() + buffer.duration * 1000 > deadline || (!isReview && (lot !== activeSlug || performance.now() - started > 700))) { if (isReview && run === voiceRun) audition = false; return; }
     duck(true); voice = play(buffer, clip.gain ?? .85, voiceBus);
     if (clip.speaker === 'Necronomicon' && clip.item_slug === 'necronomicon') window.auctionMouth?.speak(clip);
     else window.auctionMouth?.stop();
     const node = voice;
     node.id = clip.id;
+    node.endsAt = ctx.currentTime + buffer.duration;
     node.source.addEventListener('ended', () => { if (voice === node) { voice = null; window.auctionMouth?.stop(); duck(false); audition = false; } });
   }
   async function effectSound(name, review = false) {
@@ -345,7 +362,7 @@
     if (!data || !permitted()) return;
     if (cue.type === 'dialogue') {
       const clip = data.lines.find(l => l.text === cue.text && (!cue.speaker || l.speaker === cue.speaker) && (l.item_slug === cue.item_slug || l.item_slug === '*'));
-      say(clip);
+      say(clip, false, cue.voice_window_ms);
     } else if (cue.type === 'accepted_bid') {
       acceptedBidSound(cue);
       crowd?.react('interest', cue.id);

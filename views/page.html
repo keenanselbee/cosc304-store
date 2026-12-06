@@ -89,7 +89,7 @@
           {% else %}<a href="{{ url_for('login.login_page') }}" {% if endpoint == 'login.login_page' %}aria-current="page"{% endif %}>Login</a>{% endif %}
         </nav>
         {% if loot_notice %}<span class="sr-only" data-loot-announcement role="status"></span>{% endif %}
-        {% if user_name %}<span class="signed-in">Signed in as {{ user_name }}{% if is_guest %} (Quick account){% endif %}</span>{% endif %}
+        {% if user_name %}<span class="signed-in">Signed in as {{ 'Gruk' if is_admin else user_name }}{% if is_guest %} (Quick account){% endif %}</span>{% endif %}
       </div>
     </header>
     {% if not shop %}<div class="inner-frame{{ ' inner-frame--auction' if auction else '' }}">{{ timber_rail('top-rail') }}{% endif %}

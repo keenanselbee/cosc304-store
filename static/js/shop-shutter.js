@@ -47,18 +47,19 @@
         masterGain.connect(audioContext.destination);
       }
       updateMute();
-      audioContext.resume().catch(() => {});
+      const resumed = audioContext.resume().catch(() => {});
       if (!decodingShutter) {
         const context = audioContext;
         decodingShutter = shutterAudio.then(bytes => bytes ? context.decodeAudioData(bytes.slice(0)) : null)
           .then(buffer => { if (audioContext === context) shutterBuffer = buffer; }).catch(() => {});
       }
-    } catch (_) { stopAudio(); }
+      return Promise.all([resumed, decodingShutter]);
+    } catch (_) { stopAudio(); return Promise.resolve(); }
   }
   async function closeShutter() {
     window.shopVoice?.stop();
     // A slow/missing sound file must never trap a visitor in the entrance.
-    if (decodingShutter && !shutterBuffer) await Promise.race([decodingShutter, wait(200)]);
+    if (!muted && !document.hidden) await Promise.race([prepareAudio(), wait(1000)]);
     const instant = reducedMotion.matches;
     const lead = instant ? 0 : .05;
     let soundDuration = 0;
@@ -105,15 +106,14 @@
   window.shopShutter = {close: closeShutter, prepareAudio, stopAudio,
     get context() { return audioContext; }, get gain() { return masterGain; }};
   window.addEventListener('pagehide', stopAudio);
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden && masterGain && audioContext) masterGain.gain.setValueAtTime(0, audioContext.currentTime);
-  });
+  document.addEventListener('visibilitychange', updateMute);
+  // Prime during the first shop interaction, before a quick unlocked entry.
+  const prime = () => { if (!muted && !document.hidden) prepareAudio(); };
+  document.addEventListener('pointerdown', prime, {capture: true, passive: true});
+  document.addEventListener('keydown', event => { if (['Enter', ' '].includes(event.key)) prime(); }, true);
   // Restore the tab's audio choice after the finale's full-page navigation.
-  // Autoplay restrictions never postpone the shutter or replay a missed sound.
+  // Autoplay restrictions never trap navigation or replay a missed sound.
   if (document.documentElement.classList.contains('is-renovations')) {
-    const prime = () => { if (!muted && !document.hidden) prepareAudio(); };
-    document.addEventListener('pointerdown', prime, {capture: true, passive: true});
-    document.addEventListener('keydown', event => { if (['Enter', ' '].includes(event.key)) prime(); }, true);
     try { if (sessionStorage.getItem('gruk-sound-unlocked') === 'true') prime(); } catch (_) {}
   }
 })();

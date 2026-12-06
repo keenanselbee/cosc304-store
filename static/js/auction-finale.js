@@ -307,6 +307,7 @@
     if (!active || document.hidden || leaving) return;
     const elapsed = options.now() - (active.collapse_at ?? active.post_sale_at);
     const spell = active.spell, now = options.now();
+    if (now < active.post_sale_at) { timer = setTimeout(tick, 100); return; }
     if (spell && elapsed < 0) {
       room.classList.toggle('is-spell-breaking', now >= spell.break_at);
       room.classList.toggle('is-spell-unmaking', now >= spell.unmake_at);
@@ -315,7 +316,8 @@
         if (now >= at && now < at + 700 && !active[key]) {
           active[key] = true;
           options.speak(word, {id: `${active.cue_id}:${key}`, priority: 5, spell,
-            speaker: spell.speaker});
+            speaker: spell.speaker,
+            voiceWindow: (word === 'BREAK.' ? spell.unmake_at + 250 : active.collapse_at + 350) - now});
         }
       }
       timer = setTimeout(tick, 100); return;
@@ -370,7 +372,9 @@
       return false;
     }
     if (done.has(result.cue_id)) return true;
-    if (document.hidden || options.now() < result.post_sale_at) return true;
+    if (document.hidden) return true;
+    // Arm from the sale snapshot, before post_sale_at. Waiting for another
+    // one-second poll can miss BREAK's entire 700 ms presentation window.
     if (!active || active.cue_id !== result.cue_id) {
       cleanup(); active = {...result, generation: state.generation};
       if (options.now() >= result.finale_ends_at) { finish(); return true; }

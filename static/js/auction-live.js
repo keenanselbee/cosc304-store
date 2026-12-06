@@ -209,7 +209,7 @@
   }
   // One owner for the bubble. Authored gag beats may interrupt; optional lines
   // must wait, expire before closing, and never accumulate in a stale queue.
-  function speak(line, {id = line, item = false, index = 0, priority = 3, force = true, spell = null, speaker = null} = {}) {
+  function speak(line, {id = line, item = false, index = 0, priority = 3, force = true, spell = null, speaker = null, voiceWindow = null} = {}) {
     if (!line || document.hidden || room.classList.contains('is-result')) return false;
     if (spokenLines.has(id) || (!force && dialogue && now() < dialogue.until && priority <= dialogue.priority)) return false;
     spokenLines.add(id);
@@ -231,6 +231,7 @@
     } else if (item) showItemSpeech(line, index); else showGrukSpeech(line);
     emitCue(`${state.generation}:${state.round.id}:speech:${id}`, 'dialogue', {
       text: line, speaker: speaker || (item ? state.round.item.speaker || 'Gruk' : 'Gruk'), duration_ms: duration,
+      voice_window_ms: voiceWindow,
     });
     return true;
   }
@@ -455,7 +456,7 @@
       void room.offsetWidth; room.classList.add('is-staff-puff');
     };
     const sheepSays = index => {
-      speak(lines[index].text); bubble.style.visibility = '';
+      speak(lines[index].text, {speaker: 'Sheep Gruk'}); bubble.style.visibility = '';
       room.classList.remove('is-sheep-speaking');
       void room.offsetWidth; room.classList.add('is-sheep-speaking');
     };
@@ -1150,7 +1151,8 @@
     message('#auction-finale-status', state.admin?.finale_queued ? 'Astral Prism queued for the next round.' : 'Finale is not queued.');
     message('#auction-next-item-status', state.admin?.next_item ? `Next: ${state.admin.next_item.name}`
       : state.admin?.can_queue_item === false ? 'Finale already underway.' : 'Following the current lineup.');
-    $('#auction-item-form button').disabled = Boolean(pendingAdmin) || state.admin?.can_queue_item === false;
+    const queueButton = $('#auction-item-form button');
+    if (queueButton) queueButton.disabled = Boolean(pendingAdmin) || state.admin?.can_queue_item === false;
     const form = $('#auction-settings-form');
     if (form && !settingsLoaded) {
       for (const [key, value] of Object.entries(state.settings)) {

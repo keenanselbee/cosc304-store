@@ -32,6 +32,43 @@ const root=path.resolve(__dirname,'..');
    await page.evaluate(()=>auctionAudio.stopVoice());
    assert.equal(await page.locator('.necronomicon-mouth').evaluate(e=>e.getAnimations().length),0);
   }
+  // Exercise the authored sheep sequence and then its real audio lookup. A
+  // generic Gruk cue cannot match the Sheep Gruk recordings, even when warm.
+  const manifest=JSON.parse(fs.readFileSync(path.join(root,'static/audio/auction/manifest.json'),'utf8'));
+  const sheep=manifest.lines.filter(line=>line.speaker==='Sheep Gruk'&&line.item_slug==='wabbajack');
+  const source=fs.readFileSync(path.join(root,'static/js/auction-live.js'),'utf8');
+  const staff=source.slice(source.indexOf('  function playStaffCelebration('),source.indexOf('  function playDragonCelebration('));
+  const scheduled=[],spoken=[],classes={add(){},remove(){}};
+  require('node:vm').runInNewContext(staff+';playStaffCelebration(item);',{
+   item:{lines:sheep},soldLines:item=>item.lines,$:()=>({style:{}}),artworkReady:()=>true,
+   playMagicSequence(){},window:{},room:{classList:classes},resetEffects(){},
+   schedule:(delay,fn)=>scheduled.push({delay,fn}),speak:(text,options)=>spoken.push({text,...options}),
+  });
+  for(const cue of scheduled.filter(cue=>[1800,3600].includes(cue.delay)))cue.fn();
+  assert.equal(spoken.length,2);
+  await page.evaluate(async()=>{auctionAudio.update({phase:'celebration',roster:[],round:{item:{slug:'wabbajack'}}});await auctionAudio.unlock();});
+  await page.waitForFunction(()=>{const a=auctionAudio.snapshot();return !a.fetching&&!a.queued});
+  for(const [index,cue] of spoken.entries()){
+   const clip=sheep.find(line=>line.text===cue.text&&line.speaker===cue.speaker);assert(clip,'Authored speaker must match the recording');
+   await page.evaluate(({cue,index})=>document.querySelector('#auction-room').dispatchEvent(new CustomEvent('auction-cue',{
+    detail:{...cue,id:'sheep-test-'+index,type:'dialogue',item_slug:'wabbajack'}})),{cue,index});
+   await page.waitForFunction(id=>auctionAudio.snapshot().voiceId===id,clip.id);
+   await page.evaluate(()=>auctionAudio.stopVoice());
+  }
+  await page.evaluate(async()=>{auctionAudio.update({phase:'celebration',roster:[],round:{item:{slug:'astral-prism'}}});await auctionAudio.unlock();});
+  await page.waitForFunction(()=>{const a=auctionAudio.snapshot();return !a.fetching&&!a.queued});
+  const spellCue=(text,id,windowMs)=>({id,type:'dialogue',item_slug:'astral-prism',speaker:'Necronomicon',text,voice_window_ms:windowMs});
+  await page.evaluate(cue=>{window.played=[];document.querySelector('#auction-room').dispatchEvent(new CustomEvent('auction-cue',{detail:cue}));},spellCue('BREAK.','spell-break-test',1650));
+  await page.waitForFunction(()=>auctionAudio.snapshot().voiceId==='astral-prism-spell-book-break');
+  await page.waitForTimeout(1100);
+  await page.evaluate(cue=>document.querySelector('#auction-room').dispatchEvent(new CustomEvent('auction-cue',{detail:cue})),spellCue('UNMAKE.','spell-unmake-test',1900));
+  await page.waitForFunction(()=>auctionAudio.snapshot().voiceId==='astral-prism-spell-book-unmake');
+  const spell=await page.evaluate(()=>played.map(p=>({at:p.at,seconds:p.seconds,stopAt:p.stopAt})));
+  assert.equal(spell.length,2);assert(spell[1].at>=spell[0].at+spell[0].seconds-.02,'UNMAKE must let BREAK finish');
+  assert(spell[0].stopAt==null||spell[0].stopAt>=spell[0].at+spell[0].seconds-.02);
+  await page.evaluate(()=>auctionAudio.stopVoice());
+  await page.evaluate(cue=>{window.played=[];document.querySelector('#auction-room').dispatchEvent(new CustomEvent('auction-cue',{detail:cue}));},spellCue('UNMAKE.','expired-spell-test',200));
+  await page.waitForTimeout(50);assert.equal(await page.evaluate(()=>played.length),0,'Expired speech must not spill into the next line');
   const cue={id:'sale:paired-fire',type:'sale_impact',duration_ms:2450};
   await page.evaluate(cue=>{window.played=[];document.querySelector('#auction-room').dispatchEvent(new CustomEvent('auction-cue',{detail:cue}));},cue);
   await page.waitForFunction(()=>played.length===2);
@@ -50,6 +87,6 @@ const root=path.resolve(__dirname,'..');
   await page.evaluate(()=>Promise.all([...document.images].map(image=>image.decode())));
   await page.screenshot({path:path.join(root,'tmp/presentation-pass-browser.png'),fullPage:true});
   assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({sixVoices:true,pairedFire:pair,duplicateSuppressed:true,muteStops:true,reducedMotion:true,errors}));
+  console.log(JSON.stringify({sixVoices:true,sheepVoices:true,spellFinishesBothWords:true,expiredSpellSkipped:true,pairedFire:pair,duplicateSuppressed:true,muteStops:true,reducedMotion:true,errors}));
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
