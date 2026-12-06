@@ -75,6 +75,8 @@ async function waitState(page,predicate) {
     await page.locator('form[action="/validateLogin"] button').click();
     await page.waitForURL(base+'/');
     if (epilogueOnly) {
+      diagnostics.flow = await require('./check-aftermath-flow.cjs')(browser,
+        await (await page.request.get(base+'/static/js/shop-aftermath.js')).text());
       await page.goto(base+'/listprod#renovations');
       await require('./check-aftermath-conversation.cjs')(page,true);
       await require('./check-aftermath-browser.cjs')(page);

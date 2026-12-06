@@ -1,6 +1,9 @@
 const assert = require('node:assert/strict');
 module.exports = async function finishAftermath(page, conversation = false) {
-  await page.waitForFunction(() => window.shopAftermath && !window.shopAftermath.snapshot().busy, null, {timeout:25000});
+  await page.waitForFunction(() => {
+    const state = window.shopAftermath?.snapshot();
+    return state?.closed || state?.menuOpen && !state.busy;
+  }, null, {timeout:25000});
   if (await page.evaluate(() => window.shopAftermath.snapshot().closed)) return;
   assert(await page.locator('.aftermath-gruk-resting').isVisible());
   assert.equal(await page.locator('#shop-shutter').evaluate(el=>el.classList.contains('is-closed')), false);

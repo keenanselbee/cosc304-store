@@ -113,6 +113,19 @@ module.exports = async function checkAudience(page, state) {
       crowd.update(state.roster, '', state.me.id, null, null, Date.now(), state.appearance_seed || '');
       await settle();
       if (!document.querySelector(`.audience-person[data-person="${npc.id}"]`)) throw Error('Returning member missing');
+      // Check a seated local viewer as well as the host's separate desk label.
+      crowd.update(state.roster, '', npc.id, null, null, Date.now(), state.appearance_seed || '');
+      await settle();
+      const self = document.querySelector(`.audience-name[data-person="${npc.id}"].is-self`);
+      if (!self || getComputedStyle(self).borderTopColor !== 'rgb(215, 200, 164)') throw Error('Local seat needs its ivory frame');
+      const figure = document.querySelector(`.audience-person[data-person="${npc.id}"]`);
+      const beforeTransform = getComputedStyle(figure).transform;
+      crowd.locate(); await new Promise(resolve=>setTimeout(resolve,220));
+      if (getComputedStyle(self).scale !== '1.15') throw Error('Find seat must enlarge the name');
+      if (getComputedStyle(figure).transform !== beforeTransform) throw Error('Find seat must preserve seated figure scale');
+      if (!getComputedStyle(figure).filter.includes('drop-shadow')) throw Error('Find seat needs a figure outline');
+      crowd.update(state.roster, '', state.me.id, null, null, Date.now(), state.appearance_seed || '');
+      await settle();
     }, state);
   } finally {
     release();
