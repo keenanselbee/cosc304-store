@@ -51,16 +51,23 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
     const motion = prism.closest('.auction-item-float').getAnimations()[0];
     const startTime = motion?.startTime;
     const offsets = [];
+    const settleDrift = async () => {
+      // Force style resolution, then wait for the actual CSS transition. A fixed
+      // sleep can sample its penultimate frame on a busy development machine.
+      getComputedStyle(prism).translate;
+      await Promise.all(prism.getAnimations().filter(animation => animation.transitionProperty === 'translate')
+        .map(animation => animation.finished));
+    };
     try {
       for (const side of ['left','right']) {
         const bidder = state.roster.find(person => window.auctionAudience.sideFor(person.id) === side);
         if (!bidder) throw Error('Missing ' + side + ' bidder');
         original({...state, phase:'bidding', round:{...state.round, leader:bidder}}, {now:()=>Date.now()});
-        await new Promise(resolve=>setTimeout(resolve,1450));
+        await settleDrift();
         offsets.push(getComputedStyle(prism).translate);
       }
       original({...state, phase:'celebration'}, {now:()=>Date.now()});
-      await new Promise(resolve=>setTimeout(resolve,1450));
+      await settleDrift();
       return {offsets, centered:getComputedStyle(prism).translate, hoverContinuous:motion?.startTime===startTime};
     } finally {api.update=original;original(state,{now:()=>Date.now()});}
   });
@@ -152,11 +159,14 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   await reduced.reload();
   await reduced.waitForFunction(() => document.querySelector('#auction-room').classList.contains('is-finale-evacuating'));
   await page.waitForFunction(() => window.auctionFinale.snapshot().elapsed >= 13200);
+  // WAAPI completion callbacks are queued separately from the server-clock tick.
+  await page.waitForFunction(() => !document.querySelector('.finale-escapee'), null, {timeout: 500});
   assert.equal(await page.locator('.finale-escapee').count(), 0, 'Departed crowd sprites are retired before blackout');
   assert((await page.locator('.finale-debris-piece').count()) > 0, 'Late debris continues feeding the final expansion');
   assert(await page.locator('#auction-room').evaluate(el => el.classList.contains('is-finale-hiding')));
   await page.screenshot({path: 'tmp/prism-final-surge.png'});
   await page.waitForFunction(() => window.auctionFinale?.snapshot().elapsed >= 14500);
+  await page.waitForFunction(() => !document.querySelector('.finale-debris-piece'), null, {timeout: 400});
   assert.equal(await page.locator('.finale-debris-piece').count(), 0, 'Ingested late debris is retired');
   assert(await page.evaluate(() => window.auctionFinale.snapshot().playing), 'The destructive ending continues through final expansion');
   const frames = await page.evaluate(() => {
