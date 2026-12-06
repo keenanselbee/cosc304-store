@@ -1624,7 +1624,7 @@ plates open and collapse into the sphere, the displayed name changes while the
 deed stays Astral Prism, lights extinguish, Gruk hides and the audience exits.
 Late arrival, reduced motion, reloading during evacuation and one-visit shop
 closure/restoration passed with no JavaScript errors. The desktop sample had
-908 frame intervals, p95 10.1 ms and seven intervals above 50 ms; this is a local
+1561 frame intervals, p95 10.1 ms and 6 intervals above 50 ms; this is a local
 diagnostic with screenshots and a second tab, not a laptop FPS guarantee.
 
 The preceding **100-customer, 60-second** local capacity check passed on the four-CPU
