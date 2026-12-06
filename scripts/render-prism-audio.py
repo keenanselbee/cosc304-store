@@ -11,6 +11,7 @@ import math
 from pathlib import Path
 import random
 import sys
+import subprocess
 import wave
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -142,5 +143,8 @@ def main():
                   preview_voice="Existing approved Gruk performance from Keenan's Delay Orc workshop")
     (ROOT/'assets/audio/prism-sound-source.json').write_text(json.dumps(record, indent=2)+'\n', encoding='utf-8')
     print(json.dumps(record, indent=2))
+    # Preserve this deterministic bed, then rebuild the selected final roar.
+    (ROOT/'assets/audio/masters/auction/annihilation-storm-base.wav').write_bytes(target.read_bytes())
+    subprocess.run(['node', str(ROOT/'scripts/render-prism-roar-previews.cjs'), '--apply'], check=True)
 
 if __name__ == '__main__': main()

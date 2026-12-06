@@ -14,6 +14,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class AuctionAudioTests(unittest.TestCase):
+    def test_annihilation_roar_remains_audible_through_final_expansion(self):
+        with wave.open(str(ROOT / 'static/audio/auction/annihilation-storm.wav'), 'rb') as audio:
+            self.assertEqual(audio.getnframes() / audio.getframerate(), 15)
+            audio.setpos(14 * audio.getframerate())
+            samples = struct.unpack('<' + 'h' * audio.getframerate() * audio.getnchannels(), audio.readframes(audio.getframerate()))
+        self.assertGreater(sum(abs(value) for value in samples[:int(len(samples) * .9)]) / (len(samples) * .9), 500)
+        self.assertLessEqual(max(abs(value) for value in samples[-2:]), 2)
+
     def test_missing_or_invalid_optional_catalogue_keeps_caption_timing(self):
         for failure in (FileNotFoundError(), ValueError('Invalid audio manifest')):
             voice_durations.cache_clear()

@@ -1,0 +1,15 @@
+{
+  "tool": "OpenAI built-in image generation",
+  "date": "2026-12-06",
+  "assets": [
+    {
+      "file": "prism-seam-glow.png",
+      "prompt": "Precise object edit, transparent game VFX overlay. Image 1 is EXACT base item geometry and canvas framing. Image 2 shows approved fine red seam glow concept. Output ONLY luminous red-orange seam and engraved-symbol lines on a fully transparent canvas. Remove ALL metal, all plates, all background. Preserve exact alignment of image 1, same framing, orientation and spacing. Thin crisp orange-red lines following actual plate seams and selected etched symbols, tiny white-hot central highlights, extremely restrained local red glow, no broad haze or cloud. Sparse short sparks no farther than a few pixels off corners. The result overlays image 1 exactly to recreate approved image 2 without covering its metal. Square canvas. No text, no border, no object material, no dark fill, no opaque silhouette.",
+      "reference": "static/images/auction/items/astral-prism.png and approved fine seam glow concept"
+    },
+    {
+      "file": "prism-tendrils.png",
+      "prompt": "Transparent game VFX sprite atlas, exactly 4 columns by 4 rows of equal square cells, 16 sequential animation frames. Each cell contains ONE horizontal blue electrical power tendril: fixed endpoints at x=7% y=50% and x=93% y=50%, lively asymmetric snaking S curve between them, excursion from y=24% to y=76%, fine lightning branches, narrow cyan-white bright core with saturated electric-blue local glow. No straight laser-like central line. Vary the curved path organically across frames while keeping both endpoints precisely fixed. First and last frame smoothly loop. All cells same scale and placement, completely transparent background and transparent gutters, no grid lines or text. No plates, no sphere, no debris, no backdrop, ONLY blue winding energy. Painted high-fidelity fantasy VFX, sharp rather than fuzzy. This asset will be stretched between pieces of an exploding astral prism and a black-hole core."
+    }
+  ]
+}

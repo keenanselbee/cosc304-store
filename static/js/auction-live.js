@@ -317,7 +317,7 @@
     if (state.phase === 'celebration') emitCue(cue, 'settled_result', {outcome: result.outcome});
     clearSpeech();
     if (result.finale_ends_at && connected && state.phase === 'celebration' && now() < result.post_sale_at) {
-      speak(soldLines(result.item || state.round.item).at(-1)?.text || 'Sold! Ownership includes whatever happens next.', {id: 'prism-sold', priority: 5});
+      speak(soldLines(result.item || state.round.item).at(-1)?.text || 'Sold! No refunds.', {id: 'prism-sold', priority: 5});
     }
     if (result.outcome === 'unsold') {
       window.auctionGruk?.play('waiting');
@@ -461,7 +461,7 @@
       window.auctionGruk?.play('waiting'); clearOrbFlights(); stopSounds();
       room.classList.remove('is-wish-charged', 'is-wish-juice-puff', 'is-wish-released', 'is-wish-dissolving');
       speak(lines[1].text); bubble.style.visibility = '';
-      // The approved voice reaches "Gruk get those to you" after "Mmmm, tasty."
+      // Point toward the winner when the delivery promise begins, after the sip reaction.
       // A host win (or departed winner with no seat) keeps the neutral pose.
       const side = window.auctionAudience?.sideFor(winnerId);
       if (side) {

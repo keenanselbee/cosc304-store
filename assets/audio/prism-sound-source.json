@@ -1,18 +1,19 @@
 {
-  "source": "Original deterministic procedural synthesis; selected Annihilation Storm",
-  "generator": "scripts/render-prism-audio.py",
+  "source": "Original deterministic procedural synthesis; Annihilation Storm with approved Reality ripper ending",
+  "generator": "scripts/render-prism-audio.py then scripts/render-prism-roar-previews.cjs --apply",
   "sample_rate": 24000,
   "channels": 2,
   "seconds": 15,
   "file": "static/audio/auction/annihilation-storm.wav",
   "master": "assets/audio/masters/auction/annihilation-storm.wav",
-  "sha256": "8a078da2da002a9b01ad01d8af6a029241832d392060a1a6613865a7217d2945",
+  "sha256": "9dc8edc50d1854f5bb81ba4b9c3bec42ca4b5da29b7108496c778bc2e8251b7d",
   "bytes": 1440044,
-  "peak_dbfs": -2.16,
+  "peak_dbfs": -2.1584613831352866,
   "embedded_dialogue": false,
   "voice_ducking": false,
   "collapse_seconds": 4.6,
-  "fade_seconds": 12.8,
-  "preview": "assets/design/prism-sound/annihilation-storm-preview.wav",
-  "preview_voice": "Existing approved Gruk performance from Keenan's Delay Orc workshop"
+  "roar_start_seconds": 10.7,
+  "fade_seconds": 14.92,
+  "selected_variant": "b-reality-ripper",
+  "base_master": "assets/audio/masters/auction/annihilation-storm-base.wav"
 }

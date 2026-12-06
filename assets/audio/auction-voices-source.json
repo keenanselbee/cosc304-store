@@ -57,8 +57,8 @@
     {
       "file": "static/audio/auction/seven-wish-orbs-line-1.wav",
       "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
-      "sha256": "348cac398780d7e32be46162f4050520922e906bc50ad878ddd7160198e6c6cf",
-      "seconds": 3.434375
+      "sha256": "d8d415e00a0223c4e2be393762de12c2169328c943113205fd836285faf34009",
+      "seconds": 3.5952083333333333
     },
     {
       "file": "static/audio/auction/holy-grail-introduction.wav",
@@ -704,8 +704,8 @@
     {
       "file": "static/audio/auction/astral-prism-pitch.wav",
       "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
-      "sha256": "64bd7792d0b259c6c6925f7bd81970e9110a2b6ac19c9b5ed5ca91fac2ed9265",
-      "seconds": 3.441666666666667
+      "sha256": "df19ddcac0ab7e619b028888b5851a2bab3380d8353ca6425afc1d0f04d1787b",
+      "seconds": 2.4210416666666665
     },
     {
       "file": "static/audio/auction/astral-prism-unsold.wav",
@@ -728,8 +728,8 @@
     {
       "file": "static/audio/auction/astral-prism-line-2.wav",
       "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
-      "sha256": "dc4886cc3449b6b13a25462a10a7b5288e51b22a31249d554c3cad4fd18111b1",
-      "seconds": 2.604791666666667
+      "sha256": "40d90107f1c6cc5c3fba133ff1a3dc5f733d1e385e4fa1d9a177c9ea85dbe96c",
+      "seconds": 1.13475
     },
     {
       "file": "static/audio/auction/astral-prism-cracking.wav",
@@ -742,6 +742,12 @@
       "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
       "sha256": "87882b5abe04c8f4cff1f3d49f172b787175566b0cc680384a9c37077e3128e1",
       "seconds": 3.56725
+    },
+    {
+      "file": "static/audio/auction/book-sold.wav",
+      "source": "Approved Delay Orc Unbound legion bank; final threat performance",
+      "sha256": "4c7691968014712f9fb3362dec41e25ecb8bb426275c2d773ab2263ac82a8af7",
+      "seconds": 4.260041666666667
     }
   ],
   "grukSources": [

@@ -11,7 +11,8 @@ TARGET = ROOT / 'static/images/auction/items'
 
 
 def atlas(name, cell):
-    source = Image.open(SOURCE / f'{name}.png').convert('RGBA')
+    source_name = 'prism-tendrils' if name == 'prism-tethers' else name
+    source = Image.open(SOURCE / f'{source_name}.png').convert('RGBA')
     sheet = Image.new('RGBA', (cell * 4, cell * 4))
     for index in range(16):
         x, y = index % 4, index // 4
@@ -28,7 +29,10 @@ def atlas(name, cell):
             edge.putdata([round(255 * min(1, min(x, y, frame.width-1-x, frame.height-1-y) /
                 (min(frame.size) * .12))) for y in range(frame.height) for x in range(frame.width)])
             frame.putalpha(ImageChops.multiply(frame.getchannel('A'), edge))
-        frame.thumbnail((round(cell * .86), round(cell * .86)), Image.Resampling.LANCZOS)
+        if name == 'prism-tethers':
+            frame = frame.resize((cell, cell), Image.Resampling.LANCZOS)
+        else:
+            frame.thumbnail((round(cell * .86), round(cell * .86)), Image.Resampling.LANCZOS)
         sheet.alpha_composite(frame, (x * cell + (cell-frame.width)//2, y * cell + (cell-frame.height)//2))
     file = TARGET / f'{name}-sheet.webp'
     sheet.save(file, 'WEBP', quality=88, method=6, exact=True)
@@ -56,9 +60,21 @@ def favicon():
     icon.save(target / 'gruk-grin.ico', sizes=[(16,16),(32,32),(48,48)])
 
 
+def seam_glow():
+    # One registered overlay pulses in opacity. Never redraw/reposition the metal.
+    source = Image.open(SOURCE / 'prism-seam-glow.png').convert('RGBA')
+    source.thumbnail((256, 256), Image.Resampling.LANCZOS)
+    file = TARGET / 'prism-seam-glow.webp'
+    source.save(file, 'WEBP', quality=94, method=6, exact=True)
+    return dict(file=file.relative_to(ROOT).as_posix(), size=list(source.size),
+                bytes=file.stat().st_size, decoded_mib=source.width*source.height*4/1024**2,
+                sha256=hashlib.sha256(file.read_bytes()).hexdigest())
+
+
 if __name__ == '__main__':
     report = [atlas(name, cell) for name, cell in [('annihilation-mass',384),
-        ('annihilation-ribbons',256), ('prism-tethers',128), ('prism-electricity',256), ('prism-fragments',128)]]
+        ('annihilation-ribbons',256), ('prism-tethers',128), ('prism-fragments',128)]]
+    report.append(seam_glow())
     favicon()
     (SOURCE / 'browser-assets.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(report, indent=2))

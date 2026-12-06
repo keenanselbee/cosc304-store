@@ -63,7 +63,7 @@
       },
       {
         "cue": "sold",
-        "text": "Mmmm, tasty. Gruk get those to you. Eventually. Congratulations."
+        "text": "Ahhh, refreshing. Gruk get those to you. Eventually. Congratulations."
       }
     ],
     "deed": {
@@ -245,6 +245,10 @@
       {
         "cue": "bid",
         "text": "I have swallowed kingdoms. Thou offerest pocket change."
+      },
+      {
+        "cue": "sold",
+        "text": "Mark my words, vermin. This place shall be your tomb."
       }
     ],
     "deed": {
@@ -326,7 +330,7 @@
     "effect": "none",
     "display_height": 150,
     "introduction": "Astral Prism. Very powerful. Very sealed. Gruk paid extra for the sealed part.",
-    "sales_pitch": "You are buying the box. Whatever is inside comes free.",
+    "sales_pitch": "Very valuable box. Best enjoyed unopened.",
     "speaker": "Gruk",
     "presentation": "floating",
     "npc_interest": "high",
@@ -342,7 +346,7 @@
       },
       {
         "cue": "sold",
-        "text": "Sold! Ownership includes whatever happens next."
+        "text": "Sold! No refunds."
       }
     ],
     "deed": {

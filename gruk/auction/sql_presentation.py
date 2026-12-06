@@ -164,6 +164,6 @@ def result(cursor, room, lot, outcome, online):
             outcome['unsold_comment_ms'] = unsold_reading_ms(item['unsold_comment'])
         return 3 + ceil(outcome.get('unsold_comment_ms', 0) / 1000)
     closing = next((line['text'] for line in item.get('lines', []) if line['cue'] == 'sold'), 'Sold. Good purchase. No refunds.')
-    reading = ceil(reading_ms(closing) / 1000) + (1 if item['slug'] == 'ronni-the-witch' else 2)
+    reading = ceil(reading_ms(closing) / 1000) + (1 if item['slug'] in ('ronni-the-witch', 'necronomicon') else 2)
     return 3 + max(rules['celebration_seconds'],
                    {'seven-wish-orbs': 15, 'wabbajack': 8, 'unobtainium': 7.5}.get(item['slug'], reading))

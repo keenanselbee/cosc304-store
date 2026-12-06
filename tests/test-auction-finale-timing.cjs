@@ -32,7 +32,7 @@ function fixture(reduced = false, arrival = 0) {
 
 for (const reduced of [false, true]) test(`Gruk finishes his departure before hiding (reduced motion: ${reduced})`, () => {
   const f = fixture(reduced);
-  for (let t = 100; t <= 9300; t += 100) f.advance(t);
+  for (let t = 100; t <= 9900; t += 100) f.advance(t);
   assert.deepEqual(f.spoken.map(line => line.text), [
     'No. No opening. Gruk specifically paid for sealed.', 'Oh, that bad. EVERY ORC FOR HIMSELF! Gruk outta here!',
   ]);
@@ -41,17 +41,18 @@ for (const reduced of [false, true]) test(`Gruk finishes his departure before hi
     assert.equal(current.hiding, false);
     const following = f.spoken[i + 1]?.at ?? f.poses.find(pose => pose.pose === 'hide').at;
     assert(current.at + audio.seconds * 1000 < following, 'Speech must finish before the next line or hiding');
+    if (i === 0) assert(following - current.at - audio.seconds * 1000 >= 1000, 'Leave a reaction beat after the opening warning');
   }
   assert(f.classes.has('is-finale-evacuating'));
-  assert.equal(f.poses.filter(pose => pose.at >= 4600 && pose.at < 9200).every(pose => pose.pose === 'shocked-hold'), true);
+  assert.equal(f.poses.filter(pose => pose.at >= 4600 && pose.at < 9800).every(pose => pose.pose === 'shocked-hold'), true);
   assert(f.poses.some(pose => pose.pose === 'shocked-hold' && pose.at === 4600));
   assert.equal(f.poses.filter(pose => pose.pose === 'hide').length, 1);
 });
 
 test('Joining after the departure seeks the hide without replaying dialogue', () => {
-  const f = fixture(false, 9100);
+  const f = fixture(false, 9700);
   assert.equal(f.classes.has('is-finale-hiding'), false);
-  f.advance(9200);
+  f.advance(9800);
   assert.equal(f.classes.has('is-finale-hiding'), true);
   assert.deepEqual(f.spoken, []);
 });

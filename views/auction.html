@@ -30,7 +30,7 @@
           {% elif auction_item.slug == 'astral-prism' %}
           <div class="astral-prism">
             <span class="annihilation-sphere"><span class="sphere-vortex prism-sheet"><img src="{{ url_for('static', filename='images/auction/items/annihilation-mass-sheet.webp') }}" alt="" draggable="false"></span></span>
-            <span class="prism-electricity prism-sheet" aria-hidden="true"><img src="{{ url_for('static', filename='images/auction/items/prism-electricity-sheet.webp') }}" alt="" draggable="false"></span>
+            <span class="prism-electricity" aria-hidden="true"><img src="{{ url_for('static', filename='images/auction/items/prism-seam-glow.webp') }}" alt="" draggable="false"></span>
             <img class="auction-item-art" src="{{ url_for('static', filename=auction_item.image) }}" alt="" draggable="false">
             <span class="prism-fragments">
               {% for index in range(8) %}

@@ -5,8 +5,10 @@ const root = path.resolve(__dirname, '..'), source = path.resolve(process.argv.s
 const unsoldOnly = process.argv.includes('--unsold-only');
 const ronniOnly = process.argv.includes('--ronni-only');
 const prismOnly = process.argv.includes('--prism-only');
-const partial = unsoldOnly || ronniOnly || prismOnly;
-assert([unsoldOnly, ronniOnly, prismOnly].filter(Boolean).length <= 1, 'Choose one partial import');
+const wishOnly = process.argv.includes('--wish-only');
+const bookOnly = process.argv.includes('--book-only');
+const partial = unsoldOnly || ronniOnly || prismOnly || wishOnly || bookOnly;
+assert([unsoldOnly, ronniOnly, prismOnly, wishOnly, bookOnly].filter(Boolean).length <= 1, 'Choose one partial import');
 const out = path.join(root, 'static/audio/auction'), masters = path.join(root, 'assets/audio/masters/auction');
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
 const sourceData = name => read(path.join(source, 'assets', name, 'manifest.json'));
@@ -82,6 +84,45 @@ function gruk(id, item, text, intent = 'casual', phrases = null) {
     url: save(id, audio, 'Approved Gruk bank and delay-orc/dist/speech-plan.js'), seconds: audio.length / rate,
     words: p.wordEvents.map(e => ({at: e.at, word: e.word}))});
 }
+function bookClosing() {
+  const book = sourceData('necronomicon'), profile = book.profiles.find(p => p.id === 'legion');
+  const bank = Object.fromEntries(profile.bank.map(clip => [clip.id, pcm(clip.url)]));
+  const text = catalogue.find(item => item.slug === 'necronomicon').lines.find(line => line.cue === 'sold').text;
+  const words = [], events = [], tokens = text.split(/\s+/);
+  let at = .12;
+  tokens.forEach((word, i) => {
+    const id = i === tokens.length - 1 ? 'omen' : /Mark|vermin|tomb/i.test(word) ? 'warning' : ['ah','oh','eh','hum'][i % 4];
+    words.push({at, word}); events.push({at, id});
+    at += .29 + (/[.,!?]$/.test(word) ? .34 : 0);
+  });
+  const duration = Math.max(...events.map(e => e.at + bank[e.id].length / rate)) + .15;
+  const samples = new Float64Array(Math.ceil(duration * rate));
+  for (const event of events) {
+    const start = Math.round(event.at * rate);
+    bank[event.id].forEach((value, i) => { if (start + i < samples.length) samples[start + i] += value; });
+  }
+  const id = 'book-sold';
+  manifest.lines = manifest.lines.filter(line => line.id !== id);
+  provenance.assets = provenance.assets.filter(asset => path.basename(asset.file) !== id + '.wav');
+  manifest.lines.push({id, item_slug:'necronomicon', speaker:'Necronomicon', text, gain:.85,
+    url:save(id, samples, 'Approved Delay Orc Unbound legion bank; final threat performance'), seconds:samples.length / rate, words});
+}
+if (bookOnly) {
+  bookClosing(); writePartial();
+  console.log('Prepared Necronomicon closing threat; other performances preserved.');
+  process.exit(0);
+}
+if (wishOnly) {
+  const item = catalogue.find(item => item.slug === 'seven-wish-orbs');
+  const ids = new Set(item.lines.map((line, i) => `${item.slug}-line-${i}`));
+  manifest.lines = manifest.lines.filter(line => !ids.has(line.id));
+  provenance.assets = provenance.assets.filter(asset => !ids.has(path.basename(asset.file, '.wav')));
+  item.lines.forEach((line, i) => gruk(`${item.slug}-line-${i}`, item.slug, line.text,
+    i === 1 ? 'pleased' : 'dismissive'));
+  writePartial();
+  console.log('Prepared wish-orb closing lines; other performances and effects preserved.');
+  process.exit(0);
+}
 if (prismOnly) {
   const item = catalogue.find(item => item.slug === 'astral-prism');
   manifest.lines = manifest.lines.filter(line => line.item_slug !== item.slug);
@@ -112,7 +153,8 @@ if (!ronniOnly) for (const item of catalogue) {
   gruk(item.slug + '-introduction', item.slug, item.introduction, item.slug === 'thundergrumble' ? 'excited' : 'casual');
   gruk(item.slug + '-pitch', item.slug, item.sales_pitch, 'boastful');
   if (item.speaker === 'Gruk' && item.slug !== 'wabbajack') (item.lines || []).forEach((line, i) =>
-    gruk(item.slug + '-line-' + i, item.slug, line.text, line.cue === 'sold' ? 'dismissive' : 'casual'));
+    gruk(item.slug + '-line-' + i, item.slug, line.text,
+      item.slug === 'seven-wish-orbs' && i === 1 ? 'pleased' : line.cue === 'sold' ? 'dismissive' : 'casual'));
 }
 if (!ronniOnly) {
   gruk('astral-prism-cracking', 'astral-prism', 'No. No opening. Gruk specifically paid for sealed.', 'suspicious');
@@ -165,6 +207,7 @@ for (const line of book.lines) {
     url: copy(clip.url, id + '.wav'), seconds: clip.seconds, words: line.cues.map(c => ({at: c.at, word: c.word}))});
 }
 const sheep = sourceData('sheep');
+bookClosing();
 for (const [text, file, seconds, words] of [
   ['Baa.', 'indignant-baa.wav', 1.42, [{at: .06, word: 'Baa.'}]],
   ['Sale final.', 'indignant-sale-final.wav', .99, [{at: .06, word: 'Sale'}, {at: .46, word: 'final.'}]],

@@ -373,46 +373,46 @@
       "id": "seven-wish-orbs-line-1",
       "item_slug": "seven-wish-orbs",
       "speaker": "Gruk",
-      "text": "Mmmm, tasty. Gruk get those to you. Eventually. Congratulations.",
-      "intent": "dismissive",
+      "text": "Ahhh, refreshing. Gruk get those to you. Eventually. Congratulations.",
+      "intent": "pleased",
       "gain": 0.85,
       "url": "/static/audio/auction/seven-wish-orbs-line-1.wav",
-      "seconds": 3.434375,
+      "seconds": 3.5952083333333333,
       "words": [
         {
           "at": 0.08,
-          "word": "Mmmm,"
+          "word": "Ahhh,"
         },
         {
-          "at": 0.4787079790683231,
-          "word": "tasty."
+          "at": 0.43557673971944094,
+          "word": "refreshing."
         },
         {
-          "at": 0.9938677322418351,
+          "at": 1.0480365942114536,
           "word": "Gruk"
         },
         {
-          "at": 1.3599342442602773,
+          "at": 1.421768123024771,
           "word": "get"
         },
         {
-          "at": 1.5962266978414699,
+          "at": 1.6083004144223527,
           "word": "those"
         },
         {
-          "at": 1.7740994393485532,
+          "at": 1.8388515143114619,
           "word": "to"
         },
         {
-          "at": 2.071417694740732,
+          "at": 2.023998338638214,
           "word": "you."
         },
         {
-          "at": 2.5833632783355926,
+          "at": 2.4646709029419087,
           "word": "Eventually."
         },
         {
-          "at": 3.109609318818023,
+          "at": 3.0690525249778786,
           "word": "Congratulations."
         }
       ]
@@ -2311,51 +2311,35 @@
       "id": "astral-prism-pitch",
       "item_slug": "astral-prism",
       "speaker": "Gruk",
-      "text": "You are buying the box. Whatever is inside comes free.",
+      "text": "Very valuable box. Best enjoyed unopened.",
       "intent": "boastful",
       "gain": 0.85,
       "url": "/static/audio/auction/astral-prism-pitch.wav",
-      "seconds": 3.441666666666667,
+      "seconds": 2.4210416666666665,
       "words": [
         {
           "at": 0.08,
-          "word": "You"
+          "word": "Very"
         },
         {
           "at": 0.33982331518415343,
-          "word": "are"
+          "word": "valuable"
         },
         {
-          "at": 0.6828929826579677,
-          "word": "buying"
-        },
-        {
-          "at": 0.9470024325806985,
-          "word": "the"
-        },
-        {
-          "at": 1.158275547125269,
+          "at": 0.8484016891178028,
           "word": "box."
         },
         {
-          "at": 1.7242097298408794,
-          "word": "Whatever"
+          "at": 1.414672820638045,
+          "word": "Best"
         },
         {
-          "at": 2.147495641036536,
-          "word": "is"
+          "at": 1.6720565904265092,
+          "word": "enjoyed"
         },
         {
-          "at": 2.4080888053524494,
-          "word": "inside"
-        },
-        {
-          "at": 2.806871708561337,
-          "word": "comes"
-        },
-        {
-          "at": 3.1239551709952935,
-          "word": "free."
+          "at": 1.9398733302611553,
+          "word": "unopened."
         }
       ]
     },
@@ -2479,11 +2463,11 @@
       "id": "astral-prism-line-2",
       "item_slug": "astral-prism",
       "speaker": "Gruk",
-      "text": "Sold! Ownership includes whatever happens next.",
+      "text": "Sold! No refunds.",
       "intent": "casual",
       "gain": 0.85,
       "url": "/static/audio/auction/astral-prism-line-2.wav",
-      "seconds": 2.604791666666667,
+      "seconds": 1.13475,
       "words": [
         {
           "at": 0.08,
@@ -2491,23 +2475,11 @@
         },
         {
           "at": 0.558862168940967,
-          "word": "Ownership"
+          "word": "No"
         },
         {
-          "at": 1.0257373607254163,
-          "word": "includes"
-        },
-        {
-          "at": 1.6316875541555007,
-          "word": "whatever"
-        },
-        {
-          "at": 2.0449682819007418,
-          "word": "happens"
-        },
-        {
-          "at": 2.285182306734296,
-          "word": "next."
+          "at": 0.8154489663286919,
+          "word": "refunds."
         }
       ]
     },
@@ -2604,6 +2576,57 @@
         {
           "at": 3.2557316403099947,
           "word": "here!"
+        }
+      ]
+    },
+    {
+      "id": "book-sold",
+      "item_slug": "necronomicon",
+      "speaker": "Necronomicon",
+      "text": "Mark my words, vermin. This place shall be your tomb.",
+      "gain": 0.85,
+      "url": "/static/audio/auction/book-sold.wav",
+      "seconds": 4.260041666666667,
+      "words": [
+        {
+          "at": 0.12,
+          "word": "Mark"
+        },
+        {
+          "at": 0.41,
+          "word": "my"
+        },
+        {
+          "at": 0.7,
+          "word": "words,"
+        },
+        {
+          "at": 1.33,
+          "word": "vermin."
+        },
+        {
+          "at": 1.96,
+          "word": "This"
+        },
+        {
+          "at": 2.25,
+          "word": "place"
+        },
+        {
+          "at": 2.54,
+          "word": "shall"
+        },
+        {
+          "at": 2.83,
+          "word": "be"
+        },
+        {
+          "at": 3.12,
+          "word": "your"
+        },
+        {
+          "at": 3.41,
+          "word": "tomb."
         }
       ]
     }

@@ -5,7 +5,7 @@
   if (!room) return;
   const scene = room.querySelector('.room-scene'), reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const paths = ['/static/images/auction/backgrounds/auction-room-dark.webp', '/static/images/auction/lanterns/hanging-lantern-unlit.webp', '/static/images/shop-aftermath.webp',
-    ...['annihilation-mass', 'annihilation-ribbons', 'prism-electricity', 'prism-fragments', 'prism-tethers'].map(name => `/static/images/auction/items/${name}-sheet.webp`)];
+    ...['annihilation-mass-sheet', 'annihilation-ribbons-sheet', 'prism-seam-glow', 'prism-fragments-sheet', 'prism-tethers-sheet'].map(name => `/static/images/auction/items/${name}.webp`)];
   let art;
   let active = null, timer, animations = [], nodes = [], lastStage = -1;
   let latest, options, muted = false, windSource, windGain, soundBytes, soundBuffer, decoding, leaving = false;
@@ -52,7 +52,7 @@
   }
   function stopWind() { try { windSource?.stop(); } catch (_) {} windSource = null; windGain?.disconnect(); windGain = null; }
   function wind(elapsed) {
-    if (muted || document.hidden || windSource || elapsed >= 13500 || leaving) return;
+    if (muted || document.hidden || windSource || elapsed >= 15000 || leaving) return;
     const context = window.auctionAudio?.context();
     if (!context || context.state !== 'running' || !window.auctionAudio?.snapshot().unlocked) return;
     if (!soundBuffer) {
@@ -270,7 +270,7 @@
       const tether = add('span', 'prism-tether', fragments), clip = add('span', 'prism-sheet', tether), image = add('img', '', clip);
       image.src = paths[7]; image.alt = '';
       const angle = Math.atan2(y,x)*180/Math.PI;
-      Object.assign(tether.style, {width:`${Math.hypot(x,y)*1.2}px`, rotate:`${angle}deg`});
+      Object.assign(tether.style, {width:`${Math.hypot(x,y)}px`, rotate:`${angle}deg`});
       sheet(image, elapsed + i*67, 800, 0, 6);
       animate(tether, [{opacity:0,transform:'scaleX(.12)'}, {opacity:0,transform:'scaleX(.12)',offset:.087},
         {opacity:.65,transform:'scaleX(1)',offset:open}, {opacity:.8,transform:'scaleX(1.025)',offset:.25},
@@ -298,7 +298,7 @@
     if (!active || document.hidden || leaving) return;
     const elapsed = options.now() - active.post_sale_at;
     if (options.now() >= active.finale_ends_at) { finish(); return; }
-    const stage = elapsed < 2000 ? 0 : elapsed < 4600 ? 1 : elapsed < 6500 ? 2 : elapsed < 9200 ? 3 : 4;
+    const stage = elapsed < 2000 ? 0 : elapsed < 4600 ? 1 : elapsed < 6500 ? 2 : elapsed < 9800 ? 3 : 4;
     if (stage !== lastStage) {
       lastStage = stage;
       if (reduced.matches) {
@@ -320,11 +320,11 @@
       if (stage >= 4) window.auctionGruk?.play('hide');
     }
     wind(elapsed);
-    if (elapsed >= 400 && elapsed < 1200 && !active.openingSpoken) {
+    if (elapsed >= 400 && elapsed < 800 && !active.openingSpoken) {
       active.openingSpoken = true; window.auctionGruk?.play('shocked');
       options.speak('No. No opening. Gruk specifically paid for sealed.', {id: 'prism-cracking', priority: 5});
     }
-    if (elapsed >= 5250 && elapsed < 5550 && !active.departureSpoken) {
+    if (elapsed >= 5800 && elapsed < 6000 && !active.departureSpoken) {
       active.departureSpoken = true; options.speak('Oh, that bad. EVERY ORC FOR HIMSELF! Gruk outta here!', {id: 'prism-departure', priority: 5});
     }
     timer = setTimeout(tick, 100);

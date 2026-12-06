@@ -33,8 +33,13 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   });
   assert(Math.abs(prismLayout.height - 60) < 1, 'Prism should be 40% of its old 150px height');
   assert(Math.abs(prismLayout.center - .564) < .001, 'Prism must center above the pedestal');
-  assert.equal(prismLayout.animation, 'fire-sprite');
-  assert.equal(prismLayout.electricity, '0.85'); assert.equal(prismLayout.overlay, '3');
+  assert.equal(prismLayout.animation, 'prism-seam-pulse');
+  assert.equal(prismLayout.electricity, '0.65'); assert.equal(prismLayout.overlay, '3');
+  await page.locator('[data-audience-preview="0"]').evaluate(button => button.click());
+  await page.locator('.prism-electricity img').evaluate(img => img.decode());
+  await page.screenshot({path:'tmp/prism-fine-seams-current-size.png'});
+  await page.screenshot({path:'tmp/prism-fine-seams-detail.png', clip:await page.locator('.astral-prism').boundingBox()});
+  await page.locator('[data-audience-preview="100"]').evaluate(button => button.click());
   // Exercise both real seat banks through the presentation API. No fake SQL bid.
   const drift = await page.evaluate(async () => {
     const state = await (await fetch('/auction/live/state')).json();
@@ -124,11 +129,11 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   assert.equal(await page.locator('.audience-labels').evaluate(el => getComputedStyle(el).opacity), '0');
   await page.screenshot({path: 'tmp/prism-evacuation.png'});
   const sound = await page.evaluate(() => ({samples: window.finaleSoundSamples, lines: window.finaleLines}));
-  assert(sound.lines.includes('Sold! Ownership includes whatever happens next.'));
+  assert(sound.lines.includes('Sold! No refunds.'));
   assert(sound.lines.includes('No. No opening. Gruk specifically paid for sealed.'));
   assert(sound.lines.includes('Oh, that bad. EVERY ORC FOR HIMSELF! Gruk outta here!'));
   assert(!sound.lines.includes('Nobody touch the nothing!'));
-  const underVoice = sound.samples.filter(s => s.elapsed > 5350 && s.elapsed < 6250);
+  const underVoice = sound.samples.filter(s => s.elapsed > 5900 && s.elapsed < 7000);
   assert(underVoice.length && underVoice.every(s => s.playing && Math.abs(s.gain - .85) < .001), 'Wind stays at full gain under dialogue');
   await page.locator('#auction-live-sound').click();
   assert.equal(await page.evaluate(() => window.auctionFinale.snapshot().playing), false);
@@ -143,6 +148,7 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   assert(await page.locator('#auction-room').evaluate(el => el.classList.contains('is-finale-hiding')));
   await page.screenshot({path: 'tmp/prism-final-surge.png'});
   await page.waitForFunction(() => window.auctionFinale?.snapshot().elapsed >= 14500);
+  assert(await page.evaluate(() => window.auctionFinale.snapshot().playing), 'The destructive ending continues through final expansion');
   const frames = await page.evaluate(() => {
     const gaps = window.finaleFrameGaps.slice(1).sort((a,b) => a-b);
     return {samples: gaps.length, p95Ms: gaps[Math.floor(gaps.length * .95)],
