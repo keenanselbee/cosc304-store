@@ -1,8 +1,8 @@
 # Public classroom demo
 
 The live site is https://gruk.bid on the 4-vCPU/8-GB DigitalOcean Droplet.
-Verified December 6, 2026: schema **19**, application source `21784810c17c4364b7dbfb8a049b51d6b642405b`,
-release `21784810c17c4364b7dbfb8a049b51d6b642405b-e991b94b`, image `sha256:ce0c57359e745b28b17831e72823c6c92e5f879fd4f74c4e3f8f691b2a203f84`.
+Verified December 6, 2026: schema **19**, application source `bafc8fdd09c018b128c23b286fae28cfddbed744`,
+release `bafc8fdd09c018b128c23b286fae28cfddbed744-8b71ba92`, image `sha256:f25f2017653ee25e65f3b6f8db67ffcf293ebca5fd4938637fa707b60664b226`.
 
 The first arrival starts the normal ten-item run, with Thundergrumble shown during
 the ten-second gathering countdown and Astral Prism last. Big Friendly Greeting
@@ -59,7 +59,7 @@ art and the lossless auction background stay intact. Matching SQL product images
 can use those prebuilt WebPs. Current artwork gates the fade; nearby item art/audio
 warms in bounded queues, including revised demo order.
 
-The committed image passed **423 Python tests**, **44 JavaScript checks**,
+The committed image passed **432 Python tests**, **44 JavaScript checks**,
 packaging and disposable SQL production activation/startup/HTTP checks. The local
 100-character finale passed, including BREAK / UNMAKE, the curse rune, the held
 shocked pose, automatic demo-off, late/reloaded/stale visits, muted/reduced motion
@@ -98,10 +98,10 @@ SQL, web, scheduler and renderer are healthy; the tunnel is running with no pend
 activation. Limits remain SQL **4,608 MiB**, web **768 MiB**, scheduler **256 MiB**,
 renderer **768 MiB** and tunnel **128 MiB**.
 
-Current evidence: `tmp/cursed-release-final-verify.log`, `tmp/cursed-js-tests.log`,
-`tmp/cursed-audience.log`, `tmp/cursed-finale-final.log`, `tmp/cursed-epilogue-final.log`,
-`tmp/cursed-deploy.log`, `tmp/cursed-postdeploy-status.json`,
-`tmp/cursed-public-browser.log` and
+Current evidence: `tmp/queue-release-final-verify.log`, `tmp/queue-js-tests.log`,
+`tmp/queue-audience-final.log`, `tmp/queue-finale.log`, `tmp/queue-browser.log`,
+`tmp/queue-deploy.log`, `tmp/queue-postdeploy-status.json`,
+`tmp/queue-public-browser.log` and
 `tmp/aftermath-public-host-result.json`. The retained capacity baseline is
 `tmp/demo-capacity.log`; live customer evidence is `tmp/release-demo-live-browser-ready.json`.
 
