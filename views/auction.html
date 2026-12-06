@@ -216,7 +216,7 @@
         <span class="hud-hint" id="bid-status">Bidding is not open yet</span>
       </div>
       <div class="hud-balance">
-        {% if auction_live %}<small class="hud-balance-name">{{ 'Gruk' if auction_admin else auction_guest.name }}'s balance</small>
+        {% if auction_live %}<small class="hud-balance-name">{{ 'Gruk' if auction_admin and auction_guest.name|lower == 'gruk' else auction_guest.name }}'s balance</small>
         {% else %}<small>Your balance</small>{% endif %}
         {% if auction_guest.balance is defined %}
         <strong class="hud-amount" aria-label="{{ auction_guest.balance }} elf ears">{{ auction_guest.balance }}<img src="{{ url_for('static', filename='images/elf-ear-bloody.png') }}" alt=""></strong>

@@ -1,4 +1,5 @@
 """AccountPageTests: current route and data behavior."""
+import os
 import re
 from collections import defaultdict
 from unittest.mock import patch
@@ -9,6 +10,12 @@ from support import DatabaseTest, Page, read_rows
 
 
 class AccountPageTests(DatabaseTest):
+    def test_gruk_display_capitalization_preserves_login_identity(self):
+        self.post_login('gruk', os.environ['GRUK_PASSWORD'])
+        self.assertIn('Signed in as Gruk', Page(self.client.get('/')).text)
+        with self.client.session_transaction() as session:
+            self.assertEqual(session['authenticatedUser'], 'gruk')
+
     def test_login_logout_preserve_cart(self):
         cart = {"1": {"id": "1", "name": "test item", "price": 2, "quantity": 3}}
         with self.client.session_transaction() as session:
