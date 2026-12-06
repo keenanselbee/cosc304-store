@@ -1,8 +1,8 @@
 # Public classroom demo
 
 The live site is https://gruk.bid on the 4-vCPU/8-GB DigitalOcean Droplet.
-Verified December 6, 2026: schema **19**, application source `e3b490a1ce08ef7760149376ab3cfca819356aff`,
-release `e3b490a1ce08ef7760149376ab3cfca819356aff-89fb24a0`, image `sha256:afcadcc96303c781e1cefddcb0e05706916259a792fb0d07a64dd0ec1308a17a`.
+Verified December 6, 2026: schema **19**, application source `78767ef4c091038b1db93ef6b6be4f2021441cac`,
+release `78767ef4c091038b1db93ef6b6be4f2021441cac-ce6ae54d`, image `sha256:9343f4606acb4293f92683c533a4090baf73b1bbb6ae2160ed41ee9feafc3df0`.
 
 The first arrival starts the normal ten-item run, with Thundergrumble shown during
 the ten-second gathering countdown and Astral Prism last. Big Friendly Greeting
@@ -39,7 +39,7 @@ deliberately re-enter the auction to start another run.
 The five VFX atlases plus seam overlay use 16.25 MiB decoded, with fixed effect counts.
 Gruk's two aftermath poses total 251,188 bytes; the curse rune is 8,928 bytes.
 
-Broad popup frames retain the gold texture; small controls retain their original component borders.
+Broad popup frames retain their gold texture with supersampled rounded edges and seamless mirrored strips; small controls retain their original component borders.
 Audience arrivals spread across depth with featured-armour preference, selected race
 priority and late filling of seats that obscure prominent NPCs. Preview extras use
 the same order. The Necronomicon ends with its approved final threat; Gruk's juice
@@ -69,7 +69,7 @@ art and the lossless auction background stay intact. Matching SQL product images
 can use those prebuilt WebPs. Current artwork gates the fade; nearby item art/audio
 warms in bounded queues, including revised demo order.
 
-The committed image passed **437 Python tests**, **45 JavaScript checks**,
+The committed image passed **437 Python tests**, **48 JavaScript checks**,
 packaging and disposable SQL production activation/startup/HTTP checks. The local
 100-character finale passed, including BREAK / UNMAKE, the curse rune, the held
 shocked pose, automatic demo-off, late/reloaded/stale visits, muted/reduced motion
@@ -92,9 +92,16 @@ item and finale selections still work. The late destruction surge uses twenty wi
 ribbons and seventy-two darker scraps, all retired before blackout. Peak-flare
 inspection confirmed transparent glow edges, versus 40% opacity at the old bottom edge.
 Public Chrome through normal `gruk.bid` DNS and HTTPS confirmed the deployed
-CSS/JavaScript/artwork, shared item order, private host controls, paperwork joke
-followed by the explanation, persistent menu, shutter and normal-shop refresh.
+static assets, public sound credits and plain named balance with no find-seat badge.
 No live bids were placed by this release check.
+
+The current sound component check covered all six word-timed book lines, two
+simultaneous distinct fire recordings on opposite sides, duplicate suppression,
+mute cancellation and reduced motion. The fire pair is preloaded and uses the
+existing slam cue. Public credits include biww and ZenoWaves. All 45 dark sprites
+retain exact alpha and dimensions with a slightly stronger baked contrast curve.
+The 100-character finale recorded a 30 ms frame-gap p95 on this loaded development
+machine; that is not a presentation-laptop benchmark.
 
 The previous **100-customer, 60-second** local capacity baseline passed with no missed polls/heartbeats,
 unavailable states or missing accepted-bid observations. State p95 was **401.2 ms**
@@ -104,9 +111,8 @@ The real browser winner's deed decoded **1.70 seconds before opening**, with
 This is a short local sample, not classroom-network or presentation-laptop capacity
 validation. Six-second intermissions remain; the extreme gallery burst is optional.
 
-Chrome checked normal public DNS/HTTPS, exact current asset bytes and approved
-dialogue, host controls and aftermath filtering/recovery, including 1440x1000 and
-390x844 layouts, with no JavaScript errors. The earlier two-customer live check
+Chrome checked normal public DNS/HTTPS, exact current asset bytes, sound credits
+and the named balance at 1400x900 and 390x844, with no JavaScript errors. The earlier two-customer live check
 covered competing bids, one winner charge, private Loot/WebP/PNG, reconnect and
 password claiming, with **0 ms** public winner-popup image wait. Capacity and customer
 purchase trials were not repeated for this presentation release.
@@ -116,11 +122,10 @@ SQL, web, scheduler and renderer are healthy; the tunnel is running with no pend
 activation. Limits remain SQL **4,608 MiB**, web **768 MiB**, scheduler **256 MiB**,
 renderer **768 MiB** and tunnel **128 MiB**.
 
-Current evidence: `tmp/queue-release-final-verify.log`, `tmp/queue-js-tests.log`,
-`tmp/queue-audience-final.log`, `tmp/queue-finale.log`, `tmp/queue-browser.log`,
-`tmp/queue-deploy.log`, `tmp/queue-postdeploy-status.json`,
-`tmp/queue-public-browser.log` and
-`tmp/aftermath-public-host-result.json`. The retained capacity baseline is
+Current evidence: `tmp/presentation-final-verify.log`, `tmp/presentation-js-tests.log`,
+`tmp/presentation-audience.log`, `tmp/presentation-finale-final.log`,
+`tmp/presentation-deploy.log`, `tmp/presentation-postdeploy-status.json` and
+`tmp/presentation-public-result.json`. The retained capacity baseline is
 `tmp/demo-capacity.log`; live customer evidence is `tmp/release-demo-live-browser-ready.json`.
 
 Local auction demos use the same production SQL topology with separate disposable
@@ -145,7 +150,7 @@ Normal setup preserves compatible records. If a clean reset becomes necessary,
 perform it deliberately during maintenance: it erases accounts, orders, balances
 and winnings. Do not reset automatically when activation fails.
 
-The current bundle is `tmp/releases/21784810c17c4364b7dbfb8a049b51d6b642405b`.
+The current bundle is `tmp/releases/78767ef4c091038b1db93ef6b6be4f2021441cac`.
 Its release manifest records `smoke_checked: true` and `checked_backend: sql`.
 
 For a new application build, commit intended runtime changes, then verify once:
