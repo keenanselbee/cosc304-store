@@ -92,6 +92,11 @@ Actual changes and resize still run the existing collision/priority placement;
 labels are reused and all DOM writes precede size measurements. Idle animations
 are retained while their elements and scale match, and stop for reactions, hidden
 tabs or reduced motion. SQL polling, ownership, bids and cue timing are unchanged.
+The local viewer's name has a warm ivory frame. Bid hover or keyboard focus, an
+arrival pulse and the name button above the balance call out that seat. Only the
+name grows 15%; the figure gets a static outline without changing its scale.
+Placement reserves that growth and prioritizes the local label. Winner and curse
+colours retain priority, and reduced motion removes the size transition.
 The disposable browser check covers 25/50/75/100 preview characters, unchanged
 polls, changed labels/reactions, departures, resizing and reduced-motion recovery.
 
@@ -333,7 +338,7 @@ Audio uses the approved Necronomicon command bank and the shared word deadlines;
 skip expired words. Reduced motion keeps static readable text.
 
 Five generated 4-by-4 WebP atlases and a single registered seam overlay supply a deforming opaque black mass with torn
-blue edges, tapered dust ribbons, snaking blue tendrils and eight dimensional shell
+blue edges, tapered dust ribbons, snaking tendrils tinted scarlet in the room, and eight dimensional shell
 plates plus eight textured scraps. `scripts/build-prism-art.py` registers frames,
 adds transparent gutters and prepares the browser copies offline. The atlas budget
 is 16.25 MiB decoded RGBA; sources and prompts are under `assets/design/prism-vfx/`.

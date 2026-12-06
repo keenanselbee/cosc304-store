@@ -8,21 +8,23 @@ The first arrival starts the normal ten-item run, with Thundergrumble shown duri
 the ten-second gathering countdown and Astral Prism last. Big Friendly Greeting
 Device remains disabled. **Class demo mode** is off by default and can be enabled
 during any item: even the item already displayed during gathering keeps its turn
-and original timing. The current round finishes normally, then Ronni, Seven Wish
-Orbs, Necronomicon, Wabbajack and Holy Grail lead the demo order. Thundergrumble is excluded.
+and original timing. The shared order is Thundergrumble, Cube, Unobtainium,
+Demon Fruit, Ronni, Seven Wish Orbs, Necronomicon, Wabbajack, Holy Grail and Prism.
+Demo mode skips forward to Ronni after an earlier round; at Ronni or later it
+continues without repeats. Disabling cancels a pending jump without rewinding.
 Demo bidding uses 15 seconds initially, five-second replies and a 30-second maximum.
 Queue Prism during Wabbajack or Grail according to presentation time. After Prism,
 sold or unsold, demo mode switches off and saved normal timing/order return.
 Accounts, balances, Loot and host pauses remain intact.
 **Queue next item** works during ordinary rounds without changing the current bids
 or deadline. **Next: [item]** confirms the choice; it takes priority over automatic
-ordering, then continues from that item's position in the active normal/demo order.
+ordering, then continues from that item's position in the shared order.
 During gathering it also updates the preview immediately. Prism keeps its dedicated
 queue control and cannot be interrupted once underway.
 Canceling a queued Prism restores the previous ordinary item choice.
 
-Prism plates open at staggered distances with snaking blue sprite tendrils, clear of Gruk
-and the braziers. Fine red seam glow keeps the small shell readable. Generated wind ribbons curve and accelerate into the animated
+Prism plates open at staggered distances with snaking scarlet sprite tendrils, clear of Gruk
+and the braziers. Scarlet seam glow and electricity keep the small shell readable. Generated wind ribbons curve and accelerate into the animated
 black mass. The sold line is now "Sold! No refunds." with separate warning and panic beats.
 Gruk holds his shocked pose through the combined departure line before hiding. The normal
 3.2-second book spell and 15-second destruction, continuous storm audio with the Reality ripper ending, mute/reduced-motion behavior and shared
@@ -44,13 +46,20 @@ the same order. The Necronomicon ends with its approved final threat; Gruk's jui
 reaction begins "Ahhh, refreshing."
 Thundergrumble sits farther left on its deed. Spectator result popups say **Sold for:**.
 Gruk never displays losing-bid reaction emojis. Ordinary wins retain the crown;
-the Prism winner instead receives scarlet lighting and the curse rune.
+the possessed Necronomicon owner (or fallback Gruk) receives scarlet lighting and
+the curse rune. The Prism winner keeps gold and a crown unless also possessed.
 The possession command always uses the Necronomicon's approved emphatic voice,
 including when it possesses Gruk. Gruk uses his normal bubble silhouette with the
 book's red palette; an audience caster gets a bubble anchored beside their head.
 The curse rune stays centered during its pulse. Dark character copies preserve
 their silhouettes and alpha while lifting highlights for clearer contrast.
-The aftermath keeps the shop counter in front of the approved seated Gruk framing.
+The aftermath keeps the unchanged shop counter in front of the approved seated Gruk framing.
+Both normal and aftermath Gruk breathe gently; aftermath pose changes are instant.
+The menu stays visible during replies. Four answers, leaving or 45 seconds idle
+close the shutter; speech and hidden tabs suspend the timer. "What happened?"
+keeps the paperwork joke before naming the actual caster and explaining the book.
+The viewer's own nameplate uses a warm ivory frame; Bid hover/focus or the name
+button above the balance highlights their seat without changing character scale.
 
 The sale-flare glow now reaches full transparency at every paint-box edge,
 removing the horizontal bottom cutoff while preserving the flame atlas masks.
@@ -59,7 +68,7 @@ art and the lossless auction background stay intact. Matching SQL product images
 can use those prebuilt WebPs. Current artwork gates the fade; nearby item art/audio
 warms in bounded queues, including revised demo order.
 
-The committed image passed **432 Python tests**, **44 JavaScript checks**,
+The committed image passed **437 Python tests**, **45 JavaScript checks**,
 packaging and disposable SQL production activation/startup/HTTP checks. The local
 100-character finale passed, including BREAK / UNMAKE, the curse rune, the held
 shocked pose, automatic demo-off, late/reloaded/stale visits, muted/reduced motion
@@ -67,15 +76,19 @@ and shutter recovery. Browser checks
 confirmed all damaged artwork, five-column desktop and single-column mobile cards,
 SQL prices, disabled purchase buttons, combined search/category filtering, no
 damaged-image requests on normal visits, and refresh recovery. The aftermath
-conversation replaces stock while open, keeps keyboard focus on available replies,
-and returns to stock before the existing shutter closes. Audience checks at
+conversation replaces stock while open, keeps the menu through replies and farewell,
+and returns to stock after the existing shutter closes. Browser-clock checks cover
+the paperwork joke before the named explanation, all four answers and the 45-second
+idle deadline paused while hidden. Audience checks at
 25, 50, 75 and 100 characters confirmed staggered seating and stable unchanged updates.
 The 100-figure preview includes seven NPCs and leaves the 18 inner stage-overflow
 seats empty, filling the lower audience banks instead. This is a visual check,
 not a new 100-customer capacity trial. Queue checks preserve the current deadline
 and accepted bids, apply the selected next item and continue the active sequence.
 The gathering check confirmed that demo mode queues without replacing the displayed
-item or countdown, while explicit item and finale selections still work. Peak-flare
+item or countdown, including an earlier item queued from a later position. Explicit
+item and finale selections still work. The late destruction surge uses ten wind
+ribbons and thirty-six darker scraps, all retired before blackout. Peak-flare
 inspection confirmed transparent glow edges, versus 40% opacity at the old bottom edge.
 
 The previous **100-customer, 60-second** local capacity baseline passed with no missed polls/heartbeats,
