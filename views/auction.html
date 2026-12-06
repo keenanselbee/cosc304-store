@@ -30,6 +30,7 @@
           {% elif auction_item.slug == 'astral-prism' %}
           <div class="astral-prism">
             <span class="annihilation-sphere"><span class="sphere-vortex prism-sheet"><img src="{{ url_for('static', filename='images/auction/items/annihilation-mass-sheet.webp') }}" alt="" draggable="false"></span></span>
+            <span class="prism-electricity-cloud" aria-hidden="true"><span class="prism-sheet"><img src="{{ url_for('static', filename='images/auction/items/prism-electricity-sheet.webp') }}" alt="" draggable="false"></span></span>
             <span class="prism-electricity" aria-hidden="true"><img src="{{ url_for('static', filename='images/auction/items/prism-seam-glow.webp') }}" alt="" draggable="false"></span>
             <img class="auction-item-art" src="{{ url_for('static', filename=auction_item.image) }}" alt="" draggable="false">
             <span class="prism-fragments">
@@ -155,6 +156,7 @@
       <img class="room-background" src="{{ url_for('static', filename='images/auction/backgrounds/auction-room.png') }}" width="1672" height="941" alt="" fetchpriority="high">
       {% if auction_host or auction_live %}
       <span class="audience-name auction-host-name">Gruk</span>
+      <div id="auction-curse-speech" class="auction-curse-speech" role="status" hidden><p></p></div>
       {% endif %}
       <div id="auction-stage" class="auction-stage">{% if not auction_live %}{{ lot_art(auction_item) }}{% endif %}</div>
       {% for depth in ['near', 'far'] %}

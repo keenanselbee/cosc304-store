@@ -1,0 +1,24 @@
+const assert = require('node:assert/strict');
+module.exports = async function finishAftermath(page, conversation = false) {
+  await page.waitForFunction(() => window.shopAftermath && !window.shopAftermath.snapshot().busy, null, {timeout:25000});
+  if (await page.evaluate(() => window.shopAftermath.snapshot().closed)) return;
+  assert(await page.locator('.aftermath-gruk-resting').isVisible());
+  assert.equal(await page.locator('#shop-shutter').evaluate(el=>el.classList.contains('is-closed')), false);
+  await page.locator('#talk-to-gruk').click();
+  assert.equal(await page.locator('#gruk-dialogue .dialogue-option').count(),5);
+  if (conversation) {
+    await page.screenshot({path:'tmp/aftermath-gruk-resting.png',fullPage:true});
+    await page.getByRole('button',{name:'What happened?',exact:true}).click();
+    await page.waitForFunction(()=>document.querySelector('.aftermath-gruk').classList.contains('is-speaking'));
+    await page.waitForTimeout(650);
+    assert((await page.locator('#gruk-quote').innerText()).includes('Less paperwork'));
+    await page.screenshot({path:'tmp/aftermath-gruk-speaking.png',fullPage:true});
+    await page.waitForFunction(()=>!window.shopAftermath.snapshot().busy);
+    assert(await page.locator('#gruk-dialogue').isVisible());
+    assert.equal(await page.locator('#gruk-dialogue button:disabled').count(),1);
+    assert(await page.evaluate(()=>document.querySelector('#gruk-dialogue').contains(document.activeElement)));
+  }
+  await page.getByRole('button',{name:'I will leave you to it.',exact:true}).click();
+  await page.waitForFunction(()=>window.shopAftermath.snapshot().closed,null,{timeout:20000});
+  assert(await page.locator('.renovation-notice').isVisible());
+};

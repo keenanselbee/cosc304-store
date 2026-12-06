@@ -5,7 +5,8 @@
   if (!room) return;
   const scene = room.querySelector('.room-scene'), reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const paths = ['/static/images/auction/backgrounds/auction-room-dark.webp', '/static/images/auction/lanterns/hanging-lantern-unlit.webp', '/static/images/shop-aftermath.webp',
-    ...['annihilation-mass-sheet', 'annihilation-ribbons-sheet', 'prism-seam-glow', 'prism-fragments-sheet', 'prism-tethers-sheet'].map(name => `/static/images/auction/items/${name}.webp`)];
+    ...['annihilation-mass-sheet', 'annihilation-ribbons-sheet', 'prism-seam-glow', 'prism-electricity-sheet', 'prism-fragments-sheet', 'prism-tethers-sheet'].map(name => `/static/images/auction/items/${name}.webp`),
+    '/static/images/gruk-aftermath-resting.webp', '/static/images/gruk-aftermath-speaking.webp'];
   let art;
   let active = null, timer, animations = [], nodes = [], lastStage = -1;
   let latest, options, muted = false, windSource, windGain, soundBytes, soundBuffer, decoding, leaving = false;
@@ -52,7 +53,7 @@
   }
   function stopWind() { try { windSource?.stop(); } catch (_) {} windSource = null; windGain?.disconnect(); windGain = null; }
   function wind(elapsed) {
-    if (muted || document.hidden || windSource || elapsed >= 15000 || leaving) return;
+    if (elapsed < 0 || muted || document.hidden || windSource || elapsed >= 15000 || leaving) return;
     const context = window.auctionAudio?.context();
     if (!context || context.state !== 'running' || !window.auctionAudio?.snapshot().unlocked) return;
     if (!soundBuffer) {
@@ -95,7 +96,8 @@
     window.auctionFinaleArt?.setDark(false);
     clearTimeout(timer); stopWind(); animations.forEach(a => a.cancel()); animations = [];
     nodes.forEach(n => n.remove()); nodes = []; lastStage = -1;
-    room.classList.remove('is-finale', 'is-finale-dark', 'is-finale-hiding', 'is-finale-evacuating', 'has-finale-room-art');
+    room.classList.remove('is-finale', 'is-finale-dark', 'is-finale-hiding', 'is-finale-evacuating', 'has-finale-room-art', 'is-spell-breaking', 'is-spell-unmaking');
+    document.querySelector('#auction-curse-speech')?.setAttribute('hidden', '');
     room.querySelectorAll('.room-lantern').forEach(node => node.classList.remove('has-finale-lantern-art'));
     room.querySelectorAll('.is-finale-consumed').forEach(node => node.classList.remove('is-finale-consumed'));
     for (const node of room.querySelectorAll('.astral-prism > .auction-item-art,.prism-fragments,.annihilation-sphere')) node.style.removeProperty('opacity');
@@ -296,7 +298,27 @@
   }
   function tick() {
     if (!active || document.hidden || leaving) return;
-    const elapsed = options.now() - active.post_sale_at;
+    const elapsed = options.now() - (active.collapse_at ?? active.post_sale_at);
+    const spell = active.spell, now = options.now();
+    if (spell && elapsed < 0) {
+      room.classList.toggle('is-spell-breaking', now >= spell.break_at);
+      room.classList.toggle('is-spell-unmaking', now >= spell.unmake_at);
+      for (const [word, at] of [['BREAK.', spell.break_at], ['UNMAKE.', spell.unmake_at]]) {
+        const key = `spell:${word}`;
+        if (now >= at && now < at + 700 && !active[key]) {
+          active[key] = true;
+          options.speak(word, {id: `${active.cue_id}:${key}`, priority: 5, spell,
+            speaker: spell.speaker});
+        }
+      }
+      timer = setTimeout(tick, 100); return;
+    }
+    if (!active.built) {
+      active.built = true;
+      document.querySelector('#auction-curse-speech')?.setAttribute('hidden', '');
+      room.classList.remove('is-spell-breaking', 'is-spell-unmaking');
+      build(Math.max(0, elapsed));
+    }
     if (options.now() >= active.finale_ends_at) { finish(); return; }
     const stage = elapsed < 2000 ? 0 : elapsed < 4600 ? 1 : elapsed < 6500 ? 2 : elapsed < 9800 ? 3 : 4;
     if (stage !== lastStage) {
@@ -345,7 +367,7 @@
     if (!active || active.cue_id !== result.cue_id) {
       cleanup(); active = {...result, generation: state.generation};
       if (options.now() >= result.finale_ends_at) { finish(); return true; }
-      build(Math.max(0, options.now()-result.post_sale_at)); tick();
+      tick();
     }
     return true;
   }
@@ -354,5 +376,5 @@
   window.addEventListener('pagehide', cleanup);
   window.auctionFinale = {update, clear: cleanup, setMuted(value) { muted = value; if (muted) stopWind(); }, active: () => Boolean(active),
     snapshot: () => ({playing: Boolean(windSource), decoded: Boolean(soundBuffer), gain: windGain?.gain.value ?? 0,
-      elapsed: active && options ? options.now() - active.post_sale_at : null, leaving})};
+      elapsed: active && options ? options.now() - (active.collapse_at ?? active.post_sale_at) : null, leaving})};
 })();

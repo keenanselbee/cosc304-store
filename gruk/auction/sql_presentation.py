@@ -154,9 +154,24 @@ def result(cursor, room, lot, outcome, online):
         state['juice'] = dict(level=0, available=True)
     save_room(cursor, room, state)
     if outcome['outcome'] == 'sold' and item['slug'] == 'astral-prism':
+        # Resolve once under the room's settlement lock. Only this run's latest
+        # book sale counts; old Loot and admin gifts cannot cast this spell.
+        book = cursor.execute('''SELECT TOP (1) r.resultSnapshot FROM auction_round r
+            JOIN auction_item i ON i.itemId=r.itemId
+            WHERE r.eventId=? AND r.generation=? AND i.slug='necronomicon'
+              AND r.outcome IS NOT NULL AND r.roundId<? ORDER BY r.roundId DESC''',
+            room['eventId'], room['generation'], lot['roundId']).fetchone()
+        previous = json.loads(book[0]) if book and book[0] else {}
+        owner = previous.get('winner_id') if previous.get('outcome') == 'sold' else None
+        if owner and owner.startswith('customer:') and owner not in present:
+            owner = None
+        outcome['spell'] = dict(origin_id=owner, speaker='Necronomicon' if owner else 'Gruk',
+                                break_at=outcome['post_sale_at'] + 200,
+                                unmake_at=outcome['post_sale_at'] + 1600)
+        outcome['collapse_at'] = outcome['post_sale_at'] + 3200
         # The server owns the cinematic deadline; clients never extend settlement.
-        outcome['finale_ends_at'] = outcome['post_sale_at'] + 15000
-        return 18
+        outcome['finale_ends_at'] = outcome['collapse_at'] + 15000
+        return 21.2
     if outcome['outcome'] == 'unsold':
         outcome['post_sale_at'] = None
         if item.get('unsold_comment'):

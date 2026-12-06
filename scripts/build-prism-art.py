@@ -73,7 +73,7 @@ def seam_glow():
 
 if __name__ == '__main__':
     report = [atlas(name, cell) for name, cell in [('annihilation-mass',384),
-        ('annihilation-ribbons',256), ('prism-tethers',128), ('prism-fragments',128)]]
+        ('annihilation-ribbons',256), ('prism-tethers',128), ('prism-fragments',128), ('prism-electricity',128)]]
     report.append(seam_glow())
     favicon()
     (SOURCE / 'browser-assets.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')

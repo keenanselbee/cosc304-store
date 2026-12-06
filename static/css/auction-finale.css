@@ -4,9 +4,36 @@
 .astral-prism > .auction-item-art { position: relative; width: 100%; height: 100%; object-fit: contain; }
 .prism-sheet { position: absolute; inset: 0; overflow: hidden; contain: layout paint; pointer-events: none; }
 .prism-sheet > img { position: absolute; left: 0; top: 0; width: 400%; height: 400%; max-width: none; }
-.prism-electricity { position: absolute; inset: 0; pointer-events: none; z-index: 3; opacity: .65; }
+.prism-electricity { position: absolute; inset: 0; pointer-events: none; z-index: 3; opacity: 1; filter: brightness(2) saturate(.55); }
 .prism-electricity img { width: 100%; height: 100%; object-fit: contain; animation: prism-seam-pulse 2.2s ease-in-out infinite; }
-@keyframes prism-seam-pulse { 0%,100% { opacity: .55; } 45% { opacity: 1; } 65% { opacity: .75; } }
+@keyframes prism-seam-pulse { 0%,100% { opacity: .8; } 45% { opacity: 1; } 65% { opacity: .9; } }
+.prism-electricity-cloud { position: absolute; inset: -12%; z-index: 4; opacity: .95; pointer-events: none; filter: brightness(1.8) saturate(.5); transition: opacity 350ms; }
+.prism-electricity-cloud img { animation: prism-electricity-frames 1.6s steps(1,end) infinite; }
+@keyframes prism-electricity-frames {
+  0%,100% { transform: translate(0,0); } 6.25% { transform: translate(-25%,0); } 12.5% { transform: translate(-50%,0); } 18.75% { transform: translate(-75%,0); }
+  25% { transform: translate(0,-25%); } 31.25% { transform: translate(-25%,-25%); } 37.5% { transform: translate(-50%,-25%); } 43.75% { transform: translate(-75%,-25%); }
+  50% { transform: translate(0,-50%); } 56.25% { transform: translate(-25%,-50%); } 62.5% { transform: translate(-50%,-50%); } 68.75% { transform: translate(-75%,-50%); }
+  75% { transform: translate(0,-75%); } 81.25% { transform: translate(-25%,-75%); } 87.5% { transform: translate(-50%,-75%); } 93.75% { transform: translate(-75%,-75%); }
+}
+.is-paused .prism-electricity-cloud img { animation-play-state: paused; }
+.is-finale .prism-electricity-cloud { opacity: 0; }
+.is-spell-breaking .prism-electricity { filter: brightness(2.6) saturate(.45); }
+.is-spell-unmaking .prism-electricity-cloud { filter: brightness(2.8) saturate(.4); }
+.auction-curse-speech { position: absolute; z-index: 22; max-width: min(220px,65vw); padding: 12px 22px; border: 2px solid #e77d88; border-radius: 48% 44% 42% 46%; background: #4d0a18f2; box-shadow: 0 0 16px #9b152966; color: #fff0ed; pointer-events: none; }
+.auction-curse-speech p { white-space: pre-line; text-align: center; margin: 0; font-family: Georgia,serif; font-size: clamp(20px,2vw,30px); font-weight: 900; letter-spacing: .1em; text-shadow: 1px 2px #240208,0 0 6px #ff637c; }
+.auction-curse-speech[data-word=break] p { animation: curse-word 260ms linear; }
+.auction-curse-speech[data-word=unmake] p { animation: curse-unmake 350ms linear; }
+@keyframes curse-word { 25%,75% { transform: translateX(-1px); } 50% { transform: translateX(1px); } }
+@keyframes curse-unmake { 25%,75% { transform: translateX(-2px); } 50% { transform: translateX(2px); } }
+.auction-room.has-cursed-winner .audience-person.is-winner { filter: drop-shadow(0 0 6px #ff5e78) drop-shadow(0 0 12px #b20a2d); }
+.has-cursed-winner .audience-name.is-winner { outline-color: #ff7790; box-shadow: 0 0 10px #c20d35; color: #ffe4e8; }
+.has-cursed-winner .gruk-layer.is-winner { --gruk-glow-color: #ff4165; }
+.audience-reaction--curse { width: 56px; object-fit: contain; animation: curse-rune 2s ease-in-out infinite; }
+@keyframes curse-rune { 50% { opacity: .65; transform: scale(.96); } }
+.is-spell-unmaking .audience-reaction--curse { animation: curse-unmake 350ms linear; }
+.is-finale .audience-name:not(.is-winner) { visibility: hidden; }
+.is-finale-evacuating .audience-name.is-winner { visibility: hidden; }
+.is-finale-evacuating .audience-labels { opacity: 0; }
 .is-paused .prism-electricity img { animation-play-state: paused; }
 .is-finale-dark .prism-electricity { display: none; }
 .prism-fragments, .annihilation-sphere { position: absolute; inset: 0; pointer-events: none; }
@@ -32,7 +59,7 @@
 .is-finale-dark.has-finale-room-art .gruk-desk-mask { background-image: url('/static/images/auction/backgrounds/auction-room-dark.webp'); filter: none; }
 .is-finale-dark .audience-person.is-winner { filter: none; }
 .is-finale-hiding :is(.auction-host-name,#auction-speech,#auction-item-speech) { visibility: hidden !important; }
-.is-finale .audience-labels { animation: none; opacity: 0; transition: opacity 300ms; }
+.is-finale .audience-labels { animation: none; }
 .is-finale .audience-person.is-winner { filter: none; }
 .is-finale-evacuating .room-audience { opacity: 0; }
 .finale-escape-layer, .finale-wind, .finale-debris { position: absolute; inset: 0; pointer-events: none; }
@@ -65,6 +92,7 @@
   .auction-item[data-item-slug="astral-prism"] .auction-item-float { animation: none; }
   .finale-dark-room, .finale-unlit-lantern, .brazier-fire { transition: opacity 400ms; }
   .prism-electricity img { animation: none; }
+  .prism-electricity-cloud img, .audience-reaction--curse, .auction-curse-speech p { animation: none !important; }
   .finale-escape-layer, .finale-wind, .finale-debris { display: none; }
   .is-finale .audience-labels { transition: none; }
 }

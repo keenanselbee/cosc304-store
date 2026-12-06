@@ -40,6 +40,16 @@
     "sha256": "adeec006ab945b4bdb0c23884e8bba940aee8841cdbf1ac2c71ab02bb839ed65"
   },
   {
+    "file": "static/images/auction/items/prism-electricity-sheet.webp",
+    "size": [
+      512,
+      512
+    ],
+    "bytes": 116798,
+    "decoded_mib": 1.0,
+    "sha256": "7566c24ac06b97205fd2cffd212cd5704b4a47ede3cc666455c41bb94c9cfa71"
+  },
+  {
     "file": "static/images/auction/items/prism-seam-glow.webp",
     "size": [
       256,

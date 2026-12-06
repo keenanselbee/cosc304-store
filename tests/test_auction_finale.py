@@ -6,6 +6,54 @@ from gruk.auction import sql_backend as backend
 
 
 class FinaleTests(SqlAuctionCase):
+    def book_then_prism(self, buyer=None, absent=False, old_run=False):
+        book = self.open_round('necronomicon')
+        if buyer == 'npc':
+            npc, name = self.sql('SELECT TOP (1) npcId,name FROM auction_npc_participant WHERE eventId=?', self.event)[0]
+            self.sql('UPDATE auction_npc_participant SET balance=100 WHERE eventId=? AND npcId=?', self.event, npc)
+            self.sql('UPDATE auction_round SET leaderNpcId=?,leaderName=?,offer=5 WHERE roundId=?', npc, name, book)
+        elif buyer:
+            self.presence(buyer)
+            self.bid(buyer, 5, book)
+        self.close_bidding(); backend.tick(); self.finish_result()
+        if old_run:
+            self.sql('UPDATE auction_round SET generation=generation-1 WHERE roundId=?', book)
+        self.queue()
+        prism = self.open_round()
+        self.bid(self.bob, 5, prism)
+        if absent:
+            self.sql('DELETE FROM auction_presence WHERE eventId=? AND customerId=?',
+                     self.event, int(buyer['id'].split(':')[1]))
+        self.close_bidding(); backend.tick()
+        return backend.get_room_state(self.bob)['result']
+
+    def test_book_owner_casts_separately_from_prism_winner_and_is_frozen(self):
+        result = self.book_then_prism(self.alice)
+        self.assertEqual(result['spell']['origin_id'], self.alice['id'])
+        self.assertEqual(result['winner_id'], self.bob['id'])
+        self.assertEqual(result['spell']['speaker'], 'Necronomicon')
+        self.sql('DELETE FROM auction_presence WHERE eventId=?', self.event)
+        self.assertEqual(backend.settle_round(result['round_id'], 'spell-retry')['spell'], result['spell'])
+
+    def test_absent_book_owner_falls_back_to_gruk(self):
+        self.assertEqual(self.book_then_prism(self.alice, absent=True)['spell']['speaker'], 'Gruk')
+
+    def test_unsold_book_falls_back_to_gruk(self):
+        self.assertIsNone(self.book_then_prism()['spell']['origin_id'])
+
+    def test_previous_runs_book_does_not_cast(self):
+        self.assertIsNone(self.book_then_prism(self.alice, old_run=True)['spell']['origin_id'])
+
+    def test_npc_book_owner_keeps_the_books_voice(self):
+        spell = self.book_then_prism('npc')['spell']
+        self.assertTrue(spell['origin_id'].startswith('npc:'))
+        self.assertEqual(spell['speaker'], 'Necronomicon')
+
+    def test_admin_book_owner_is_also_a_valid_origin(self):
+        spell = self.book_then_prism(self.admin)['spell']
+        self.assertEqual(spell['origin_id'], self.admin['id'])
+        self.assertEqual(spell['speaker'], 'Necronomicon')
+
     def queue(self):
         return backend.perform_action(self.admin, self.payload('queue_finale'))
 
@@ -31,7 +79,10 @@ class FinaleTests(SqlAuctionCase):
         self.close_bidding()
         backend.tick()
         result = backend.get_room_state(self.alice)['result']
-        self.assertEqual(result['finale_ends_at'] - result['post_sale_at'], 15000)
+        self.assertEqual(result['finale_ends_at'] - result['post_sale_at'], 18200)
+        self.assertEqual(result['finale_ends_at'] - result['collapse_at'], 15000)
+        self.assertEqual(result['spell']['speaker'], 'Gruk')
+        self.assertIsNone(result['spell']['origin_id'])
         self.assertEqual(result['item']['name'], 'Astral Prism')
         self.assertEqual(result['item']['deed']['title'], 'Astral Prism')
         self.assertEqual(result['charge'], 5)

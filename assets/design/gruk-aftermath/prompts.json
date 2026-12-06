@@ -1,0 +1,21 @@
+{
+  "tool": "Built-in image_gen",
+  "date": "2026-12-06",
+  "reference": "static/images/gruk.webp",
+  "resting": {
+    "file": "assets/design/gruk-aftermath/resting.png",
+    "generated_file": "exec-f97a39e2-33f2-4c24-b059-9de24b0e7d9e.png",
+    "prompt": "Gruk's exact reference identity and painterly fantasy style. Full-body transparent cutout, exhausted but alive, seated against an invisible wall, legs stretched loosely, shoulders drooping, chin down. One hand on belly, other on ground. Soot, dishevelled leather apron and striped towel, cool dim blue lighting, full feet, no wall, floor, text, weapons or gore."
+  },
+  "speaking": {
+    "file": "assets/design/gruk-aftermath/speaking.png",
+    "generated_file": "exec-a604cd1e-91e7-4f39-82c1-cddf60234b09.png",
+    "prompt": "Edit the resting sprite. Preserve canvas, position, scale, body, hands, feet, outfit, lighting and transparency. Only lift Gruk's head slightly and give him his forced cheerful salesman grin, tusks, teeth and tired eyes. Same exhausted body. No background or text."
+  },
+  "curse": {
+    "file": "assets/design/gruk-aftermath/curse-rune.png",
+    "generated_file": "exec-e9a96973-f91f-4651-a21b-d4332bd7004a.png",
+    "prompt": "One transparent fantasy curse rune readable at 48px: jagged intersecting scarlet strokes around a pale pink-white diamond eye and broken crimson ring. Painterly magical glow, strong simple silhouette, transparent gaps. No text, face, crown or square frame."
+  },
+  "processing": "scripts/build-aftermath-art.py preserves canvas alignment and alpha; WebP quality90, 768px poses and128px icon. Existing generated electricity atlas restored at128px per frame. No modification to lossless auction background."
+}

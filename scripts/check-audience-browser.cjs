@@ -67,6 +67,11 @@ module.exports = async function checkAudience(page, state) {
       await settle();
       name = document.querySelector(`.audience-name[data-person="${npc.id}"]`);
       if (!name?.querySelector('.audience-reaction--crown')) throw Error('Winner reaction missing');
+      update(renamedRoster, {outcome:'sold',winner_id:npc.id,cue_id:'prism-curse',item:{slug:'astral-prism'}});
+      await settle();
+      name = document.querySelector(`.audience-name[data-person="${npc.id}"]`);
+      if (!name?.querySelector('.audience-reaction--curse') || name.querySelector('.audience-reaction--crown')) throw Error('Prism winner must have only a curse rune');
+      if (!document.querySelector('#auction-room').classList.contains('has-cursed-winner')) throw Error('Scarlet winner missing');
       const host = state.roster.find(person => person.kind === 'admin');
       if (!host) throw Error('Host missing from audience check');
       update(renamedRoster, {outcome: 'sold', winner_id: npc.id, cue_id: 'host-lost',
@@ -80,6 +85,9 @@ module.exports = async function checkAudience(page, state) {
       await settle();
       if (!document.querySelector('.auction-host-name .audience-reaction--crown'))
         throw Error('Gruk must keep his winner crown');
+      update(renamedRoster, {outcome:'sold',winner_id:host.id,cue_id:'host-curse',item:{slug:'astral-prism'}});
+      await settle();
+      if (!document.querySelector('.auction-host-name .audience-reaction--curse')) throw Error('Gruk also receives the Prism curse');
       crowd.clearWinner(); await settle();
       if (name.querySelector('.audience-reaction')) throw Error('Winner reaction did not clear');
       update(others); await settle();

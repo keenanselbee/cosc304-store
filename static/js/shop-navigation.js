@@ -58,17 +58,14 @@
       link?.setAttribute('aria-disabled', 'true'); link?.setAttribute('aria-label', 'Auction closed for renovations');
       link?.removeAttribute('href');
       document.querySelector('#shop-shutter')?.setAttribute('aria-hidden', 'false');
-      await ready;
-      const root = document.documentElement, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      await Promise.all([ready, window.shopAftermath?.prepare()]);
+      const root = document.documentElement;
       // Establish open shutter + blackout styles before starting the reveal.
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       cover.remove(); root.classList.remove('is-renovations-loading');
-      setTimeout(async () => {
-        await window.shopShutter.close();
-        root.classList.add('is-renovations-closed');
-      }, reduced ? 1000 : 1800);
+      window.shopAftermath?.start();
     }, {once: true});
-    document.addEventListener('click', event => { if (event.target.closest('[data-gruk-auction],#talk-to-gruk')) { event.preventDefault(); event.stopImmediatePropagation(); } }, true);
+    document.addEventListener('click', event => { if (event.target.closest('[data-gruk-auction]')) { event.preventDefault(); event.stopImmediatePropagation(); } }, true);
   }
   window.addEventListener('hashchange', () => {
     if (location.hash !== '#gruk-quote') return;

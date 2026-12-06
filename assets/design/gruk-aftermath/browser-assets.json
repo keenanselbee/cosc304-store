@@ -1,0 +1,26 @@
+[
+  {
+    "file": "static/images/gruk-aftermath-resting.webp",
+    "size": [
+      768,
+      702
+    ],
+    "bytes": 135926
+  },
+  {
+    "file": "static/images/gruk-aftermath-speaking.webp",
+    "size": [
+      768,
+      702
+    ],
+    "bytes": 115262
+  },
+  {
+    "file": "static/images/auction/reactions/winner-curse-v1.webp",
+    "size": [
+      128,
+      117
+    ],
+    "bytes": 8928
+  }
+]

@@ -374,16 +374,17 @@
     syncBounceMotion();
   }
   let attendees = [], selected = '', visitor = '', winner = '', winningCue = '', celebration = null, layoutFrame = null;
+  let cursedWinner = false;
   let losingBidders = new Set(), annoyedId = '', annoyedMotion = null, confusedId = '';
   const reactionFiles = ['loser-sad-v1', 'loser-teary-v1', 'loser-angry-v1', 'loser-furious-v1'];
   // Decode during the round so result icons can appear with the winner glow.
-  for (const file of ['winner-mindblown-v1', 'winner-crown-v1', ...reactionFiles]) {
+  for (const file of ['winner-mindblown-v1', 'winner-crown-v1', 'winner-curse-v1', ...reactionFiles]) {
     const image = new Image(); image.fetchPriority = 'low'; image.src = `/static/images/auction/reactions/${file}.webp`;
     image.decode().catch(() => {});
   }
   function decorateName(label, id, text) {
     const decoration = JSON.stringify([id, text, winner, confusedId, annoyedId,
-      losingBidders.has(id), winningCue]);
+      losingBidders.has(id), winningCue, cursedWinner]);
     label.classList.toggle('is-annoyed', id === annoyedId);
     if (label.dataset.decoration === decoration) return;
     label.dataset.decoration = decoration;
@@ -400,7 +401,8 @@
     }
     if (id === confusedId) icon('winner-mindblown-v1', 'confused');
     else if (winner && id === winner) {
-      if (id === annoyedId) icon('loser-angry-v1', 'annoyed');
+      if (cursedWinner) icon('winner-curse-v1', 'curse');
+      else if (id === annoyedId) icon('loser-angry-v1', 'annoyed');
       else icon('winner-crown-v1', 'crown');
     }
     // Gruk hosts the sale even when his own bid loses.
@@ -567,7 +569,20 @@
     const bounds = room.getBoundingClientRect(), image = scene.getBoundingClientRect();
     const scale = image.width / width;
     const offsetX = image.left - bounds.left, offsetY = image.top - bounds.top;
+    // Stable scene-space reservations include idle motion and the Prism hover.
+    // No geometry reads or collision solving during animation frames.
     const occupied = [];
+    occupied.push({left: offsetX + image.width * .40, right: offsetX + image.width * .535,
+      top: offsetY + image.height * .19, bottom: offsetY + image.height * .335});
+    for (const selector of ['.auction-host-name', '.auction-item-art']) {
+      const node = room.querySelector(selector);
+      if (!node) continue;
+      const box = node.getBoundingClientRect();
+      if (!box.width || !box.height) continue;
+      const margin = selector === '.auction-item-art' ? Math.max(12, box.width * .25) : 12;
+      occupied.push({left: box.left - bounds.left - margin, right: box.right - bounds.left + margin,
+        top: box.top - bounds.top - margin, bottom: box.bottom - bounds.top + 8});
+    }
     const visible = [];
     for (const person of attendees) {
       const x = offsetX + person.seat.headX * scale;
@@ -612,7 +627,7 @@
       const hasReaction = Boolean(label.querySelector('.audience-reaction'));
       const sideSpace = Math.max(0, (reactionWidth - w) / 2);
       // Bounded, deterministic search: nearby positions before wider offsets.
-      const candidates = [[0, 0], [-24, 0], [24, 0], [0, 14], [-24, 14], [24, 14]];
+      const candidates = [[0, 0], [-24, 0], [24, 0], [-48, 0], [48, 0], [-40, -14], [40, -14], [0, -24]];
       for (const rise of [h + 8, 2 * (h + 8), 3 * (h + 8)]) {
         for (const shift of [0, -40, 40, -72, 72]) candidates.push([shift, rise]);
       }
@@ -812,6 +827,14 @@
       }, reaction.duration);
     },
     sideFor: id => attendees.find(person => person.id === id)?.seat.side || null,
+    anchorFor(id) {
+      const person = attendees.find(person => person.id === id);
+      if (!person) return null;
+      const box = scene.getBoundingClientRect();
+      return {x: box.left + person.seat.headX / width * box.width,
+        y: box.top + person.seat.head / width * box.width};
+    },
+    layout: scheduleLayout,
     celebrate(cue, deadline, serverTime) {
       if (!winner || cue !== winningCue || celebration || reducedMotion.matches || document.hidden) return;
       const remaining = deadline - serverTime;
@@ -831,7 +854,7 @@
     clearWinner() {
       stopDuck();
       confusedId = '';
-      winner = ''; winningCue = ''; celebration = null;
+      winner = ''; cursedWinner = false; room.classList.remove('has-cursed-winner'); winningCue = ''; celebration = null;
       losingBidders.clear(); annoyedId = ''; annoyedMotion = null;
       stopBounces(); updateHost(); scheduleLayout();
     },
@@ -854,6 +877,8 @@
       winner = result?.outcome === 'sold' || apparentWin ? result.winner_id : '';
       confusedId = result?.outcome === 'vanished' && !apparentWin ? result.winner_id : '';
       winningCue = winner ? result.cue_id || result.round_id : '';
+      cursedWinner = Boolean(winner && result?.item?.slug === 'astral-prism');
+      room.classList.toggle('has-cursed-winner', cursedWinner);
       losingBidders = new Set(result?.bidder_ids || roster.filter(person => person.latest_bid).map(person => person.id));
       if (!winner || annoyedId && annoyedId !== winner) { annoyedId = ''; annoyedMotion = null; }
       // State updates maintain the glow but never start or replay the outburst.

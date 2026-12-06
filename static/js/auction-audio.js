@@ -298,7 +298,7 @@
     seen.add(cue.id); if (seen.size > 250) seen.delete(seen.values().next().value);
     if (!data || !permitted()) return;
     if (cue.type === 'dialogue') {
-      const clip = data.lines.find(l => l.text === cue.text && (l.item_slug === cue.item_slug || l.item_slug === '*'));
+      const clip = data.lines.find(l => l.text === cue.text && (!cue.speaker || l.speaker === cue.speaker) && (l.item_slug === cue.item_slug || l.item_slug === '*'));
       say(clip);
     } else if (cue.type === 'accepted_bid') {
       acceptedBidSound(cue);

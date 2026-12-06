@@ -1,8 +1,8 @@
 """One-run presentation overrides; saved normal settings stay untouched."""
 
-ORDER = ('ronni-the-witch', 'seven-wish-orbs', 'wabbajack',
+ORDER = ('ronni-the-witch', 'seven-wish-orbs', 'necronomicon', 'wabbajack',
          'holy-grail', 'affectionate-cube', 'unobtainium', 'devil-fruit',
-         'necronomicon', 'astral-prism')
+         'astral-prism')
 
 
 def effective_settings(settings):

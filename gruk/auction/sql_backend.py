@@ -529,7 +529,7 @@ def save_result(cursor, room, lot, now):
                   winner_name=lot['leaderName'], settled_at=milliseconds(now), post_sale_at=milliseconds(now) + 3000,
                   cue_id=f'sql:{room["eventId"]}:{lot["roundId"]}', crowd_throws=[])
     duration = sql_presentation.result(cursor, room, lot, result,
-        present(cursor, room['eventId'], now) if rules['crowd_throws'] else set())
+        present(cursor, room['eventId'], now) if rules['crowd_throws'] or item['slug'] == 'astral-prism' else set())
     if outcome == 'sold':
         if item.get('deed') and lot['leaderId']:
             result['deed_id'] = 'GRUK-' + uuid4().hex.upper()

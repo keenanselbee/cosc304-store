@@ -34,7 +34,8 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   assert(Math.abs(prismLayout.height - 60) < 1, 'Prism should be 40% of its old 150px height');
   assert(Math.abs(prismLayout.center - .564) < .001, 'Prism must center above the pedestal');
   assert.equal(prismLayout.animation, 'prism-seam-pulse');
-  assert.equal(prismLayout.electricity, '0.65'); assert.equal(prismLayout.overlay, '3');
+  assert.equal(prismLayout.electricity, '1');
+  assert.equal(await page.locator('.prism-electricity-cloud').evaluate(el=>getComputedStyle(el).opacity),'0.95'); assert.equal(prismLayout.overlay, '3');
   await page.locator('[data-audience-preview="0"]').evaluate(button => button.click());
   await page.locator('.prism-electricity img').evaluate(img => img.decode());
   await page.screenshot({path:'tmp/prism-fine-seams-current-size.png'});
@@ -88,7 +89,11 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
     requestAnimationFrame(sample);
   });
   assert.equal(sale.result.item.deed.title, 'Astral Prism');
-  assert.equal(sale.result.finale_ends_at - sale.result.post_sale_at, 15000);
+  assert.equal(sale.result.finale_ends_at - sale.result.post_sale_at, 18200);
+  await page.waitForFunction(() => document.querySelector('#auction-curse-speech')?.dataset.word === 'unmake');
+  assert.equal(await page.locator('#auction-curse-speech p').innerText(), 'BREAK.\nUNMAKE.');
+  assert(await page.locator('.auction-host-name .audience-reaction--curse').isVisible());
+  await page.screenshot({path:'tmp/prism-curse-spell.png'});
   await page.waitForFunction(() => document.querySelector('.hud-item-group strong')?.textContent === 'Sphere of Annihilation', null, {timeout: 20000});
   await page.waitForFunction(() => window.auctionFinale.snapshot().elapsed >= 2800);
   assert.equal(await page.locator('.prism-tether').count(), 8);
@@ -102,7 +107,7 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   assert.equal(await reduced.locator('.finale-escapee').count(), 0);
   assert.equal(await reduced.locator('.finale-debris-piece,.finale-wind-streak,.sphere-infall').count(), 0);
   await page.screenshot({path: 'tmp/prism-opening.png'});
-  assert.equal(await page.locator('.audience-labels').evaluate(el => getComputedStyle(el).opacity), '0');
+  assert(await page.locator('.audience-labels .audience-name:not(.is-winner)').evaluateAll(labels=>labels.every(el=>getComputedStyle(el).visibility==='hidden')));
   await page.waitForFunction(() => document.querySelector('#auction-room').classList.contains('is-finale-dark'));
   await page.waitForFunction(() => [...document.querySelectorAll('.audience-character-art,.gruk-pose,.finale-escapee img')]
     .every(img => img.hasAttribute('data-finale-dark-art') && img.complete && img.naturalWidth > 0 && getComputedStyle(img).filter === 'none'));
@@ -130,6 +135,7 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   await page.screenshot({path: 'tmp/prism-evacuation.png'});
   const sound = await page.evaluate(() => ({samples: window.finaleSoundSamples, lines: window.finaleLines}));
   assert(sound.lines.includes('Sold! No refunds.'));
+  assert(sound.lines.includes('BREAK.') && sound.lines.includes('UNMAKE.'));
   assert(sound.lines.includes('No. No opening. Gruk specifically paid for sealed.'));
   assert(sound.lines.includes('Oh, that bad. EVERY ORC FOR HIMSELF! Gruk outta here!'));
   assert(!sound.lines.includes('Nobody touch the nothing!'));
@@ -164,8 +170,7 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   assert(!await page.locator('#shop-shutter').evaluate(el => el.classList.contains('is-closed')));
   await page.waitForTimeout(550);
   await page.screenshot({path: 'tmp/prism-aftermath-open.png'});
-  await page.waitForFunction(() => document.querySelector('#shop-shutter').getAnimations()
-    .some(animation => animation.effect.getTiming().duration === 1915));
+  await require('./check-aftermath-conversation.cjs')(page, true);
   await page.waitForFunction(() => document.documentElement.classList.contains('is-renovations-closed'));
   await page.waitForFunction(() => Number(getComputedStyle(document.querySelector('.renovation-notice')).opacity) > .99);
   assert(await page.locator('.renovation-notice').isVisible());
@@ -174,7 +179,7 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   await page.screenshot({path: 'tmp/prism-closed-shop.png'});
   await require('./check-aftermath-browser.cjs')(page);
   await reduced.waitForURL('**/listprod', {timeout: 25000});
-  await reduced.waitForFunction(() => document.documentElement.classList.contains('is-renovations-closed'));
+  await require('./check-aftermath-conversation.cjs')(reduced);
   assert(await reduced.locator('.renovation-notice').isVisible());
   await reducedContext.close();
   await page.reload();
@@ -199,7 +204,7 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   for (const tab of [missed, missedReload]) {
     await tab.waitForURL('**/listprod', {timeout: 25000});
     await tab.waitForFunction(() => document.documentElement.classList.contains('is-renovations'));
-    await tab.waitForFunction(() => document.documentElement.classList.contains('is-renovations-closed'));
+    await require('./check-aftermath-conversation.cjs')(tab);
     assert(await tab.locator('.renovation-notice').isVisible());
   }
   await missedContext.close();
@@ -209,12 +214,12 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   });
   await aftermath.goto(new URL('/listprod#renovations', page.url()).href, {waitUntil: 'domcontentloaded'});
   assert(await aftermath.evaluate(() => document.documentElement.classList.contains('is-renovations-loading')));
-  await aftermath.waitForFunction(() => document.documentElement.classList.contains('is-renovations-closed'));
+  await require('./check-aftermath-conversation.cjs')(aftermath);
   assert(!await aftermath.locator('.welcome-gruk').first().isVisible());
   await aftermath.emulateMedia({reducedMotion: 'reduce'});
   await aftermath.goto('about:blank');
   await aftermath.goto(new URL('/listprod#renovations', page.url()).href);
-  await aftermath.waitForFunction(() => document.documentElement.classList.contains('is-renovations-closed'));
+  await require('./check-aftermath-conversation.cjs')(aftermath);
   assert.equal(await aftermath.locator('.shop-shutter').evaluate(el => getComputedStyle(el).transitionDuration), '0s');
   await aftermath.close();
   return {round: bidding.round.id, escapees: moving, titleChanged: true, lightsOut: true, darkCharacterArt: true,

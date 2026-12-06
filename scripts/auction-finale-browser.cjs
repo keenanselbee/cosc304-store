@@ -8,6 +8,7 @@ const artOnly=process.argv.includes('--art');
 const gatheringOnly=process.argv.includes('--gathering');
 const audienceOnly=process.argv.includes('--audience');
 const demoMode=process.argv.includes('--demo');
+const epilogueOnly=process.argv.includes('--epilogue');
 const fixture=JSON.parse(fs.readFileSync(manifest,'utf8'));
 assert(/^gruk-auction-check-[a-f0-9]{12}$/.test(fixture.project));
 assert.equal(path.dirname(manifest),path.resolve('tmp',fixture.project));
@@ -72,6 +73,14 @@ async function waitState(page,predicate) {
     await page.locator('[name=password]').fill(settings.GRUK_PASSWORD);
     await page.locator('form[action="/validateLogin"] button').click();
     await page.waitForURL(base+'/');
+    if (epilogueOnly) {
+      await page.goto(base+'/listprod#renovations');
+      await require('./check-aftermath-conversation.cjs')(page,true);
+      await require('./check-aftermath-browser.cjs')(page);
+      assert.deepEqual(diagnostics.errors,[]);
+      console.log(JSON.stringify({...diagnostics,epilogue:true},null,2));
+      return;
+    }
     await entry(page);
     await waitState(page,s=>s.roster.some(p=>p.id===s.me.id&&p.present));
     await action(page,'pause');await waitState(page,s=>s.phase==='waiting');
@@ -83,7 +92,7 @@ async function waitState(page,predicate) {
       const demo = await waitState(page,s=>s.settings.demo_mode);
       assert.equal(demo.next_settings.bid_seconds,15);
       assert.equal(demo.next_settings.bid_max_seconds,30);
-      assert.deepEqual(demo.lineup_order.slice(0,4),['ronni-the-witch','seven-wish-orbs','wabbajack','holy-grail']);
+      assert.deepEqual(demo.lineup_order.slice(0,5),['ronni-the-witch','seven-wish-orbs','necronomicon','wabbajack','holy-grail']);
       await page.locator('#auction-controls > summary').click();
     }
     if (audienceOnly) diagnostics.audience=await require('../scripts/check-audience-browser.cjs')(page,await json(page,'/auction/live/state'));

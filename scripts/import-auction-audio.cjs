@@ -107,6 +107,22 @@ function bookClosing() {
   manifest.lines.push({id, item_slug:'necronomicon', speaker:'Necronomicon', text, gain:.85,
     url:save(id, samples, 'Approved Delay Orc Unbound legion bank; final threat performance'), seconds:samples.length / rate, words});
 }
+function prismSpell() {
+  const book = sourceData('necronomicon'), profile = book.profiles.find(p => p.id === 'legion');
+  for (const [word, clip] of [['BREAK.', 'warning'], ['UNMAKE.', 'omen']]) {
+    const key = word.slice(0, -1).toLowerCase();
+    for (const speaker of ['book', 'gruk']) {
+      const id = `astral-prism-spell-${speaker}-${key}`;
+      manifest.lines = manifest.lines.filter(line => line.id !== id);
+      provenance.assets = provenance.assets.filter(asset => path.basename(asset.file) !== id + '.wav');
+      if (speaker === 'gruk') { gruk(id, 'astral-prism', word, 'suspicious'); continue; }
+      const samples = pcm(profile.bank.find(c => c.id === clip).url);
+      manifest.lines.push({id, item_slug:'astral-prism', speaker:'Necronomicon', text:word, gain:.85,
+        url:save(id,samples,'Approved Delay Orc Unbound legion spell'), seconds:samples.length/rate,
+        words:[{at:0,word}]});
+    }
+  }
+}
 if (bookOnly) {
   bookClosing(); writePartial();
   console.log('Prepared Necronomicon closing threat; other performances preserved.');
@@ -134,6 +150,7 @@ if (prismOnly) {
   gruk(item.slug + '-cracking', item.slug, 'No. No opening. Gruk specifically paid for sealed.', 'suspicious');
   gruk(item.slug + '-departure', item.slug, 'Oh, that bad. EVERY ORC FOR HIMSELF! Gruk outta here!', 'excited',
     ['Oh, that bad.', 'EVERY ORC FOR HIMSELF!', 'Gruk outta here!']);
+  prismSpell();
   writePartial();
   console.log('Prepared Astral Prism performances; existing voices and effects preserved.');
   process.exit(0);
@@ -208,6 +225,7 @@ for (const line of book.lines) {
 }
 const sheep = sourceData('sheep');
 bookClosing();
+prismSpell();
 for (const [text, file, seconds, words] of [
   ['Baa.', 'indignant-baa.wav', 1.42, [{at: .06, word: 'Baa.'}]],
   ['Sale final.', 'indignant-sale-final.wav', .99, [{at: .06, word: 'Sale'}, {at: .46, word: 'final.'}]],

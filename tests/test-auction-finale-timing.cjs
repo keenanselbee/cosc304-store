@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const path = require('node:path');
 const lines = require('../static/audio/auction/manifest.json').lines;
 
-function fixture(reduced = false, arrival = 0) {
+function fixture(reduced = false, arrival = 0, spell = false) {
   let now = arrival, next;
   const spoken = [], poses = [], classes = new Set();
   const node = () => ({style: {}, classList: {add() {}}, setAttribute() {}, append() {}, remove() {},
@@ -24,11 +24,27 @@ function fixture(reduced = false, arrival = 0) {
     setTimeout: fn => { next = fn; }, clearTimeout: () => { next = null; },
   });
   window.auctionFinale.update({generation: 1, result: {cue_id: 'sale', item: {slug: 'astral-prism'},
-    outcome: 'sold', post_sale_at: 0, finale_ends_at: 15000}}, {
+    outcome: 'sold', post_sale_at: 0, finale_ends_at: spell ? 18200 : 15000,
+    ...(spell ? {collapse_at:3200, spell:{break_at:200,unmake_at:1600,origin_id:'customer:1',speaker:'Necronomicon'}} : {})}}, {
     now: () => now, speak: text => spoken.push({text, at: now, hiding: classes.has('is-finale-hiding')}),
   });
   return {spoken, poses, classes, advance: time => { now = time; const tick = next; next = null; tick(); }};
 }
+
+test('The shared spell lead-in does not shorten dialogue, evacuation or the roar', () => {
+  const f = fixture(false,0,true);
+  for (let t=100;t<=13200;t+=100) f.advance(t);
+  assert.deepEqual(f.spoken.map(line=>line.text), ['BREAK.','UNMAKE.',
+    'No. No opening. Gruk specifically paid for sealed.', 'Oh, that bad. EVERY ORC FOR HIMSELF! Gruk outta here!']);
+  assert.deepEqual(f.spoken.map(line=>line.at),[200,1600,3600,9000]);
+  assert(f.poses.some(p=>p.pose==='hide' && p.at===13000));
+});
+
+test('A late viewer skips expired spell words rather than replaying them', () => {
+  const f=fixture(true,2800,true);
+  f.advance(3200); f.advance(3600);
+  assert.deepEqual(f.spoken.map(line=>line.text),['No. No opening. Gruk specifically paid for sealed.']);
+});
 
 for (const reduced of [false, true]) test(`Gruk finishes his departure before hiding (reduced motion: ${reduced})`, () => {
   const f = fixture(reduced);

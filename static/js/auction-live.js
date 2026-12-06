@@ -208,15 +208,27 @@
   }
   // One owner for the bubble. Authored gag beats may interrupt; optional lines
   // must wait, expire before closing, and never accumulate in a stale queue.
-  function speak(line, {id = line, item = false, index = 0, priority = 3, force = true} = {}) {
+  function speak(line, {id = line, item = false, index = 0, priority = 3, force = true, spell = null, speaker = null} = {}) {
     if (!line || document.hidden || room.classList.contains('is-result')) return false;
     if (spokenLines.has(id) || (!force && dialogue && now() < dialogue.until && priority <= dialogue.priority)) return false;
     spokenLines.add(id);
     const duration = readingTime(line);
     dialogue = {id, priority, until: now() + duration};
-    if (item) showItemSpeech(line, index); else showGrukSpeech(line);
+    if (spell) {
+      $('#auction-speech').hidden = true; $('#auction-item-speech').hidden = true;
+      const bubble = $('#auction-curse-speech'), box = room.getBoundingClientRect();
+      const anchor = window.auctionAudience?.anchorFor(spell.origin_id);
+      const host = room.querySelector('.auction-host-name').getBoundingClientRect();
+      const point = anchor || {x: host.left + host.width / 2, y: host.top};
+      bubble.hidden = false;
+      bubble.dataset.word = line === 'BREAK.' ? 'break' : 'unmake';
+      bubble.querySelector('p').textContent = line === 'BREAK.' ? 'BREAK.' : 'BREAK.\nUNMAKE.';
+      bubble.style.left = `${Math.max(12, Math.min(box.width - bubble.offsetWidth - 12, point.x - box.left - bubble.offsetWidth / 2))}px`;
+      bubble.style.top = `${Math.max(12, point.y - box.top - bubble.offsetHeight - 16)}px`;
+      if (!anchor) window.auctionGruk?.play('shocked');
+    } else if (item) showItemSpeech(line, index); else showGrukSpeech(line);
     emitCue(`${state.generation}:${state.round.id}:speech:${id}`, 'dialogue', {
-      text: line, speaker: item ? state.round.item.speaker || 'Gruk' : 'Gruk', duration_ms: duration,
+      text: line, speaker: speaker || (item ? state.round.item.speaker || 'Gruk' : 'Gruk'), duration_ms: duration,
     });
     return true;
   }
@@ -665,6 +677,7 @@
     const reveal = () => {
       if (run !== lotArtRun) return;
       room.classList.remove('is-item-loading', 'is-item-blackout');
+      window.auctionAudience?.layout();
       window.auctionRoom?.lotReady();
     };
     // Keep a failed/slow asset from stranding the room or changing server timing.

@@ -2629,6 +2629,68 @@
           "word": "tomb."
         }
       ]
+    },
+    {
+      "id": "astral-prism-spell-book-break",
+      "item_slug": "astral-prism",
+      "speaker": "Necronomicon",
+      "text": "BREAK.",
+      "gain": 0.85,
+      "url": "/static/audio/auction/astral-prism-spell-book-break.wav",
+      "seconds": 0.54,
+      "words": [
+        {
+          "at": 0,
+          "word": "BREAK."
+        }
+      ]
+    },
+    {
+      "id": "astral-prism-spell-gruk-break",
+      "item_slug": "astral-prism",
+      "speaker": "Gruk",
+      "text": "BREAK.",
+      "intent": "suspicious",
+      "gain": 0.85,
+      "url": "/static/audio/auction/astral-prism-spell-gruk-break.wav",
+      "seconds": 0.40116666666666667,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "BREAK."
+        }
+      ]
+    },
+    {
+      "id": "astral-prism-spell-book-unmake",
+      "item_slug": "astral-prism",
+      "speaker": "Necronomicon",
+      "text": "UNMAKE.",
+      "gain": 0.85,
+      "url": "/static/audio/auction/astral-prism-spell-book-unmake.wav",
+      "seconds": 0.7,
+      "words": [
+        {
+          "at": 0,
+          "word": "UNMAKE."
+        }
+      ]
+    },
+    {
+      "id": "astral-prism-spell-gruk-unmake",
+      "item_slug": "astral-prism",
+      "speaker": "Gruk",
+      "text": "UNMAKE.",
+      "intent": "suspicious",
+      "gain": 0.85,
+      "url": "/static/audio/auction/astral-prism-spell-gruk-unmake.wav",
+      "seconds": 0.40116666666666667,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "UNMAKE."
+        }
+      ]
     }
   ],
   "effects": {
