@@ -36,8 +36,8 @@ the agreed cartoon fantasy theme and selected visual references. Artwork is
 reviewed for visual fit, readability at intended sizes and transparency where
 applicable; placement and texture repetition are checked during page styling.
 Pillow creates browser WebP copies and resizes character, lantern and icon copies
-for their displayed sizes without generating new artwork. Textures and effect
-sheets retain their dimensions; the auction background stays lossless. Originals remain
+for their displayed sizes without generating new artwork. Registered animation
+atlases retain their registered dimensions; the auction background stays lossless. Originals remain
 available for source editing and deed rendering.
 Pillow also creates cool, dark character variants for the Astral Prism finale
 using a fixed colour adjustment, preserving the original poses and transparency.

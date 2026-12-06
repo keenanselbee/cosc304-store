@@ -53,7 +53,7 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
     window.finaleFrameGaps = gaps;
     function sample(now) {
       gaps.push(now - previous); previous = now;
-      if (document.querySelector('#auction-room') && gaps.length < 1200) requestAnimationFrame(sample);
+      if (document.querySelector('#auction-room') && gaps.length < 4000) requestAnimationFrame(sample);
     }
     requestAnimationFrame(sample);
   });
@@ -67,12 +67,22 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   await reduced.goto(new URL('/auction', page.url()).href);
   await reduced.waitForFunction(() => document.querySelector('.hud-item-group strong')?.textContent === 'Sphere of Annihilation');
   assert.equal(await reduced.locator('.finale-escapee').count(), 0);
+  assert.equal(await reduced.locator('.finale-debris-piece,.finale-wind-streak,.sphere-infall').count(), 0);
   await page.screenshot({path: 'tmp/prism-opening.png'});
+  assert.equal(await page.locator('.audience-labels').evaluate(el => getComputedStyle(el).opacity), '0');
   await page.waitForFunction(() => document.querySelector('#auction-room').classList.contains('is-finale-dark'));
   await page.waitForFunction(() => [...document.querySelectorAll('.audience-character-art,.gruk-pose,.finale-escapee img')]
     .every(img => img.hasAttribute('data-finale-dark-art') && img.complete && img.naturalWidth > 0 && getComputedStyle(img).filter === 'none'));
   assert.equal(await page.locator('.brazier-fire').first().evaluate(el => getComputedStyle(el).opacity), '0');
   assert.equal(await page.locator('.finale-unlit-lantern').count(), 4);
+  assert.equal(await page.locator('.sphere-stars').count(), 0);
+  assert(await page.locator('.sphere-vortex').evaluate(el => getComputedStyle(el).backgroundImage.includes('annihilation-vortex.webp')));
+  assert((await page.locator('.finale-debris-piece').count()) <= 18);
+  assert.equal(await page.locator('.finale-wind-streak').count(), 10);
+  assert.equal(await page.locator('.sphere-infall').count(), 6);
+  // The impact briefly throws the lanterns back through zero before suction wins.
+  await page.waitForFunction(() => [...document.querySelectorAll('.room-lantern')]
+    .every(el => Math.abs(parseFloat(getComputedStyle(el).rotate)) > 3));
   await page.screenshot({path: 'tmp/prism-dark.png'});
   await page.waitForFunction(() => document.querySelector('#auction-room').classList.contains('is-finale-evacuating'));
   const moving = await page.locator('.finale-escapee').count();
@@ -81,15 +91,11 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   assert.equal(await page.locator('.room-audience').evaluate(el => getComputedStyle(el).opacity), '0');
   assert.equal(await page.locator('.audience-labels').evaluate(el => getComputedStyle(el).opacity), '0');
   await page.screenshot({path: 'tmp/prism-evacuation.png'});
-  const frames = await page.evaluate(() => {
-    const gaps = window.finaleFrameGaps.slice(1).sort((a,b) => a-b);
-    return {samples: gaps.length, p95Ms: gaps[Math.floor(gaps.length * .95)],
-      over50Ms: gaps.filter(ms => ms > 50).length};
-  });
   const sound = await page.evaluate(() => ({samples: window.finaleSoundSamples, lines: window.finaleLines}));
   assert(sound.lines.includes('Sold! Ownership includes whatever happens next.'));
   assert(sound.lines.includes('No. No opening. Gruk specifically paid for sealed.'));
   assert(sound.lines.includes('Nobody touch the nothing!'));
+  assert(sound.lines.includes('Gruk outta here!'));
   const underVoice = sound.samples.filter(s => s.elapsed > 5350 && s.elapsed < 6250);
   assert(underVoice.length && underVoice.every(s => s.playing && Math.abs(s.gain - .85) < .001), 'Wind stays at full gain under dialogue');
   await page.locator('#auction-live-sound').click();
@@ -97,8 +103,18 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   await page.locator('#auction-live-sound').click();
   await page.waitForFunction(() => window.auctionFinale.snapshot().playing);
   // Reload seeks the saved server deadline instead of replaying the cracking beat.
-  await page.reload();
-  await page.waitForFunction(() => document.querySelector('#auction-room').classList.contains('is-finale-evacuating'));
+  await reduced.reload();
+  await reduced.waitForFunction(() => document.querySelector('#auction-room').classList.contains('is-finale-evacuating'));
+  await page.waitForFunction(() => window.auctionFinale.snapshot().elapsed >= 13200);
+  assert.equal(await page.locator('.finale-escapee').count(), 0, 'Departed crowd sprites are retired before blackout');
+  assert.equal(await page.locator('.finale-debris-piece').count(), 0, 'Ingested debris is retired');
+  assert(await page.locator('#auction-room').evaluate(el => el.classList.contains('is-finale-hiding')));
+  const frames = await page.evaluate(() => {
+    const gaps = window.finaleFrameGaps.slice(1).sort((a,b) => a-b);
+    return {samples: gaps.length, p95Ms: gaps[Math.floor(gaps.length * .95)],
+      over50Ms: gaps.filter(ms => ms > 50).length};
+  });
+  await page.screenshot({path: 'tmp/prism-final-surge.png'});
   await page.waitForURL('**/listprod', {timeout: 25000});
   await page.waitForFunction(() => document.documentElement.classList.contains('is-renovations'));
   await page.waitForFunction(() => !document.documentElement.classList.contains('is-renovations-loading'));
@@ -106,9 +122,11 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   assert(!await page.locator('#shop-products').isVisible());
   assert(await page.locator('.renovation-message').isVisible());
   assert((await page.locator('.renovation-message').innerText()).includes('following the event'));
-  assert(!await page.evaluate(() => document.documentElement.classList.contains('is-renovations-closing')));
+  assert(!await page.locator('#shop-shutter').evaluate(el => el.classList.contains('is-closed')));
   await page.waitForTimeout(550);
   await page.screenshot({path: 'tmp/prism-aftermath-open.png'});
+  await page.waitForFunction(() => document.querySelector('#shop-shutter').getAnimations()
+    .some(animation => animation.effect.getTiming().duration === 1915));
   await page.waitForFunction(() => document.documentElement.classList.contains('is-renovations-closed'));
   await page.waitForFunction(() => Number(getComputedStyle(document.querySelector('.renovation-notice')).opacity) > .99);
   assert(await page.locator('.renovation-notice').isVisible());
@@ -163,5 +181,6 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
     deedTitle: sale.result.item.deed.title, closedShop: true, refreshRestored: true, identityPreserved: true,
     reducedMotion: true, lateArrival: true, reloadSeeks: true, freshEntryRestarts: true,
     missedFinaleRedirects: true, stalePresenceRejected: true, continuousWind: true, muteAndResume: true,
-    updatedDialogue: true, openThenClosedAftermath: true, slowAftermathArt: true, frames};
+    updatedDialogue: true, openThenClosedAftermath: true, slowAftermathArt: true,
+    vortexTexture: true, boundedDebris: true, lanternSuction: true, retiredEscapees: true, frames};
 };

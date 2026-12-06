@@ -3947,6 +3947,47 @@
         "sha256": "8cd4d86065aaf8db5416d8f32ad093b768d6728cdb2334476c1e1396bcf9dd2b",
         "original_preserved": true
       }
+    },
+    {
+      "files": [
+        "assets/design/annihilation-vortex.png",
+        "static/images/auction/items/annihilation-vortex.webp"
+      ],
+      "date": "2026-12-06",
+      "tool": "OpenAI built-in image_gen",
+      "purpose": "Reusable transparent vortex texture for the Astral Prism finale; animated with a separate dark core and thin rim.",
+      "prompt": "Use case: stylized-concept. Production game VFX sprite for a painterly dark fantasy auction room: a single front-facing circular annihilation vortex annulus centered exactly in a square transparent canvas. This is a reusable rotating texture layer, NOT a scene or mockup. Irregular wispy deep cobalt and electric icy-blue filaments spiral inward around a large EMPTY TRANSPARENT circular central hole approximately 40 percent of the total sprite diameter. Outer wisps fade cleanly into true transparency. Occupy about 86 percent of the canvas width, equal margins, no clipping. Strongly asymmetric swirls with several bright white-blue narrow hot streaks and dark navy smoky ribbons; turbulent and threatening gravitational suction, fine painterly detail, not a smooth neon portal. A few tiny irregular inward streaks rather than stars or dot patterns. No uniform spokes, no evenly repeated segments, no glyphs, no text, no scenery, no objects, no solid background, no lens flare. The transparent center will receive a separate black core in the application. Crisp useful detail at 512-768 pixels, generous fully transparent outside margin.",
+      "browser_copy": {
+        "size": [
+          768,
+          768
+        ],
+        "format": "WebP",
+        "quality": 86,
+        "method": 6,
+        "alpha_preserved": true
+      },
+      "validation": "Inspected transparent generated texture; retained original PNG and converted browser copy with Lanczos resizing. Base auction background unchanged.",
+      "outputs": [
+        {
+          "file": "assets/design/annihilation-vortex.png",
+          "bytes": 1960482,
+          "sha256": "2a6c868411d74347ab2e57658fc59e59943082ab8c12ee5e16bf3696b227f293"
+        },
+        {
+          "file": "static/images/auction/items/annihilation-vortex.webp",
+          "bytes": 196122,
+          "sha256": "6a342fb1f23bb74d7897c08bbb77b374bc4006272fdcf501188adf2516836dfa"
+        }
+      ]
+    },
+    {
+      "files": [
+        "static/images/auction/items/prism-cracks.svg"
+      ],
+      "date": "2026-12-06",
+      "tool": "Codex-authored SVG",
+      "purpose": "Three overlaid strokes follow the existing six Prism fragment boundaries; no external source or generated bitmap."
     }
   ],
   "location_manifest": "docs/history/artifact-locations-2026-12-01.json",

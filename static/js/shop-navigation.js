@@ -24,9 +24,9 @@
       // Establish open shutter + blackout styles before starting the reveal.
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       cover.remove(); root.classList.remove('is-renovations-loading');
-      setTimeout(() => {
-        root.classList.add('is-renovations-closing');
-        setTimeout(() => root.classList.add('is-renovations-closed'), reduced ? 0 : 900);
+      setTimeout(async () => {
+        await window.shopShutter.close();
+        root.classList.add('is-renovations-closed');
       }, reduced ? 1000 : 1800);
     }, {once: true});
     document.addEventListener('click', event => { if (event.target.closest('[data-gruk-auction],#talk-to-gruk')) { event.preventDefault(); event.stopImmediatePropagation(); } }, true);

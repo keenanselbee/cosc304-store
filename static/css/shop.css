@@ -148,8 +148,6 @@ input:not([type=submit]) { padding: 9px 13px; color: var(--ink); background: #ff
 .shop-shutter::before { left: calc(10% - 16px); } .shop-shutter::after { right: calc(10% - 16px); }
 .shop-shutter.is-closed { transform: translateY(0); }
 .renovation-notice { display: none; }
-.is-renovations .shop-shutter { transform: translateY(-103%); }
-.is-renovations-closing .shop-shutter { transform: translateY(0); }
 .is-renovations .renovation-notice { display: block; opacity: 0; transition: opacity 250ms; position: absolute; z-index: 3; left: 50%; top: 46%; transform: translate(-50%,-50%) rotate(-3deg); width: min(75%,680px); padding: 24px; text-align: center; color: #321b0c; background: #fae9c7 url('/static/images/parchment-background.webp') center/cover; border: 3px solid #a77c2e; box-shadow: 0 8px 22px #0008; }
 .is-renovations-closed .renovation-notice { opacity: 1; }
 .is-renovations .shop-scene { background: #131820 url('/static/images/shop-aftermath.webp') center/cover no-repeat; }

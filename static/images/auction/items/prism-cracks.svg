@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <defs><path id="seams" d="M50 0V24L28 60 50 62 73 60 50 24M0 34 28 60M100 34 73 60M18 100 50 62 82 100"/></defs>
+  <use href="#seams" stroke="#315bc5" stroke-width="7" opacity=".3"/>
+  <use href="#seams" stroke="#7facff" stroke-width="3" opacity=".7"/>
+  <use href="#seams" stroke="#ecf7ff" stroke-width=".9"/>
+</svg>

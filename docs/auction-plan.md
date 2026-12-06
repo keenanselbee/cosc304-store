@@ -196,7 +196,7 @@ The floating **Tools** button is available to everyone, including guests, on the
 
 Both shutter paths and the lock-board reveal are implemented. The entrance ends at the atmospheric `/auction` room, with shared navigation back to the shop. The account username appears in the accessible page description and crowd. Footsteps are synthesized with Web Audio, with mute preference saved locally; shop and entrance replies now use the same local Delay Orc Gruk bank as the live SQL auction. Welcome/rejection reading pauses include the planned voice duration before closing the shutter.
 
-Shutter closure uses Keenan's combined Pixabay sound effect, credited separately in [Provenance](PROVENANCE.md). Preload the sound and unlock Web Audio within a user gesture. Use one closure routine for rejection and entry: descend for 1.915 seconds to meet the measured impact onset, then let the recording decay. Preserve the 1.7-second reading pause before a rejection closure. Auction entry holds the closed shutter briefly before fading to black; footsteps start after the shutter recording ends. A persistent sound control is available before closure and during rejection, with the same mute preference as the transition control. Reduced motion closes instantly and plays only the impact and tail. Missing or blocked audio never prevents closure or navigation; skipping stops the remaining sound.
+Shutter closure uses Keenan's combined Pixabay sound effect, credited separately in [Provenance](PROVENANCE.md). Preload the sound and unlock Web Audio within a user gesture. Use one closure routine for rejection, entry and the Prism aftermath: descend for 1.915 seconds to meet the measured impact onset, then let the recording decay. Preserve the 1.7-second reading pause before a rejection closure. Auction entry holds the closed shutter briefly before fading to black; footsteps start after the shutter recording ends. A persistent sound control is available before closure and during rejection, with the same mute preference as the transition control. Reduced motion closes instantly and plays only the impact and tail. Missing or blocked audio never prevents closure or navigation; skipping stops the remaining sound.
 
 ## Loot and account scope
 
@@ -481,10 +481,15 @@ of Annihilation**; the winner's deed remains **Astral Prism**. Gruk reacts, hide
 the room and lanterns go dark, and the audience files out. Red electricity overlays
 the hovering Prism at 50% opacity; a single collapse flash masks lights-out.
 The Annihilation Storm audio continues through Gruk's speech without ducking,
-then fades during blackout. Audience members take 1.7 seconds to reach the aisle
-and 3.4 seconds to exit, with staggered starts. A full-screen blackout carries
+then fades during blackout. The irregular dark vortex pulls lanterns, bent flames,
+curved wind streaks and a bounded set of scraps inward. Plates briefly hold apart
+before snapping inward at the impact; the empty room ends with accelerating sphere
+growth. Audience members recoil and bob toward the aisle, then accelerate out in
+staggered groups; each takes roughly 3.2–3.6 seconds. Gruk says **“Gruk outta here!”**
+before ducking. A full-screen blackout carries
 viewers into the damaged, unlit shop with Gruk absent. Its shutter starts open
-briefly, then closes and displays the renovation note, without a shutter sound.
+briefly, then uses the normal shutter descent, impact shake and sound before
+displaying the renovation note.
 The existing parchment shows: **Gruk is assessing the damage. Shopping is
 temporarily suspended following the event. Your ears and Loot are safe.**
 It provides **View your Loot** in place of products, filters and dialogue.

@@ -2407,11 +2407,11 @@
       "id": "astral-prism-line-0",
       "item_slug": "astral-prism",
       "speaker": "Gruk",
-      "text": "That wobbling means it is valuable.",
+      "text": "That wobbling means it valuable.",
       "intent": "casual",
       "gain": 0.85,
       "url": "/static/audio/auction/astral-prism-line-0.wav",
-      "seconds": 2.0853333333333333,
+      "seconds": 1.942625,
       "words": [
         {
           "at": 0.08,
@@ -2431,10 +2431,6 @@
         },
         {
           "at": 1.4062145645865256,
-          "word": "is"
-        },
-        {
-          "at": 1.6025467537065776,
           "word": "valuable."
         }
       ]
@@ -2584,6 +2580,30 @@
         {
           "at": 0.6921825544120289,
           "word": "nothing!"
+        }
+      ]
+    },
+    {
+      "id": "astral-prism-departure",
+      "item_slug": "astral-prism",
+      "speaker": "Gruk",
+      "text": "Gruk outta here!",
+      "intent": "excited",
+      "gain": 0.85,
+      "url": "/static/audio/auction/astral-prism-departure.wav",
+      "seconds": 0.9797083333333333,
+      "words": [
+        {
+          "at": 0.08,
+          "word": "Gruk"
+        },
+        {
+          "at": 0.44919631453702225,
+          "word": "outta"
+        },
+        {
+          "at": 0.6681778311403169,
+          "word": "here!"
         }
       ]
     }

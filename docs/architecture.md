@@ -278,10 +278,30 @@ pedestal anchor. Its red electricity overlays the shell at 50% opacity, using
 the existing 4-by-4 lightning atlas and a 1.8-second stepped loop. A gentle
 zigzag hover settles from its sampled transform over 400 ms at finale entry.
 Hidden tabs pause motion; reduced motion uses a static shell. The released
-sphere retains its original scale independently of the smaller shell. Plates
-collapse at 4.6 seconds under one 450-ms pale flash, masking the dark-art swap.
-Each escaping character takes 3.4 seconds, reaching the aisle halfway through;
-cohorts start at 6.5 seconds and finish before the closing blackout.
+sphere retains its scale independently of the smaller shell. SVG seams follow
+the six plate boundaries. Plates open, hold under tension, then accelerate inward
+at 4.6 seconds under one 450-ms pale flash, masking the dark-art swap. One 768px
+transparent WebP provides the irregular vortex; a dark core, narrow rim and six
+short infall streaks replace the repeated star pattern. Its final contraction and
+accelerating expansion fill the remaining time before blackout.
+
+Four lanterns lean toward the sphere; both flames bend before lights-out. One
+420-ms room translation supplies the impact without moving the HUD. Ten curved
+wind streaks and eighteen small scraps use precomputed transform/opacity keyframes,
+independent of audience size. There is no particle loop, animated blur or runtime
+image processing. Audience labels fade at finale entry to keep the sphere clear.
+All loops end before the final blackout; reduced motion omits
+the moving effects, shake and flash.
+
+Escaping characters recoil, lift slightly, bob toward two nearby aisle lanes and
+accelerate out. Deterministic timing varies from 3.18 to 3.62 seconds; twelve-person
+cohorts start at 6.5 seconds with small individual delays. Sprites and debris are
+removed when their animations finish, and late arrivals skip completed paths.
+All hundred characters finish before 13 seconds. Cleanup cancels animations and
+restores the room; the base auction background remains unchanged and lossless.
+Gruk says “Nobody touch the nothing!” at 5.25 seconds, then “Gruk outta here!”
+at 6.35 seconds. He ducks at 7.8 seconds, leaving time for the departure line
+to finish without delaying the audience or the server's 15-second finale.
 
 `render-prism-audio.py` builds one 15-second stereo Annihilation Storm buffer.
 It contains no dialogue, seal strain or shutter sound. The browser preloads it
@@ -295,8 +315,11 @@ Normal completion and stale visits share a full-viewport black handoff before
 navigation; cleanup never exposes the lit room during that handoff. The shop's
 early head script covers first paint, decodes `shop-aftermath.webp` with a bounded
 four-second wait, then reveals the damaged unlit room with Gruk and his title
-hidden. After 1.8 seconds the shutter closes over 850 ms, followed by its notice.
-Reduced motion uses a shorter dissolve and instant closure after a brief view.
+hidden. After 1.8 seconds, `shop-shutter.js` uses the same 1.915-second descent,
+landing shake and shutter recording as entry and rejection, followed by the notice.
+The shared controller respects mute and attempts to restore this tab's audio unlock;
+blocked or missing audio never delays closure. Reduced motion uses a shorter
+dissolve and instant closure with only the recording's impact and tail after a brief view.
 The unchanged parchment panel replaces products/filters/dialogue with the event
 message and a Loot link. Refresh consumes the one-visit marker as before.
 
