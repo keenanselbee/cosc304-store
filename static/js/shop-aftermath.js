@@ -15,6 +15,8 @@
   let actor, prepared, busy = false, closed = false, answers = 0, idle, generation = 0;
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   function setMenu(open) {
+    root.classList.toggle('is-aftermath-conversing', open);
+    document.body.classList.toggle('is-conversing', open);
     menu.hidden = !open; talk.setAttribute('aria-expanded', String(open));
     if (open) menu.querySelector('button:not(:disabled)')?.focus();
   }
@@ -65,6 +67,7 @@
       actor.append(image); return image;
     });
     scene.append(actor); menu.replaceChildren();
+    document.querySelector('.shop-filters').after(menu);
     const heading = document.createElement('h2'); heading.className = 'sr-only'; heading.textContent = 'Ask Gruk about the event'; menu.append(heading);
     const options = document.createElement('div'); options.className = 'dialogue-options'; menu.append(options);
     for (const [question, reply] of choices) {

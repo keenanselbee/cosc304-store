@@ -6,6 +6,7 @@ module.exports = async function finishAftermath(page, conversation = false) {
   assert.equal(await page.locator('#shop-shutter').evaluate(el=>el.classList.contains('is-closed')), false);
   await page.locator('#talk-to-gruk').click();
   assert.equal(await page.locator('#gruk-dialogue .dialogue-option').count(),5);
+  assert(!await page.locator('.renovation-message').isVisible(), 'Conversation replaces the cards');
   if (conversation) {
     await page.screenshot({path:'tmp/aftermath-gruk-resting.png',fullPage:true});
     await page.getByRole('button',{name:'What happened?',exact:true}).click();
