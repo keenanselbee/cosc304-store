@@ -43,7 +43,12 @@ module.exports = async function checkAudience(page, state) {
   // The server remains untouched; normal polling resumes in finally.
   let release;
   const held = new Promise(resolve => { release = resolve; });
-  const hold = async route => { await held; await route.continue(); };
+  const pendingRoutes = [];
+  const hold = route => {
+    const pending = held.then(() => route.continue());
+    pendingRoutes.push(pending);
+    return pending;
+  };
   await page.route('**/auction/live/state', hold);
   try {
     await page.evaluate(async state => {
@@ -101,7 +106,11 @@ module.exports = async function checkAudience(page, state) {
       await settle();
       if (!document.querySelector(`.audience-person[data-person="${npc.id}"]`)) throw Error('Returning member missing');
     }, state);
-  } finally { release(); await page.unroute('**/auction/live/state', hold); }
+  } finally {
+    release();
+    await Promise.all(pendingRoutes);
+    await page.unroute('**/auction/live/state', hold);
+  }
   for (const viewport of [{width:1280,height:620}, {width:1920,height:1080}]) {
     await page.setViewportSize(viewport);
     await page.waitForTimeout(150);
