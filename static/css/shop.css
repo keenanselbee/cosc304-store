@@ -156,8 +156,8 @@ body:has([data-gruk-auction][data-unlocked="true"]) .dialogue-unlock-icon { disp
 .is-renovations :is(.welcome-gruk,.shop-title) { display: none; }
 .is-renovations .counter { filter: brightness(.45) saturate(.35); }
 .renovation-message { display: none; }
-.is-renovations .shop-stock > :not(.renovation-message) { display: none !important; }
-.is-renovations .renovation-message { display: block; text-align: center; padding: 20px 12px 24px; }
+.is-renovations #shop-products { display: none !important; }
+.is-renovations .renovation-message { display: block; }
 .renovation-message h2 { margin-bottom: 14px; }
 .is-renovations::after, .is-finale-leaving::after { content: ''; position: fixed; inset: 0; z-index: 20000; background: #000; opacity: 0; pointer-events: none; transition: opacity 500ms ease; }
 .is-renovations-loading::after, .is-finale-leaving::after { opacity: 1; pointer-events: auto; }
@@ -210,11 +210,11 @@ body:has([data-gruk-auction][data-unlocked="true"]) .dialogue-unlock-icon { disp
 .auction-transition button { padding: 10px 16px; border: 1px solid #b89962; border-radius: 5px; background: #241b12; color: #f4e0be; }
 .auction-transition button:hover { background: #49351f; }
 .product-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
-.aftermath-stock { margin-top: 28px; }
+.aftermath-stock { margin-top: 0; }
 .aftermath-card .product-art img { transition: none; }
 .aftermath-stock .aftermath-card:hover .product-art img { transform: none; }
-.aftermath-caption { margin: 0 0 16px; font-style: italic; }
-.aftermath-unavailable { margin: auto 0 0; padding: 10px 0 0; color: #694b2b; font-weight: bold; }
+.aftermath-stock .aftermath-card[hidden] { display: none; }
+body .aftermath-card .button.aftermath-unavailable { margin-top: auto; width: 100%; opacity: 1; background: linear-gradient(#854637, #683126); border-color: #9c6651; color: #fff0d8; cursor: not-allowed; }
 .product-card { display: flex; flex-direction: column; align-items: center; padding: 14px 14px 18px; border: 1px solid #bd925a; border-radius: 12px; background: linear-gradient(#fff6df55, #f5d9a744); box-shadow: inset 0 0 10px #c38c3320; text-align: center; }
 .product-art { display: flex; justify-content: center; align-items: center; width: 100%; height: clamp(140px, 15vw, 220px); }
 .product-art img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 5px #51331622); transition: transform 150ms ease; }

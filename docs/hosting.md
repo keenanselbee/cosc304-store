@@ -15,20 +15,26 @@ Queue Prism during Wabbajack or Grail according to presentation time. After Pris
 sold or unsold, demo mode switches off and saved normal timing/order return.
 Accounts, balances, Loot and host pauses remain intact.
 
-Prism plates open at staggered distances with blue sprite tethers, clear of Gruk
-and the braziers. Generated wind ribbons curve and accelerate into the animated
-black mass. Gruk holds his shocked pose through the combined departure line before hiding. The normal
-15-second finale, continuous storm audio, mute/reduced-motion behavior and shared
+Prism plates open at staggered distances with snaking blue sprite tendrils, clear of Gruk
+and the braziers. Fine red seam glow keeps the small shell readable. Generated wind ribbons curve and accelerate into the animated
+black mass. The sold line is now "Sold! No refunds." with separate warning and panic beats.
+Gruk holds his shocked pose through the combined departure line before hiding. The normal
+15-second finale, continuous storm audio with the Reality ripper ending, mute/reduced-motion behavior and shared
 shutter animation remain. The aftermath briefly reveals the damaged unlit shop,
 then closes its shutter. Its note says shopping is suspended following **the event**.
-The parchment shows 15 damaged stock cards with captions and **Not for sale**,
-without prices or purchase links. A Loot link stays above them. Their optimized
+The parchment retains search/categories without Talk to Gruk and shows 15 damaged
+stock cards with SQL prices and disabled red **Not for sale** buttons. Extra Loot
+copy and damage captions are removed. Filters stay on this one-visit page. Their optimized
 WebPs total 2,712,552 bytes and load only for aftermath visits; source PNGs remain
 under `assets/design/shop-aftermath-stock/`. Refresh restores the ordinary shop;
 deliberately re-enter the auction to start another run.
-The five VFX atlases total 1,144,642 bytes / 19 MiB decoded, with fixed effect counts.
+The four VFX atlases plus seam overlay total 855,794 bytes / 15.25 MiB decoded, with fixed effect counts.
 
-Broad popup frames retain the gold texture; small controls use smooth brass borders.
+Broad popup frames retain the gold texture; small controls retain their original component borders.
+Audience arrivals spread across depth with featured-armour preference, selected race
+priority and late filling of seats that obscure prominent NPCs. Preview extras use
+the same order. The Necronomicon ends with its approved final threat; Gruk's juice
+reaction begins "Ahhh, refreshing."
 Thundergrumble sits farther left on its deed. Spectator result popups say **Sold for:**.
 Gruk never displays losing-bid reaction emojis, but retains his winning crown.
 The sale-flare glow now reaches full transparency at every paint-box edge,

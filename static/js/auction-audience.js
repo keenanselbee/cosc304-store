@@ -124,17 +124,28 @@
     seat: seats.find(seat => seat.id === person.seatId)}));
   // Keep spacing the main factor; a small score bonus lets unique armor appear
   // sooner without filling all its seats first or changing occupied seats.
-  function orderGuestSeats(available, armorBonus = 1) {
+  function blocksCastSightline(seat) {
+    return npcs.some(person => ['troll', 'ogre', 'dragonborn'].includes(person.race)
+      && seat.row > person.seat.row && seat.row <= person.seat.row + 2
+      && Math.abs(seat.x - person.seat.x) < (seat.size + person.seat.size) * .55);
+  }
+  function orderGuestSeats(available, armorBonus = 1, seed = '') {
     const remaining = [...available];
     const occupied = npcs.map(person => person.seat);
     const ordered = [];
     while (remaining.length) {
       let best = 0, bestScore = -1;
+      const clearSeatsRemain = seed && remaining.some(seat => !blocksCastSightline(seat));
       remaining.forEach((seat, i) => {
+        if (clearSeatsRemain && blocksCastSightline(seat)) return;
         const distance = Math.min(...occupied.map(other =>
           ((seat.x - other.x) / width) ** 2 + ((seat.y - other.y) / 412) ** 2));
         const featured = guestStyleOverrides[seat.id] || guestReplacements[seat.id];
-        const score = distance * (featured ? armorBonus : 1);
+        let hash = 2166136261;
+        for (const char of `${seed}:${seat.id}`) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
+        // Small seeded variation keeps spacing and featured art meaningful.
+        const variation = seed ? .85 + ((hash >>> 0) / 4294967296) * .3 : 1;
+        const score = distance * (featured ? armorBonus : 1) * variation;
         if (score > bestScore) { best = i; bestScore = score; }
       });
       const [seat] = remaining.splice(best, 1);
@@ -204,26 +215,14 @@
   const guestsBySeat = new Map(guests.map(person => [person.seat.id, person]));
   const arrivingGuests = orderGuestSeats(guestSeats, 1.4)
     .map(seat => guestsBySeat.get(seat.id));
-  // Shared seat numbers map to one seeded arrival order on every browser.
-  // Fill the stage-side rows first so the first visitors remain visible on a
-  // short laptop. Each seat retains its existing artwork and protected aisle.
-  const liveGuests = [
-    ...arrivingGuests.filter(person => person.seat.row < 2),
-    ...arrivingGuests.filter(person => person.seat.row >= 2 && person.seat.row < 5),
-    ...arrivingGuests.filter(person => person.seat.row >= 5),
-  ];
+  // SQL seat numbers map to one spaced order across the entire room. Do not
+  // re-sort by row: that defeats the spacing and armor preference above.
+  const liveGuests = orderGuestSeats(guestSeats, 1.65, 'default').map(seat => guestsBySeat.get(seat.id));
   let liveSeatSeed = '', liveSeatOrder = liveGuests;
   function shuffleLiveSeats(seed) {
     if (seed === liveSeatSeed) return false;
     liveSeatSeed = seed;
-    function score(person) {
-      let hash = 2166136261;
-      for (const char of `${seed}:${person.seat.id}`) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
-      hash = Math.imul(hash ^ (hash >>> 16), 0x45d9f3b);
-      return (hash ^ (hash >>> 16)) >>> 0;
-    }
-    const band = person => person.seat.row < 2 ? 0 : person.seat.row < 5 ? 1 : 2;
-    liveSeatOrder = seed ? [...liveGuests].sort((a, b) => band(a)-band(b) || score(a)-score(b) || a.seat.id.localeCompare(b.seat.id)) : liveGuests;
+    liveSeatOrder = seed ? orderGuestSeats(guestSeats, 1.65, seed).map(seat => guestsBySeat.get(seat.id)) : liveGuests;
     return true;
   }
   function appearanceKey(person) {

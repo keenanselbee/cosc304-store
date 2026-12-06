@@ -3,13 +3,27 @@ const assert = require('node:assert/strict');
 module.exports = async function checkAftermath(page) {
   const cards = page.locator('.aftermath-card');
   assert.equal(await cards.count(), 15);
-  assert.equal(await cards.locator('a, button, form, .price').count(), 0);
+  assert.equal(await cards.locator('a, form').count(), 0);
+  assert.equal(await cards.locator('.price').count(), 15);
+  assert.equal(await cards.locator('button:disabled').count(), 15);
+  assert(await page.locator('.shop-filters').isVisible());
+  assert.equal(await page.locator('.renovation-message a').count(), 0);
   assert.equal(await cards.locator('.aftermath-unavailable').allTextContents().then(a => a.every(t => t === 'Not for sale')), true);
   for (const card of await cards.all()) {
     await card.scrollIntoViewIfNeeded();
-    await card.locator('img').evaluate(image => image.decode());
+    await card.locator('.product-art img').evaluate(image => image.decode());
   }
-  assert(await cards.locator('img').evaluateAll(images => images.every(i => i.naturalWidth === 768)));
+  assert(await cards.locator('.product-art img').evaluateAll(images => images.every(i => i.naturalWidth === 768)));
+  const beforeUrl = page.url();
+  await page.locator('.category-button[value="Weapons"]').click();
+  assert.equal(await page.locator('.aftermath-card:visible').count(), 2);
+  await page.locator('#product-search').fill('Bigger');
+  await page.locator('.search-box button').click();
+  assert.equal(await page.locator('.aftermath-card:visible').count(), 1);
+  await page.locator('.reset-search').click();
+  assert.equal(await page.locator('.aftermath-card:visible').count(), 15);
+  assert.equal(page.url(), beforeUrl, 'Closed-shop filters must not navigate or replay the shutter');
+  assert(await page.evaluate(() => document.documentElement.classList.contains('is-renovations-closed')));
   await page.setViewportSize({width: 1440, height: 1000});
   assert.equal(await page.locator('.aftermath-stock').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length), 5);
   await page.locator('.renovation-message').scrollIntoViewIfNeeded();

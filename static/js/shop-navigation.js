@@ -18,6 +18,42 @@
       // Inert on normal visits: damaged artwork downloads only after the finale.
       const stock = document.querySelector('#shop-aftermath-stock');
       if (stock) stock.replaceWith(stock.content.cloneNode(true));
+      const filters = document.querySelector('.shop-filters');
+      const damaged = document.querySelector('.renovation-message');
+      if (filters && damaged) {
+        filters.after(damaged);
+        const cards = [...damaged.querySelectorAll('.aftermath-card')];
+        const search = filters.querySelector('[name=productName]');
+        const categories = [...filters.querySelectorAll('.category-button')];
+        let category = categories.find(button => button.classList.contains('selected'))?.value || '';
+        let clear = filters.querySelector('.reset-search');
+        if (!clear) {
+          clear = document.createElement('a'); clear.className = 'reset-search';
+          clear.href = '/listprod'; clear.textContent = 'Clear';
+          filters.querySelector('.category-buttons').after(clear);
+        }
+        const apply = () => {
+          const term = search.value.trim().toLocaleLowerCase();
+          let visible = 0;
+          for (const card of cards) {
+            card.hidden = Boolean((category && card.dataset.category !== category) || !card.dataset.name.toLocaleLowerCase().includes(term));
+            if (!card.hidden) visible++;
+          }
+          for (const button of categories) {
+            const selected = button.value === category;
+            button.classList.toggle('selected', selected); button.setAttribute('aria-pressed', String(selected));
+          }
+          clear.hidden = !term && !category;
+          damaged.querySelector('.aftermath-empty').hidden = visible > 0;
+        };
+        filters.addEventListener('submit', event => {
+          event.preventDefault();
+          if (event.submitter?.classList.contains('category-button')) category = event.submitter.value;
+          apply();
+        });
+        clear.addEventListener('click', event => { event.preventDefault(); search.value = ''; category = ''; apply(); search.focus(); });
+        apply();
+      }
       const link = document.querySelector('[data-gruk-auction]');
       link?.setAttribute('aria-disabled', 'true'); link?.setAttribute('aria-label', 'Auction closed for renovations');
       link?.removeAttribute('href');

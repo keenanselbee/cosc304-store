@@ -305,13 +305,14 @@ accepted leader maps through the existing audience `sideFor` lookup to a maximum
 pedestal. One 1.3-second CSS translate transition retargets from its current
 position; the independent inner hover never restarts. Gruk/unknown seats stay
 central. Settlement recentres it before opening. Reduced motion keeps it central.
-Its generated red electricity atlas overlays the shell at 85% opacity.
+Its generated fine red seam overlay follows the shell's existing geometry at 65%
+opacity, with a subtle opacity pulse instead of a moving full-square haze.
 
-Five generated 4-by-4 WebP atlases supply a deforming opaque black mass with torn
-blue edges, tapered dust ribbons, blue tethers, red electricity and eight dimensional shell
+Four generated 4-by-4 WebP atlases and a single registered seam overlay supply a deforming opaque black mass with torn
+blue edges, tapered dust ribbons, snaking blue tendrils and eight dimensional shell
 plates plus eight textured scraps. `scripts/build-prism-art.py` registers frames,
 adds transparent gutters and prepares the browser copies offline. The atlas budget
-is 19 MiB decoded RGBA; sources and prompts are under `assets/design/prism-vfx/`.
+is 15.25 MiB decoded RGBA; sources and prompts are under `assets/design/prism-vfx/`.
 The sphere's changing silhouette and internal turbulence replace the rigid CSS
 disc and spinning ring. Finite stepped transform animations seek the server clock.
 The eight plates open to authored unequal distances clear of Gruk and the braziers,
@@ -337,14 +338,16 @@ cohorts start at 6.5 seconds with small individual delays. Sprites and debris ar
 removed when their animations finish, and late arrivals skip completed paths.
 All hundred characters finish before 13 seconds. Cleanup cancels animations and
 restores the room; the base auction background remains unchanged and lossless.
-Gruk says “Oh, that bad. EVERY ORC FOR HIMSELF! Gruk outta here!” at 5.25 seconds
-as one performance with two 350-ms pauses. He ducks at 9.2 seconds, leaving time for the departure line
+Gruk says “Oh, that bad. EVERY ORC FOR HIMSELF! Gruk outta here!”
+as one performance with two 350-ms pauses, now starting at 5.8 seconds. He ducks at 9.8 seconds, leaving time for the departure line
 to finish without delaying the audience or the server's 15-second finale.
 Both normal flare layers and the Prism-bent flame bed use cell-wrapper edge masks.
 The stronger lower fade reaches transparency before the crop boundary while the
 hot base remains anchored to the bowl. The mask never moves with the atlas.
 
-`render-prism-audio.py` builds one 15-second stereo Annihilation Storm buffer.
+`render-prism-audio.py` builds the 15-second stereo storm bed, then calls
+`render-prism-roar-previews.cjs --apply` to mix the approved Reality ripper ending.
+The ending starts at 10.7 seconds and stays audible until the final 80-ms fade.
 It contains no dialogue, seal strain or shutter sound. The browser preloads it
 only for Prism, decodes once through the existing AudioContext and seeks the
 server elapsed time. Its independent gain is not ducked by speech. Muting and
@@ -362,11 +365,14 @@ The shared controller respects mute and attempts to restore this tab's audio unl
 blocked or missing audio never delays closure. Reduced motion uses a shorter
 dissolve and instant closure with only the recording's impact and tail after a brief view.
 The shutter notice says shopping is suspended following **the event**. The
-parchment replaces filters/dialogue with a Loot link and 15 decorative damaged
-stock cards from `gruk/shop_aftermath.py`, using the usual responsive product grid.
+parchment retains normal search/category controls without Talk to Gruk. Fifteen damaged
+stock cards use artwork from `gruk/shop_aftermath.py` and authoritative SQL names,
+categories and prices, with the usual responsive grid and disabled red Not for sale buttons.
 Their inert HTML template is mounted only on aftermath visits, so normal visits
 download no damaged artwork. Below-fold WebPs load lazily. Cards have no product
-links, prices or purchase forms; inventory and cart data remain unchanged.
+links or purchase forms; inventory and cart data remain unchanged. Search/category
+filters operate locally in this one-visit view, so filtering never reopens the shop
+or replays its shutter. There is no extra Loot callout or damage caption.
 Refresh consumes the one-visit marker as before.
 
 The finale holds Gruk's shocked pose through his departure speech until the hide
@@ -1138,9 +1144,11 @@ simulation. Separate wall and floor layers preserve character and item ordering.
 The six props/stain WebPs plus the mind-blown reaction total about 86 KiB.
 
 `appearance_seed` is saved once per SQL event and preserved on room reset.
-The audience hashes it with seat IDs to shuffle arrivals within three depth bands;
-this avoids repeating the same first-customer goblin across fresh events while
-preserving fixed NPCs, protected silhouettes and stable reconnect assignments.
+The audience uses it for small deterministic variations within a farthest-spaced
+arrival order across all depths, with a modest featured-armour preference. Seats
+directly obscuring prominent NPCs fill later. Selected race still takes precedence;
+fixed NPCs, protected silhouettes and reconnect assignments remain stable. Visual
+preview extras use this same order rather than filling the rear rows first.
 The seed is retained with the saved room presentation state.
 Unsold has no winner and zero charge. Reserve three seconds for the 1.83-second
 unclaimed cue plus polling slack, then the saved item's optional `unsold_comment`.

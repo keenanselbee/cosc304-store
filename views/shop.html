@@ -23,20 +23,19 @@
 </section>
 <section class="shop-stock" aria-label="Shop products">
   <div class="renovation-message">
-    <p>Your ears and Loot are safe.</p>
-    <a class="button" href="{{ url_for('listorder.list_orders') }}">View your Loot</a>
     <template id="shop-aftermath-stock">
       <div class="product-grid aftermath-stock" aria-label="Gear damaged in the event">
         {% for item in aftermath_stock %}
-        <article class="product-card aftermath-card" data-aftermath-id="{{ item.id }}">
+        <article class="product-card aftermath-card" data-aftermath-id="{{ item.id }}" data-category="{{ item.category }}" data-name="{{ item.name }}">
           <div class="product-art"><img src="{{ url_for('static', filename='images/products/aftermath/' + item.image + '.webp') }}" alt="Broken {{ item.name }}" loading="{{ 'eager' if loop.index <= 5 else 'lazy' }}" decoding="async" width="768" height="768"></div>
           <p class="product-category">{{ item.category }}</p>
           <h2>{{ item.name }}</h2>
-          <p class="aftermath-caption">{{ item.caption }}</p>
-          <p class="aftermath-unavailable">Not for sale</p>
+          {{ format_currency(item.price)|safe }}
+          <button class="button aftermath-unavailable" type="button" disabled>Not for sale</button>
         </article>
         {% endfor %}
       </div>
+      <p class="aftermath-empty empty-message" role="status" hidden>No matches. Gruk checked what is left of the shelves.</p>
     </template>
   </div>
   <form class="shop-filters" method="get" action="/listprod">

@@ -6,6 +6,9 @@ module.exports = async function checkAudience(page, state) {
     await page.locator(`[data-audience-preview="${count}"]`).evaluate(button => button.click());
     await page.waitForTimeout(250);
     assert.equal(await page.evaluate(() => window.auctionAudience.members().length), count);
+    const distribution = await page.evaluate(() => window.auctionAudience.members().map(p => Number(p.seat.split('-')[0])));
+    assert(new Set(distribution).size >= 7, 'Arrivals must span depth rather than filling rear rows first');
+    await page.screenshot({path:`tmp/audience-staggered-${count}.png`});
   }
   await page.waitForFunction(() => [...document.querySelectorAll('.audience-person')]
     .every(person => person.querySelector('img')?.naturalWidth > 0));

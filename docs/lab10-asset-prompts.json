@@ -4897,6 +4897,68 @@
           "bytes": 35276
         }
       ]
+    },
+    "presentation_refinement": {
+      "date": "2026-12-06",
+      "tool": "OpenAI built-in image generation",
+      "prompt_record": "assets/design/prism-vfx/refinement-prompts.json",
+      "sources": [
+        "assets/design/prism-vfx/prism-seam-glow.png",
+        "assets/design/prism-vfx/prism-tendrils.png"
+      ],
+      "browser_assets": [
+        {
+          "file": "static/images/auction/items/annihilation-mass-sheet.webp",
+          "size": [
+            1536,
+            1536
+          ],
+          "bytes": 420344,
+          "decoded_mib": 9,
+          "sha256": "488da4655ea8e3fbf518360f697724d24a93a3e0c504f5f09512fab808fc639b"
+        },
+        {
+          "file": "static/images/auction/items/annihilation-ribbons-sheet.webp",
+          "size": [
+            1024,
+            1024
+          ],
+          "bytes": 170586,
+          "decoded_mib": 4,
+          "sha256": "6c865f5d8deeb09421bddce59de18612800fe4145141f38c1fe81ad17e2ac195"
+        },
+        {
+          "file": "static/images/auction/items/prism-tethers-sheet.webp",
+          "size": [
+            512,
+            512
+          ],
+          "bytes": 118884,
+          "decoded_mib": 1,
+          "sha256": "180ab030d3ec14f16c1020eb26af611f5efbc84b5d94c6b075fdbd080f4c9fc2"
+        },
+        {
+          "file": "static/images/auction/items/prism-fragments-sheet.webp",
+          "size": [
+            512,
+            512
+          ],
+          "bytes": 104644,
+          "decoded_mib": 1,
+          "sha256": "adeec006ab945b4bdb0c23884e8bba940aee8841cdbf1ac2c71ab02bb839ed65"
+        },
+        {
+          "file": "static/images/auction/items/prism-seam-glow.webp",
+          "size": [
+            256,
+            256
+          ],
+          "bytes": 41336,
+          "decoded_mib": 0.25,
+          "sha256": "6b8e28eda188a0b6ad9a53b104ccc018cc0278974625b7229ace300e465c5744"
+        }
+      ],
+      "processing": "Offline WebP packing; registered 256px seam overlay with CSS opacity animation, 4x4 curved energy atlas. Base auction background unchanged."
     }
   }
 }

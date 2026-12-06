@@ -16,6 +16,7 @@ def list_products():
     name = request.args.get("productName", "")
     category = request.args.get("category", "")
     products = []
+    aftermath_products = []
     error = None
     status = 200
     connection = None
@@ -29,6 +30,7 @@ def list_products():
         sql = """SELECT p.productId, p.productName, p.productPrice, p.productImageURL, c.categoryName
                  FROM product p JOIN category c ON p.categoryId = c.categoryId
                  WHERE c.categoryName IN (?, ?, ?, ?, ?)"""
+        catalogue_sql = sql
         parameters = list(SELLABLE_CATEGORIES)
         if name.strip():
             sql += " AND p.productName LIKE ?"
@@ -38,6 +40,15 @@ def list_products():
             parameters.append(category)
         cursor.execute(sql + " ORDER BY p.productId", parameters)
         products = cursor.fetchall()
+        # The closed-shop filters stay on this document. Use authoritative SQL
+        # prices, including all stock when the ordinary page has a search filter.
+        all_products = products
+        if name.strip() or category:
+            cursor.execute(catalogue_sql + " ORDER BY p.productId", list(SELLABLE_CATEGORIES))
+            all_products = cursor.fetchall()
+        damaged = {item['id']: item for item in AFTERMATH_STOCK}
+        aftermath_products = [dict(damaged[p.productId], name=p.productName,
+            category=p.categoryName, price=p.productPrice) for p in all_products if p.productId in damaged]
     except Exception:
         current_app.logger.exception("Unable to list products")
         error = "Unable to search products"
@@ -47,6 +58,6 @@ def list_products():
 
     # the template links names to details and uses the actual cart values
     body = render_template("shop.html", name=name, category=category, products=products,
-                           categories=SELLABLE_CATEGORIES, pitches=pitches(), aftermath_stock=AFTERMATH_STOCK,
+                           categories=SELLABLE_CATEGORIES, pitches=pitches(), aftermath_stock=aftermath_products,
                            error=error, format_currency=format_currency, image_source=image_source)
     return html_page("Shop", body, shop=True), status
