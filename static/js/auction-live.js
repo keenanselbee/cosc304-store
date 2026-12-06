@@ -858,6 +858,9 @@
   }
   function renderClock() {
     if (!room || !state) return;
+    // Reveal possession just after the winner, without waiting for another poll
+    // or moving either of the server-timed spell words.
+    if (!document.hidden) window.auctionAudience?.updateCurse(state.round?.result || state.result, now());
     if (pendingEntrance && !document.hidden && connected && !failures && Date.now() - lastReceived < 4000 &&
         room.classList.contains('is-ready') && !room.classList.contains('is-result') && !room.classList.contains('is-item-loading') &&
         Number(getComputedStyle(room.querySelector('.room-scene')).opacity) === 1) {

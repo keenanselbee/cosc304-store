@@ -41,11 +41,8 @@
     <span id="auction-finale-status" role="status"></span>
   </div>
   <p class="auction-control-note">Astral Prism ends the ten-item run. Queue it to finish early after the current round. A winning bid triggers the evacuation. Refresh the shuttered shop and enter again to start a new run; ears and Loot stay saved.</p>
-  <form id="auction-grant-form" class="auction-control-row">
-    <label>Gift to yourself <select name="slug">{% for item in auction_items if item.slug != 'unobtainium' %}<option value="{{ item.slug }}"{% if item.slug == 'thundergrumble' %} selected{% endif %}>{{ item.name }}</option>{% endfor %}</select></label>
-    <button>Grant item</button>
-  </form>
-  <p class="auction-control-note">Free award, saved in Winnings. <a href="{{ url_for('auction_live.sample_deed') }}" target="_blank" rel="noopener">Sample deed</a></p>
+  <form id="auction-item-form" class="auction-control-row"><label>Queue next item <select name="slug">{% for item in auction_items if item.slug != 'astral-prism' %}<option value="{{ item.slug }}">{{ item.name }}</option>{% endfor %}</select></label><button>Queue</button><span id="auction-next-item-status" role="status"></span></form>
+  <p class="auction-control-note">The current round finishes first, then the lineup continues from your selection. During gathering, the displayed item changes immediately. Replaces a queued early finale.</p>
   <details class="auction-control-group">
     <summary>Bidding &amp; timing</summary>
   <form id="auction-settings-form">
@@ -86,9 +83,12 @@
   <p id="auction-settings-current"></p>
   </details>
   <details class="auction-control-group">
-    <summary>Queue next item</summary>
-    <p class="auction-control-note">The current round finishes first, then the lineup continues from your selection. During gathering, the displayed item changes immediately. Replaces a queued early finale.</p>
-    <form id="auction-item-form" class="auction-control-row"><label>Next item <select name="slug">{% for item in auction_items if item.slug != 'astral-prism' %}<option value="{{ item.slug }}">{{ item.name }}</option>{% endfor %}</select></label><button>Queue</button><span id="auction-next-item-status" role="status"></span></form>
+    <summary>Gift to yourself</summary>
+    <form id="auction-grant-form" class="auction-control-row">
+      <label>Item <select name="slug">{% for item in auction_items if item.slug != 'unobtainium' %}<option value="{{ item.slug }}"{% if item.slug == 'thundergrumble' %} selected{% endif %}>{{ item.name }}</option>{% endfor %}</select></label>
+      <button>Grant item</button>
+    </form>
+    <p class="auction-control-note">Free award, saved in Winnings. <a href="{{ url_for('auction_live.sample_deed') }}" target="_blank" rel="noopener">Sample deed</a></p>
   </details>
   <details class="auction-control-group">
     <summary>Ears &amp; balances</summary>

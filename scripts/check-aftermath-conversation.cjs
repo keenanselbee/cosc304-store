@@ -18,10 +18,11 @@ module.exports = async function finishAftermath(page, conversation = false) {
     assert((await page.locator('#gruk-quote').innerText()).includes('Less paperwork'));
     assert(await page.locator('#gruk-dialogue').isVisible());
     await page.waitForFunction(()=>document.querySelector('#gruk-quote').textContent.includes('Necronomicon borrowed'));
-    assert((await page.locator('#gruk-quote').innerText()).includes("Gruk adding 'no cursed books' to shop rules."));
+    assert(!(await page.locator('#gruk-quote').innerText()).includes('shop rules'));
     assert(await page.locator('#gruk-dialogue').isVisible());
     assert(!await page.locator('.renovation-message').isVisible());
     await page.screenshot({path:'tmp/aftermath-gruk-speaking.png',fullPage:true});
+    await page.waitForFunction(()=>document.querySelector('#gruk-quote').textContent === "Gruk adding 'no cursed books' to shop rules.");
     await page.waitForFunction(()=>!window.shopAftermath.snapshot().busy);
     assert(await page.locator('#gruk-dialogue').isVisible());
     assert.equal(await page.locator('#gruk-dialogue button:disabled').count(),1);

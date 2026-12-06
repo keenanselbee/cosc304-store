@@ -2696,11 +2696,11 @@
     },
     "fireBurst": {
       "url": "/static/audio/auction/brazier-fire-burst.mp3",
-      "gain": 0.32
+      "gain": 0.64
     },
     "fireRush": {
       "url": "/static/audio/auction/brazier-fire-rush.mp3",
-      "gain": 0.28
+      "gain": 0.56
     }
   },
   "crowd": {

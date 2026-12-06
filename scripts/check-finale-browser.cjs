@@ -98,6 +98,8 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   });
   assert.equal(sale.result.item.deed.title, 'Astral Prism');
   assert.equal(sale.result.finale_ends_at - sale.result.post_sale_at, 18200);
+  await page.waitForFunction(() => document.querySelector('.auction-host-name')?.classList.contains('is-cursed'));
+  assert.deepEqual(await page.evaluate(()=>window.finaleSpellVoices), [], 'Curse styling precedes BREAK, not the next state poll after it');
   await page.waitForFunction(() => document.querySelector('#auction-curse-speech')?.dataset.word === 'unmake');
   assert.equal(await page.locator('#auction-curse-speech p').innerText(), 'BREAK.\nUNMAKE.');
   assert.deepEqual(await page.evaluate(()=>window.finaleSpellVoices),['Necronomicon','Necronomicon']);

@@ -121,7 +121,7 @@
       "license": "Pixabay Content License",
       "license_url": "https://pixabay.com/service/license-summary/",
       "source_note": "Source page and license label checked 2026-12-06.",
-      "processing": "Copied unchanged. Browser gain 0.32; paired with the other recording, mono input to stereo pan +/-0.45, swapped deterministically per sale. Final 80ms fade; stopped at flare end, mute, hidden tab or round change."
+      "processing": "Copied unchanged. Browser gain 0.64; paired with the other recording, mono input to stereo pan +/-0.45, swapped deterministically per sale. Final 80ms fade; stopped at flare end, mute, hidden tab or round change."
     },
     {
       "name": "fireRush",
@@ -137,7 +137,7 @@
       "license": "Pixabay Content License",
       "license_url": "https://pixabay.com/service/license-summary/",
       "source_note": "Exact source URL supplied by Keenan on 2026-12-06; automated page retrieval unavailable.",
-      "processing": "Copied unchanged. Browser gain 0.28; paired with the other recording, mono input to stereo pan +/-0.45, swapped deterministically per sale. Final 80ms fade; stopped at flare end, mute, hidden tab or round change."
+      "processing": "Copied unchanged. Browser gain 0.56; paired with the other recording, mono input to stereo pan +/-0.45, swapped deterministically per sale. Final 80ms fade; stopped at flare end, mute, hidden tab or round change."
     }
   ]
 }

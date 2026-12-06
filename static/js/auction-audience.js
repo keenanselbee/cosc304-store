@@ -388,6 +388,8 @@
   }
   let attendees = [], selected = '', visitor = '', winner = '', winningCue = '', celebration = null, layoutFrame = null;
   let cursed = '';
+  const curseAt = (result, time) => result?.spell && time >= result.settled_at + 250
+    ? result.spell.origin_id || 'host' : '';
   const isCursed = (id, host = false) => Boolean(cursed && (cursed === id || cursed === 'host' && host));
   let losingBidders = new Set(), annoyedId = '', annoyedMotion = null, confusedId = '';
   const reactionFiles = ['loser-sad-v1', 'loser-teary-v1', 'loser-angry-v1', 'loser-furious-v1'];
@@ -887,6 +889,12 @@
       losingBidders.clear(); annoyedId = ''; annoyedMotion = null;
       stopBounces(); updateHost(); scheduleLayout();
     },
+    updateCurse(result, serverTime) {
+      const next = curseAt(result, serverTime);
+      if (next === cursed) return;
+      cursed = next;
+      updateHost(); scheduleLayout();
+    },
     confuseWinner(id) {
       this.clearWinner();
       confusedId = id || '';
@@ -906,7 +914,7 @@
       winner = result?.outcome === 'sold' || apparentWin ? result.winner_id : '';
       confusedId = result?.outcome === 'vanished' && !apparentWin ? result.winner_id : '';
       winningCue = winner ? result.cue_id || result.round_id : '';
-      cursed = result?.spell && serverTime >= result.spell.break_at ? result.spell.origin_id || 'host' : '';
+      cursed = curseAt(result, serverTime);
       losingBidders = new Set(result?.bidder_ids || roster.filter(person => person.latest_bid).map(person => person.id));
       if (!winner || annoyedId && annoyedId !== winner) { annoyedId = ''; annoyedMotion = null; }
       // State updates maintain the glow but never start or replay the outburst.

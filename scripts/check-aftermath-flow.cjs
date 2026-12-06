@@ -35,6 +35,9 @@ module.exports = async function checkAftermathFlow(browser, source) {
     await page.clock.runFor(5500);
     assert.match(await page.locator('#gruk-quote').innerText(), /Necronomicon borrowed Urgash's mouth/);
     assert.equal(await page.locator('#gruk-dialogue').isVisible(), true);
+    assert(!(await page.locator('#gruk-quote').innerText()).includes('shop rules'));
+    await page.clock.runFor(4500);
+    assert.equal(await page.locator('#gruk-quote').innerText(), "Gruk adding 'no cursed books' to shop rules.");
     await page.clock.runFor(11000);
     assert.equal(await page.locator('#gruk-dialogue .dialogue-option:disabled').count(), 1);
     for (const name of ['Are you all right?', 'Can I get a refund?', 'When will you reopen?']) {

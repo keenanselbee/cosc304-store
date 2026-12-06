@@ -4975,7 +4975,13 @@
     "speaking": {
       "file": "assets/design/gruk-aftermath/speaking.png",
       "generated_file": "exec-a604cd1e-91e7-4f39-82c1-cddf60234b09.png",
-      "prompt": "Edit the resting sprite. Preserve canvas, position, scale, body, hands, feet, outfit, lighting and transparency. Only lift Gruk's head slightly and give him his forced cheerful salesman grin, tusks, teeth and tired eyes. Same exhausted body. No background or text."
+      "prompt": "Edit the resting sprite. Preserve canvas, position, scale, body, hands, feet, outfit, lighting and transparency. Only lift Gruk's head slightly and give him his forced cheerful salesman grin, tusks, teeth and tired eyes. Same exhausted body. No background or text.",
+      "user_revision": {
+        "source": "assets/design/gruk-aftermath/speaking-approved.webp",
+        "runtime": "static/images/gruk-aftermath-speaking.webp",
+        "process": "User-edited browser pose preserved byte for byte; approved source overrides the original generated PNG during rebuilds.",
+        "sha256": "2ee6534f2ae9b9bcec34e21e6d46133920b60d065348487e6306b68a6a75c7c3"
+      }
     },
     "curse": {
       "file": "assets/design/gruk-aftermath/curse-rune.png",

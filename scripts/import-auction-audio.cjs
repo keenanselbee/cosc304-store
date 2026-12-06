@@ -235,8 +235,8 @@ for (const [text, file, seconds, words] of [
 manifest.effects.elder = {url: copy('audio/dragon-balls/elder-storm-call.wav', 'elder-storm.wav'), gain: .45};
 // Separately credited user-selected MP3; sources/hashes live in the notification record.
 manifest.effects.deskKnock = {url: '/static/audio/auction/desk-knock.mp3', gain: .85};
-manifest.effects.fireBurst = {url: '/static/audio/auction/brazier-fire-burst.mp3', gain: .32};
-manifest.effects.fireRush = {url: '/static/audio/auction/brazier-fire-rush.mp3', gain: .28};
+manifest.effects.fireBurst = {url: '/static/audio/auction/brazier-fire-burst.mp3', gain: .64};
+manifest.effects.fireRush = {url: '/static/audio/auction/brazier-fire-rush.mp3', gain: .56};
 manifest.effects.elderArrival = {url: copy('audio/dragon-balls/juice-arrival.wav', 'elder-arrival.wav'), gain: .45};
 manifest.effects.grail = {url: copy('audio/grail/holy-ahh-loop.wav', 'grail-loop.wav'), gain: .15};
 for (const clip of sourceData('cube').clips.filter(c => c.id.startsWith('soft-')))

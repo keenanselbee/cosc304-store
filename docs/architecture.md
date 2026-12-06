@@ -111,7 +111,8 @@ The brazier pair warms through the existing bounded audio queue. Each sale impac
 plays one copy of each recording at the same audio-clock time, with opposite
 moderate stereo pans selected from the cue ID. Two sources are the maximum;
 mute, hidden tabs, round changes and the end of the flare cancel them. Cold loads
-over 150 ms are skipped rather than playing an impact after the animation.
+over 150 ms are skipped rather than playing an impact after the animation. The
+burst/rush gains are 0.64/0.56, approximately 6 dB above the initial mix.
 Dark sprite contrast is baked offline around a low shadow pivot; no per-character
 runtime contrast filters are added. Popup gold uses supersampled rounded edges
 and mirrored seamless texture strips in the existing nine-slice image.
@@ -290,7 +291,9 @@ uses its present customer or NPC owner; unsold, skipped, absent-owner and previo
 cases possess Gruk. Both origins use the approved Necronomicon Command voice;
 Gruk's ordinary reactions keep his own voice. The result freezes `spell` (origin ID, caster name, voice and word times),
 `collapse_at` and `finale_ends_at`. No schema or ownership changes are needed.
-The possessed character receives scarlet glow and the curse rune at BREAK.
+The possessed character receives scarlet glow and the curse rune 250 ms after
+settlement, before BREAK. The existing quarter-second presentation clock updates
+this styling without waiting for a state poll or rescheduling either spell word.
 The Prism winner retains gold and a crown unless also possessed. These independent
 presentation roles do not change ownership, payment or the deed.
 The rune's centering uses a separate CSS translate so pulse and shudder transforms
@@ -393,7 +396,8 @@ The stronger lower fade reaches transparency before the crop boundary while the
 hot base remains anchored to the bowl. The mask never moves with the atlas.
 
 `render-prism-audio.py` builds the 15-second stereo storm bed, then calls
-`render-prism-roar-previews.cjs --apply` to mix the approved Reality ripper ending.
+`render-prism-roar-previews.cjs --apply` to mix a rising, stereo-moving wind howl
+and the approved Reality ripper ending into the same file, with no extra runtime source.
 The ending starts at 10.7 seconds and stays audible until the final 80-ms fade.
 It contains no dialogue, seal strain or shutter sound. The browser preloads it
 only for Prism, decodes once through the existing AudioContext and seeks the
@@ -417,9 +421,9 @@ reduced motion disables both versions.
 After the opening, four questions and an exit appear automatically. The menu stays
 visible during replies and farewell; answered questions remain dimmed and disabled.
 Four answers, explicit exit or 45 seconds idle trigger the farewell. Speech and
-hidden tabs suspend the idle timer. "What happened?" is one answer in two beats:
-the existing event/paperwork joke, then the explanation naming the possessed
-character. A one-use, cue-matched session handoff carries the frozen caster name
+hidden tabs suspend the idle timer. "What happened?" is one answer in three beats:
+the existing event/paperwork joke, the explanation naming the possessed character,
+then the separate no-cursed-books punchline. A one-use, cue-matched session handoff carries the frozen caster name
 from the result, including late visits; textContent and the local shop voice handle
 it without HTML interpolation or a new audio service. The existing
 `shop-shutter.js` then supplies the same 1.915-second descent, landing shake and

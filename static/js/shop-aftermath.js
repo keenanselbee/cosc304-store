@@ -15,7 +15,8 @@
   if (caster.toLowerCase() === 'gruk') caster = 'Gruk';
   const choices = [
     ['What happened?', ['The event. We calling it the event. Less paperwork.',
-      `Necronomicon borrowed ${caster}'s mouth. Said 'BREAK. UNMAKE.' Prism listened. Gruk adding 'no cursed books' to shop rules.`]],
+      `Necronomicon borrowed ${caster}'s mouth. Said 'BREAK. UNMAKE.' Prism listened.`,
+      "Gruk adding 'no cursed books' to shop rules."]],
     ['Are you all right?', 'Gruk taking inventory. Two arms. Two legs. No ceiling. Could be worse.'],
     ['Can I get a refund?', 'Look around. Even the refunds gone.'],
     ['When will you reopen?', 'When inside stays inside.'],

@@ -1,5 +1,5 @@
 {
-  "source": "Original deterministic procedural synthesis, layered over the existing Annihilation Storm",
+  "source": "Original deterministic procedural synthesis, with rising stereo wind howl over the existing Annihilation Storm",
   "generator": "scripts/render-prism-roar-previews.cjs",
   "sample_rate": 24000,
   "channels": 2,
@@ -20,8 +20,8 @@
       "tear": 0.23,
       "grit": 1.4,
       "description": "A deep, throaty roar with an inward pull. Weight and menace, less high-frequency tearing.",
-      "peak_dbfs": -2.1584613831352866,
-      "last_second_rms_dbfs": -16.70146732223847
+      "peak_dbfs": -1.1931040828395447,
+      "last_second_rms_dbfs": -14.950058289261072
     },
     {
       "id": "b-reality-ripper",
@@ -31,8 +31,8 @@
       "tear": 0.85,
       "grit": 2.5,
       "description": "A harsher, rushing tear through the room. More violent wind and snapping texture, less creature-like.",
-      "peak_dbfs": -2.1584613831352866,
-      "last_second_rms_dbfs": -17.420909581434167
+      "peak_dbfs": -2.320836717355261,
+      "last_second_rms_dbfs": -15.497822915897698
     },
     {
       "id": "c-world-devourer",
@@ -42,8 +42,8 @@
       "tear": 0.47,
       "grit": 1.9,
       "description": "Recommended direction: the throat of A inside the destructive wind of B. Builds into the final expansion.",
-      "peak_dbfs": -2.1584613831352866,
-      "last_second_rms_dbfs": -16.540431956433043
+      "peak_dbfs": -1.4791909817888869,
+      "last_second_rms_dbfs": -14.922427968519422
     }
   ]
 }

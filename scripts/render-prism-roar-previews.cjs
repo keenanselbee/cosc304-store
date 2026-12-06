@@ -61,6 +61,23 @@ const configs = [
 ];
 const baseFile = path.join(root, 'assets/audio/masters/auction/annihilation-storm-base.wav');
 const base = readWave(baseFile);
+// A second, resonant wind voice builds through the collapse and final expansion.
+// Bake it into the existing stereo track: no extra browser source or decoder.
+const howlLow = band(811, 190, 620, .14, 3.2);
+const howlHigh = band(812, 540, 1450, .21, 2.4);
+const howl = [new Float64Array(count), new Float64Array(count)];
+let howlEnergy = 0;
+for (let i = 0; i < count; i++) {
+  const t = i / rate, rise = Math.min(1, Math.max(0, (t - .5) / 3));
+  const growth = .45 + .55 * Math.min(1, t / 13);
+  const env = rise * growth * Math.min(1, (count - 1 - i) / (rate * .08));
+  const gust = .75 + .15 * Math.sin(tau * .43 * t) + .1 * Math.sin(tau * .79 * t);
+  const v = (howlLow[i] + .7 * howlHigh[i]) * env * gust;
+  const pan = .28 * Math.sin(tau * .23 * t);
+  howl[0][i] = v * (.85 + pan); howl[1][i] = v * (.85 - pan);
+  if (t >= 5 && t < 14.9) howlEnergy += howl[0][i] ** 2 + howl[1][i] ** 2;
+}
+const howlGain = .065 / Math.sqrt(howlEnergy / (2 * 9.9 * rate));
 const results = [];
 for (const [index, config] of configs.entries()) {
   const low = band(720 + index, 65, 230, .19, .75);
@@ -90,7 +107,7 @@ for (const [index, config] of configs.entries()) {
   const gain = Math.min(.145 / rms, .62 / peak);
   // Blend out the old fading tail as the new roar takes over, not for dialogue.
   const mixed = base.map((channel, ch) => Float64Array.from(channel, (v, i) =>
-    v * (1 - .7 * Math.max(0, Math.min(1, (i / rate - 10.7) / 1.5))) + roar[ch][i] * gain));
+    v * (1 - .7 * Math.max(0, Math.min(1, (i / rate - 10.7) / 1.5))) + roar[ch][i] * gain + howl[ch][i] * howlGain));
   let mixedPeak = 0, lastEnergy = 0;
   for (const channel of mixed) for (let i = 0; i < count; i++) {
     mixedPeak = Math.max(mixedPeak, Math.abs(channel[i]));
@@ -102,7 +119,7 @@ for (const [index, config] of configs.entries()) {
   results.push({...config, peak_dbfs:20 * Math.log10(mixedPeak), last_second_rms_dbfs:20 * Math.log10(Math.sqrt(lastEnergy / (2 * .9 * rate)))});
 }
 fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify({
-  source:'Original deterministic procedural synthesis, layered over the existing Annihilation Storm',
+  source:'Original deterministic procedural synthesis, with rising stereo wind howl over the existing Annihilation Storm',
   generator:'scripts/render-prism-roar-previews.cjs', sample_rate:rate, channels:2,
   seconds, ending_seconds:5, onset_seconds:10.7, final_fade_seconds:.08,
   production_modified:process.argv.includes('--apply'), selected_variant:'b-reality-ripper', embedded_dialogue:false, voice_ducking:false, variants:results,
@@ -120,13 +137,14 @@ if (process.argv.includes('--apply')) {
   const selected = fs.readFileSync(path.join(out, 'b-reality-ripper.wav'));
   for (const file of ['static/audio/auction/annihilation-storm.wav','assets/audio/masters/auction/annihilation-storm.wav']) fs.writeFileSync(path.join(root,file),selected);
   fs.writeFileSync(path.join(root,'assets/audio/prism-sound-source.json'),JSON.stringify({
-    source:'Original deterministic procedural synthesis; Annihilation Storm with approved Reality ripper ending',
+    source:'Original deterministic procedural synthesis; Annihilation Storm with rising stereo wind howl and approved Reality ripper ending',
     generator:'scripts/render-prism-audio.py then scripts/render-prism-roar-previews.cjs --apply',
     sample_rate:rate, channels:2, seconds, file:'static/audio/auction/annihilation-storm.wav',
     master:'assets/audio/masters/auction/annihilation-storm.wav',
     sha256:crypto.createHash('sha256').update(selected).digest('hex'),bytes:selected.length,
     peak_dbfs:results[1].peak_dbfs,embedded_dialogue:false,voice_ducking:false,
     collapse_seconds:4.6, roar_start_seconds:10.7, fade_seconds:14.92,
+    howl_onset_seconds:.5, howl_rms_dbfs:20*Math.log10(.065),
     selected_variant:'b-reality-ripper', base_master:'assets/audio/masters/auction/annihilation-storm-base.wav',
   },null,2)+'\n');
   console.log('Applied approved Reality ripper ending.');
