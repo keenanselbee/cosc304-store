@@ -1,9 +1,9 @@
 # Public classroom demo
 
 The live site is https://gruk.bid on the 4-vCPU/8-GB DigitalOcean Droplet.
-Verified December 6, 2026: schema **19**, application source `566a45744f9394e2b9f98a53f2f76fbbb45e2eb0`,
-release `566a45744f9394e2b9f98a53f2f76fbbb45e2eb0-52c36d61`, image
-`sha256:f43e5b427b858bd662e3abbbef4f2daa3626216318312b3231fae0dd22369f0c`.
+Verified December 6, 2026: schema **19**, application source `6da2627523ac79b537786f1bb81160b6145f2ace`,
+release `6da2627523ac79b537786f1bb81160b6145f2ace-41675133`, image
+`sha256:f47525f854d22a64d1a80359ea8a6189d4df62f3b4f2d2dc334d8e66ac1c8ad4`.
 
 The first arrival starts ten active lots: nine regular items followed by Astral
 Prism. Big Friendly Greeting Device is disabled; the host can queue Prism next.
@@ -25,28 +25,32 @@ re-enter to start a new run; balances, Loot, host pauses and settings remain int
 The selected Gruk's grin favicon replaces the ear. The dialogue's small unlock
 icon disappears as soon as the account gains auction access.
 
-The committed image passed **402 Python tests**, **39 JavaScript checks**, image
-packaging and disposable SQL production activation/startup/HTTP checks. The local
-100-character browser run covered table-confined drift without restarting hover,
-generated animation art, bounded debris, sprite retirement, uninterrupted wind,
-mute/resume, reduced motion, late/reloaded/stale visits, delayed aftermath artwork,
-the shared shutter and refresh recovery. It recorded **1589 frame intervals**,
-p95 **10.1 ms**, and **7 intervals above 50 ms**. This desktop diagnostic does not
-establish performance on the presentation laptop or classroom network.
+Popups now have the substantial aged-gold frame, actions use slimmer trim and
+quick-character cards, categories and utility panels use fine trim. One cached
+**61,462-byte**, 384-pixel lossless WebP supplies the rectangular frames. Circular
+portrait rims use matching gold colours. Inputs, product cards, audience nameplates,
+deeds and timber/iron keep their existing borders. Selection, keyboard focus and
+disabled states stay distinct; forced-colour mode falls back to plain borders.
 
-All **684 runtime files** matched the browser-tested candidate and committed image
-(text line endings normalized). A separate browser check verified all favicon links
-and locked, unlocked and same-page unlock states. The four VFX WebP atlases total
-**1,279,752 bytes**, decoding to **18 MiB RGBA**. Six dust streams, eighteen scraps
-and at most eight existing loose props bound the effects. There is no particle
-simulation or added backend traffic. The base auction background stays lossless.
+The committed image passed **402 Python tests**, image packaging and disposable
+SQL production activation/startup/HTTP checks. Chrome checked the actual public
+site at **1440×1000**, **1280×720** and **390×844**: popup bounds and scrolling,
+character selection, disabled actions, keyboard focus, forced-colour fallback
+and unchanged simple input/product borders. An authenticated host check confirmed
+the actual auction bid button and winnings popup, ordinary header logout styling,
+new CSS/artwork bytes, favicon, host controls and damaged-shop shutter recovery.
+No live bids or new customer accounts were created by these visual checks.
 
-Normal public DNS/HTTPS and Chrome verified private Gruk access, host controls,
-new artwork/favicon/script/style content, the unlocked icon, damaged-shop reveal,
-shared shutter timing and refresh recovery. The full global finale was exercised
-locally; no finale was deliberately queued on live. The earlier live two-customer
-bid, winner deed, private Loot/PNG and password-claiming check remains the
-customer-flow baseline.
+The preceding Prism release's **39 JavaScript checks** and **100-character**
+visual run remain the unchanged-animation baseline: 1589 frame intervals,
+p95 10.1 ms and seven intervals above 50 ms. Its full finale, table-confined drift,
+mute/reduced motion and late/reloaded/stale visits were exercised locally. These
+desktop diagnostics do not establish presentation-laptop or classroom-network
+performance. The four VFX atlases still total 1,279,752 bytes / 18 MiB decoded;
+effects use fixed counts without particle simulation or added backend traffic.
+The base auction background remains lossless. The prior live two-customer bid,
+winner deed, private Loot/PNG and password-claiming check remains the customer
+flow baseline. No capacity or full-finale trial was repeated for this CSS change.
 
 Deployment used `--skip-backup` without schema migration or database reset.
 SQL confirmed approved settings and ten enabled items with Prism last. SQL, web,
@@ -54,11 +58,11 @@ scheduler and renderer are healthy; the tunnel is running and no activation is
 pending. Memory limits remain SQL **4,608 MiB**, web **768 MiB**, scheduler **256 MiB**,
 renderer **768 MiB**, tunnel **128 MiB**.
 
-Evidence: `tmp/prism-art-release-verify.log`, `tmp/prism-art-js-tests.log`,
-`tmp/prism-atlas-browser.log`, `tmp/prism-shop-ui.log`,
-`tmp/prism-runtime-equivalence.json`, `tmp/prism-art-release-deploy.log`,
-`tmp/prism-art-postdeploy-audit.log` and `tmp/prism-art-public-host-result.json`.
-The preceding one-minute backend capacity result below was not repeated.
+Current evidence: `tmp/gold-release-verify.log`, `tmp/gold-browser-preview.json`,
+`tmp/gold-browser-live.json`, `tmp/gold-release-deploy.log`,
+`tmp/gold-postdeploy-audit.log` and `tmp/gold-public-host-result.json`.
+Prism animation evidence remains in `tmp/prism-atlas-browser.log` and
+`tmp/prism-art-js-tests.log`; the one-minute backend capacity result is below.
 
 Local auction demos use the same production SQL topology with separate disposable
 data. The old in-memory rehearsal engine and simulation-only controls are retired;
@@ -82,7 +86,7 @@ Normal setup preserves compatible records. If a clean reset becomes necessary,
 perform it deliberately during maintenance: it erases accounts, orders, balances
 and winnings. Do not reset automatically when activation fails.
 
-The current bundle is `tmp/releases/566a45744f9394e2b9f98a53f2f76fbbb45e2eb0`.
+The current bundle is `tmp/releases/6da2627523ac79b537786f1bb81160b6145f2ace`.
 Its committed image passed **402 Python tests**, **39 JavaScript checks**,
 packaging and SQL production activation/startup/HTTP checks, including shared-IP
 identity/limit scenarios. The release records `smoke_checked: true` and

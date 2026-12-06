@@ -22,6 +22,8 @@ The shop identity, catalogue, product subtext and speech-bubble pool below are i
 - Text: War axes, sturdy armour and potions of mostly known origin. Browse Gruk's finest supplies before your next questionable adventure.
 - Button: Browse Gear
 
+### Shared UI trim
+
 The shared UI trim uses aged gold: substantial popup frames, slimmer action-button
 edges and fine trim on character choices, categories and utility panels. Green,
 parchment and rust-red action colours still distinguish their roles. Inputs and
