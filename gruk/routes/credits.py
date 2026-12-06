@@ -1,4 +1,5 @@
-"""Public artwork credits, sourced from the documented inspiration table."""
+"""Public artwork and sound credits from the checked-in source records."""
+import json
 from pathlib import Path
 
 from flask import Blueprint, render_template
@@ -6,6 +7,14 @@ from gruk.presentation import html_page
 
 bp = Blueprint('credits', __name__)
 PROVENANCE = Path(__file__).resolve().parents[2] / 'docs' / 'PROVENANCE.md'
+SOUND_SOURCES = PROVENANCE.parent.parent / 'assets/audio/auction-notifications-source.json'
+
+
+def sound_credits():
+    # Only public attribution fields leave the source record, never local paths.
+    assets = json.loads(SOUND_SOURCES.read_text(encoding='utf-8'))['assets']
+    return [{key: asset[key] for key in ('title', 'creator', 'source_url', 'license', 'license_url')}
+            for asset in assets]
 
 
 def item_inspirations():
@@ -29,4 +38,4 @@ def item_inspirations():
 @bp.get('/credits')
 def credits_page():
     return html_page('Art & Credits', render_template('credits.html',
-                                                    inspirations=item_inspirations()))
+                                                    inspirations=item_inspirations(), sounds=sound_credits()))

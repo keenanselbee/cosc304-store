@@ -33,6 +33,8 @@ The route renders its item/inspiration columns as escaped text; adaptation notes
 historical notes and local source paths are not exposed. Keep the table's heading and column order
 when editing credits. The normal footer links to this page and the repository
 README; the auction keeps its full-height layout without a footer.
+Public sound attributions read only title, creator and source/license links from
+`assets/audio/auction-notifications-source.json`; download paths and processing notes stay private.
 
 ## Browser artwork and audience updates
 
@@ -92,13 +94,27 @@ Actual changes and resize still run the existing collision/priority placement;
 labels are reused and all DOM writes precede size measurements. Idle animations
 are retained while their elements and scale match, and stop for reactions, hidden
 tabs or reduced motion. SQL polling, ownership, bids and cue timing are unchanged.
-The local viewer's name has a warm ivory frame. Bid hover or keyboard focus, an
-arrival pulse and the name button above the balance call out that seat. Only the
+The local viewer's name has a warm ivory frame. Bid hover or keyboard focus
+calls out that seat. The balance caption names its owner as plain text, without a
+separate badge or find-seat action. Only the
 name grows 15%; the figure gets a static outline without changing its scale.
 Placement reserves that growth and prioritizes the local label. Winner and curse
 colours retain priority, and reduced motion removes the size transition.
 The disposable browser check covers 25/50/75/100 preview characters, unchanged
 polls, changed labels/reactions, departures, resizing and reduced-motion recovery.
+
+Necronomicon mouth frames follow the six recordings' existing word timestamps.
+The shared mouth helper starts again at actual voice playback, closes during word
+gaps and stops on interruption, clip end or hidden tabs. Muted captions and the
+static showcase use timed fallback frames; reduced motion holds a static pose.
+The brazier pair warms through the existing bounded audio queue. Each sale impact
+plays one copy of each recording at the same audio-clock time, with opposite
+moderate stereo pans selected from the cue ID. Two sources are the maximum;
+mute, hidden tabs, round changes and the end of the flare cancel them. Cold loads
+over 150 ms are skipped rather than playing an impact after the animation.
+Dark sprite contrast is baked offline around a low shadow pivot; no per-character
+runtime contrast filters are added. Popup gold uses supersampled rounded edges
+and mirrored seamless texture strips in the existing nine-slice image.
 
 ## Database and transactions
 
@@ -350,8 +366,8 @@ with scarlet tethers behind them, then tremble and tumble inward at 4.6 seconds 
 15-second deadline. Hidden/reduced-motion fallbacks remain static and readable.
 
 Four lanterns lean toward the sphere; both flames bend before lights-out. One
-420-ms room translation supplies the impact without moving the HUD. Ten animated
-dust ribbons follow staggered, curved, accelerating paths; thirty-six textured scraps and at most eight existing loose floor/desk
+420-ms room translation supplies the impact without moving the HUD. Twenty animated
+dust ribbons follow staggered, curved, accelerating paths; seventy-two textured scraps and at most eight existing loose floor/desk
 props use precomputed transform/opacity paths, independent of audience size. The
 props are cloned and their originals hidden only locally; wall stains stay fixed,
 and cleanup restores visibility. SQL still owns clutter lifetime. There is no

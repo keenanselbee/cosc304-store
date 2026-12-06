@@ -2693,6 +2693,14 @@
     "soft-settle": {
       "url": "/static/audio/auction/cube-soft-settle.wav",
       "gain": 0.45
+    },
+    "fireBurst": {
+      "url": "/static/audio/auction/brazier-fire-burst.mp3",
+      "gain": 0.32
+    },
+    "fireRush": {
+      "url": "/static/audio/auction/brazier-fire-rush.mp3",
+      "gain": 0.28
     }
   },
   "crowd": {

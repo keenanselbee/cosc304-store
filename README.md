@@ -218,6 +218,7 @@ node --test tests/test-auction-recovery.cjs tests/test-loot-notice.cjs
 node --test tests/test-auction-throws.cjs
 node --test tests/test-auction-finale-art.cjs
 node --test tests/test-auction-finale-timing.cjs
+node --test tests/test-auction-mouth.cjs
 node --test tests/test-auction-visit.cjs
 node --test tests/test-auction-gruk-loading.cjs
 ```

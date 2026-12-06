@@ -1,0 +1,55 @@
+// Isolated browser component check, without accounts, SQL, bids or live requests.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE || '../tmp/browser-tools/node_modules/playwright');
+const root=path.resolve(__dirname,'..');
+(async()=>{
+ const browser=await chromium.launch({channel:'chrome',headless:true,args:['--autoplay-policy=no-user-gesture-required']});
+ try {
+  const page=await browser.newPage({viewport:{width:1100,height:800}}),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.route('http://sound.local/**',route=>{
+   const url=new URL(route.request().url());
+   if(url.pathname==='/')return route.fulfill({contentType:'text/html',body:`
+    <link rel="stylesheet" href="/static/css/auction-items.css"><link rel="stylesheet" href="/static/css/popups.css">
+    <style>body{background:#161c25;color:wheat;font:18px Georgia}#auction-room .auction-item{position:relative;left:0;top:0;transform:none;width:230px;height:230px}.necronomicon-art{width:230px}img{max-width:100%}.gold-popup{position:relative;width:430px;padding:25px;margin:20px;display:inline-block;vertical-align:top}.portraits img{width:240px}.portraits{background:#151c26}</style>
+    <div id="auction-room"><div class="auction-item has-speaking-art" data-item-slug="necronomicon"><div class="necronomicon-art"><img class="auction-item-art" src="/static/images/auction/items/necronomicon.webp"><img class="necronomicon-mouth" src="/static/images/auction/items/necronomicon-speaking.webp"></div></div></div>
+    <p id="caption"></p><div class="gold-popup"><h2>No bids - item unsold</h2><button class="button button-primary">Return to auction</button><p>Smooth gold frame</p></div>
+    <div class="portraits"><img src="/static/images/auction/gruk/dark/waiting-a.webp"></div>
+    <script>window.AudienceAudio=class{setRoster(){}async start(){this.running=true}stop(){this.running=false}react(){}endReaction(){}snapshot(){return {}}};window.played=[];window.pans=[];const make=AudioContext.prototype.createBufferSource;AudioContext.prototype.createBufferSource=function(){const s=make.call(this),start=s.start.bind(s),stop=s.stop.bind(s),r={source:s};s.start=(at)=>{r.at=at;r.seconds=s.buffer.duration;window.played.push(r);return start(at)};s.stop=(at)=>{r.stopAt=at??this.currentTime;return stop(at)};return s};const pan=AudioContext.prototype.createStereoPanner;AudioContext.prototype.createStereoPanner=function(){const p=pan.call(this);window.pans.push(p);return p};</script>
+    <script src="/static/js/auction-mouth.js"></script><script src="/static/js/auction-bid-plan.js"></script><script src="/static/js/auction-audio.js"></script>`});
+   const file=path.resolve(root,'.'+decodeURIComponent(url.pathname));
+   if(!['static','tmp'].some(dir=>file.startsWith(path.join(root,dir)+path.sep))||!fs.existsSync(file))return route.fulfill({status:404,body:''});
+   return route.fulfill({path:file});
+  });
+  await page.goto('http://sound.local/');
+  await page.evaluate(async()=>{auctionAudio.update({phase:'bidding',roster:[],round:{item:{slug:'necronomicon'}}});await auctionAudio.unlock();});
+  await page.waitForFunction(()=>{const a=auctionAudio.snapshot();return a.unlocked&&!a.fetching&&!a.queued});
+  const lines=JSON.parse(fs.readFileSync(path.join(root,'static/audio/auction/manifest.json'),'utf8')).lines.filter(l=>l.item_slug==='necronomicon'&&l.speaker==='Necronomicon');
+  for(const line of lines){
+   await page.evaluate(line=>{document.querySelector('#caption').textContent=line.text;document.querySelector('#auction-room').dispatchEvent(new CustomEvent('auction-cue',{detail:{id:line.id,type:'dialogue',text:line.text,speaker:line.speaker,item_slug:line.item_slug}}));},line);
+   await page.waitForFunction(id=>auctionAudio.snapshot().voiceId===id,line.id);
+   assert.equal(await page.locator('.necronomicon-mouth').evaluate(e=>e.getAnimations()[0].effect.getTiming().duration),line.seconds*1000);
+   await page.evaluate(()=>auctionAudio.stopVoice());
+   assert.equal(await page.locator('.necronomicon-mouth').evaluate(e=>e.getAnimations().length),0);
+  }
+  const cue={id:'sale:paired-fire',type:'sale_impact',duration_ms:2450};
+  await page.evaluate(cue=>{window.played=[];document.querySelector('#auction-room').dispatchEvent(new CustomEvent('auction-cue',{detail:cue}));},cue);
+  await page.waitForFunction(()=>played.length===2);
+  const pair=await page.evaluate(()=>({times:played.map(x=>x.at),durations:played.map(x=>x.seconds),pans:pans.slice(-2).map(p=>p.pan.value)}));
+  assert.equal(pair.times[0],pair.times[1]);assert.notEqual(pair.durations[0],pair.durations[1]);assert.equal(pair.pans[0],-pair.pans[1]);
+  await page.evaluate(cue=>document.querySelector('#auction-room').dispatchEvent(new CustomEvent('auction-cue',{detail:cue})),cue);
+  assert.equal(await page.evaluate(()=>played.length),2);
+  await page.evaluate(()=>auctionAudio.setMuted(true));
+  assert(await page.evaluate(()=>played.every(p=>p.stopAt< p.at+1)));
+  await page.evaluate(()=>{document.querySelector('#auction-room').dispatchEvent(new CustomEvent('auction-cue',{detail:{id:'muted-fire',type:'sale_impact',duration_ms:2450}}));});
+  assert.equal(await page.evaluate(()=>played.length),2);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.evaluate(line=>auctionMouth.speak(line),lines[0]);
+  const frames=await page.locator('.necronomicon-mouth').evaluate(e=>e.getAnimations()[0].effect.getKeyframes());assert(frames.every(f=>f.opacity==='1'));
+  await page.evaluate(()=>auctionMouth.stop());
+  await page.evaluate(()=>Promise.all([...document.images].map(image=>image.decode())));
+  await page.screenshot({path:path.join(root,'tmp/presentation-pass-browser.png'),fullPage:true});
+  assert.deepEqual(errors,[]);
+  console.log(JSON.stringify({sixVoices:true,pairedFire:pair,duplicateSuppressed:true,muteStops:true,reducedMotion:true,errors}));
+ }finally{await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

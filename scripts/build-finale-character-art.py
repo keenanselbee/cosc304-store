@@ -23,7 +23,7 @@ GAINS = (.28, .36, .50)
 LUMA = (.2126, .7152, .0722)
 # Open up costume/face highlights against the dark room without lifting black.
 # Apply identically to every pose and race, baked before WebP encoding.
-CONTRAST = 1.28
+CONTRAST = 1.42
 SHADOW_PIVOT = 8
 CONTRAST_LUT = [max(0, min(255, round(SHADOW_PIVOT + (value - SHADOW_PIVOT) * CONTRAST)))
                 for value in range(256)]

@@ -28,4 +28,12 @@
   <p>Relevant guidance: <a href="https://www.fromsoftware.jp/ww/faq-other.html">FromSoftware's creative-work FAQ</a>,
     <a href="https://laws-lois.justice.gc.ca/eng/acts/C-42/section-29.html">Canadian fair dealing</a>
     and the <a href="https://www.copyright.gov/fair-use/">US Copyright Office's fair-use guidance</a>.</p>
+  <h2>Sound effects</h2>
+  <p>Selected auction effects are used under the Pixabay Content License.</p>
+  <ul>
+    {% for sound in sounds %}
+    <li><a href="{{ sound.source_url }}">{{ sound.title }}</a> by {{ sound.creator }}.
+      <a href="{{ sound.license_url }}">{{ sound.license }}</a>.</li>
+    {% endfor %}
+  </ul>
 </article>

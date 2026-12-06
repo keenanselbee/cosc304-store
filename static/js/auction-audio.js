@@ -10,6 +10,7 @@
     sold: '/static/audio/auction/item-sold.mp3', unsold: '/static/audio/auction/item-unsold.mp3'};
   let notice = null, noticeRun = 0;
   let patronNodes = [];
+  let flareNodes = [], flareRun = 0;
   let throwSounds = [];
   const bidUrl = '/static/audio/auction/bid-accepted.mp3';
   let bidSounds = [], bidRun = 0, bidBus, shockNodes = [], shockRun = 0;
@@ -85,6 +86,7 @@
     load(bidUrl);
     Object.values(notifications).forEach(load);
     if (data.effects.deskKnock) load(data.effects.deskKnock.url);
+    for (const name of ['fireBurst', 'fireRush']) if (data.effects[name]) load(data.effects[name].url);
     const slug = current?.round?.item?.slug || current?.upcoming_item?.slug || '';
     data.lines.filter(l => l.item_slug === slug || l.item_slug === '*').forEach(l => load(l.url));
     if (slug === 'seven-wish-orbs') load(data.effects.elderArrival.url);
@@ -114,7 +116,48 @@
     if (!crowdBus) return;
     crowdBus.gain.setTargetAtTime(speaking && crowd?.mode !== 'sale' ? .35 : 1, ctx.currentTime, .12);
   }
-  function stopVoice() { voiceRun++; kill(voice); voice = null; duck(false); }
+  function stopVoice({keepMouth = false} = {}) {
+    voiceRun++; kill(voice); voice = null; duck(false);
+    if (!keepMouth) window.auctionMouth?.stop();
+  }
+  function stopFlare() {
+    flareRun++;
+    flareNodes.forEach(node => { kill(node); node.pan?.disconnect(); }); flareNodes = [];
+  }
+  async function fireFlare(cue) {
+    stopFlare();
+    const run = flareRun, started = performance.now(), lot = activeSlug;
+    const clips = ['fireBurst', 'fireRush'].map(name => data.effects[name]);
+    if (clips.some(clip => !clip)) return;
+    const loaded = await Promise.all(clips.map(clip => load(clip.url)));
+    if (loaded.some(buffer => !buffer) || run !== flareRun || !permitted() || lot !== activeSlug || performance.now() - started > 150) return;
+    const seconds = Math.min(2.45, Number(cue.duration_ms) / 1000);
+    if (!(seconds > .08)) return;
+    // Every client hears the same randomly distributed side assignment for this sale.
+    const side = window.AuctionBidPlan.seed(cue.id) % 2 ? 1 : -1;
+    const when = ctx.currentTime + .003;
+    loaded.forEach((buffer, index) => {
+      const source = ctx.createBufferSource(), gain = ctx.createGain(); source.buffer = buffer;
+      const pan = ctx.createStereoPanner?.();
+      if (pan) {
+        pan.channelCount = 1; pan.channelCountMode = 'explicit';
+        pan.pan.value = (index ? -side : side) * .45;
+        source.connect(pan); pan.connect(gain);
+      } else source.connect(gain);
+      gain.connect(ambienceBus);
+      const end = when + Math.min(seconds, buffer.duration);
+      gain.gain.setValueAtTime(clips[index].gain, when);
+      gain.gain.setValueAtTime(clips[index].gain, Math.max(when, end - .08));
+      gain.gain.linearRampToValueAtTime(0, end);
+      const node = {source, gain, pan, id: index ? 'fireRush' : 'fireBurst'};
+      flareNodes.push(node);
+      source.onended = () => {
+        source.disconnect(); gain.disconnect(); pan?.disconnect();
+        flareNodes = flareNodes.filter(value => value !== node);
+      };
+      source.start(when); source.stop(end);
+    });
+  }
   function stopNotice() { noticeRun++; kill(notice); notice = null; }
   function stopBidSound() { bidRun++; bidSounds.forEach(kill); bidSounds = []; }
   function stopShock() { shockRun++; shockNodes.forEach(kill); shockNodes = []; }
@@ -211,14 +254,16 @@
   }
   async function say(clip, isReview = false) {
     if (!clip || !permitted() || audition && !isReview) return;
-    stopVoice(); const run = voiceRun, started = performance.now(), lot = activeSlug;
+    stopVoice({keepMouth: true}); const run = voiceRun, started = performance.now(), lot = activeSlug;
     const buffer = await load(clip.url);
     // A cold/slow request must not start an old line after the next cue or fade.
     if (!buffer || run !== voiceRun || !permitted() || (!isReview && (lot !== activeSlug || performance.now() - started > 700))) { if (isReview && run === voiceRun) audition = false; return; }
     duck(true); voice = play(buffer, clip.gain ?? .85, voiceBus);
+    if (clip.speaker === 'Necronomicon' && clip.item_slug === 'necronomicon') window.auctionMouth?.speak(clip);
+    else window.auctionMouth?.stop();
     const node = voice;
     node.id = clip.id;
-    node.source.addEventListener('ended', () => { if (voice === node) { voice = null; duck(false); audition = false; } });
+    node.source.addEventListener('ended', () => { if (voice === node) { voice = null; window.auctionMouth?.stop(); duck(false); audition = false; } });
   }
   async function effectSound(name, review = false) {
     if (!data || !permitted() || audition && !review) return;
@@ -268,12 +313,13 @@
   function update(state) {
     current = state;
     const slug = state?.round?.item?.slug || '';
-    if (slug !== activeSlug) { stopBidSound(); stopShock(); stopVoice(); kill(effect); effect = null; fadeAmbience(); reviewRun++; reviewNodes.forEach(kill); reviewNodes = []; activeSlug = slug; cubeCycle = -1; audition = false; }
+    if (slug !== activeSlug) { stopFlare(); stopBidSound(); stopShock(); stopVoice(); kill(effect); effect = null; fadeAmbience(); reviewRun++; reviewNodes.forEach(kill); reviewNodes = []; activeSlug = slug; cubeCycle = -1; audition = false; }
     const people = roster(), signature = JSON.stringify(people);
     if (signature !== crowdSignature) { crowdSignature = signature; crowd?.setRoster(people); }
     preload(); updateAmbience(); startCrowd();
   }
   function pause({fade = false} = {}) {
+    stopFlare();
     throwSounds.forEach(kill); throwSounds = [];
     stopPatron();
     stopShock();
@@ -309,9 +355,10 @@
     } else if (cue.type === 'desk_impact') effectSound('deskKnock');
     else if (cue.type === 'sale_impact') {
       stopVoice();
+      fireFlare(cue);
       crowd?.react('sale', cue.id, cue.duration_ms / 1000); duck(false);
     }
-    else if (cue.type === 'post_sale') crowd?.endReaction({finishVoices: true});
+    else if (cue.type === 'post_sale') { stopFlare(); crowd?.endReaction({finishVoices: true}); }
     else if (cue.type === 'crowd_surprise') surprisedCrowd();
     else if (cue.type === 'settled_result') {
       stopVoice();
@@ -373,6 +420,7 @@
   }
   window.auctionAudio = {context, update, setMuted, unlock, stopVoice, stopNotice, stopPatron, pause, effect: effectSound,
     prepareLot(slug) { nextSlug = slug || ''; preload(); },
+    timing(text) { return data?.lines.find(line => line.text === text && line.item_slug === activeSlug); },
     duration(text) {
       const clip = data?.lines.find(line => line.text === text && (line.item_slug === activeSlug || line.item_slug === '*'));
       return clip ? Math.ceil(clip.seconds * 1000) + 250 : 0;

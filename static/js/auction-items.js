@@ -96,10 +96,7 @@
         itemBubble.hidden = false;
         itemBubble.querySelector('.auction-item-speech-text').textContent = replies[replyIndex].text;
         if (speakingMouth) {
-          // Restart a short speaking burst for each line; the base book never moves.
-          itemArt.classList.remove('is-speaking');
-          void speakingMouth.offsetWidth;
-          itemArt.classList.add('is-speaking');
+          window.auctionMouth?.speak({text: replies[replyIndex].text});
         }
         automaticFront = replyIndex % 2 === 0;
         positionHead();

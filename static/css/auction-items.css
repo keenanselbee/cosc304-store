@@ -112,8 +112,7 @@
 .necronomicon-smoke--right { transform: scaleX(-1); opacity: .3; mask-image: radial-gradient(ellipse at 24% 48%, #000 12%, #0009 30%, transparent 62%); }
 .necronomicon-smoke--right .necronomicon-smoke-sheet { animation-duration: 3.1s; animation-delay: -1.2s; }
 .necronomicon-mouth { display: none; position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; object-fit: contain; mask-image: radial-gradient(ellipse 20% 12% at 54% 64%, #000 65%, transparent 100%); opacity: 0; }
-.has-speaking-art.is-speaking .necronomicon-mouth { display: block; animation: necronomicon-talk 3s steps(1, end) both; }
-@keyframes necronomicon-talk { 0%, 18%, 35%, 53%, 71% { opacity: 1; } 9%, 27%, 44%, 62%, 80%, 100% { opacity: 0; } }
+.has-speaking-art.is-speaking .necronomicon-mouth { display: block; }
 /* Staff misfire and sheep are local presentation layers above the desk. */
 .wabbajack-art { position: absolute; left: 50%; top: 0; height: 100%; aspect-ratio: 1; transform: translateX(-50%) rotate(5deg); }
 .wabbajack-magic { position: absolute; left: 25%; top: 3%; width: 50%; aspect-ratio: 1; overflow: hidden; opacity: .6; mask-image: radial-gradient(ellipse, #000 40%, transparent 70%); }
@@ -200,7 +199,6 @@
 .is-paused .bfg-energy { animation-play-state: paused; }
 .is-paused .unobtainium-shimmer, .is-paused .auction-item[data-item-slug="unobtainium"].is-vanished .auction-item-art { animation-play-state: paused; }
 .is-paused .auction-item.is-vanished .unobtainium-flash { animation-play-state: paused; }
-.is-paused .has-speaking-art.is-speaking .necronomicon-mouth { animation-play-state: paused; }
 .is-paused .necronomicon-smoke-sheet { animation-play-state: paused; }
 .is-paused .staff-magic-sheet, .is-paused.is-staff-puff .wabbajack-puff, .is-paused.is-staff-puff .staff-blast-sheet, .is-paused.is-sheep-speaking .gruk-sheep-mouth { animation-play-state: paused; }
 .is-paused .auction-item[data-item-slug="holy-grail"] .auction-item-float::before { animation-play-state: paused; }

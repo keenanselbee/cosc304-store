@@ -58,8 +58,9 @@ Both normal and aftermath Gruk breathe gently; aftermath pose changes are instan
 The menu stays visible during replies. Four answers, leaving or 45 seconds idle
 close the shutter; speech and hidden tabs suspend the timer. "What happened?"
 keeps the paperwork joke before naming the actual caster and explaining the book.
-The viewer's own nameplate uses a warm ivory frame; Bid hover/focus or the name
-button above the balance highlights their seat without changing character scale.
+The viewer's own nameplate uses a warm ivory frame; Bid hover/focus highlights
+their seat without changing character scale. The balance caption names its owner
+as plain text, with no separate badge or find-seat action.
 
 The sale-flare glow now reaches full transparency at every paint-box edge,
 removing the horizontal bottom cutoff while preserving the flame atlas masks.
@@ -87,8 +88,8 @@ not a new 100-customer capacity trial. Queue checks preserve the current deadlin
 and accepted bids, apply the selected next item and continue the active sequence.
 The gathering check confirmed that demo mode queues without replacing the displayed
 item or countdown, including an earlier item queued from a later position. Explicit
-item and finale selections still work. The late destruction surge uses ten wind
-ribbons and thirty-six darker scraps, all retired before blackout. Peak-flare
+item and finale selections still work. The late destruction surge uses twenty wind
+ribbons and seventy-two darker scraps, all retired before blackout. Peak-flare
 inspection confirmed transparent glow edges, versus 40% opacity at the old bottom edge.
 Public Chrome through normal `gruk.bid` DNS and HTTPS confirmed the deployed
 CSS/JavaScript/artwork, shared item order, private host controls, paperwork joke

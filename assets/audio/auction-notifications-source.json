@@ -106,6 +106,38 @@
       "license": "Pixabay Content License",
       "license_url": "https://pixabay.com/service/license-summary/",
       "processing": "Copied unchanged; user-selected playback gain 1.5, independent of voices; one active bid accent."
+    },
+    {
+      "name": "fireBurst",
+      "source_filename": "biww-fire-burst-flame-sound-effect-561958.mp3",
+      "title": "Fire Burst Flame Sound Effect",
+      "creator": "biww",
+      "uploader": "biww",
+      "id": 561958,
+      "event": "Paired brazier flare at Gruk desk impact",
+      "file": "static/audio/auction/brazier-fire-burst.mp3",
+      "sha256": "0cd04a169a80d1dbc57ca00ef174501d5a4501f3295b145f35b4e15408ec4c42",
+      "source_url": "https://pixabay.com/sound-effects/film-special-effects-fire-burst-flame-sound-effect-561958/",
+      "license": "Pixabay Content License",
+      "license_url": "https://pixabay.com/service/license-summary/",
+      "source_note": "Source page and license label checked 2026-12-06.",
+      "processing": "Copied unchanged. Browser gain 0.32; paired with the other recording, mono input to stereo pan +/-0.45, swapped deterministically per sale. Final 80ms fade; stopped at flare end, mute, hidden tab or round change."
+    },
+    {
+      "name": "fireRush",
+      "source_filename": "zenowaves-fire-flame-rush-628045.mp3",
+      "title": "Fire Flame Rush",
+      "creator": "ZenoWaves",
+      "uploader": "ZenoWaves",
+      "id": 628045,
+      "event": "Paired brazier flare at Gruk desk impact",
+      "file": "static/audio/auction/brazier-fire-rush.mp3",
+      "sha256": "ca9db977fc223f50a09c2db30f8be86ff101a0073f7991187b3721461c3b90f7",
+      "source_url": "https://pixabay.com/sound-effects/film-special-effects-fire-flame-rush-628045/",
+      "license": "Pixabay Content License",
+      "license_url": "https://pixabay.com/service/license-summary/",
+      "source_note": "Exact source URL supplied by Keenan on 2026-12-06; automated page retrieval unavailable.",
+      "processing": "Copied unchanged. Browser gain 0.28; paired with the other recording, mono input to stereo pan +/-0.45, swapped deterministically per sale. Final 80ms fade; stopped at flare end, mute, hidden tab or round change."
     }
   ]
 }

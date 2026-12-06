@@ -120,8 +120,8 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   assert((await page.locator('.sphere-vortex img').getAttribute('src')).includes('annihilation-mass-sheet.webp'));
   assert.equal(await page.locator('.sphere-core,.sphere-rim,.prism-cracks').count(),0);
   assert.equal(await page.locator('.prism-fragment').count(),8);
-  assert((await page.locator('.finale-debris-piece').count()) <= 36);
-  assert.equal(await page.locator('.finale-wind-streak').count(), 10);
+  assert((await page.locator('.finale-debris-piece').count()) <= 72);
+  assert.equal(await page.locator('.finale-wind-streak').count(), 20);
   assert.equal(await page.locator('.sphere-infall').count(), 0);
   assert((await page.locator('.finale-loose-prop').count()) <= 8);
   // The impact briefly throws the lanterns back through zero before suction wins.

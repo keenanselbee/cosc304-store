@@ -154,13 +154,17 @@ arrival and Gruk performances described below. The
 [source manifest](../assets/audio/wish-dragon-source.json) records sources and
 processing; [`import-wish-audio.cjs`](../scripts/import-wish-audio.cjs) reproduces the import.
 
-**Auction bid, result and desk-impact sounds:** the seven selected MP3s are copied unchanged
+**Auction bid, result, desk-impact and brazier sounds:** the nine selected MP3s are copied unchanged
 from Keenan's downloads, including two user-supplied Badge Coin Win variants
 named Copy and Copy (2). Notification gain is 0.65; the desk knock uses 0.85;
 the fallback bid accent uses the selected 1.5 gain on its independent source.
 Source pages and their Pixabay
 Content License labels were verified on 2026-12-03; file hashes and original
 filenames are in [the source record](../assets/audio/auction-notifications-source.json).
+The two fire recordings supplied on December 6, 2026 use gains 0.32 and 0.28,
+with opposite stereo positions swapped per sale and an 80 ms tail fade. biww's
+source page was checked; Keenan supplied the exact ZenoWaves source URL below.
+These public attributions also appear on Art & Credits.
 
 **Patron purse transfer:** original Codex-assisted Web Audio synthesis in
 `static/js/auction-audio.js`. Short triangle-wave ticks accompany the ear transfer;
@@ -173,6 +177,8 @@ no downloaded recording or additional audio asset is used.
 | Confirmed sale | Friendly Success Notification Ding | [Turning_Pages](https://pixabay.com/sound-effects/film-special-effects-friendly-success-notification-ding-606325/); source labels this AI-generated | [Pixabay Content License](https://pixabay.com/service/license-summary/) |
 | Other-player/NPC win popup; unsold/vanished popup | Badge Coin Win, supplied Copy and Copy (2) variants respectively | [steaq (Freesound), uploaded by freesound_community](https://pixabay.com/sound-effects/film-special-effects-badge-coin-win-14675/) | [Pixabay Content License](https://pixabay.com/service/license-summary/) |
 | Gruk's desk impact | Door Knock | [Natty23 (Freesound), uploaded by freesound_community](https://pixabay.com/sound-effects/household-door-knock-47175/) | [Pixabay Content License](https://pixabay.com/service/license-summary/) |
+| Paired brazier flare | Fire Burst Flame Sound Effect | [biww](https://pixabay.com/sound-effects/film-special-effects-fire-burst-flame-sound-effect-561958/) | [Pixabay Content License](https://pixabay.com/service/license-summary/) |
+| Paired brazier flare | Fire Flame Rush | [ZenoWaves](https://pixabay.com/sound-effects/film-special-effects-fire-flame-rush-628045/) | [Pixabay Content License](https://pixabay.com/service/license-summary/) |
 | Confirmed unclaimed result, before popup | UI Drop Success | [SoundShelfStudio](https://pixabay.com/sound-effects/film-special-effects-ui-drop-success-521938/) | [Pixabay Content License](https://pixabay.com/service/license-summary/) |
 
 **Rehearsal voices and crowd:** selected rendered performances from Delay Orc,

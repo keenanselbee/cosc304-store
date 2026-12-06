@@ -388,11 +388,6 @@
   }
   let attendees = [], selected = '', visitor = '', winner = '', winningCue = '', celebration = null, layoutFrame = null;
   let cursed = '';
-  let locateTimer, welcomed = false;
-  function locate(duration = 2400) {
-    clearTimeout(locateTimer); room.classList.add('is-finding-self');
-    locateTimer = setTimeout(() => room.classList.remove('is-finding-self'), duration);
-  }
   const isCursed = (id, host = false) => Boolean(cursed && (cursed === id || cursed === 'host' && host));
   let losingBidders = new Set(), annoyedId = '', annoyedMotion = null, confusedId = '';
   const reactionFiles = ['loser-sad-v1', 'loser-teary-v1', 'loser-angry-v1', 'loser-furious-v1'];
@@ -803,7 +798,6 @@
     room.querySelector('.gruk-layer')?.classList.toggle('is-cursed', isCursed(host?.id, true));
   }
   window.auctionAudience = {
-    locate,
     stopForFinale() { stopIdleMotion(); stopBounces(); stopThrows(); stopDuck(); },
     duck(duration = 2750) {
       if (reducedMotion.matches || document.hidden || !attendees.length) return;
@@ -939,7 +933,6 @@
   new ResizeObserver(scheduleLayout).observe(room);
   new MutationObserver(() => {
     idleMotion();
-    if (!welcomed && visitor && room.classList.contains('is-ready')) { welcomed = true; locate(4000); }
   }).observe(room, {attributes: true, attributeFilter: ['class']});
   window.addEventListener('pagehide', () => { stopDuck(); stopIdleMotion(); stopBounces(); });
   document.querySelectorAll('[data-audience-preview]').forEach(button => {

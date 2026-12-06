@@ -156,6 +156,7 @@
   }
   function showGrukSpeech(line) {
     if (!line) return;
+    window.auctionMouth?.stop();
     $('#auction-item-speech')?.setAttribute('hidden', '');
     const bubble = $('#auction-speech');
     if (bubble) { bubble.hidden = false; bubble.style.visibility = ''; }
@@ -175,7 +176,6 @@
     const item = state.round?.item, itemBubble = $('#auction-item-speech');
     if (!item || !line) return;
     if (!itemBubble || !item.speaker || item.speaker === 'Gruk') { showGrukSpeech(line); return; }
-    const art = $('.auction-item');
     itemBubble.dataset.itemSlug = item.slug;
     itemBubble.dataset.lines = JSON.stringify(item.lines || []);
     itemBubble.querySelector('.sr-only').textContent = `${item.speaker} says: `;
@@ -185,8 +185,7 @@
       window.auctionRonni?.face(index % 2 === 0 ? 'front' : 'left', {automatic: true});
     }
     if (item.slug === 'necronomicon') {
-      art?.classList.remove('is-speaking');
-      void room.offsetWidth; art?.classList.add('is-speaking');
+      window.auctionMouth?.speak(window.auctionAudio?.timing(line) || {text: line, seconds: readingTime(line) / 1000});
     }
     positionSpeech();
   }
@@ -196,6 +195,7 @@
     emitCue(id, 'crowd_surprise');
   }
   function clearSpeech() {
+    window.auctionMouth?.stop();
     window.auctionAudio?.stopVoice();
     $('#auction-speech')?.setAttribute('hidden', '');
     $('#auction-item-speech')?.setAttribute('hidden', '');
@@ -1316,7 +1316,6 @@
   document.addEventListener('pointercancel', stopBidHold, true);
   window.addEventListener('blur', stopBidHold);
   const secondary = [...document.querySelectorAll('.hud-secondary button')];
-  $('.hud-find-seat')?.addEventListener('click', () => window.auctionAudience?.locate());
   secondary.forEach(button => { button.disabled = false; });
   message('.hud-secondary button span', '');
   secondary[0]?.addEventListener('click', () => { $('#auction-winnings').showModal(); winnings($('#auction-winnings-list')); });
