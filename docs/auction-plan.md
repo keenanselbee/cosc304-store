@@ -480,12 +480,14 @@ The Necronomicon speaks from its latest purchaser in the current run. If unsold,
 skipped or its purchaser is absent, Necro possesses Gruk at his desk. Both use
 the approved Command spell voice, followed by Gruk's own normal reactions. The server
 freezes the speaker, name and cue timing once. The possessed character gets scarlet
-glow and a curse rune; the Prism winner keeps gold and a crown unless also possessed.
+glow and a curse rune just after settlement, before the spell begins; the Prism
+winner keeps gold and a crown unless also possessed.
 The deed remains **Astral Prism**.
 The shell seams, electricity and inward-reaching plate tendrils share a scarlet tint.
 The electricity atlas remains at 95% opacity, following the table-confined bid-side hover. The spell intensifies
 these layers before Gruk's warning, opening plates, inward collapse and blue-black
-Sphere of Annihilation. The existing storm and Reality ripper ending retain their
+Sphere of Annihilation. The storm includes a rising stereo howl, baked into the
+same track. The storm and Reality ripper ending retain their
 full 15 seconds without speech ducking. After his panic line Gruk hides; the crowd
 evacuates and a blackout carries viewers into the damaged unlit shop.
 

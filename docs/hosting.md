@@ -16,7 +16,8 @@ Demo bidding uses 15 seconds initially, five-second replies and a 30-second maxi
 Queue Prism during Wabbajack or Grail according to presentation time. After Prism,
 sold or unsold, demo mode switches off and saved normal timing/order return.
 Accounts, balances, Loot and host pauses remain intact.
-**Queue next item** works during ordinary rounds without changing the current bids
+**Queue next item** is directly visible in Auction controls; **Gift to yourself**
+is in an expandable section. Queueing works during ordinary rounds without changing the current bids
 or deadline. **Next: [item]** confirms the choice; it takes priority over automatic
 ordering, then continues from that item's position in the shared order.
 During gathering it also updates the preview immediately. Prism keeps its dedicated
@@ -37,7 +38,8 @@ WebPs total 2,712,552 bytes and load only for aftermath visits; source PNGs rema
 under `assets/design/shop-aftermath-stock/`. Refresh restores the ordinary shop;
 deliberately re-enter the auction to start another run.
 The five VFX atlases plus seam overlay use 16.25 MiB decoded, with fixed effect counts.
-Gruk's two aftermath poses total 251,188 bytes; the curse rune is 8,928 bytes.
+Gruk's two aftermath poses total 289,786 bytes, including the user's updated
+speaking pose preserved byte for byte; the curse rune is 8,928 bytes.
 
 Broad popup frames retain their gold texture with supersampled rounded edges and seamless mirrored strips; small controls retain their original component borders.
 Audience arrivals spread across depth with featured-armour preference, selected race
@@ -47,7 +49,8 @@ reaction begins "Ahhh, refreshing."
 Thundergrumble sits farther left on its deed. Spectator result popups say **Sold for:**.
 Gruk never displays losing-bid reaction emojis. Ordinary wins retain the crown;
 the possessed Necronomicon owner (or fallback Gruk) receives scarlet lighting and
-the curse rune. The Prism winner keeps gold and a crown unless also possessed.
+the curse rune just after settlement, before BREAK. The Prism winner keeps gold
+and a crown unless also possessed.
 The possession command always uses the Necronomicon's approved emphatic voice,
 including when it possesses Gruk. Gruk uses his normal bubble silhouette with the
 book's red palette; an audience caster gets a bubble anchored beside their head.
@@ -57,7 +60,8 @@ The aftermath keeps the unchanged shop counter in front of the approved seated G
 Both normal and aftermath Gruk breathe gently; aftermath pose changes are instant.
 The menu stays visible during replies. Four answers, leaving or 45 seconds idle
 close the shutter; speech and hidden tabs suspend the timer. "What happened?"
-keeps the paperwork joke before naming the actual caster and explaining the book.
+keeps the paperwork joke before naming the actual caster and explaining the book,
+then gives the no-cursed-books punchline its own speech beat.
 The viewer's own nameplate uses a warm ivory frame; Bid hover/focus highlights
 their seat without changing character scale. The balance caption names its owner
 as plain text, with no separate badge or find-seat action.
@@ -98,7 +102,9 @@ No live bids were placed by this release check.
 The current sound component check covered all six word-timed book lines, two
 simultaneous distinct fire recordings on opposite sides, duplicate suppression,
 mute cancellation and reduced motion. The fire pair is preloaded and uses the
-existing slam cue. Public credits include biww and ZenoWaves. All 45 dark sprites
+existing slam cue, with gains raised by about 6 dB. A rising stereo howl is mixed
+into the existing storm file without extra browser sources or speech ducking.
+Public credits include biww and ZenoWaves. All 45 dark sprites
 retain exact alpha and dimensions with a slightly stronger baked contrast curve.
 The 100-character finale recorded a 30 ms frame-gap p95 on this loaded development
 machine; that is not a presentation-laptop benchmark.
