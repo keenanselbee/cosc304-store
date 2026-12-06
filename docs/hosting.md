@@ -1,8 +1,8 @@
 # Public classroom demo
 
 The live site is https://gruk.bid on the 4-vCPU/8-GB DigitalOcean Droplet.
-Verified December 6, 2026: schema **19**, application source `3d372169ff8ec5525014e7311a9602ab7e30b452`,
-release `3d372169ff8ec5525014e7311a9602ab7e30b452-05ab09f9`, image `sha256:1ba2282d5e92c766a72ff615804fc3bcaaeb6a46dc440669b382f73cec6395f2`.
+Verified December 6, 2026: schema **19**, application source `c162ff6244ca9335286c5c196e449eb5fd9fd5e6`,
+release `c162ff6244ca9335286c5c196e449eb5fd9fd5e6-649efa67`, image `sha256:ddbb03d1e8c98092c4629990d9a74e4ad3c1abb3bca19c07786714c887f17a79`.
 
 The first arrival starts the normal ten-item run, with Thundergrumble shown during
 the ten-second gathering countdown and Astral Prism last. Big Friendly Greeting
@@ -44,12 +44,14 @@ art and the lossless auction background stay intact. Matching SQL product images
 can use those prebuilt WebPs. Current artwork gates the fade; nearby item art/audio
 warms in bounded queues, including revised demo order.
 
-The committed image passed **416 Python tests**, **42 JavaScript checks**,
+The committed image passed **417 Python tests**, **42 JavaScript checks**,
 packaging and disposable SQL production activation/startup/HTTP checks. The local
 100-character finale passed, including the held shocked pose, automatic demo-off,
 late/reloaded/stale visits, muted/reduced motion and shutter recovery. Browser checks
 confirmed all damaged artwork, five-column desktop and single-column mobile cards,
-no purchase controls, no damaged-image requests on normal visits, and refresh recovery.
+SQL prices, disabled purchase buttons, combined search/category filtering, no
+damaged-image requests on normal visits, and refresh recovery. Audience checks at
+25, 50, 75 and 100 characters confirmed staggered seating and stable unchanged updates.
 The gathering check confirmed that demo mode queues without replacing the displayed
 item or countdown, while explicit item and finale selections still work. Peak-flare
 inspection confirmed transparent glow edges, versus 40% opacity at the old bottom edge.
@@ -62,8 +64,9 @@ The real browser winner's deed decoded **1.70 seconds before opening**, with
 This is a short local sample, not classroom-network or presentation-laptop capacity
 validation. Six-second intermissions remain; the extreme gallery burst is optional.
 
-Chrome checked public HTTPS, exact current asset bytes, host controls and aftermath
-recovery, including 1440x1000 and 390x844 layouts. The earlier two-customer live check
+Chrome checked normal public DNS/HTTPS, exact current asset bytes and approved
+dialogue, host controls and aftermath filtering/recovery, including 1440x1000 and
+390x844 layouts, with no JavaScript errors. The earlier two-customer live check
 covered competing bids, one winner charge, private Loot/WebP/PNG, reconnect and
 password claiming, with **0 ms** public winner-popup image wait. Capacity and customer
 purchase trials were not repeated for this presentation release.
@@ -73,9 +76,10 @@ SQL, web, scheduler and renderer are healthy; the tunnel is running with no pend
 activation. Limits remain SQL **4,608 MiB**, web **768 MiB**, scheduler **256 MiB**,
 renderer **768 MiB** and tunnel **128 MiB**.
 
-Current evidence: `tmp/aftermath-release-verify.log`, `tmp/aftermath-all-js-tests.log`,
-`tmp/aftermath-finale-browser.log`, `tmp/aftermath-gathering-browser.log`,
-`tmp/aftermath-release-deploy.log`, `tmp/aftermath-postdeploy-audit.json` and
+Current evidence: `tmp/presentation-release-final-verify.log`, `tmp/presentation-js-tests.log`,
+`tmp/presentation-audience.log`, `tmp/presentation-finale.log`,
+`tmp/presentation-deploy.log`, `tmp/presentation-postdeploy-status.json`,
+`tmp/presentation-public-browser.log` and
 `tmp/aftermath-public-host-result.json`. The retained capacity baseline is
 `tmp/demo-capacity.log`; live customer evidence is `tmp/release-demo-live-browser-ready.json`.
 
@@ -101,7 +105,7 @@ Normal setup preserves compatible records. If a clean reset becomes necessary,
 perform it deliberately during maintenance: it erases accounts, orders, balances
 and winnings. Do not reset automatically when activation fails.
 
-The current bundle is `tmp/releases/11bad290c28c18f6005b0372b850f2fd16086947`.
+The current bundle is `tmp/releases/c162ff6244ca9335286c5c196e449eb5fd9fd5e6`.
 Its release manifest records `smoke_checked: true` and `checked_backend: sql`.
 
 For a new application build, commit intended runtime changes, then verify once:
