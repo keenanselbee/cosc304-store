@@ -109,12 +109,13 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   assert.equal(await page.locator('.finale-escapee').count(), 0, 'Departed crowd sprites are retired before blackout');
   assert.equal(await page.locator('.finale-debris-piece').count(), 0, 'Ingested debris is retired');
   assert(await page.locator('#auction-room').evaluate(el => el.classList.contains('is-finale-hiding')));
+  await page.screenshot({path: 'tmp/prism-final-surge.png'});
+  await page.waitForFunction(() => window.auctionFinale?.snapshot().elapsed >= 14500);
   const frames = await page.evaluate(() => {
     const gaps = window.finaleFrameGaps.slice(1).sort((a,b) => a-b);
     return {samples: gaps.length, p95Ms: gaps[Math.floor(gaps.length * .95)],
       over50Ms: gaps.filter(ms => ms > 50).length};
   });
-  await page.screenshot({path: 'tmp/prism-final-surge.png'});
   await page.waitForURL('**/listprod', {timeout: 25000});
   await page.waitForFunction(() => document.documentElement.classList.contains('is-renovations'));
   await page.waitForFunction(() => !document.documentElement.classList.contains('is-renovations-loading'));
