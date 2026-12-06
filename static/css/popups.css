@@ -51,8 +51,8 @@ body .button:is(.button-primary,.button-secondary,.button-warning):disabled { op
 .account-keep label { display: block; font-weight: bold; }
 .account-keep input { width: 100%; margin: 8px 0 16px; }
 .account-keep button { margin-right: 12px; }
-/* One cached nine-slice material. Corners stay fixed; straight edges repeat.
-   Border-image paints independently of the existing fill, hover and state colours. */
+/* Broad popup frames retain the textured nine-slice material. Small controls
+   use smooth brass edges: downscaled distressed artwork looks jagged there. */
 :root { --gold-frame: url('/static/images/ui/aged-gold-frame.webp'); }
 body .gold-popup, body.auction-view dialog.gold-popup {
   border-image: var(--gold-frame) 80 / 18px / 0 round;
@@ -65,12 +65,16 @@ body .gold-popup .button:is(.button-primary,.button-secondary,.button-warning),
 body.auction-view dialog.gold-popup button,
 body .auction-hud button, body .auction-hud .hud-bid,
 body .auction-deed-download, body .deed-download, body .auction-win-deed {
-  border-image: var(--gold-frame) 80 / 9px / 0 round;
+  border-image: none;
+  border-color: #9b722d;
+  box-shadow: inset 0 1px 0 #ffe9a966, inset 0 -1px 0 #60400d33, 0 1px 2px #3b290b22;
 }
 body .quick-choices .quick-character, body .category-button,
 body .utility-button, body .auction-transition button,
 body .tools-panel, body .patron-note {
-  border-image: var(--gold-frame) 80 / 6px / 0 round;
+  border-image: none;
+  border-color: #ad8237;
+  box-shadow: inset 0 1px 0 #fff0c366, inset 0 -1px 0 #68471f22;
 }
 /* Circular portrait rims use the same gold palette without square image corners. */
 .quick-portrait {

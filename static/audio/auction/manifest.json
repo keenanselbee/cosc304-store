@@ -2556,53 +2556,53 @@
       ]
     },
     {
-      "id": "astral-prism-panic",
-      "item_slug": "astral-prism",
-      "speaker": "Gruk",
-      "text": "Nobody touch the nothing!",
-      "intent": "excited",
-      "gain": 0.85,
-      "url": "/static/audio/auction/astral-prism-panic.wav",
-      "seconds": 1.00425,
-      "words": [
-        {
-          "at": 0.08,
-          "word": "Nobody"
-        },
-        {
-          "at": 0.3001148678010674,
-          "word": "touch"
-        },
-        {
-          "at": 0.47029007932649197,
-          "word": "the"
-        },
-        {
-          "at": 0.6921825544120289,
-          "word": "nothing!"
-        }
-      ]
-    },
-    {
       "id": "astral-prism-departure",
       "item_slug": "astral-prism",
       "speaker": "Gruk",
-      "text": "Gruk outta here!",
+      "text": "Oh, that bad. EVERY ORC FOR HIMSELF! Gruk outta here!",
       "intent": "excited",
       "gain": 0.85,
       "url": "/static/audio/auction/astral-prism-departure.wav",
-      "seconds": 0.9797083333333333,
+      "seconds": 3.56725,
       "words": [
         {
           "at": 0.08,
+          "word": "Oh,"
+        },
+        {
+          "at": 0.4025148678010674,
+          "word": "that"
+        },
+        {
+          "at": 0.5726900793264919,
+          "word": "bad."
+        },
+        {
+          "at": 1.3133170062287327,
+          "word": "EVERY"
+        },
+        {
+          "at": 1.5334318740298,
+          "word": "ORC"
+        },
+        {
+          "at": 1.7036070855552246,
+          "word": "FOR"
+        },
+        {
+          "at": 1.9254995606407617,
+          "word": "HIMSELF!"
+        },
+        {
+          "at": 2.6675538091696778,
           "word": "Gruk"
         },
         {
-          "at": 0.44919631453702225,
+          "at": 3.0367501237067,
           "word": "outta"
         },
         {
-          "at": 0.6681778311403169,
+          "at": 3.2557316403099947,
           "word": "here!"
         }
       ]

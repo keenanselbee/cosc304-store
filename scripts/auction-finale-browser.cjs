@@ -6,6 +6,7 @@ const crypto=require('node:crypto');
 const manifest=path.resolve(process.argv[2]);
 const artOnly=process.argv.includes('--art');
 const gatheringOnly=process.argv.includes('--gathering');
+const demoMode=process.argv.includes('--demo');
 const fixture=JSON.parse(fs.readFileSync(manifest,'utf8'));
 assert(/^gruk-auction-check-[a-f0-9]{12}$/.test(fixture.project));
 assert.equal(path.dirname(manifest),path.resolve('tmp',fixture.project));
@@ -73,9 +74,27 @@ async function waitState(page,predicate) {
     await entry(page);
     await waitState(page,s=>s.roster.some(p=>p.id===s.me.id&&p.present));
     await action(page,'pause');await waitState(page,s=>s.phase==='waiting');
+    if (demoMode) {
+      await action(page,'reset_room');
+      await waitState(page,s=>s.can_change_demo);
+      await page.locator('#auction-controls > summary').click();
+      await page.locator('#auction-demo-mode').check();
+      const demo = await waitState(page,s=>s.settings.demo_mode);
+      assert.equal(demo.next_settings.bid_seconds,15);
+      assert.equal(demo.next_settings.bid_max_seconds,30);
+      assert.deepEqual(demo.lineup_order.slice(0,4),['ronni-the-witch','seven-wish-orbs','wabbajack','holy-grail']);
+      await page.locator('#auction-controls > summary').click();
+    }
     if (artOnly) diagnostics.art=await require('../scripts/check-browser-art.cjs')(page);
     else if (gatheringOnly) diagnostics.gathering=await require('../scripts/check-gathering-browser.cjs')(page,{action,json,waitState});
     else diagnostics.finale=await require('../scripts/check-finale-browser.cjs')(page,{action,json,waitState});
+    if (demoMode) {
+      const normal=await json(page,'/auction/live/state');
+      assert.equal(normal.settings.demo_mode,false);
+      assert.equal(normal.next_settings.bid_seconds,20);
+      assert.deepEqual(normal.lineup_order,[]);
+      diagnostics.demo={enabledByControl:true,timingOverride:true,normalRestoredAfterFinale:true};
+    }
     assert.deepEqual(diagnostics.errors,[]);
     fs.writeFileSync(artOnly ? 'tmp/art-browser-result.json' : gatheringOnly ? 'tmp/gathering-browser-result.json' : 'tmp/prism-browser-result.json',JSON.stringify(diagnostics,null,2));
     console.log(JSON.stringify(diagnostics,null,2));

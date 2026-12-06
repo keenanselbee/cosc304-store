@@ -33,9 +33,9 @@
 .brazier-burst { opacity: 0; pointer-events: none; }
 /* Enlarged sprite-cell glow must fade out before the rectangular crop edge.
    Mask the cell wrapper, not the moving atlas; keep the idle bed unchanged. */
-.brazier-burst, .is-sale-outburst .brazier-bed {
+.brazier-burst, .is-sale-outburst .brazier-bed, .is-finale .brazier-bed {
   mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent),
-              linear-gradient(to bottom, transparent, #000 7%, #000 80%, transparent);
+              linear-gradient(to bottom, transparent, #000 7%, #000 76%, #0009 88%, transparent 98%);
   mask-composite: intersect;
 }
 .brazier-burst .flame { filter: brightness(1.5) saturate(1.2); animation-delay: -.333333s; animation-play-state: paused; }

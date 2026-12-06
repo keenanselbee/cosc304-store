@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, '..');
 const plan = require('../static/js/auction-bid-plan.js');
 const manifest = require('../static/audio/auction/manifest.json');
 
-test('a diverse classroom roster does not reload warm audio on each state poll', async () => {
+test('authoritative preview and next-lot audio stay bounded without poll reloads', async () => {
   const roster = [], appearances = [];
   for (const profile of manifest.bidVoices.profiles) {
     if (profile.id === 'gruk') {
@@ -57,10 +57,18 @@ test('a diverse classroom roster does not reload warm audio on each state poll',
     assert.fail('Audio preload did not drain');
   }
   const slugs = ['ronni-the-witch', ...new Set(manifest.lines.map(l => l.item_slug).filter(s => s !== '*'))];
+  audio.update({phase: 'gathering', roster, upcoming_item: {slug: 'affectionate-cube'}});
+  await idle();
+  assert(requests.has('/static/audio/auction/affectionate-cube-introduction.wav'));
+  assert(!requests.has('/static/audio/auction/thundergrumble-introduction.wav'), 'Opening audio follows SQL, not a hardcoded sword');
   for (const slug of slugs) {
     const state = {phase: 'bidding', roster, round: {item: {slug}}};
     audio.update(state);
+    const next = slugs[(slugs.indexOf(slug) + 1) % slugs.length];
+    audio.prepareLot(next);
     await idle();
+    const intro = manifest.lines.find(l => l.id === next + '-introduction');
+    if (intro) assert(requests.has(intro.url), 'The next introduction is ready before the round changes');
     const warmed = [...requests];
     for (let poll = 0; poll < 3; poll++) { audio.update(state); await idle(); }
     assert.deepEqual([...requests], warmed, `${slug}: polling must reuse the warmed working set`);

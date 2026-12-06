@@ -146,6 +146,13 @@ pause between rounds to select the next item. The table previews that selection
 for everyone; Thundergrumble is the default. He can preview 25/50/75/100 audience characters,
 review voices, and grant a collectible to himself without replacing the live lot.
 **Queue Astral Prism finale** brings the ending forward to the next round.
+**Class demo mode**, off by default, starts with Ronni, Seven Wish Orbs,
+Wabbajack and Holy Grail, excluding Thundergrumble. Bidding starts at 15 seconds,
+with five-second late-bid replies capped at 30 seconds. Enable it during any item;
+that round finishes normally, then Ronni starts the demo lineup. Queue Prism
+during Wabbajack or Grail according to remaining time; the
+current round finishes first. After Prism, sold or unsold, demo mode switches off
+and the saved normal timing/order return. Ears and Loot remain saved.
 Big Friendly Greeting Device is temporarily disabled, keeping ten active items.
 If the prism sells, its plates open into the
 Sphere of Annihilation, the lights go out and everyone flees. The winner keeps an

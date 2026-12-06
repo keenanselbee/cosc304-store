@@ -14,13 +14,14 @@ from gruk.auction import sql_npcs
 from gruk.auction import sql_patron
 from gruk.auction import sql_presentation
 from gruk.auction import health
+from gruk.auction import demo
 
 BASIC_SETTINGS = dict(DEFAULT_SETTINGS, difficulty='off', crowd_scaling=False,
                       npc_round_funding=False, crowd_throws=False, patron_enabled=False)
 EDITABLE_SETTINGS = {'opening', 'increment', 'bid_seconds', 'bid_extension_seconds', 'bid_max_seconds',
                      'gathering_seconds', 'intro_seconds', 'result_seconds', 'celebration_seconds', 'auto_start',
                      'grace_seconds', 'sleep_seconds', 'difficulty', 'crowd_scaling', 'npc_round_funding', 'crowd_throws',
-                     'patron_enabled', 'patron_chance', 'patron_threshold', 'patron_min', 'patron_max', 'patron_cooldown'}
+                     'patron_enabled', 'patron_chance', 'patron_threshold', 'patron_min', 'patron_max', 'patron_cooldown', 'demo_mode'}
 
 
 def encode(value):
@@ -53,6 +54,7 @@ def transaction(write=False, *, automation=False, require_health=False):
         if not room:
             raise AuctionError('unavailable', 'The auction room has not been set up.', 503)
         room['rules'] = json.loads(room['settings']) if room['settings'] else BASIC_SETTINGS.copy()
+        room['rules'].setdefault('demo_mode', False)
         # Separate statements in one batch: the clock runs only after the room
         # lock is acquired, without holding that lock across another driver trip.
         cursor.nextset()
@@ -178,7 +180,11 @@ def get_room_state(actor):
                     revision=room['revision'], phase=room['phase'], deadline=milliseconds(room['deadline']),
                     event_id=room['eventId'], completed_finale=presentation.get('completed_finale'),
                     empty_deadline=milliseconds(room['emptyDeadline']), paused=bool(room['paused']), settings=room['rules'],
-                    settings_revision=room['settingsRevision'], round=round_state, upcoming_item=upcoming, result=result, bids=bids,
+                    settings_revision=room['settingsRevision'], next_settings=demo.effective_settings(room['rules']),
+                    lineup_order=list(demo.ORDER) if room['rules']['demo_mode'] else [],
+                    can_change_demo=True,
+                    lineup_restart_pending=bool(presentation.get('demo_restart_pending')),
+                    round=round_state, upcoming_item=upcoming, result=result, bids=bids,
                     roster=roster, appearance_seed=f'sql-{room["eventId"]}',
                     stage_clutter=presentation.get('older', []) + presentation['previous'] + presentation['current'], patron=None,
                     juice=presentation['juice'], me=dict(id=actor['id'], name=user['userid'],
@@ -347,6 +353,14 @@ def admin_action(cursor, room, user, action, data, receipt, now):
         if type(data.get('settings_revision')) is not int or data['settings_revision'] != room['settingsRevision']:
             raise AuctionError('stale_settings', 'Settings changed. Reload before editing.')
         rules = validate_settings(room['rules'], changes)
+        if rules['demo_mode'] != room['rules']['demo_mode']:
+            lot = current_round(cursor, room)
+            if lot:
+                presentation = sql_presentation.room_state(room)
+                presentation['demo_restart_pending'] = True
+                sql_presentation.save_room(cursor, room, presentation)
+            else:
+                cursor.execute('UPDATE auction_room SET lineupPosition=1 WHERE eventId=?', event)
         cursor.execute('UPDATE auction_room SET settings=?,settingsRevision=settingsRevision+1 WHERE eventId=?', encode(rules), event)
     elif action in ('queue_finale', 'cancel_finale'):
         lot = current_round(cursor, room)
@@ -421,8 +435,9 @@ def admin_action(cursor, room, user, action, data, receipt, now):
             raise AuctionError('round_busy', 'Choose during gathering, or pause and wait for the current result to finish.')
         if not isinstance(data.get('slug'), str) or len(data['slug']) > 64:
             raise AuctionError('invalid_item', 'Choose an enabled auction item.', 422)
-        item = one(cursor, '''SELECT q.position FROM auction_event_item q JOIN auction_item i ON i.itemId=q.itemId
-            WHERE q.eventId=? AND q.isEnabled=1 AND i.slug=?''', event, data['slug'])
+        item = one(cursor, f'''SELECT {demo.position_sql(room['rules'])} AS position FROM auction_event_item q JOIN auction_item i ON i.itemId=q.itemId
+            WHERE q.eventId=? AND q.isEnabled=1 AND i.slug=?
+            AND (?=0 OR i.slug!='thundergrumble')''', event, data['slug'], room['rules']['demo_mode'])
         if not item:
             raise AuctionError('invalid_item', 'Choose an enabled auction item.', 422)
         cursor.execute('UPDATE auction_room SET lineupPosition=? WHERE eventId=?', item['position'], event)
@@ -436,14 +451,17 @@ def admin_action(cursor, room, user, action, data, receipt, now):
 
 
 def catalogue_item(cursor, room, slug=None, *, preview=False):
-    item = one(cursor, '''SELECT TOP (1) i.itemId AS id,i.slug,i.itemName AS name,i.kind,i.description,
+    position = demo.position_sql(room['rules'])
+    item = one(cursor, f'''SELECT TOP (1) i.itemId AS id,i.slug,i.itemName AS name,i.kind,i.description,
         i.imagePath AS image,i.effectKey AS effect,i.displayHeight AS height,i.introduction,
-        i.salesPitch AS sales_pitch,i.presentation,i.speakerName AS speaker,q.position,
+        i.salesPitch AS sales_pitch,i.presentation,i.speakerName AS speaker,{position} AS position,
         i.deedContent,i.npcInterest AS npc_interest,i.unsoldComment AS unsold_comment
         FROM auction_event_item q JOIN auction_item i ON i.itemId=q.itemId
         WHERE q.eventId=? AND (q.isEnabled=1 OR (i.slug='astral-prism' AND ?='astral-prism'))
-        AND (? IS NULL OR i.slug=?) AND (? IS NOT NULL OR q.position>=?)
-        ORDER BY q.position''', room['eventId'], slug, slug, slug, slug, room['lineupPosition'])
+        AND (? IS NULL OR i.slug=?) AND (? IS NOT NULL OR ({position})>=?)
+        AND (?=0 OR ? IS NOT NULL OR i.slug!='thundergrumble')
+        ORDER BY position''', room['eventId'], slug, slug, slug, slug, room['lineupPosition'],
+        room['rules'].get('demo_mode', False), slug)
     if not item:
         return
     if preview:
@@ -469,8 +487,8 @@ def new_round(cursor, room, now):
         presentation['finale_queued'] = False
         sql_presentation.save_room(cursor, room, presentation)
     round_id = cursor.execute('''INSERT INTO auction_round(eventId,generation,itemId,itemSnapshot,settingsSnapshot,introStartedAt)
-        OUTPUT INSERTED.roundId VALUES (?,?,?,?,?,?)''', room['eventId'], room['generation'], item['id'], encode(item), encode(room['rules']), now).fetchone()[0]
-    sql_npcs.create_round(cursor, room, round_id, item, present(cursor, room['eventId'], now), now)
+        OUTPUT INSERTED.roundId VALUES (?,?,?,?,?,?)''', room['eventId'], room['generation'], item['id'], encode(item), encode(demo.effective_settings(room['rules'])), now).fetchone()[0]
+    sql_npcs.create_round(cursor, dict(room, rules=demo.effective_settings(room['rules'])), round_id, item, present(cursor, room['eventId'], now), now)
     sql_presentation.new_round(cursor, room, round_id, item)
     cursor.execute('''UPDATE auction_room SET phase='introduction',deadline=?,lineupPosition=?,hasStarted=1 WHERE eventId=?''',
                    now + timedelta(seconds=room['rules']['intro_seconds']),
@@ -602,8 +620,13 @@ def advance(cursor, room, now):
                 finish_finale(cursor, room, lot, now)
                 online = set()
             else:
+                presentation = sql_presentation.room_state(room)
+                restart = presentation.pop('demo_restart_pending', False)
+                if restart:
+                    sql_presentation.save_room(cursor, room, presentation)
                 cursor.execute('''UPDATE auction_room SET phase='waiting',deadline=NULL,
-                    lineupPosition=lineupPosition+1 WHERE eventId=?''', room['eventId'])
+                    lineupPosition=CASE WHEN ?=1 THEN 1 ELSE lineupPosition+1 END WHERE eventId=?''',
+                               restart, room['eventId'])
             lifecycle.refresh(cursor, room)
             lifecycle.apply_pending(cursor, room, now, online)
     changed(cursor, room)
@@ -612,6 +635,10 @@ def advance(cursor, room, now):
 def finish_finale(cursor, room, lot, now):
     """End one run atomically; stale documents cannot create fresh presence."""
     result = json.loads(lot['resultSnapshot'])
+    if room['rules'].get('demo_mode'):
+        room['rules'] = dict(room['rules'], demo_mode=False)
+        cursor.execute('UPDATE auction_room SET settings=?,settingsRevision=settingsRevision+1 WHERE eventId=?',
+                       encode(room['rules']), room['eventId'])
     sql_presentation.reset(cursor, room)
     presentation = sql_presentation.room_state(room)
     presentation['completed_finale'] = dict(cue_id=result['cue_id'], round_id=lot['roundId'],

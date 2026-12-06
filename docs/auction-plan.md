@@ -394,7 +394,7 @@ settlement or balance mutations are introduced by this presentation layer.
 - The selected centered-bid timber bar has a full rusty iron border with copper rivets and reserves space below the room: item and highest offer on the left; timer, prominent Bid button and balance centered; Winnings and Bidders on the right. No motion button or Tools menu appears on Auction. The implemented showcase shows the SQL item name and customer balance, no active lot/countdown and disabled buttons. An empty lineup shows the waiting state. Connect those controls to server state as bidding, winnings and participants are implemented; do not show sample bids as live data.
 - Keep recent bids, participants and the visitor's winnings in compact expandable views rather than covering the room with permanent panels. Show pending, accepted, outbid, insufficient-funds and connection feedback beside the bidding controls.
 - Fill the room frame proportionally above the bar, without vertical stretching or empty margins. Anchor the scene at the top and center it horizontally, cropping excess foreground on shorter windows. Background, characters and effects share the same coordinates. When designing seats, account for foreground positions being outside the visible area on shorter laptop windows.
-- After server-confirmed settlement and the bounded celebration/item gag, fade the auction room to black and show a centered result popup over it. Keep the popup outside the fading scene so its artwork, text and controls remain readable. All visitors see the result: **[Username] won [item]** with artwork and final price; the winning customer sees **You won [item]!** and the amount paid instead.
+- After server-confirmed settlement and the bounded celebration/item gag, fade the auction room to black and show a centered result popup over it. Keep the popup outside the fading scene so its artwork, text and controls remain readable. All visitors see the result: **[Username] won [item]** with artwork and **Sold for:** before the price; the winning customer sees **You won [item]!** and the amount paid instead.
 - For every winning item, finish Gruk's full three-second sale/duck/peek/return animation before starting any item-specific post-sale reaction, dialogue, or sound. This includes Unobtainium's disappearance/shock, the staff transformation, and the dragon wish. Reserve that sale interval in addition to the item-effect window on the shared server schedule; a browser's animation completion never delays settlement or advances the room. Hidden, disconnected, and reduced-motion views restore the current outcome without replaying the sequence.
 - The winner sees **Download PNG deed** when the awarded item has a deed. Other items keep a small image preview without a raw-image download control. Reuse ownership-checked award routes; do not automatically download anything. Other visitors get no ownership-protected download control. Downloading a deed or closing the popup must never charge again or change settlement.
 - Use this blackout to replace the item, reset its effects and update desk props before fading the next round in. The default shared result interval is six seconds; the server owns the next round's start time. Observer popups show **Next item in…** and close when the next round begins. An owned-deed popup stays open until its recipient closes it, without a countdown. Downloads and open popups never stall the room; saved awards remain available in Loot.
@@ -479,19 +479,21 @@ starts the 15-second transformation: glowing cracks, expanding plates, a growing
 blue-black vortex and plates sucked inward. The displayed name becomes **Sphere
 of Annihilation**; the winner's deed remains **Astral Prism**. Gruk reacts, hides,
 the room and lanterns go dark, and the audience files out. Red electricity overlays
-the hovering Prism at 50% opacity. During bidding it drifts slightly toward the
+the hovering Prism at 85% opacity. During bidding it drifts slightly toward the
 latest accepted bidder's side, staying above its own table; its hover continues
 without restarting. Settlement recentres it before the collapse flash masks lights-out.
 The Annihilation Storm audio continues through Gruk's speech without ducking,
 then fades during blackout. The irregular dark vortex pulls lanterns, bent flames,
-generated dusty streams, textured scraps and a few existing loose props inward.
+generated tapered dust ribbons, textured scraps and a few existing loose props inward.
 An animated sprite sheet makes the black silhouette undulate and tear inward,
 with intermittent blue edge turbulence instead of a rigid circular portal.
-Dimensional metal plates briefly hold apart
-before snapping inward at the impact; the empty room ends with accelerating sphere
+Eight metal plates open to staggered table-local positions, clear of Gruk and the
+braziers. Blue sprite-sheet lightning links them to the sphere while they tremble,
+then collapse rapidly around the impact. The empty room ends with accelerating sphere
 growth. Audience members recoil and bob toward the aisle, then accelerate out in
-staggered groups; each takes roughly 3.2–3.6 seconds. Gruk says **“Gruk outta here!”**
-before ducking. A full-screen blackout carries
+staggered groups; each takes roughly 3.2–3.6 seconds. Gruk says **“Oh, that bad.
+EVERY ORC FOR HIMSELF! Gruk outta here!”** in one performance with two pauses,
+then ducks at 9.2 seconds. A full-screen blackout carries
 viewers into the damaged, unlit shop with Gruk absent. Its shutter starts open
 briefly, then uses the normal shutter descent, impact shake and sound before
 displaying the renovation note.
@@ -636,6 +638,15 @@ The current ten-item rotation spaces the major sale surprises at positions 3,
 
 Big Friendly Greeting Device is temporarily disabled. These are active lot numbers;
 disabled catalogue entries keep their SQL identities and saved ownership records.
+
+The optional **Class demo mode** starts with Ronni, Seven Wish Orbs, Wabbajack
+and Holy Grail, followed by Cube, Unobtainium, Demon Fruit, Necronomicon and
+Astral Prism. Thundergrumble is excluded. Enable the toggle during any item;
+the current round completes unchanged before this lineup starts. Demo rounds
+use 15-second bidding, five-second late-bid replies and a 30-second hard maximum.
+Queue Prism during Wabbajack or Grail to fit the presentation time. Prism ending,
+sold or unsold, switches demo mode off and restores saved normal timing/order,
+preserving accounts, balances and Loot. No catalogue positions are rewritten.
 
 Juice levels above apply after a successful wish; an unsold set
 creates no drink. Keep Ronni and Necronomicon apart. As the remaining ten items

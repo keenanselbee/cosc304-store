@@ -174,7 +174,7 @@ function summarize(values) {
   // Exercise the approved fresh-room defaults without silently changing pacing.
   const expected={opening:5,increment:5,bid_seconds:20,bid_extension_seconds:5,bid_max_seconds:40,
     gathering_seconds:10,intro_seconds:5,result_seconds:6,celebration_seconds:3,grace_seconds:30,sleep_seconds:60,
-    difficulty:'hard',crowd_scaling:true,npc_round_funding:true,auto_start:true,crowd_throws:true,
+    difficulty:'hard',crowd_scaling:true,npc_round_funding:true,auto_start:true,crowd_throws:true,demo_mode:false,
     patron_enabled:true,patron_chance:95,patron_threshold:200,patron_min:40,patron_max:400,patron_cooldown:3};
   assert.deepEqual(host.state.settings,expected,'Capacity checks require the approved rehearsal defaults');
   assert.equal((await host.action('select_item',{slug:'thundergrumble'})).status,200);

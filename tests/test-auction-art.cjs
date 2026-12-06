@@ -8,7 +8,7 @@ function fixture(){
   const classes=new Set(),loads=[],timers=new Map();let sequence=0;
   const templates=['first','second','orbs'].map(name=>({dataset:{itemImage:name+'.png'},content:{querySelectorAll:()=>[]}}));
   const context=vm.createContext({Promise,Array,Map,Set,
-    window:{},
+    window:{}, state:{},
     room:{classList:{add:name=>classes.add(name),contains:name=>classes.has(name),remove:(...names)=>names.forEach(name=>classes.delete(name))}},
     document:{hidden:false,querySelectorAll:()=>templates},
     $:()=>({querySelectorAll:()=>[]}),
@@ -58,4 +58,28 @@ test('a no-round handoff transfers its blackout to the next lot until decode com
   f.context.prepare(f.templates[1]);f.classes.delete('is-awaiting-lot');
   assert(f.classes.has('is-item-blackout'));
   f.loads[0].resolve();await flush();assert(!f.classes.has('is-item-blackout'));
+});
+
+test('lookahead effects load two at a time and stop scheduling after a round change',async()=>{
+  const f=fixture();
+  f.templates[1].content.querySelectorAll=selector=>selector==='img'
+    ? ['effect-a.webp','effect-b.webp','effect-c.webp'].map(src=>({getAttribute:()=>src})) : [];
+  f.context.prepare(f.templates[0]); f.loads[0].resolve(); await flush();
+  f.loads[1].resolve(); await flush();
+  assert.deepEqual(f.loads.slice(2).map(x=>x.source),['effect-a.webp','effect-b.webp']);
+  assert(f.loads.slice(2).every(x=>x.priority==='low'));
+  f.loads[2].resolve(); await flush(); assert.equal(f.loads.length,4);
+  f.context.prepare(f.templates[2]);
+  f.loads[3].resolve(); await flush();
+  assert(!f.loads.some(x=>x.source==='effect-c.webp'));
+  f.loads[4].resolve(); await flush();
+  assert.equal(f.loads.length,5,'Final lot does not prefetch the opening lot again');
+});
+
+test('demo lookahead follows the server order instead of template order',async()=>{
+  const f=fixture();
+  for(let i=0;i<f.templates.length;i++) f.templates[i].id='auction-lot-'+['first','second','orbs'][i];
+  f.context.state.lineup_order=['first','orbs','second'];
+  f.context.prepare(f.templates[0]);f.loads[0].resolve();await flush();
+  assert.equal(f.loads[1].source,'orbs.png');
 });

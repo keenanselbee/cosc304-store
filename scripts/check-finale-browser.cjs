@@ -34,7 +34,7 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   assert(Math.abs(prismLayout.height - 60) < 1, 'Prism should be 40% of its old 150px height');
   assert(Math.abs(prismLayout.center - .564) < .001, 'Prism must center above the pedestal');
   assert.equal(prismLayout.animation, 'fire-sprite');
-  assert.equal(prismLayout.electricity, '0.5'); assert.equal(prismLayout.overlay, '3');
+  assert.equal(prismLayout.electricity, '0.85'); assert.equal(prismLayout.overlay, '3');
   // Exercise both real seat banks through the presentation API. No fake SQL bid.
   const drift = await page.evaluate(async () => {
     const state = await (await fetch('/auction/live/state')).json();
@@ -85,6 +85,9 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   assert.equal(sale.result.item.deed.title, 'Astral Prism');
   assert.equal(sale.result.finale_ends_at - sale.result.post_sale_at, 15000);
   await page.waitForFunction(() => document.querySelector('.hud-item-group strong')?.textContent === 'Sphere of Annihilation', null, {timeout: 20000});
+  await page.waitForFunction(() => window.auctionFinale.snapshot().elapsed >= 2800);
+  assert.equal(await page.locator('.prism-tether').count(), 8);
+  await page.screenshot({path:'tmp/prism-plates-tethers.png'});
   // A second tab joins an already-running finale with reduced motion enabled.
   const reducedContext = await page.context().browser().newContext({storageState: await page.context().storageState(),
     reducedMotion: 'reduce', ignoreHTTPSErrors: true, viewport: {width: 1400, height: 900}});
@@ -122,8 +125,8 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   const sound = await page.evaluate(() => ({samples: window.finaleSoundSamples, lines: window.finaleLines}));
   assert(sound.lines.includes('Sold! Ownership includes whatever happens next.'));
   assert(sound.lines.includes('No. No opening. Gruk specifically paid for sealed.'));
-  assert(sound.lines.includes('Nobody touch the nothing!'));
-  assert(sound.lines.includes('Gruk outta here!'));
+  assert(sound.lines.includes('Oh, that bad. EVERY ORC FOR HIMSELF! Gruk outta here!'));
+  assert(!sound.lines.includes('Nobody touch the nothing!'));
   const underVoice = sound.samples.filter(s => s.elapsed > 5350 && s.elapsed < 6250);
   assert(underVoice.length && underVoice.every(s => s.playing && Math.abs(s.gain - .85) < .001), 'Wind stays at full gain under dialogue');
   await page.locator('#auction-live-sound').click();

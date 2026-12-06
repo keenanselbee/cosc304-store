@@ -32,9 +32,9 @@ function fixture(reduced = false, arrival = 0) {
 
 for (const reduced of [false, true]) test(`Gruk finishes his departure before hiding (reduced motion: ${reduced})`, () => {
   const f = fixture(reduced);
-  for (let t = 100; t <= 7900; t += 100) f.advance(t);
+  for (let t = 100; t <= 9300; t += 100) f.advance(t);
   assert.deepEqual(f.spoken.map(line => line.text), [
-    'No. No opening. Gruk specifically paid for sealed.', 'Nobody touch the nothing!', 'Gruk outta here!',
+    'No. No opening. Gruk specifically paid for sealed.', 'Oh, that bad. EVERY ORC FOR HIMSELF! Gruk outta here!',
   ]);
   for (let i = 0; i < f.spoken.length; i++) {
     const current = f.spoken[i], audio = lines.find(line => line.text === current.text);
@@ -47,9 +47,35 @@ for (const reduced of [false, true]) test(`Gruk finishes his departure before hi
 });
 
 test('Joining after the departure seeks the hide without replaying dialogue', () => {
-  const f = fixture(false, 7700);
+  const f = fixture(false, 9100);
   assert.equal(f.classes.has('is-finale-hiding'), false);
-  f.advance(7800);
+  f.advance(9200);
   assert.equal(f.classes.has('is-finale-hiding'), true);
   assert.deepEqual(f.spoken, []);
+});
+
+test('storm decodes once during bidding after audio unlock, without playback', async () => {
+  let unlocked = false, decodes = 0, requests = 0, starts = 0;
+  const room = {querySelector: () => null};
+  const document = {querySelector: () => room, hidden: false, addEventListener() {}};
+  const window = {addEventListener() {}, auctionAudio: {
+    snapshot: () => ({unlocked}), context: () => ({
+      decodeAudioData: async () => { decodes++; return {}; },
+      createBufferSource: () => { starts++; throw Error('Preloading must not play audio'); },
+    }),
+  }};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../static/js/auction-finale.js'), 'utf8'), {
+    window, document, matchMedia: () => ({matches: false, addEventListener() {}}),
+    Image: class {decode() {return Promise.resolve();}},
+    fetch: async () => {requests++; return {ok:true,arrayBuffer:async()=>new ArrayBuffer(4)};},
+    sessionStorage: {getItem() {}},
+  });
+  const api=window.auctionFinale, state={phase:'bidding',round:{item:{slug:'astral-prism'}}};
+  const update=async()=>{api.update(state,{now:()=>0}); await new Promise(setImmediate);};
+  await update(); assert.equal(decodes,0);
+  unlocked=true; api.setMuted(true); await update(); assert.equal(decodes,0);
+  api.setMuted(false); document.hidden=true; await update(); assert.equal(decodes,0);
+  document.hidden=false; await update(); await update();
+  assert.equal(requests,1); assert.equal(decodes,1); assert.equal(starts,0);
+  assert.equal(api.snapshot().decoded,true); assert.equal(api.snapshot().playing,false);
 });

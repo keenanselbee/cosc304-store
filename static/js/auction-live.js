@@ -115,18 +115,24 @@
     sound.addEventListener('ended', event => activeSounds.delete(event.currentTarget), {once: true});
     sound.play().catch(() => {});
   }
+  function prepareMagicAudio() {
+    if (muted || document.hidden || reduced.matches || !window.AudioContext ||
+        !window.auctionAudio?.snapshot?.().unlocked) return;
+    if (!magicContext) {
+      magicContext = window.auctionAudio?.context() || new AudioContext();
+      magicBuffers = Promise.all(['wabbajack-void-hiccup.wav', 'wabbajack-void-return.wav'].map(async file => {
+        const response = await fetch(`/static/audio/${file}`);
+        if (!response.ok) throw new Error('Magic sound unavailable');
+        return magicContext.decodeAudioData(await response.arrayBuffer());
+      })).catch(() => null);
+    }
+  }
   async function playMagicSequence() {
     if (muted || document.hidden || reduced.matches || !window.AudioContext) return;
     const run = magicRun;
     try {
-      if (!magicContext) {
-        magicContext = window.auctionAudio?.context() || new AudioContext();
-        magicBuffers = Promise.all(['wabbajack-void-hiccup.wav', 'wabbajack-void-return.wav'].map(async file => {
-          const response = await fetch(`/static/audio/${file}`);
-          if (!response.ok) throw new Error('Magic sound unavailable');
-          return magicContext.decodeAudioData(await response.arrayBuffer());
-        })).catch(() => null);
-      }
+      prepareMagicAudio();
+      if (!magicContext) return;
       const started = magicContext.currentTime;
       const [, buffers] = await Promise.all([magicContext.resume(), magicBuffers]);
       if (!buffers || run !== magicRun || muted || document.hidden) return;
@@ -633,6 +639,22 @@
       return lotArtLoads.get(source);
     }));
   }
+  async function warmLotEffects(template, run) {
+    if (!template) return;
+    const sources = [...new Set(Array.from(template.content.querySelectorAll('img'), image => image.getAttribute('src')).filter(Boolean))];
+    // Only one nearby lot, two optional image decodes at a time. A changed
+    // round or hidden tab stops scheduling the rest; current art gates reveal.
+    for (let i = 0; i < sources.length; i += 2) {
+      if (run !== lotArtRun || document.hidden) return;
+      await Promise.allSettled(sources.slice(i, i + 2).map(source => {
+        if (!lotArtLoads.has(source)) {
+          const image = new Image(); image.fetchPriority = 'low'; image.src = source;
+          lotArtLoads.set(source, image.decode().catch(() => {}));
+        }
+        return lotArtLoads.get(source);
+      }));
+    }
+  }
   function prepareLotArt(template) {
     const run = ++lotArtRun;
     window.auctionRoom?.holdLot();
@@ -650,13 +672,33 @@
     const current = preloadLotArt(template);
     const mounted = Array.from($('#auction-stage').querySelectorAll('.auction-item-art, .auction-item-head'), image => image.decode());
     Promise.allSettled([current, ...mounted]).then(() => { clearTimeout(timeout); reveal(); });
-    const templates = Array.from(document.querySelectorAll('template[id^="auction-lot-"]'));
-    const next = templates[(templates.indexOf(template) + 1) % templates.length];
-    current.then(() => { if (run === lotArtRun && !document.hidden) preloadLotArt(next, 'low'); });
+    current.then(() => prepareUpcomingArt(template, run));
+  }
+  async function prepareUpcomingArt(template, run) {
+    if (run !== lotArtRun || document.hidden || template?.id === 'auction-lot-astral-prism') return;
+    const templates = Array.from(document.querySelectorAll('template[id^="auction-lot-"]'))
+      .filter(template => !state.settings?.demo_mode || template.id !== 'auction-lot-thundergrumble');
+    if (state.lineup_order?.length) {
+      const rank = template => {
+        const slug = template.id.replace('auction-lot-', '');
+        return slug === 'astral-prism' ? 10000 : state.lineup_order.indexOf(slug) < 0 ? 100 : state.lineup_order.indexOf(slug);
+      };
+      templates.sort((a, b) => rank(a) - rank(b));
+    }
+    // The final Prism ends the run; do not warm the opening lot during its finale.
+    const next = templates[state.lineup_restart_pending ? 0 : templates.indexOf(template) + 1];
+    window.auctionAudio?.prepareLot(next?.id?.replace('auction-lot-', '') || '');
+    if (next?.id === 'auction-lot-wabbajack') prepareMagicAudio();
+    await preloadLotArt(next, 'low');
+    if (run === lotArtRun && !document.hidden) warmLotEffects(next, run);
   }
   function render(previous) {
     const round = state.round;
     const item = round?.item || state.upcoming_item;
+    if (item && previous?.round?.id === round?.id && previous?.settings?.demo_mode !== state.settings.demo_mode) {
+      prepareUpcomingArt(document.getElementById('auction-lot-' + item.slug), lotArtRun);
+    }
+    if (item?.slug === 'wabbajack') prepareMagicAudio();
     // SQL retires the old round in one tick and creates the next in another.
     // Keep that no-round handoff behind the existing intermission blackout.
     // Pausing, disabling auto-start or an empty room must still reveal waiting.
@@ -1040,7 +1082,7 @@
       const ear = document.createElement('img'); ear.className = 'ear-icon';
       ear.src = '/static/images/elf-ear-bloody.webp'; ear.alt = 'elf ears';
       amount.append(' ', ear);
-      copy.append(own ? 'You paid ' : 'Final price: ', amount);
+      copy.append(own ? 'You paid ' : 'Sold for: ', amount);
     } else copy.textContent = result.outcome === 'vanished'
       ? 'Unobtainium vanished before delivery. No ears were spent.' : 'No charge or collectible.';
     const art = $('#auction-result-art'); art.hidden = !item.image || own && result.outcome === 'sold';
@@ -1061,6 +1103,28 @@
   }
   function renderAdmin() {
     if (!config.is_admin || !state) return;
+    const demoToggle = $('#auction-demo-mode');
+    if (demoToggle) {
+      demoToggle.checked = Boolean(state.settings.demo_mode);
+      demoToggle.disabled = !state.can_change_demo;
+      message('#auction-demo-status', 'Highlights first. Bidding: 15 seconds, 30 maximum. Turns off after Astral Prism.' +
+        (state.lineup_restart_pending ? ' The current round finishes first.' : state.can_change_demo ? '' : ' Finale already underway.'));
+    }
+    for (const select of document.querySelectorAll('#auction-item-form select, #auction-grant-form select')) {
+      const selected = select.value;
+      for (const option of select.options) {
+        const excluded = select.closest('#auction-item-form') && state.settings.demo_mode && option.value === 'thundergrumble';
+        option.hidden = Boolean(excluded); option.disabled = Boolean(excluded);
+      }
+      for (const option of select.options) if (!option.dataset.normalOrder) option.dataset.normalOrder = String(option.index + 1);
+      const rank = option => state.lineup_order?.length
+        ? option.value === 'astral-prism' ? 10000 : state.lineup_order.indexOf(option.value) < 0 ? 100 : state.lineup_order.indexOf(option.value)
+        : Number(option.dataset.normalOrder);
+      const sorted = [...select.options].sort((a, b) => rank(a) - rank(b));
+      if (sorted.some((option, i) => option !== select.options[i])) select.append(...sorted);
+      select.value = selected;
+      if (select.selectedOptions[0]?.disabled) select.value = [...select.options].find(option => !option.disabled)?.value || '';
+    }
     message('#auction-finale-status', state.admin?.finale_queued ? 'Astral Prism queued for the next round.' : 'Finale is not queued.');
     const form = $('#auction-settings-form');
     if (form && !settingsLoaded) {
@@ -1073,8 +1137,8 @@
     function describeSettings(settings) {
       return `${settings.opening} opening / +${settings.increment} ears · ${settings.bid_seconds}s, ${settings.bid_max_seconds}s max / ${settings.bid_extension_seconds}s reply · NPCs ${settings.difficulty}, funding ${settings.npc_round_funding ? 'on' : 'off'}`;
     }
-    const current = describeSettings(state.round?.settings || state.settings);
-    const next = describeSettings(state.settings);
+    const current = describeSettings(state.round?.settings || state.next_settings || state.settings);
+    const next = describeSettings(state.next_settings || state.settings);
     const karr = state.round?.karr_budget ? `\nKarr: ${state.round.karr_counters}/${state.round.karr_budget} special counters used, up to ${state.round.karr_ceiling} ears.` : '';
     const npcCount = state.roster.filter(person => person.kind === 'npc' && person.eligible).length;
     const humanCount = state.roster.filter(person => person.kind !== 'npc' && person.present).length;
@@ -1167,6 +1231,9 @@
     event.preventDefault(); const form = event.currentTarget, settings = {};
     for (const input of form.elements) if (input.name) settings[input.name] = input.type === 'checkbox' ? input.checked : input.type === 'number' ? Number(input.value) : input.value;
     adminAction('settings', {settings, settings_revision: Number(form.dataset.revision)});
+  });
+  $('#auction-demo-mode')?.addEventListener('change', event => {
+    adminAction('settings', {settings: {demo_mode: event.currentTarget.checked}, settings_revision: state.settings_revision});
   });
   $('#auction-item-form')?.addEventListener('submit', event => { event.preventDefault(); adminAction('select_item', {slug: event.currentTarget.elements.slug.value}); });
   $('#auction-grant-form')?.addEventListener('submit', event => { event.preventDefault(); adminAction('grant_item', {slug: event.currentTarget.elements.slug.value}); });

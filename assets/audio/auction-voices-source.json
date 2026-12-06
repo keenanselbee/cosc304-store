@@ -738,16 +738,10 @@
       "seconds": 3.9141666666666666
     },
     {
-      "file": "static/audio/auction/astral-prism-panic.wav",
-      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
-      "sha256": "d2529edc857daa5c43416155fae21f9ba06a20e1990d14c1856f6d6689655c3a",
-      "seconds": 1.00425
-    },
-    {
       "file": "static/audio/auction/astral-prism-departure.wav",
       "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
-      "sha256": "45c7281c4ae7a91c5d8fcdf693c1fd7ccb382defa08082957a282421f91c8d7f",
-      "seconds": 0.9797083333333333
+      "sha256": "87882b5abe04c8f4cff1f3d49f172b787175566b0cc680384a9c37077e3128e1",
+      "seconds": 3.56725
     }
   ],
   "grukSources": [

@@ -48,6 +48,7 @@ or database versions for artwork, dialogue or display tuning.
 
 ## Documentation and assets
 
+- Avoid em dashes in project copy and documentation.
 - Keep README current and concise: setup, demo credentials, features, walkthrough and useful commands. Preserve what a TA needs without code edits.
 - Revise existing guidance instead of appending chronology. Keep archive indexes, retired commands and empty placeholders out of the main reading path. Link to history only for a concrete current decision; use Git for routine history.
 - Keep implementation details in architecture; avoid duplicating them here or creating pages for routine checks.

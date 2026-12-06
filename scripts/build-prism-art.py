@@ -58,7 +58,7 @@ def favicon():
 
 if __name__ == '__main__':
     report = [atlas(name, cell) for name, cell in [('annihilation-mass',384),
-        ('annihilation-dust',256), ('prism-electricity',256), ('prism-fragments',128)]]
+        ('annihilation-ribbons',256), ('prism-tethers',128), ('prism-electricity',256), ('prism-fragments',128)]]
     favicon()
     (SOURCE / 'browser-assets.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(report, indent=2))

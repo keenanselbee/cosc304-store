@@ -165,6 +165,8 @@ def _paint_layout(saved):
         artwork_name = Path(details['artwork']).stem
         if artwork_name in ('wabbajack-v1', 'thundergrumble-v1'):
             art_size = tuple(value * .92 for value in art_size)
+            if artwork_name == 'thundergrumble-v1' and not compact:
+                center_x = 230  # Leave breathing room beside the ownership frame.
         elif artwork_name == 'ronni-the-witch-v1':
             art_size = tuple(value * 1.12 for value in art_size)
         elif artwork_name == 'big-friendly-greeting-device-v1':

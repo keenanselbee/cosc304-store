@@ -15,7 +15,7 @@
   let bidSounds = [], bidRun = 0, bidBus, shockNodes = [], shockRun = 0;
   const pickBid = window.AuctionBidPlan.picker();
   let data, ctx, voiceBus, ambienceBus, crowdBus, crowd, current, voice, ambient, effect;
-  let muted = false, unlocked = false, stopped = false, voiceRun = 0, activeSlug = '', audition = false;
+  let muted = false, unlocked = false, stopped = false, voiceRun = 0, activeSlug = '', audition = false, nextSlug = '';
   let crowdStarting = false, crowdRetryAt = 0, crowdSignature = '', cubeCycle = -1, cubeAt = 0, cubeReadyAt = 0;
   let reviewNodes = [], reviewRun = 0, fadingAmbient = null;
   let seen = new Set(), requests = new Map(), buffers = new Map(), failures = new Map(), activeFetches = 0;
@@ -85,7 +85,7 @@
     load(bidUrl);
     Object.values(notifications).forEach(load);
     if (data.effects.deskKnock) load(data.effects.deskKnock.url);
-    const slug = current?.round?.item?.slug || 'thundergrumble';
+    const slug = current?.round?.item?.slug || current?.upcoming_item?.slug || '';
     data.lines.filter(l => l.item_slug === slug || l.item_slug === '*').forEach(l => load(l.url));
     if (slug === 'seven-wish-orbs') load(data.effects.elderArrival.url);
     if (slug === 'holy-grail') load(data.effects.grail.url);
@@ -96,6 +96,13 @@
     for (const clip of data.bidVoices?.clips || []) if (profiles.has(clip.profile)) load(clip.url);
     // Any lot can receive a surprisingly large bid.
     for (const clip of data.shock.clips) if (clip.variant === 'ripple') load(clip.url);
+    // Warm just the next introduction/pitch after the current working set.
+    // The shared four-request queue, deduplication and cache cap still apply.
+    if (nextSlug && nextSlug !== slug) {
+      for (const line of data.lines) {
+        if (line.item_slug === nextSlug && [nextSlug + '-introduction', nextSlug + '-pitch'].includes(line.id)) load(line.url);
+      }
+    }
   }
   function kill(node) { if (!node) return; try { node.source.stop(); } catch (_) {} node.source.disconnect(); node.gain.disconnect(); }
   function play(buffer, gain, destination, loop = false, rate = 1, delay = 0) {
@@ -365,6 +372,7 @@
     document.querySelector('#auction-voice-stop').addEventListener('click', () => { stopVoice(); kill(effect); effect = null; reviewRun++; reviewNodes.forEach(kill); reviewNodes = []; audition = false; crowd?.endReaction(); label.textContent = ''; });
   }
   window.auctionAudio = {context, update, setMuted, unlock, stopVoice, stopNotice, stopPatron, pause, effect: effectSound,
+    prepareLot(slug) { nextSlug = slug || ''; preload(); },
     duration(text) {
       const clip = data?.lines.find(line => line.text === text && (line.item_slug === activeSlug || line.item_slug === '*'));
       return clip ? Math.ceil(clip.seconds * 1000) + 250 : 0;

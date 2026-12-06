@@ -7,7 +7,7 @@ DEFAULT_SETTINGS = dict(opening=5, increment=5, bid_seconds=20,
                         gathering_seconds=10, intro_seconds=5, result_seconds=6,
                         celebration_seconds=3, grace_seconds=30, sleep_seconds=60,
                         difficulty='hard', crowd_scaling=True, npc_round_funding=True, auto_start=True,
-                        crowd_throws=True,
+                        crowd_throws=True, demo_mode=False,
                         patron_enabled=True, patron_chance=95, patron_threshold=200, patron_min=40, patron_max=400,
                         patron_cooldown=3)
 SETTING_BOUNDS = dict(opening=(5, 10000), increment=(5, 10000), bid_seconds=(10, 60),

@@ -61,8 +61,18 @@ function save(id, samples, origin) {
 const speech = sourceData('speech'), planner = require(path.join(source, 'dist/speech-plan.js'));
 const grukBank = Object.fromEntries(speech.bank.map(c => [c.id, pcm(c.url)]));
 provenance.grukSources = speech.bank.map(c => ({file: c.url, sha256: hash(fs.readFileSync(path.join(source, 'dist', c.url)))}));
-function gruk(id, item, text, intent = 'casual') {
-  const p = planner.plan(text, speech.bank, {intent, intensity: .6, seed: 17, pace: 1});
+function gruk(id, item, text, intent = 'casual', phrases = null) {
+  let p = planner.plan(text, speech.bank, {intent, intensity: .6, seed: 17, pace: 1});
+  if (phrases) {
+    p = {duration: 0, events: [], wordEvents: []};
+    phrases.forEach((phrase, index) => {
+      const part = planner.plan(phrase, speech.bank, {intent, intensity: .6, seed: 17, pace: 1});
+      const offset = p.duration;
+      p.events.push(...part.events.map(event => ({...event, at: event.at + offset})));
+      p.wordEvents.push(...part.wordEvents.map(event => ({...event, at: event.at + offset})));
+      p.duration += part.duration + (index < phrases.length - 1 ? .35 : 0);
+    });
+  }
   const audio = new Float64Array(Math.ceil(p.duration * rate));
   for (const e of p.events) {
     const input = grukBank[e.id], speed = e.playbackRate || 1, start = Math.round(e.at * rate);
@@ -81,8 +91,8 @@ if (prismOnly) {
   gruk(item.slug + '-unsold', item.slug, item.unsold_comment, 'dismissive');
   item.lines.forEach((line, i) => gruk(item.slug + '-line-' + i, item.slug, line.text, 'casual'));
   gruk(item.slug + '-cracking', item.slug, 'No. No opening. Gruk specifically paid for sealed.', 'suspicious');
-  gruk(item.slug + '-panic', item.slug, 'Nobody touch the nothing!', 'excited');
-  gruk(item.slug + '-departure', item.slug, 'Gruk outta here!', 'excited');
+  gruk(item.slug + '-departure', item.slug, 'Oh, that bad. EVERY ORC FOR HIMSELF! Gruk outta here!', 'excited',
+    ['Oh, that bad.', 'EVERY ORC FOR HIMSELF!', 'Gruk outta here!']);
   writePartial();
   console.log('Prepared Astral Prism performances; existing voices and effects preserved.');
   process.exit(0);
@@ -106,8 +116,8 @@ if (!ronniOnly) for (const item of catalogue) {
 }
 if (!ronniOnly) {
   gruk('astral-prism-cracking', 'astral-prism', 'No. No opening. Gruk specifically paid for sealed.', 'suspicious');
-  gruk('astral-prism-panic', 'astral-prism', 'Nobody touch the nothing!', 'excited');
-  gruk('astral-prism-departure', 'astral-prism', 'Gruk outta here!', 'excited');
+  gruk('astral-prism-departure', 'astral-prism', 'Oh, that bad. EVERY ORC FOR HIMSELF! Gruk outta here!', 'excited',
+    ['Oh, that bad.', 'EVERY ORC FOR HIMSELF!', 'Gruk outta here!']);
   gruk('gruk-sold', '*', 'Sold. Good purchase. No refunds.', 'pleased');
   gruk('gruk-vanished', 'unobtainium', "Oh, so that's why it's called that. Keep your ears.", 'suspicious');
 } else {

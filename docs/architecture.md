@@ -36,11 +36,29 @@ README; the auction keeps its full-height layout without a footer.
 
 ## Browser artwork and audience updates
 
+Class demo mode is an optional boolean in the existing SQL room settings. It
+defaults to false for existing records. `auction/demo.py` supplies one authored
+priority order and a 15/5/30-second bidding override for new round snapshots.
+Saved normal timing values and catalogue positions remain untouched. The same
+SQL position expression handles selection, gathering previews and progression;
+the public order hint keeps browser lookahead aligned without extra poll queries.
+Hosts can change mode during any item. A presentation flag restarts the lineup
+after that round finishes, preserving its settings and deadline. Demo order
+starts with Ronni and excludes Thundergrumble; the normal order remains intact.
+Browser lookahead retargets the next item's art/audio without replaying the fade.
+The ordinary settings revision and room transaction protect concurrent changes.
+Prism completion clears the flag and increments settingsRevision in the same
+transaction that retires the round, whether sold or unsold. Restarting a process
+does not lose the mode, and rollback cannot clear it without completing the finale.
+Fresh admission then starts the normal lineup with saved balances and winnings.
+
 `scripts/optimize-browser-images.py` creates checked-in quality-90 WebP
 copies of active shop/auction art, textures, lights, effects and characters.
-Textures, item art and animation sheets retain full resolution. Audience copies
-fit 768 pixels square, Gruk's auction poses fit 512, lanterns fit 768 and reaction/ear
-icons fit 256. Lanczos resizing preserves the full canvas and registered placement;
+Textures and most auction item art retain full resolution. Shop product art fits
+896 pixels and its Gruk portraits fit 512. Ronni's three poses fit 768, orange-juice
+sprites fit 384, and the lightning, Wabbajack magic/blast and Necronomicon smoke
+sheets fit 1024. Audience copies fit 768 pixels square, Gruk's auction poses fit
+512, lanterns fit 768 and reaction/ear icons fit 256. Lanczos resizing preserves the full canvas and registered placement;
 dark finale sprites use the same dimensions. Run with Pillow after changing these
 source PNGs; restart the app to reload `static/browser-images.json`. The manifest
 records source/output hashes and dimensions. Template static URLs and local shop
@@ -50,7 +68,11 @@ files directly. The background and desk mask share the same **lossless** WebP at
 full-size or resized source and preserve embedded colour profiles.
 Original PNGs, catalogue/database paths, binary product images and saved
 deed artwork remain authoritative and unchanged. Encoding is an offline utility,
-not startup or request work. Asset tests reject stale derivatives, missing files,
+not startup or request work. `/displayImage` still queries the SQL BLOB; when its
+SHA-256 matches a manifest original and the browser accepts WebP, it serves that
+prebuilt copy with `Vary: Accept`. Unknown/custom BLOBs and clients without WebP
+support receive the original bytes. No database rewrite or request-time encoding
+is involved. Asset tests reject stale derivatives, missing files,
 unexpected dimensions/alpha changes and any loss in the background.
 
 Gruk's waiting and presenting poses load at high priority and gate his readiness.
@@ -279,22 +301,23 @@ accepted leader maps through the existing audience `sideFor` lookup to a maximum
 pedestal. One 1.3-second CSS translate transition retargets from its current
 position; the independent inner hover never restarts. Gruk/unknown seats stay
 central. Settlement recentres it before opening. Reduced motion keeps it central.
-Its generated red electricity atlas overlays the shell at 50% opacity.
+Its generated red electricity atlas overlays the shell at 85% opacity.
 
-Four generated 4-by-4 WebP atlases supply a deforming opaque black mass with torn
-blue edges, dusty suction streams, red electricity and eight dimensional shell
+Five generated 4-by-4 WebP atlases supply a deforming opaque black mass with torn
+blue edges, tapered dust ribbons, blue tethers, red electricity and eight dimensional shell
 plates plus eight textured scraps. `scripts/build-prism-art.py` registers frames,
 adds transparent gutters and prepares the browser copies offline. The atlas budget
-is 18 MiB decoded RGBA; sources and prompts are under `assets/design/prism-vfx/`.
+is 19 MiB decoded RGBA; sources and prompts are under `assets/design/prism-vfx/`.
 The sphere's changing silhouette and internal turbulence replace the rigid CSS
 disc and spinning ring. Finite stepped transform animations seek the server clock.
-The eight plates open, hold, and tumble inward at 4.6 seconds under the existing
+The eight plates open to authored unequal distances clear of Gruk and the braziers,
+with blue tethers behind them, then tremble and tumble inward at 4.6 seconds under the existing
 450-ms pale flash. The final contraction and accelerating surge retain the same
 15-second deadline. Hidden/reduced-motion fallbacks remain static and readable.
 
 Four lanterns lean toward the sphere; both flames bend before lights-out. One
 420-ms room translation supplies the impact without moving the HUD. Six animated
-dust streams, eighteen textured scraps and at most eight existing loose floor/desk
+dust ribbons follow staggered, curved, accelerating paths; eighteen textured scraps and at most eight existing loose floor/desk
 props use precomputed transform/opacity paths, independent of audience size. The
 props are cloned and their originals hidden only locally; wall stains stay fixed,
 and cleanup restores visibility. SQL still owns clutter lifetime. There is no
@@ -310,9 +333,12 @@ cohorts start at 6.5 seconds with small individual delays. Sprites and debris ar
 removed when their animations finish, and late arrivals skip completed paths.
 All hundred characters finish before 13 seconds. Cleanup cancels animations and
 restores the room; the base auction background remains unchanged and lossless.
-Gruk says “Nobody touch the nothing!” at 5.25 seconds, then “Gruk outta here!”
-at 6.35 seconds. He ducks at 7.8 seconds, leaving time for the departure line
+Gruk says “Oh, that bad. EVERY ORC FOR HIMSELF! Gruk outta here!” at 5.25 seconds
+as one performance with two 350-ms pauses. He ducks at 9.2 seconds, leaving time for the departure line
 to finish without delaying the audience or the server's 15-second finale.
+Both normal flare layers and the Prism-bent flame bed use cell-wrapper edge masks.
+The stronger lower fade reaches transparency before the crop boundary while the
+hot base remains anchored to the bowl. The mask never moves with the atlas.
 
 `render-prism-audio.py` builds one 15-second stereo Annihilation Storm buffer.
 It contains no dialogue, seal strain or shutter sound. The browser preloads it
@@ -1596,9 +1622,12 @@ Thundergrumble for the default opening, or the host's selected item/queued Prism
 The preview changes on the next accepted state without restarting the room fade.
 The intermission hold transfers to the artwork gate before fading in.
 The room decodes each lot's table artwork before starting its reveal and
-preloads only the next catalogue lot's table artwork at low priority, including
-Ronni's heads and the wish-orb sprite. Effects and audio are not part of this
-preload. Image waits have a three-second cap, but that cap cannot bypass the
+preloads the next catalogue lot's table artwork at low priority, including
+Ronni's heads and the wish-orb sprite. After that artwork loads, optional images
+inside the next lot's template warm two at a time; hidden tabs or a changed lot
+stop further batches. This is a catalogue-order hint, not a promise about a later
+admin queue change. The final Prism does not wrap this lookahead to the opening lot.
+Optional effects and audio never gate reveal. Image waits have a three-second cap, but that cap cannot bypass the
 initial state wait. Stale image callbacks cannot reveal a newer lot. This affects
 presentation only, leaving server phase deadlines unchanged, and also applies
 with reduced motion.
@@ -1693,6 +1722,12 @@ request timeouts and a 96-buffer LRU cache. This accommodates all bidder profile
 Ronni's lines and shared cues without repeatedly evicting the current lot's audio
 on state polls. Failed URLs back off for fifteen seconds;
 intentional cancellation is not treated as a failed asset.
+Before a round, the authoritative upcoming item selects its lines. Once current
+table art is ready, only the next catalogue lot's introduction and pitch join the
+same bounded audio queue. Wabbajack's two magic clips prepare during its preceding
+or current lot, and the Prism storm decodes during its lot instead of waiting for
+the finale. These decodes require unlocked, unmuted audio and a visible page;
+preparation never starts playback or changes SQL timing.
 A live line fetched more than 700ms late is skipped. Duplicated or restored cues
 never replay speech. New lots, fades, reset, hidden tabs, stale connections, identity
 changes and navigation cancel the relevant sources. Missing manifest/clip or blocked
@@ -1979,9 +2014,10 @@ The locked navigation board opens the existing dialogue menu and speaks the
 distrust line without resetting active questions. Only its lock SVG shakes at
 random three-to-six-second idle intervals; unlock, hidden tabs and reduced motion
 cancel it. Account and auction dialogs share the parchment/gold frame.
-`popups.css` applies one 384-pixel lossless WebP nine-slice frame: substantial
-trim on popups, slim trim on action buttons, and fine trim on quick-character
-cards, categories and utility panels. The 80-pixel corner slices remain fixed
+`popups.css` applies one 384-pixel lossless WebP nine-slice frame to broad popup
+borders. Action buttons, quick-character cards, categories and utility panels
+use smooth brass CSS borders with subtle inset highlights; shrinking the distressed
+texture to these thin edges produces jagged detail. The popup's 80-pixel corner slices remain fixed
 while straight edges repeat; border painting does not change control dimensions
 or require JavaScript. `scripts/build-gold-frame.py` builds the 61,462-byte asset
 from the preserved generated source. Portrait circles use matching simple gold

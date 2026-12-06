@@ -5,7 +5,7 @@
   if (!room) return;
   const scene = room.querySelector('.room-scene'), reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const paths = ['/static/images/auction/backgrounds/auction-room-dark.webp', '/static/images/auction/lanterns/hanging-lantern-unlit.webp', '/static/images/shop-aftermath.webp',
-    ...['annihilation-mass', 'annihilation-dust', 'prism-electricity', 'prism-fragments'].map(name => `/static/images/auction/items/${name}-sheet.webp`)];
+    ...['annihilation-mass', 'annihilation-ribbons', 'prism-electricity', 'prism-fragments', 'prism-tethers'].map(name => `/static/images/auction/items/${name}-sheet.webp`)];
   let art;
   let active = null, timer, animations = [], nodes = [], lastStage = -1;
   let latest, options, muted = false, windSource, windGain, soundBytes, soundBuffer, decoding, leaving = false;
@@ -31,6 +31,14 @@
       const image = new Image(); image.fetchPriority = 'low'; image.src = src;
       return image.decode().then(() => image, () => null);
     });
+    prepareWind();
+  }
+  function prepareWind() {
+    if (soundBuffer || decoding || !soundBytes || muted || document.hidden ||
+        !window.auctionAudio?.snapshot?.().unlocked) return;
+    const context = window.auctionAudio.context();
+    if (context) decoding = soundBytes.then(bytes => bytes ? context.decodeAudioData(bytes.slice(0)) : null)
+      .then(buffer => { soundBuffer = buffer; }).catch(() => {});
   }
   function sceneArt(index, className, parent = scene) {
     const node = add('img', className, parent); node.alt = '';
@@ -48,8 +56,7 @@
     const context = window.auctionAudio?.context();
     if (!context || context.state !== 'running' || !window.auctionAudio?.snapshot().unlocked) return;
     if (!soundBuffer) {
-      if (!decoding) decoding = soundBytes.then(bytes => bytes ? context.decodeAudioData(bytes.slice(0)) : null)
-        .then(buffer => { soundBuffer = buffer; }).catch(() => {});
+      prepareWind();
       return;
     }
     const source = context.createBufferSource(), gain = context.createGain();
@@ -168,21 +175,24 @@
     const field = add('div', 'finale-wind');
     animate(field, [{opacity: .2}, {opacity: .45, offset: .55}, {opacity: .85}], 15000, elapsed);
     for (let i = 0; i < 6; i++) {
-      const duration = 1350 + i % 3 * 130, delay = 4200 + i * 150;
+      const duration = 1700 + i % 3 * 230, delay = 4200 + [0, 730, 260, 1150, 530, 1510][i];
       const iterations = Math.max(1, Math.floor((14000 - delay) / duration));
       if (elapsed >= delay + duration * iterations) continue;
       const streak = add('span', 'finale-wind-streak', field);
       const clip = add('span', 'prism-sheet', streak), image = add('img', '', clip);
       image.src = paths[4]; image.alt = '';
       sheet(image, elapsed, duration, delay, iterations);
-      const x = bounds.width * (i % 2 ? .85 : .12), y = bounds.height * (.26 + i * .09);
+      const [startX, startY] = [[.12,.31],[.88,.40],[.18,.65],[.82,.72],[.32,.88],[.73,.52]][i];
+      const x = bounds.width * startX, y = bounds.height * startY;
       const dx = target.x - x, dy = target.y - y, angle = Math.atan2(dy, dx) * 180 / Math.PI;
+      const bend = (i % 2 ? 1 : -1) * bounds.height * .06;
       Object.assign(streak.style, {left: `${x - bounds.width * .09}px`, top: `${y - bounds.height * .05}px`});
       retire(animate(streak, [
-        {opacity: 0, transform: `translate(0,0) rotate(${angle - 12}deg) scale(.8)`},
-        {opacity: .65, transform: `translate(${dx * .25}px,${dy * .12}px) rotate(${angle - 5}deg) scale(1)`, offset: .32},
-        {opacity: .8, transform: `translate(${dx * .68}px,${dy * .55}px) rotate(${angle}deg) scale(.5)`, offset: .7},
-        {opacity: 0, transform: `translate(${dx}px,${dy}px) rotate(${angle + 12}deg) scale(.02)`},
+        {opacity: 0, transform: `translate(0,0) rotate(${angle - 16}deg) scale(.7,.6)`},
+        {opacity: .42, transform: `translate(${dx * .12}px,${dy * .1 + bend}px) rotate(${angle - 8}deg) scale(.95,.65)`, offset: .4},
+        {opacity: .6, transform: `translate(${dx * .5}px,${dy * .44 + bend*.6}px) rotate(${angle + 4}deg) scale(1.2,.45)`, offset: .73},
+        {opacity: .35, transform: `translate(${dx * .85}px,${dy * .83}px) rotate(${angle + 12}deg) scale(.65,.18)`, offset: .9},
+        {opacity: 0, transform: `translate(${dx}px,${dy}px) rotate(${angle + 18}deg) scale(.08,.03)`},
       ], duration, elapsed, delay, iterations), streak);
     }
     const debris = add('div', 'finale-debris');
@@ -243,13 +253,28 @@
     animate(flash, [{opacity: 0}, {opacity: .88, offset: .12}, {opacity: 0}], 450, elapsed, 4550);
     animate(original, [{opacity: 1}, {opacity: 1, offset: .073}, {opacity: 0, offset: .087}, {opacity: 0}], 15000, elapsed);
     animate(fragments, [{opacity: 0}, {opacity: 1, offset: .073}, {opacity: 1, offset: .3}, {opacity: 0, offset: .31}, {opacity: 0}], 15000, elapsed);
-    for (const [i, fragment] of [...fragments.children].entries()) {
-      const angle = i * Math.PI / 4 - Math.PI / 2, x = Math.cos(angle) * 105, y = Math.sin(angle) * 105;
-      animate(fragment, [{transform: `translate(${x*.15}%,${y*.15}%) scale(.8)`}, {transform: `translate(${x*.15}%,${y*.15}%) scale(.8)`, offset: .087, easing: 'ease-out'},
-        {transform: `translate(${x}%,${y}%) rotate(${i % 2 ? 18 : -18}deg) scale(.95)`, offset: .21},
-        {transform: `translate(${x * 1.06}%,${y * 1.06}%) rotate(${i % 2 ? 21 : -21}deg) scale(.95)`, offset: .277},
-        {transform: `translate(${x * 1.15}%,${y * 1.15}%) rotate(${i % 2 ? 24 : -24}deg) scale(.95)`, offset: .287, easing: 'cubic-bezier(.7,0,1,1)'},
-        {transform: `translate(0,0) rotate(${150+i*20}deg) scale(0)`, offset: .301 + i*.0015}, {transform: 'scale(0)'}], 15000, elapsed);
+    // Authored table-local positions keep the plates and tethers between Gruk
+    // and the right brazier. Read once; no frame-by-frame layout or physics.
+    const spread = [[-.35,-1.25],[.4,-1.05],[.9,-.45],[.78,.16],[.18,.5],[-.48,.36],[-.93,-.12],[-1,-.82]];
+    const unit = prism.getBoundingClientRect().width;
+    for (const [i, fragment] of [...fragments.querySelectorAll('.prism-fragment')].entries()) {
+      const [u,v] = spread[i], x = u*unit, y = v*unit;
+      const open = .17 + (i%3)*.018, pull = .296 + [0,4,1,5,2,6,3,7][i]*.0018;
+      const turns = i%2 ? 18 : -18;
+      animate(fragment, [{transform: `translate(${x*.12}px,${y*.12}px) scale(.8)`}, {transform: `translate(${x*.12}px,${y*.12}px) scale(.8)`, offset: .087, easing: 'ease-out'},
+        {transform: `translate(${x}px,${y}px) rotate(${turns}deg) scale(.95)`, offset: open},
+        {transform: `translate(${x*1.025}px,${y*.98}px) rotate(${turns+3}deg) scale(.95)`, offset: .25},
+        {transform: `translate(${x}px,${y}px) rotate(${turns-2}deg) scale(.95)`, offset: .277},
+        {transform: `translate(${x*1.04}px,${y*1.04}px) rotate(${turns+4}deg) scale(.95)`, offset: .287, easing: 'cubic-bezier(.7,0,1,1)'},
+        {transform: `translate(0,0) rotate(${150+i*20}deg) scale(0)`, offset: pull}, {transform: 'scale(0)'}], 15000, elapsed);
+      const tether = add('span', 'prism-tether', fragments), clip = add('span', 'prism-sheet', tether), image = add('img', '', clip);
+      image.src = paths[7]; image.alt = '';
+      const angle = Math.atan2(y,x)*180/Math.PI;
+      Object.assign(tether.style, {width:`${Math.hypot(x,y)*1.2}px`, rotate:`${angle}deg`});
+      sheet(image, elapsed + i*67, 800, 0, 6);
+      animate(tether, [{opacity:0,transform:'scaleX(.12)'}, {opacity:0,transform:'scaleX(.12)',offset:.087},
+        {opacity:.65,transform:'scaleX(1)',offset:open}, {opacity:.8,transform:'scaleX(1.025)',offset:.25},
+        {opacity:1,transform:'scaleX(1.04)',offset:.287}, {opacity:0,transform:'scaleX(0)',offset:pull}, {opacity:0}],15000,elapsed);
     }
     animate(sphere, [{opacity: 0, transform: 'scale(.05)'}, {opacity: .2, transform: 'scale(.12)', offset: .08},
       {opacity: 1, transform: 'scale(.5)', offset: .2}, {transform: 'scale(.56)', offset: .277},
@@ -273,7 +298,7 @@
     if (!active || document.hidden || leaving) return;
     const elapsed = options.now() - active.post_sale_at;
     if (options.now() >= active.finale_ends_at) { finish(); return; }
-    const stage = elapsed < 2000 ? 0 : elapsed < 4600 ? 1 : elapsed < 6500 ? 2 : elapsed < 7800 ? 3 : 4;
+    const stage = elapsed < 2000 ? 0 : elapsed < 4600 ? 1 : elapsed < 6500 ? 2 : elapsed < 9200 ? 3 : 4;
     if (stage !== lastStage) {
       lastStage = stage;
       if (reduced.matches) {
@@ -297,11 +322,8 @@
       active.openingSpoken = true; window.auctionGruk?.play('shocked');
       options.speak('No. No opening. Gruk specifically paid for sealed.', {id: 'prism-cracking', priority: 5});
     }
-    if (elapsed >= 5250 && elapsed < 5550 && !active.panicSpoken) {
-      active.panicSpoken = true; options.speak('Nobody touch the nothing!', {id: 'prism-panic', priority: 5});
-    }
-    if (elapsed >= 6350 && elapsed < 6650 && !active.departureSpoken) {
-      active.departureSpoken = true; options.speak('Gruk outta here!', {id: 'prism-departure', priority: 5});
+    if (elapsed >= 5250 && elapsed < 5550 && !active.departureSpoken) {
+      active.departureSpoken = true; options.speak('Oh, that bad. EVERY ORC FOR HIMSELF! Gruk outta here!', {id: 'prism-departure', priority: 5});
     }
     timer = setTimeout(tick, 100);
   }
