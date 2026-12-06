@@ -15,6 +15,9 @@
     const ready = Promise.race([artwork.decode().catch(() => null), new Promise(resolve => setTimeout(resolve, 4000))]);
     if (location.hash === '#renovations') history.replaceState(history.state, '', location.pathname + location.search);
     document.addEventListener('DOMContentLoaded', async () => {
+      // Inert on normal visits: damaged artwork downloads only after the finale.
+      const stock = document.querySelector('#shop-aftermath-stock');
+      if (stock) stock.replaceWith(stock.content.cloneNode(true));
       const link = document.querySelector('[data-gruk-auction]');
       link?.setAttribute('aria-disabled', 'true'); link?.setAttribute('aria-label', 'Auction closed for renovations');
       link?.removeAttribute('href');

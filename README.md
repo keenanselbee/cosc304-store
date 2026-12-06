@@ -149,7 +149,8 @@ review voices, and grant a collectible to himself without replacing the live lot
 **Class demo mode**, off by default, starts with Ronni, Seven Wish Orbs,
 Wabbajack and Holy Grail, excluding Thundergrumble. Bidding starts at 15 seconds,
 with five-second late-bid replies capped at 30 seconds. Enable it during any item;
-that round finishes normally, then Ronni starts the demo lineup. Queue Prism
+that round finishes normally, then Ronni starts the demo lineup. An item already
+displayed during gathering also keeps its turn and original timing. Queue Prism
 during Wabbajack or Grail according to remaining time; the
 current round finishes first. After Prism, sold or unsold, demo mode switches off
 and the saved normal timing/order return. Ears and Loot remain saved.
@@ -158,7 +159,8 @@ If the prism sells, its plates open into the
 Sphere of Annihilation, the lights go out and everyone flees. The winner keeps an
 **Astral Prism** deed. Continuous vortex sound and a blackout lead to the damaged,
 unlit shop: its shutter briefly stays open, then closes and displays the renovation note.
-The parchment keeps a Loot link; refreshing restores the normal shop.
+The parchment shows damaged versions of the 15 shop items marked **Not for sale**,
+with a Loot link above. Refreshing restores the normal shop and purchasing.
 The early finale can be cancelled before its lot starts; the regular last lot stays.
 An unsold prism has no cinematic. Either outcome ends the run, sends viewers to
 the shuttered shop and clears room presence. Refresh the shop and enter again to

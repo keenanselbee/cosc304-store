@@ -119,6 +119,7 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   const moving = await page.locator('.finale-escapee').count();
   assert(moving > 0 && moving <= 100);
   await page.waitForTimeout(1100);
+  assert.equal(await page.locator('.gruk-motion').getAttribute('data-pose'), 'shocked');
   assert.equal(await page.locator('.room-audience').evaluate(el => getComputedStyle(el).opacity), '0');
   assert.equal(await page.locator('.audience-labels').evaluate(el => getComputedStyle(el).opacity), '0');
   await page.screenshot({path: 'tmp/prism-evacuation.png'});
@@ -153,7 +154,7 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   assert(!await page.locator('.welcome-gruk').first().isVisible());
   assert(!await page.locator('#shop-products').isVisible());
   assert(await page.locator('.renovation-message').isVisible());
-  assert((await page.locator('.renovation-message').innerText()).includes('following the event'));
+  assert((await page.locator('.renovation-notice').innerText()).includes('following the event'));
   assert(!await page.locator('#shop-shutter').evaluate(el => el.classList.contains('is-closed')));
   await page.waitForTimeout(550);
   await page.screenshot({path: 'tmp/prism-aftermath-open.png'});
@@ -165,6 +166,7 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   assert.equal(await page.locator('[data-gruk-auction]').getAttribute('aria-disabled'), 'true');
   assert(!await page.locator('#talk-to-gruk').isVisible());
   await page.screenshot({path: 'tmp/prism-closed-shop.png'});
+  await require('./check-aftermath-browser.cjs')(page);
   await reduced.waitForURL('**/listprod', {timeout: 25000});
   await reduced.waitForFunction(() => document.documentElement.classList.contains('is-renovations-closed'));
   assert(await reduced.locator('.renovation-notice').isVisible());

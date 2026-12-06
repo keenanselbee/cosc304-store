@@ -11,6 +11,19 @@ ROOT = Path(app.static_folder)
 
 
 class BrowserImageTests(unittest.TestCase):
+    def test_aftermath_stock_matches_catalogue_and_ships_transparent_browser_art(self):
+        from gruk.database.seed import CATALOGUE
+        from gruk.database.shop_catalogue import SELLABLE_CATEGORIES
+        from gruk.shop_aftermath import AFTERMATH_STOCK
+        expected = {row[0]: (row[1], row[3], row[5]) for row in CATALOGUE if row[3] in SELLABLE_CATEGORIES}
+        actual = {item['id']: (item['name'], item['category'], item['image']) for item in AFTERMATH_STOCK}
+        self.assertEqual(actual, expected)
+        for item in AFTERMATH_STOCK:
+            with self.subTest(item=item['id']), Image.open(ROOT / 'images/products/aftermath' / (item['image'] + '.webp')) as image:
+                self.assertEqual(image.size, (768, 768))
+                self.assertEqual(image.mode, 'RGBA')
+                self.assertEqual(image.getchannel('A').getextrema(), (0, 255))
+
     def test_shipped_copies_match_sources_and_keep_registered_alpha(self):
         manifest = json.loads((ROOT / 'browser-images.json').read_text(encoding='utf-8'))
         self.assertTrue(manifest)

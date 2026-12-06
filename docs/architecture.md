@@ -43,7 +43,11 @@ Saved normal timing values and catalogue positions remain untouched. The same
 SQL position expression handles selection, gathering previews and progression;
 the public order hint keeps browser lookahead aligned without extra poll queries.
 Hosts can change mode during any item. A presentation flag restarts the lineup
-after that round finishes, preserving its settings and deadline. Demo order
+after that round finishes, preserving its settings and deadline. Changing mode
+also preserves a gathering/waking preview: its slug and effective settings are
+saved in the existing presentation snapshot until that round starts. Repeated
+toggles cannot replace it; an explicit item selection or queued finale still wins.
+Reset and finale completion clear this temporary snapshot. Demo order
 starts with Ronni and excludes Thundergrumble; the normal order remains intact.
 Browser lookahead retargets the next item's art/audio without replaying the fade.
 The ordinary settings revision and room transaction protect concurrent changes.
@@ -357,8 +361,18 @@ landing shake and shutter recording as entry and rejection, followed by the noti
 The shared controller respects mute and attempts to restore this tab's audio unlock;
 blocked or missing audio never delays closure. Reduced motion uses a shorter
 dissolve and instant closure with only the recording's impact and tail after a brief view.
-The unchanged parchment panel replaces products/filters/dialogue with the event
-message and a Loot link. Refresh consumes the one-visit marker as before.
+The shutter notice says shopping is suspended following **the event**. The
+parchment replaces filters/dialogue with a Loot link and 15 decorative damaged
+stock cards from `gruk/shop_aftermath.py`, using the usual responsive product grid.
+Their inert HTML template is mounted only on aftermath visits, so normal visits
+download no damaged artwork. Below-fold WebPs load lazily. Cards have no product
+links, prices or purchase forms; inventory and cart data remain unchanged.
+Refresh consumes the one-visit marker as before.
+
+The finale holds Gruk's shocked pose through his departure speech until the hide
+cue, including late arrivals. Ordinary shocked reactions still return to idle.
+Sale-flare glow uses explicit radial bounds with transparent edges, avoiding the
+bottom cutoff of the old off-centre gradient; the flame atlas masks remain intact.
 
 Auction releases refresh content using `--current-event` through privileged setup
 with writers stopped. This requires exactly one open event and preserves existing
@@ -1648,6 +1662,8 @@ administrator from seated figures, so accepted host bids have an explicit desk
 reaction: Gruk and his nameplate bounce together and retain the leader highlight
 until outbid or the round changes. His own bid retains the current waiting pose
 (or restores his last waiting variant); it never selects a pointing pose.
+Gruk keeps his crown when he wins, but never receives the audience's sad, teary,
+angry or furious losing-bid icons. Bid history and settlement remain unchanged.
 Audience and host nameplates use 15% larger type, padding and width limits
 (13.8px standard type, 12.65px goblins). Layout measures their actual dimensions
 for collision avoidance rather than enlarging them with a transform.

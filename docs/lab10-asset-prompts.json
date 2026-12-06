@@ -4160,6 +4160,182 @@
         "frames": 16,
         "alpha": "Encoded alpha identical to packed atlas"
       }
+    },
+    {
+      "id": "post-prism-damaged-stock",
+      "date": "2026-12-06",
+      "tool": "OpenAI built-in imagegen",
+      "mode": "referenced-image edit; one call per item",
+      "purpose": "Decorative damaged stock shown only after Astral Prism; originals and SQL inventory unchanged.",
+      "processing": "Original generated transparent PNGs retained; Pillow Lanczos resize to 768px and WebP quality 90, method 6, lossless alpha.",
+      "validation": "All 15 PNG/WebP files decode with real transparency; visual inspection against original item designs.",
+      "items": [
+        {
+          "product_id": 1,
+          "name": "Gruk's Slightly Used War Axe",
+          "prompt": "Edit target: the referenced existing illustration of Gruk's Slightly Used War Axe. Create a broken aftermath version for this fantasy shop after a destructive magical vortex. The wrapped wooden handle snapped cleanly into two pieces, the chipped axe blade and broken grip lying together as a recognizable broken version. Preserve the original recognizable materials, colours, details and polished painterly fantasy game inventory illustration style. One compact arrangement of damaged item and its fragments, three-quarter catalogue view, centered square composition with generous transparent margins, readable at 220 pixels. True transparent background, no floor, scenery, people, border, text, glow, smoke, or watermark. Damage must be unmistakable; retain original design.",
+          "reference": "static/images/products/slightly-used-war-axe.webp",
+          "source": "assets/design/shop-aftermath-stock/slightly-used-war-axe.png",
+          "browser": "static/images/products/aftermath/slightly-used-war-axe.webp",
+          "source_sha256": "5f82b3332c964545c8286e9263a0a2e63d8fe6d3f153ff9eae1e6cbaf2f1b62c",
+          "browser_sha256": "b484dff327bf4227898762a668d5f9a8abedd65415f3be232456b5e2712e8482",
+          "bytes": 102458
+        },
+        {
+          "product_id": 2,
+          "name": "The Bigger Argument",
+          "prompt": "Edit target: the referenced existing illustration of The Bigger Argument. Create a broken aftermath version for this fantasy shop after a destructive magical vortex. The double-headed iron axe head split and twisted, with a snapped wooden shaft; both halves laid together, recognizable two-bladed axe remains. Preserve the original recognizable materials, colours, details and polished painterly fantasy game inventory illustration style. One compact arrangement of damaged item and its fragments, three-quarter catalogue view, centered square composition with generous transparent margins, readable at 220 pixels. True transparent background, no floor, scenery, people, border, text, glow, smoke, or watermark. Damage must be unmistakable; retain original design.",
+          "reference": "static/images/products/the-bigger-argument.webp",
+          "source": "assets/design/shop-aftermath-stock/the-bigger-argument.png",
+          "browser": "static/images/products/aftermath/the-bigger-argument.webp",
+          "source_sha256": "b8b3c12d7ecfcc5597ca7c244ae225bdd686bea0b2c4d3d7b5208c416888f6bc",
+          "browser_sha256": "c20b2a630ff2eea02b6fa37efe5578ac6725212d21710a1097edd5e8ef4add08",
+          "bytes": 157196
+        },
+        {
+          "product_id": 3,
+          "name": "Politely Dented Shield",
+          "prompt": "Edit target: the referenced existing illustration of Politely Dented Shield. Create a broken aftermath version for this fantasy shop after a destructive magical vortex. The round shield crushed inward, its circular iron rim severely buckled and its wooden boards split into several attached and loose pieces. Preserve the original recognizable materials, colours, details and polished painterly fantasy game inventory illustration style. One compact arrangement of damaged item and its fragments, three-quarter catalogue view, centered square composition with generous transparent margins, readable at 220 pixels. True transparent background, no floor, scenery, people, border, text, glow, smoke, or watermark. Damage must be unmistakable; retain original design.",
+          "reference": "static/images/products/politely-dented-shield.webp",
+          "source": "assets/design/shop-aftermath-stock/politely-dented-shield.png",
+          "browser": "static/images/products/aftermath/politely-dented-shield.webp",
+          "source_sha256": "cab0631880e57a697a71753991356b6f2240aabedb832e68273dc2a8c37085a6",
+          "browser_sha256": "15731a5d2f5757fdf06ade1fff30f254ed772aa63449d05f3e66800582fe7a40",
+          "bytes": 194684
+        },
+        {
+          "product_id": 4,
+          "name": "Helmet of Almost Wisdom",
+          "prompt": "Edit target: referenced illustration of Helmet of Almost Wisdom. Make a visibly broken aftermath version after a destructive magical vortex. The iron helmet is flattened and buckled, with its rivets and crest broken off beside it, shattered horns only if the original helmet has horns. Preserve the original recognizable materials, colours, details and polished painterly fantasy game inventory illustration style. One compact arrangement of damaged item and fragments, three-quarter catalogue view, centered square composition with generous transparent margins, readable at 220 pixels. True transparent background, no floor, scenery, people, border, text, smoke or watermark. Damage must be unmistakable; retain original design.",
+          "reference": "static/images/products/helmet-of-almost-wisdom.webp",
+          "source": "assets/design/shop-aftermath-stock/helmet-of-almost-wisdom.png",
+          "browser": "static/images/products/aftermath/helmet-of-almost-wisdom.webp",
+          "source_sha256": "dbb228f5bf9b13cffa2dfc795952d89da55bd376002eaa731faa4bb439f98155",
+          "browser_sha256": "2cad3031ae8ff7293e12a0d4574d123866030bb2fa56ac2497b87afa237afed2",
+          "bytes": 160274
+        },
+        {
+          "product_id": 5,
+          "name": "Boots of Strategic Retreat",
+          "prompt": "Edit target: referenced illustration of Boots of Strategic Retreat. Make a visibly broken aftermath version after a destructive magical vortex. The pair of leather boots torn open at the seams, soles detached and laces frayed, both boots remain recognizable. Preserve the original recognizable materials, colours, details and polished painterly fantasy game inventory illustration style. One compact arrangement of damaged item and fragments, three-quarter catalogue view, centered square composition with generous transparent margins, readable at 220 pixels. True transparent background, no floor, scenery, people, border, text, smoke or watermark. Damage must be unmistakable; retain original design.",
+          "reference": "static/images/products/boots-of-strategic-retreat.webp",
+          "source": "assets/design/shop-aftermath-stock/boots-of-strategic-retreat.png",
+          "browser": "static/images/products/aftermath/boots-of-strategic-retreat.webp",
+          "source_sha256": "af3d9ddba5372bfa1f271922d42a5bc12da6ee5583b5d5e69ff45972d20fa5d5",
+          "browser_sha256": "a615cc219f70e6bd970ea57ebfc1072b798004cbd930142ca7c2a0c265ecf45e",
+          "bytes": 229976
+        },
+        {
+          "product_id": 6,
+          "name": "Suspicious Red Potion",
+          "prompt": "Edit target: referenced illustration of Suspicious Red Potion. Make a visibly broken aftermath version after a destructive magical vortex. The original red potion bottle smashed into recognizable curved glass pieces, cork beside it, red potion puddle confined immediately under the broken bottle. Preserve the original recognizable materials, colours, details and polished painterly fantasy game inventory illustration style. One compact arrangement of damaged item and fragments, three-quarter catalogue view, centered square composition with generous transparent margins, readable at 220 pixels. True transparent background, no floor, scenery, people, border, text, smoke or watermark. Damage must be unmistakable; retain original design.",
+          "reference": "static/images/products/suspicious-red-potion.webp",
+          "source": "assets/design/shop-aftermath-stock/suspicious-red-potion.png",
+          "browser": "static/images/products/aftermath/suspicious-red-potion.webp",
+          "source_sha256": "74a3a13a43e55108d42ce7e5aacf3f9213610992576ec23068a471a7ae98efbd",
+          "browser_sha256": "0c8c0db54990df4b0280057aa3aaeffcfb3e5f4320b8b141d57bc2235107e32b",
+          "bytes": 152880
+        },
+        {
+          "product_id": 7,
+          "name": "Blue Thinking Juice",
+          "prompt": "Edit target: referenced illustration of Blue Thinking Juice. Make a visibly broken aftermath version after a destructive magical vortex. The original blue potion flask shattered, its neck broken off, cork and glass pieces beside a small pool of bright blue liquid. Preserve the original recognizable materials, colours, details and polished painterly fantasy game inventory illustration style. One compact arrangement of damaged item and fragments, three-quarter catalogue view, centered square composition with generous transparent margins, readable at 220 pixels. True transparent background, no floor, scenery, people, border, text, smoke or watermark. Damage must be unmistakable; retain original design.",
+          "reference": "static/images/products/blue-thinking-juice.webp",
+          "source": "assets/design/shop-aftermath-stock/blue-thinking-juice.png",
+          "browser": "static/images/products/aftermath/blue-thinking-juice.webp",
+          "source_sha256": "ee95ba45f74592552403e47365482ebbe458919b9e0344282b3b1f86616da094",
+          "browser_sha256": "3b0666fda2873af9e5f94c3754f7e776ede7023ef70ed7042c918f18b7b307b0",
+          "bytes": 152260
+        },
+        {
+          "product_id": 8,
+          "name": "Bottled Bad Idea",
+          "prompt": "Edit target: referenced illustration of Bottled Bad Idea. Make a visibly broken aftermath version after a destructive magical vortex. The original green potion bottle burst apart, crooked warning label still attached to one glass shard, green residue pooling immediately underneath. Preserve the original recognizable materials, colours, details and polished painterly fantasy game inventory illustration style. One compact arrangement of damaged item and fragments, three-quarter catalogue view, centered square composition with generous transparent margins, readable at 220 pixels. True transparent background, no floor, scenery, people, border, text, smoke or watermark. Damage must be unmistakable; retain original design.",
+          "reference": "static/images/products/bottled-bad-idea.webp",
+          "source": "assets/design/shop-aftermath-stock/bottled-bad-idea.png",
+          "browser": "static/images/products/aftermath/bottled-bad-idea.webp",
+          "source_sha256": "6aff05c7f78431b0648a33aa2ea631352059ffbc02c15411b2961f5f5a3a1105",
+          "browser_sha256": "d08a18e1159467aa522d98eac9c0e3d2c9f73326a3ef9e2535ddca2edbf0e989",
+          "bytes": 192996
+        },
+        {
+          "product_id": 13,
+          "name": "Secondhand Chainmail",
+          "prompt": "Edit target: referenced illustration of Secondhand Chainmail. Make a visibly broken aftermath version after a destructive magical vortex. The chainmail shirt ripped through the chest, its metal rings broken and tangled into an irregular flattened heap, with a few loose rings beside it. Preserve the original recognizable materials, colours, details and polished painterly fantasy game inventory illustration style. One compact arrangement of damaged item and fragments, three-quarter catalogue view, centered square composition with generous transparent margins, readable at 220 pixels. True transparent background, no floor, scenery, people, border, text, smoke or watermark. Damage must be unmistakable; retain original design.",
+          "reference": "static/images/products/secondhand-chainmail.webp",
+          "source": "assets/design/shop-aftermath-stock/secondhand-chainmail.png",
+          "browser": "static/images/products/aftermath/secondhand-chainmail.webp",
+          "source_sha256": "ba60348ec2207b989a543366296f480956d79a7184bd34a22ed79462abe258a6",
+          "browser_sha256": "2e733d208c87fb8ff5cef546a038cd3f58c5fbbb0ca26c93636f17398c2e9f42",
+          "bytes": 207672
+        },
+        {
+          "product_id": 14,
+          "name": "Goblin Lockpick Set",
+          "prompt": "Edit target: referenced illustration of Goblin Lockpick Set. Make a visibly broken aftermath version after a destructive magical vortex. The lockpicks are badly bent and several snapped, their original leather pouch ripped open, tools scattered tightly together. Preserve the original recognizable materials, colours, details and polished painterly fantasy game inventory illustration style. One compact arrangement of damaged item and fragments, three-quarter catalogue view, centered square composition with generous transparent margins, readable at 220 pixels. True transparent background, no floor, scenery, people, border, text, smoke or watermark. Damage must be unmistakable; retain original design.",
+          "reference": "static/images/products/goblin-lockpick-set.webp",
+          "source": "assets/design/shop-aftermath-stock/goblin-lockpick-set.png",
+          "browser": "static/images/products/aftermath/goblin-lockpick-set.webp",
+          "source_sha256": "cafccbc3db0bb93b27d3c189bddbfc6f90c31ee76fbcafa6015c395cac6bdcec",
+          "browser_sha256": "32cc59b210904ae69987e65fbd91103939ca2138f7a01f5d33e59bc9fc6c219c",
+          "bytes": 222386
+        },
+        {
+          "product_id": 15,
+          "name": "Dragonproof Mittens",
+          "prompt": "Edit target: referenced illustration of Dragonproof Mittens. Make a visibly broken aftermath version after a destructive magical vortex. Both original mittens are heavily scorched, shredded open with singed seams and torn fingertips, recognizable leather gloves. Preserve the original recognizable materials, colours, details and polished painterly fantasy game inventory illustration style. One compact arrangement of damaged item and fragments, three-quarter catalogue view, centered square composition with generous transparent margins, readable at 220 pixels. True transparent background, no floor, scenery, people, border, text, smoke or watermark. Damage must be unmistakable; retain original design.",
+          "reference": "static/images/products/dragonproof-mittens.webp",
+          "source": "assets/design/shop-aftermath-stock/dragonproof-mittens.png",
+          "browser": "static/images/products/aftermath/dragonproof-mittens.webp",
+          "source_sha256": "f8853933d7d9dd2e90a8180f376eac7d4d6b7c5530709d37ec42710b6ef95115",
+          "browser_sha256": "57dbb05fd9d1f5115282db35770b98c02ced608a5e53ac13fb7aaf82a176c908",
+          "bytes": 261246
+        },
+        {
+          "product_id": 18,
+          "name": "Cracked Crystal Ball",
+          "prompt": "Edit target: referenced illustration of Cracked Crystal Ball. Make a visibly broken aftermath version after a destructive magical vortex. The original crystal ball is broken into several large transparent curved crystal chunks, its ornate stand bent, pieces grouped together. Preserve the original recognizable materials, colours, details and polished painterly fantasy game inventory illustration style. One compact arrangement of damaged item and fragments, three-quarter catalogue view, centered square composition with generous transparent margins, readable at 220 pixels. True transparent background, no floor, scenery, people, border, text, smoke or watermark. Damage must be unmistakable; retain original design.",
+          "reference": "static/images/products/cracked-crystal-ball.webp",
+          "source": "assets/design/shop-aftermath-stock/cracked-crystal-ball.png",
+          "browser": "static/images/products/aftermath/cracked-crystal-ball.webp",
+          "source_sha256": "7e3d16d64927873fb8c999abada4a044448bd4b151f0f3bf600fd2a2ada89843",
+          "browser_sha256": "d8880a5017a67c222957440eb27632ec369d11ddcd43fd3c3d499c4fe3e17436",
+          "bytes": 160684
+        },
+        {
+          "product_id": 22,
+          "name": "Potion of Loud Snoring",
+          "prompt": "Edit target: referenced illustration of Potion of Loud Snoring. Make a visibly broken aftermath version after a destructive magical vortex. The potion bottle smashed into pieces with its original liquid spilled into a small localized puddle, stopper and label among the debris. Preserve the original recognizable materials, colours, details and polished painterly fantasy game inventory illustration style. One compact arrangement of damaged item and fragments, three-quarter catalogue view, centered square composition with generous transparent margins, readable at 220 pixels. True transparent background, no floor, scenery, people, border, text, smoke or watermark. Damage must be unmistakable; retain original design.",
+          "reference": "static/images/products/potion-of-loud-snoring.webp",
+          "source": "assets/design/shop-aftermath-stock/potion-of-loud-snoring.png",
+          "browser": "static/images/products/aftermath/potion-of-loud-snoring.webp",
+          "source_sha256": "f0888cc52412492089c78818e89638d1cda656b5f3e254a7f1bfc1c340c01ba8",
+          "browser_sha256": "055e564c4aa5b70fbe2b3d71559d0531324269a3be286da7ceba4e3007ad1c59",
+          "bytes": 186802
+        },
+        {
+          "product_id": 24,
+          "name": "Slightly Cursed Compass",
+          "prompt": "Edit target: referenced illustration of Slightly Cursed Compass. Make a visibly broken aftermath version after a destructive magical vortex. The original compass case bent open, glass shattered, needle twisted and detached, the recognizable compass face remains visible. Preserve the original recognizable materials, colours, details and polished painterly fantasy game inventory illustration style. One compact arrangement of damaged item and fragments, three-quarter catalogue view, centered square composition with generous transparent margins, readable at 220 pixels. True transparent background, no floor, scenery, people, border, text, smoke or watermark. Damage must be unmistakable; retain original design.",
+          "reference": "static/images/products/slightly-cursed-compass.webp",
+          "source": "assets/design/shop-aftermath-stock/slightly-cursed-compass.png",
+          "browser": "static/images/products/aftermath/slightly-cursed-compass.webp",
+          "source_sha256": "da4dc9aad4871c6656d14680b5915f3e4647b5b5ba3d5bdc3e8f95a94320a32f",
+          "browser_sha256": "acbe3a8b11aa85629cc37071f59f055da8e54523df2b6e422d6af1d07d4e6345",
+          "bytes": 184604
+        },
+        {
+          "product_id": 25,
+          "name": "Goblin Lantern",
+          "prompt": "Edit target: referenced illustration of Goblin Lantern. Make a visibly broken aftermath version after a destructive magical vortex. The original lantern metal cage crushed and twisted, glass shattered, candle extinguished, a few glass shards gathered at the base. Preserve the original recognizable materials, colours, details and polished painterly fantasy game inventory illustration style. One compact arrangement of damaged item and fragments, three-quarter catalogue view, centered square composition with generous transparent margins, readable at 220 pixels. True transparent background, no floor, scenery, people, border, text, smoke or watermark. Damage must be unmistakable; retain original design.",
+          "reference": "static/images/products/goblin-lantern.webp",
+          "source": "assets/design/shop-aftermath-stock/goblin-lantern.png",
+          "browser": "static/images/products/aftermath/goblin-lantern.webp",
+          "source_sha256": "67db6348067fbe39923dda5dc60d3a77526f5e1503f7a1d9184e717b9a5eec2f",
+          "browser_sha256": "7c2105a632f4c6c07a87c0c6868343482a9eae2a3d74d501773b9648068cf1cf",
+          "bytes": 146434
+        }
+      ]
     }
   ],
   "location_manifest": "docs/history/artifact-locations-2026-12-01.json",

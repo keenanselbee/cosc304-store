@@ -18,15 +18,26 @@
     <g transform="translate(0 -16.25) scale(1 1.025)"><image href="{{ url_for('static', filename='images/gruk.png') }}" width="1448" height="1086" clip-path="url(#gruk-elbow)"/></g>
     <g transform="translate(0 -8)"><image href="{{ url_for('static', filename='images/gruk.png') }}" width="1448" height="1086" clip-path="url(#gruk-hand)"/></g>
   </svg>
-  <div id="shop-shutter" class="shop-shutter" aria-hidden="true"><span class="shutter-bottom-rail"></span><span class="shutter-handle"></span><div class="renovation-notice"><h1>Closed for renovations</h1><p>Building was here when Gruk last checked.</p></div></div>
+  <div id="shop-shutter" class="shop-shutter" aria-hidden="true"><span class="shutter-bottom-rail"></span><span class="shutter-handle"></span><div class="renovation-notice"><h1>Closed for renovations</h1><p>Shopping is temporarily suspended following <strong>the event</strong>.</p></div></div>
   <span class="shutter-header-slot" aria-hidden="true"></span>
 </section>
 <section class="shop-stock" aria-label="Shop products">
   <div class="renovation-message">
-    <h2>Gruk is assessing the damage.</h2>
-    <p>Shopping is temporarily suspended following <strong>the event</strong>.</p>
     <p>Your ears and Loot are safe.</p>
     <a class="button" href="{{ url_for('listorder.list_orders') }}">View your Loot</a>
+    <template id="shop-aftermath-stock">
+      <div class="product-grid aftermath-stock" aria-label="Gear damaged in the event">
+        {% for item in aftermath_stock %}
+        <article class="product-card aftermath-card" data-aftermath-id="{{ item.id }}">
+          <div class="product-art"><img src="{{ url_for('static', filename='images/products/aftermath/' + item.image + '.webp') }}" alt="Broken {{ item.name }}" loading="{{ 'eager' if loop.index <= 5 else 'lazy' }}" decoding="async" width="768" height="768"></div>
+          <p class="product-category">{{ item.category }}</p>
+          <h2>{{ item.name }}</h2>
+          <p class="aftermath-caption">{{ item.caption }}</p>
+          <p class="aftermath-unavailable">Not for sale</p>
+        </article>
+        {% endfor %}
+      </div>
+    </template>
   </div>
   <form class="shop-filters" method="get" action="/listprod">
     <div class="search-box">

@@ -503,7 +503,7 @@ def new_round(cursor, room, now):
     sql_npcs.create_round(cursor, dict(room, rules=round_rules), round_id, item, present(cursor, room['eventId'], now), now)
     sql_presentation.new_round(cursor, room, round_id, item)
     cursor.execute('''UPDATE auction_room SET phase='introduction',deadline=?,lineupPosition=?,hasStarted=1 WHERE eventId=?''',
-                   now + timedelta(seconds=room['rules']['intro_seconds']),
+                   now + timedelta(seconds=round_rules['intro_seconds']),
                    item['position'], room['eventId'])
 
 

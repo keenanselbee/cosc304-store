@@ -5,6 +5,7 @@ from gruk.database.connection import get_connection, close_connection
 from gruk.database.shop_catalogue import SELLABLE_CATEGORIES, pitches
 from gruk.presentation import format_currency, html_page, image_source
 from gruk.routes.auction import prepare_shop_visit
+from gruk.shop_aftermath import AFTERMATH_STOCK
 
 bp = Blueprint("listprod", __name__)
 
@@ -46,6 +47,6 @@ def list_products():
 
     # the template links names to details and uses the actual cart values
     body = render_template("shop.html", name=name, category=category, products=products,
-                           categories=SELLABLE_CATEGORIES, pitches=pitches(),
+                           categories=SELLABLE_CATEGORIES, pitches=pitches(), aftermath_stock=AFTERMATH_STOCK,
                            error=error, format_currency=format_currency, image_source=image_source)
     return html_page("Shop", body, shop=True), status

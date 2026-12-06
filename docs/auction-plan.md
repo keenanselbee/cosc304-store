@@ -497,9 +497,12 @@ then ducks at 9.2 seconds. A full-screen blackout carries
 viewers into the damaged, unlit shop with Gruk absent. Its shutter starts open
 briefly, then uses the normal shutter descent, impact shake and sound before
 displaying the renovation note.
-The existing parchment shows: **Gruk is assessing the damage. Shopping is
-temporarily suspended following the event. Your ears and Loot are safe.**
-It provides **View your Loot** in place of products, filters and dialogue.
+The shutter note says **Shopping is temporarily suspended following the event.**
+The parchment keeps **Your ears and Loot are safe.** and **View your Loot** above
+the usual five-column stock grid. All 15 items have damaged artwork, their original
+names, a short damage caption and **Not for sale**, with no prices or purchase links.
+Filters and dialogue stay hidden. Damaged WebPs load only during aftermath visits,
+with later rows loaded lazily; normal inventory and orders remain unchanged.
 The auction entrance stays locked; refresh restores normal presentation.
 The queue, sale and deadline are saved in SQL, but the closure is browser-only and
 does not reset accounts, balances or Loot. An unsold prism has no catastrophe.
