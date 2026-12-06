@@ -14,6 +14,12 @@ Demo bidding uses 15 seconds initially, five-second replies and a 30-second maxi
 Queue Prism during Wabbajack or Grail according to presentation time. After Prism,
 sold or unsold, demo mode switches off and saved normal timing/order return.
 Accounts, balances, Loot and host pauses remain intact.
+**Queue next item** works during ordinary rounds without changing the current bids
+or deadline. **Next: [item]** confirms the choice; it takes priority over automatic
+ordering, then continues from that item's position in the active normal/demo order.
+During gathering it also updates the preview immediately. Prism keeps its dedicated
+queue control and cannot be interrupted once underway.
+Canceling a queued Prism restores the previous ordinary item choice.
 
 Prism plates open at staggered distances with snaking blue sprite tendrils, clear of Gruk
 and the braziers. Fine red seam glow keeps the small shell readable. Generated wind ribbons curve and accelerate into the animated
@@ -39,6 +45,13 @@ reaction begins "Ahhh, refreshing."
 Thundergrumble sits farther left on its deed. Spectator result popups say **Sold for:**.
 Gruk never displays losing-bid reaction emojis. Ordinary wins retain the crown;
 the Prism winner instead receives scarlet lighting and the curse rune.
+The possession command always uses the Necronomicon's approved emphatic voice,
+including when it possesses Gruk. Gruk uses his normal bubble silhouette with the
+book's red palette; an audience caster gets a bubble anchored beside their head.
+The curse rune stays centered during its pulse. Dark character copies preserve
+their silhouettes and alpha while lifting highlights for clearer contrast.
+The aftermath keeps the shop counter in front of the approved seated Gruk framing.
+
 The sale-flare glow now reaches full transparency at every paint-box edge,
 removing the horizontal bottom cutoff while preserving the flame atlas masks.
 Forty-one smaller browser copies save 56% (15.25 MB to 6.72 MB), while original
@@ -57,6 +70,10 @@ damaged-image requests on normal visits, and refresh recovery. The aftermath
 conversation replaces stock while open, keeps keyboard focus on available replies,
 and returns to stock before the existing shutter closes. Audience checks at
 25, 50, 75 and 100 characters confirmed staggered seating and stable unchanged updates.
+The 100-figure preview includes seven NPCs and leaves the 18 inner stage-overflow
+seats empty, filling the lower audience banks instead. This is a visual check,
+not a new 100-customer capacity trial. Queue checks preserve the current deadline
+and accepted bids, apply the selected next item and continue the active sequence.
 The gathering check confirmed that demo mode queues without replacing the displayed
 item or countdown, while explicit item and finale selections still work. Peak-flare
 inspection confirmed transparent glow edges, versus 40% opacity at the old bottom edge.

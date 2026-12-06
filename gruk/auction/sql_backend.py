@@ -381,8 +381,7 @@ def admin_action(cursor, room, user, action, data, receipt, now):
             raise AuctionError('invalid_item', 'Import the Astral Prism catalogue before queuing it.', 422)
         presentation = sql_presentation.room_state(room)
         presentation['finale_queued'] = action == 'queue_finale'
-        if action == 'queue_finale':
-            presentation.pop('next_item', None)
+        # The finale temporarily overrides an ordinary choice. Cancel restores it.
         sql_presentation.save_room(cursor, room, presentation)
         receipt['status'] = 'queued' if action == 'queue_finale' else 'cancelled'
     elif action == 'patron_test':

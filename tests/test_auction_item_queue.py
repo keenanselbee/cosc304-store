@@ -70,6 +70,10 @@ class ItemQueueTests(SqlAuctionCase):
         state = backend.perform_action(self.admin, self.payload('queue_finale'))['state']
         self.assertEqual(state['admin']['next_item']['slug'], 'astral-prism')
         self.assertTrue(state['admin']['finale_queued'])
+        state = backend.perform_action(self.admin, self.payload('cancel_finale'))['state']
+        self.assertEqual(state['admin']['next_item']['slug'], 'necronomicon')
+        self.assertFalse(state['admin']['finale_queued'])
+        backend.perform_action(self.admin, self.payload('queue_finale'))
         state = self.queue('holy-grail')['state']
         self.assertFalse(state['admin']['finale_queued'])
         self.assertEqual(state['admin']['next_item']['slug'], 'holy-grail')
