@@ -642,7 +642,7 @@
       stopped = true; clearTimeout(pollTimer); clearTimeout(heartbeatTimer);
       document.documentElement.classList.add('is-finale-leaving');
       clearDeedPreviews(true); resetEffects(); window.auctionAudio?.pause();
-      window.auctionVisit.close(next.completed_finale.cue_id);
+      window.auctionVisit.close(next.completed_finale.cue_id, next.completed_finale.spell);
       return false;
     }
     window.auctionLoot?.restore(next.result);
@@ -716,17 +716,10 @@
   }
   async function prepareUpcomingArt(template, run) {
     if (run !== lotArtRun || document.hidden || template?.id === 'auction-lot-astral-prism') return;
-    const templates = Array.from(document.querySelectorAll('template[id^="auction-lot-"]'))
-      .filter(template => !state.settings?.demo_mode || template.id !== 'auction-lot-thundergrumble');
-    if (state.lineup_order?.length) {
-      const rank = template => {
-        const slug = template.id.replace('auction-lot-', '');
-        return slug === 'astral-prism' ? 10000 : state.lineup_order.indexOf(slug) < 0 ? 100 : state.lineup_order.indexOf(slug);
-      };
-      templates.sort((a, b) => rank(a) - rank(b));
-    }
+    const templates = Array.from(document.querySelectorAll('template[id^="auction-lot-"]'));
     // The final Prism ends the run; do not warm the opening lot during its finale.
-    const next = templates[state.lineup_restart_pending ? 0 : templates.indexOf(template) + 1];
+    const next = state.next_item_slug ? templates.find(node => node.id === `auction-lot-${state.next_item_slug}`)
+      : templates[templates.indexOf(template) + 1];
     window.auctionAudio?.prepareLot(next?.id?.replace('auction-lot-', '') || '');
     if (next?.id === 'auction-lot-wabbajack') prepareMagicAudio();
     await preloadLotArt(next, 'low');
@@ -735,7 +728,8 @@
   function render(previous) {
     const round = state.round;
     const item = round?.item || state.upcoming_item;
-    if (item && previous?.round?.id === round?.id && previous?.settings?.demo_mode !== state.settings.demo_mode) {
+    if (item && previous?.round?.id === round?.id &&
+        (previous?.settings?.demo_mode !== state.settings.demo_mode || previous?.next_item_slug !== state.next_item_slug)) {
       prepareUpcomingArt(document.getElementById('auction-lot-' + item.slug), lotArtRun);
     }
     if (item?.slug === 'wabbajack') prepareMagicAudio();
@@ -1147,23 +1141,8 @@
     if (demoToggle) {
       demoToggle.checked = Boolean(state.settings.demo_mode);
       demoToggle.disabled = !state.can_change_demo;
-      message('#auction-demo-status', 'Highlights first. Bidding: 15 seconds, 30 maximum. Turns off after Astral Prism.' +
-        (state.lineup_restart_pending ? ' The current round finishes first.' : state.can_change_demo ? '' : ' Finale already underway.'));
-    }
-    for (const select of document.querySelectorAll('#auction-item-form select, #auction-grant-form select')) {
-      const selected = select.value;
-      for (const option of select.options) {
-        const excluded = select.closest('#auction-item-form') && state.settings.demo_mode && option.value === 'thundergrumble';
-        option.hidden = Boolean(excluded); option.disabled = Boolean(excluded);
-      }
-      for (const option of select.options) if (!option.dataset.normalOrder) option.dataset.normalOrder = String(option.index + 1);
-      const rank = option => state.lineup_order?.length
-        ? option.value === 'astral-prism' ? 10000 : state.lineup_order.indexOf(option.value) < 0 ? 100 : state.lineup_order.indexOf(option.value)
-        : Number(option.dataset.normalOrder);
-      const sorted = [...select.options].sort((a, b) => rank(a) - rank(b));
-      if (sorted.some((option, i) => option !== select.options[i])) select.append(...sorted);
-      select.value = selected;
-      if (select.selectedOptions[0]?.disabled) select.value = [...select.options].find(option => !option.disabled)?.value || '';
+      message('#auction-demo-status', 'Skips forward to Ronni after an early round; later rounds continue in order. Bidding: 15 seconds, 30 maximum. Turns off after Astral Prism.' +
+        (state.demo_jump_pending ? ' The current round finishes first.' : ''));
     }
     message('#auction-finale-status', state.admin?.finale_queued ? 'Astral Prism queued for the next round.' : 'Finale is not queued.');
     message('#auction-next-item-status', state.admin?.next_item ? `Next: ${state.admin.next_item.name}`
@@ -1337,6 +1316,7 @@
   document.addEventListener('pointercancel', stopBidHold, true);
   window.addEventListener('blur', stopBidHold);
   const secondary = [...document.querySelectorAll('.hud-secondary button')];
+  $('.hud-find-seat')?.addEventListener('click', () => window.auctionAudience?.locate());
   secondary.forEach(button => { button.disabled = false; });
   message('.hud-secondary button span', '');
   secondary[0]?.addEventListener('click', () => { $('#auction-winnings').showModal(); winnings($('#auction-winnings-list')); });

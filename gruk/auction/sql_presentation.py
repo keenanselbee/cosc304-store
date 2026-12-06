@@ -57,6 +57,7 @@ def new_round(cursor, room, round_id, item):
 def reset(cursor, room):
     state = room_state(room)
     state.pop('demo_restart_pending', None)
+    state.pop('demo_start_pending', None)
     state.pop('demo_preview', None)
     state.pop('next_item', None)
     state.update(juice=dict(level=0, available=False), older=[], previous=[], current=[], finale_queued=False)
@@ -166,7 +167,7 @@ def result(cursor, room, lot, outcome, online):
         owner = previous.get('winner_id') if previous.get('outcome') == 'sold' else None
         if owner and owner.startswith('customer:') and owner not in present:
             owner = None
-        outcome['spell'] = dict(origin_id=owner, speaker='Necronomicon',
+        outcome['spell'] = dict(origin_id=owner, caster_name=previous.get('winner_name') if owner else 'Gruk', speaker='Necronomicon',
                                 break_at=outcome['post_sale_at'] + 200,
                                 unmake_at=outcome['post_sale_at'] + 1600)
         outcome['collapse_at'] = outcome['post_sale_at'] + 3200

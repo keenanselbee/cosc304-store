@@ -3,7 +3,7 @@ from unittest.mock import patch
 
 from auction_sql_fixture import SqlAuctionCase
 from gruk.auction import sql_backend as backend
-from gruk.auction.demo import ORDER
+from gruk.database.auction_catalogue import load_catalogue
 
 
 class DemoTests(SqlAuctionCase):
@@ -24,6 +24,33 @@ class DemoTests(SqlAuctionCase):
                           ('bid_seconds', 'bid_max_seconds', 'bid_extension_seconds')], [15, 30, 5])
         self.assertEqual(self.settings(demo_mode=False)['settings'], before)
 
+    def advance(self):
+        if backend.get_room_state(self.admin)['phase'] == 'introduction':
+            self.expire_phase(); backend.tick()
+        self.close_bidding(); backend.tick(); self.finish_result()
+        self.presence(self.alice); backend.tick()
+        return backend.get_room_state(self.admin)
+
+    def test_enable_late_never_rewinds_and_off_keeps_progress(self):
+        self.open_round('seven-wish-orbs')
+        state = self.settings(demo_mode=True)
+        self.assertFalse(state['demo_jump_pending'])
+        self.assertEqual(self.advance()['round']['item']['slug'], 'necronomicon')
+        self.settings(demo_mode=False)
+        self.assertEqual(self.advance()['round']['item']['slug'], 'wabbajack')
+
+    def test_cancel_early_demo_jump_continues_normal_order(self):
+        self.open_round('affectionate-cube')
+        self.settings(demo_mode=True)
+        self.settings(demo_mode=False)
+        self.assertEqual(self.advance()['round']['item']['slug'], 'unobtainium')
+
+    def test_manual_earlier_choice_is_one_explicit_revisit(self):
+        self.open_round('holy-grail'); self.settings(demo_mode=True)
+        backend.perform_action(self.admin, self.payload('select_item', slug='thundergrumble'))
+        self.assertEqual(self.advance()['round']['item']['slug'], 'thundergrumble')
+        self.assertEqual(self.advance()['round']['item']['slug'], 'affectionate-cube')
+
     def test_demo_lineup_preview_and_disabled_items(self):
         self.settings(demo_mode=True)
         self.presence(self.alice); backend.tick()
@@ -32,16 +59,16 @@ class DemoTests(SqlAuctionCase):
             observed = []
             while item := backend.catalogue_item(cursor, room):
                 observed.append(item['slug']); room['lineupPosition'] = item['position'] + 1
-            self.assertEqual(observed, list(ORDER))
+            self.assertEqual(observed, [i['slug'] for i in load_catalogue() if i.get('enabled', True)][4:])
         self.sql('''UPDATE q SET isEnabled=0 FROM auction_event_item q JOIN auction_item i ON i.itemId=q.itemId
             WHERE q.eventId=? AND i.slug='ronni-the-witch' ''', self.event)
         with backend.transaction() as (cursor, room, _):
-            room['lineupPosition'] = 2
+            room['lineupPosition'] = 5
             self.assertEqual(backend.catalogue_item(cursor, room)['slug'], 'seven-wish-orbs')
 
     def test_actual_demo_round_deadlines_and_progression(self):
         self.settings(demo_mode=True)
-        round_id = self.open_round()
+        round_id = self.open_round('ronni-the-witch')
         state = backend.get_room_state(self.admin)
         self.assertEqual(state['round']['bid_deadline'] - state['round']['bid_started_at'], 15000)
         self.assertEqual(state['round']['hard_deadline'] - state['round']['bid_started_at'], 30000)
@@ -54,14 +81,14 @@ class DemoTests(SqlAuctionCase):
         round_id = self.open_round('affectionate-cube')
         current = backend.get_room_state(self.alice)['round']
         state = self.settings(demo_mode=True)
-        self.assertTrue(state['lineup_restart_pending'])
+        self.assertTrue(state['demo_jump_pending'])
         self.assertEqual(state['round']['settings'], current['settings'])
         self.assertEqual(state['round']['hard_deadline'], current['hard_deadline'])
         self.bid(self.alice, 5, round_id)
         self.close_bidding(); backend.tick(); self.finish_result()
         self.presence(self.alice); backend.tick()
         state = backend.get_room_state(self.alice)
-        self.assertFalse(state['lineup_restart_pending'])
+        self.assertFalse(state['demo_jump_pending'])
         self.assertEqual(state['round']['item']['slug'], 'ronni-the-witch')
         self.assertEqual(state['round']['settings']['bid_max_seconds'], 30)
         self.assertEqual(len(backend.get_winnings(self.alice)), 1)
@@ -83,7 +110,7 @@ class DemoTests(SqlAuctionCase):
         state = self.settings(demo_mode=True)
         self.assertEqual(state['upcoming_item'], before['upcoming_item'])
         self.assertEqual(state['deadline'], before['deadline'])
-        self.assertTrue(state['lineup_restart_pending'])
+        self.assertTrue(state['demo_jump_pending'])
         # Repeated toggles cannot replace the already-displayed item or timing.
         self.settings(demo_mode=False); self.settings(demo_mode=True)
         self.expire_phase(); backend.tick()
@@ -113,7 +140,7 @@ class DemoTests(SqlAuctionCase):
         self.finish_result(); backend.tick()
         state = backend.get_room_state(self.admin)
         self.assertFalse(state['settings']['demo_mode'])
-        self.assertFalse(state['lineup_restart_pending'])
+        self.assertFalse(state['demo_jump_pending'])
 
     def test_reset_clears_pending_demo_restart(self):
         self.open_round('affectionate-cube')
@@ -123,7 +150,7 @@ class DemoTests(SqlAuctionCase):
         self.close_bidding(); backend.tick(); self.finish_result()
         state = backend.get_room_state(self.admin)
         self.assertTrue(state['settings']['demo_mode'])
-        self.assertFalse(state['lineup_restart_pending'])
+        self.assertFalse(state['demo_jump_pending'])
 
     def finish_demo(self, sold):
         normal = self.settings(bid_seconds=23, bid_max_seconds=47)['settings']
@@ -136,7 +163,7 @@ class DemoTests(SqlAuctionCase):
         self.finish_result(); backend.tick()
         ended = backend.get_room_state(self.alice)
         self.assertEqual(ended['settings'], normal)
-        self.assertEqual(ended['lineup_order'], [])
+        self.assertFalse(ended['demo_jump_pending'])
         self.assertEqual(ended['me']['balance'], 95 if sold else 100)
         self.assertEqual(len(backend.get_winnings(self.alice)), int(sold))
         self.presence(self.alice); backend.tick(); self.expire_phase(); backend.tick()

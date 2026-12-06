@@ -32,6 +32,7 @@ class FinaleTests(SqlAuctionCase):
         self.assertEqual(result['spell']['origin_id'], self.alice['id'])
         self.assertEqual(result['winner_id'], self.bob['id'])
         self.assertEqual(result['spell']['speaker'], 'Necronomicon')
+        self.assertEqual(result['spell']['caster_name'], backend.get_room_state(self.alice)['me']['name'])
         self.sql('DELETE FROM auction_presence WHERE eventId=?', self.event)
         self.assertEqual(backend.settle_round(result['round_id'], 'spell-retry')['spell'], result['spell'])
 
@@ -39,6 +40,7 @@ class FinaleTests(SqlAuctionCase):
         spell = self.book_then_prism(self.alice, absent=True)['spell']
         self.assertIsNone(spell['origin_id'])
         self.assertEqual(spell['speaker'], 'Necronomicon')
+        self.assertEqual(spell['caster_name'], 'Gruk')
 
     def test_unsold_book_falls_back_to_gruk(self):
         self.assertIsNone(self.book_then_prism()['spell']['origin_id'])
@@ -173,7 +175,7 @@ class FinaleTests(SqlAuctionCase):
             JOIN auction_item i ON i.itemId=q.itemId WHERE q.eventId=? AND q.isEnabled=1
             ORDER BY q.position''', self.event)]
         self.assertEqual(len(slugs), 10)
-        self.assertEqual(slugs[-2:], ['wabbajack', 'astral-prism'])
+        self.assertEqual(slugs[-2:], ['holy-grail', 'astral-prism'])
         self.assertNotIn('big-friendly-greeting-device', slugs)
         self.open_round('astral-prism')
         self.assertEqual(backend.get_room_state(self.alice)['round']['item']['slug'], 'astral-prism')

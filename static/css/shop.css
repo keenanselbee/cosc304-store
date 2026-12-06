@@ -56,6 +56,8 @@ nav a[aria-current=page]::after { content: ''; position: absolute; height: 3px; 
 .tagline { background: #516124; color: #fff0c8; font-style: italic; font-weight: bold; padding: 8px 10px; font-size: clamp(14px, 1.5vw, 22px); line-height: 1.3; margin: 0 -10px; text-align: center; box-shadow: 0 2px 1px #8b6d32; }
 .welcome-gruk { position: absolute; right: -2%; bottom: 36px; height: clamp(343.4px, 31.31vw, 474.7px); width: 52%; object-fit: contain; object-position: bottom right; transform: scaleX(1.13904); transform-origin: right bottom; z-index: 1; clip-path: inset(0 0 7% 0); filter: drop-shadow(-8px 4px 5px #160a0440); }
 .gruk-hands { z-index: 3; clip-path: none; pointer-events: none; filter: none; }
+.welcome-gruk { animation: shop-gruk-breathe 5.6s ease-in-out infinite; }
+.shop-scene:has(.shop-shutter.is-closed) .welcome-gruk { animation-play-state: paused; }
 @media (min-width: 1700px) {
   .welcome-gruk { transform: scaleX(1.26); }
 }
@@ -154,7 +156,6 @@ body:has([data-gruk-auction][data-unlocked="true"]) .dialogue-unlock-icon { disp
 .is-renovations .shop-scene { background: #131820 url('/static/images/shop-aftermath.webp') center/cover no-repeat; }
 .is-renovations .shop-scene::after { display: none; }
 .is-renovations :is(.welcome-gruk,.shop-title) { display: none; }
-.is-renovations .counter { filter: brightness(.45) saturate(.35); }
 .renovation-message { display: none; }
 .is-renovations #shop-products { display: none !important; }
 .is-renovations .renovation-message { display: block; }
@@ -369,13 +370,15 @@ footer a { color: #f0d6a5; margin-left: 15px; } footer a:hover { color: white; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 /* The ruined shop stays visible for a short, local farewell conversation. */
-.aftermath-gruk { position: absolute; right: 1%; bottom: -22%; height: 120%; aspect-ratio: 768 / 702; z-index: 1; transform-origin: 55% 95%; animation: aftermath-breathe 5.6s ease-in-out infinite; }
-.aftermath-gruk img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity 600ms ease; }
+.aftermath-gruk { position: absolute; right: 1%; bottom: -22%; height: 120%; aspect-ratio: 768 / 702; z-index: 1; transform-origin: 55% 95%; animation: shop-gruk-breathe 5.6s ease-in-out infinite; }
+.aftermath-gruk img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .aftermath-gruk-speaking { opacity: 0; }
 .aftermath-gruk.is-speaking .aftermath-gruk-speaking { opacity: 1; }
 .aftermath-gruk.is-speaking .aftermath-gruk-resting { opacity: 0; }
 .aftermath-gruk.is-suspended, .aftermath-gruk.is-finished { animation-play-state: paused; }
-@keyframes aftermath-breathe { 50% { transform: scale(1.003,1.009); } }
+/* Independent scale keeps the normal shop's responsive horizontal framing intact.
+   Body and foreground hands share the same cycle and bottom anchor. */
+@keyframes shop-gruk-breathe { 50% { scale: 1.003 1.009; } }
 .is-renovations .shop-scene .speech-bubble { left: 33%; top: 3%; width: 32%; height: auto; min-height: 160px; padding: 20px 0; box-sizing: border-box; }
 .is-renovations .shop-scene .speech-bubble::after { left: calc(100% - 40px); width: 70px; }
 .is-renovations .speech-bubble p { font-size: clamp(16px,1.65vw,24px); line-height: 1.25; }

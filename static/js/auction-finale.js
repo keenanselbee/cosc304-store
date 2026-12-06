@@ -111,7 +111,7 @@
     try { sessionStorage.setItem('gruk-finale-seen', id); sessionStorage.setItem('gruk-renovations', '1'); } catch (_) {}
     document.documentElement.classList.add('is-finale-leaving');
     clearTimeout(timer); stopWind(); window.auctionAudio?.pause();
-    if (window.auctionVisit) window.auctionVisit.close(id);
+    if (window.auctionVisit) window.auctionVisit.close(id, active.spell);
     else location.replace('/listprod#renovations');
   }
   function evacuation(elapsed) {
@@ -176,15 +176,16 @@
   function suction(elapsed, bounds, target) {
     const field = add('div', 'finale-wind');
     animate(field, [{opacity: .2}, {opacity: .45, offset: .55}, {opacity: .85}], 15000, elapsed);
-    for (let i = 0; i < 6; i++) {
-      const duration = 1700 + i % 3 * 230, delay = 4200 + [0, 730, 260, 1150, 530, 1510][i];
-      const iterations = Math.max(1, Math.floor((14000 - delay) / duration));
+    for (let i = 0; i < 10; i++) {
+      const duration = i < 6 ? 1700 + i % 3 * 230 : 1050 + i % 3 * 170;
+      const delay = i < 6 ? 4200 + [0, 730, 260, 1150, 530, 1510][i] : 8200 + (i - 6) * 410;
+      const iterations = Math.max(1, Math.floor((14800 - delay) / duration));
       if (elapsed >= delay + duration * iterations) continue;
       const streak = add('span', 'finale-wind-streak', field);
       const clip = add('span', 'prism-sheet', streak), image = add('img', '', clip);
       image.src = paths[4]; image.alt = '';
       sheet(image, elapsed, duration, delay, iterations);
-      const [startX, startY] = [[.12,.31],[.88,.40],[.18,.65],[.82,.72],[.32,.88],[.73,.52]][i];
+      const [startX, startY] = [[.12,.31],[.88,.40],[.18,.65],[.82,.72],[.32,.88],[.73,.52],[.06,.55],[.94,.65],[.38,.93],[.68,.90]][i];
       const x = bounds.width * startX, y = bounds.height * startY;
       const dx = target.x - x, dy = target.y - y, angle = Math.atan2(dy, dx) * 180 / Math.PI;
       const bend = (i % 2 ? 1 : -1) * bounds.height * .06;
@@ -198,8 +199,10 @@
       ], duration, elapsed, delay, iterations), streak);
     }
     const debris = add('div', 'finale-debris');
-    for (let i = 0; i < 18; i++) {
-      const delay = 5100 + i * 350, duration = 1650 + i % 3 * 140;
+    for (let i = 0; i < 36; i++) {
+      // A denser, faster late wave keeps feeding the growing mass until blackout.
+      const delay = i < 18 ? 5100 + i * 350 : 9000 + (i - 18) * 225;
+      const duration = i < 18 ? 1650 + i % 3 * 140 : 1300 + i % 3 * 140;
       if (elapsed >= delay + duration) continue;
       const piece = add('i', 'finale-debris-piece', debris), frame = 8 + i % 8;
       const x = bounds.width * (.1 + ((i * 37) % 81) / 100), y = bounds.height * (.36 + ((i * 13) % 45) / 100);

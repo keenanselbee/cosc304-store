@@ -45,66 +45,52 @@
     "unsold_comment": "Nobody wants friend? Gruk keeps cube."
   },
   {
-    "slug": "seven-wish-orbs",
-    "npc_interest": "high",
-    "name": "Seven Orbs of Questionable Wishes",
-    "kind": "Relic",
-    "description": "Seven red-orange glass orbs containing one through seven eight-pointed stars, joined by dark burgundy constellation lines. Sold as a complete set. Wish fulfilment may involve unexpected career opportunities.",
-    "image": "images/auction/items/seven-wish-orbs.png",
+    "slug": "unobtainium",
+    "npc_interest": "moderate",
+    "name": "Unobtainium - Allegedly",
+    "kind": "Reagent",
+    "description": "A dense, jagged chunk of black-silver metal with cold blue reflections. It appears to exist. Whether it agrees to be owned is another matter.",
+    "image": "images/auction/items/unobtainium.png",
     "effect": "none",
-    "display_height": 150,
-    "introduction": "Seven balls. One wish. Gruk already checked - cannot wish for refund.",
-    "sales_pitch": "Last owner wished for unlimited wealth. Got job in accounting.",
-    "speaker": "Gruk",
-    "lines": [
-      {
-        "cue": "sold",
-        "text": "Gruk wishes for orange juice."
-      },
-      {
-        "cue": "sold",
-        "text": "Ahhh, refreshing. Gruk get those to you. Eventually. Congratulations."
-      }
-    ],
-    "deed": {
-      "template": "royal-parchment-v1",
-      "artwork": "images/auction/deeds/seven-wish-orbs-v1.png",
-      "title": "Seven Wish Orbs",
-      "subtitle": "Ownership Certain. Location Less So.",
-      "origin": "Bought from a man who wished for unlimited wealth. Now works in accounting.",
-      "contents": "Seven wish orbs, complete set. All seven yours. Currently in seven other places.",
-      "care": "Keep this deed safe until orbs recovered. Then count seven. Gruk insists on counting.",
-      "delivery": {
-        "status": "Retrieval pending",
-        "stamp": "PROPERTY SECURED. LOCATION LESS SO.",
-        "arrangement": "Orbs departed shortly after sale. Gruk will find them and arrange delivery. Ownership remains yours. Delivery date remains a mystery.",
-        "note": "Gruk already looking. Very big sky. You first on list."
-      }
-    },
-    "unsold_comment": "Nobody? Gruk wishes for richer customers."
+    "display_height": 120,
+    "presentation": "floating",
+    "introduction": "Unobtainium. Gruk obtained some. Already suspicious.",
+    "sales_pitch": "Rarest material in existence. Ownership apparently negotiable.",
+    "unsold_comment": "Nobody bid. Somehow, still not yours."
   },
   {
-    "slug": "holy-grail",
-    "npc_interest": "highest",
-    "name": "The Holy Grail",
+    "slug": "devil-fruit",
+    "npc_interest": "moderate",
+    "name": "Demon Fruit - Forbidden Lunch",
     "kind": "Relic",
-    "description": "An ancient golden chalice engraved with curling leaves. A quiet ivory radiance hints at eternal life. Gruk has listed it under crockery.",
-    "image": "images/auction/items/holy-grail.png",
+    "description": "A purple fruit covered in raised spirals, with a curled woody stem. One bite promises mysterious powers at the cost of swimming. Gruk recommends keeping the receipt dry.",
+    "image": "images/auction/items/demon-fruit.png",
     "effect": "none",
     "display_height": 100,
     "presentation": "seated",
-    "introduction": "Next: fancy cup. No handle. Poor design.",
-    "sales_pitch": "Previous owner said it grants eternal life. Gruk asked if dishwasher safe. No answer.",
+    "speaker": "Gruk",
+    "introduction": "Demon Fruit. Gives great power. Takes away swimming. Fair trade. Gruk hates baths.",
+    "sales_pitch": "One bite. Mysterious powers. Gruk cannot be more specific. Pirate drowned.",
+    "lines": [
+      {
+        "cue": "idle",
+        "text": "Apparently tastes terrible. You buying powers or lunch?"
+      },
+      {
+        "cue": "sold",
+        "text": "Sold. No refunds. Stay out of fountain."
+      }
+    ],
     "deed": {
       "template": "royal-parchment-compact-v1",
-      "artwork": "images/auction/deeds/holy-grail-v1.png",
-      "title": "The Holy Grail",
-      "subtitle": "Eternal Life. No Handle.",
-      "origin": "Bought from a very old knight. Said cup grants eternal life. Would not explain missing handle.",
-      "contents": "One golden cup. Holy glow. No saucer.",
-      "care": "Hand wash. Do not test eternal life by doing something stupid."
+      "artwork": "images/auction/deeds/devil-fruit-v1.png",
+      "title": "Demon Fruit",
+      "subtitle": "One Bite. Many Consequences.",
+      "origin": "Bought from a pirate before his final swimming lesson. Gruk recommends different instructor.",
+      "contents": "One mysterious fruit. Powers unspecified. Terrible taste included.",
+      "care": "One bite. Stay out of fountain. Gruk means all fountains."
     },
-    "unsold_comment": "Eternal life. Still not worth five ears?"
+    "unsold_comment": "Back in lunch bag. Carefully."
   },
   {
     "slug": "ronni-the-witch",
@@ -165,52 +151,43 @@
     "unsold_comment": "Fine. Doll stays. Gruk sleeps outside."
   },
   {
-    "slug": "unobtainium",
-    "npc_interest": "moderate",
-    "name": "Unobtainium - Allegedly",
-    "kind": "Reagent",
-    "description": "A dense, jagged chunk of black-silver metal with cold blue reflections. It appears to exist. Whether it agrees to be owned is another matter.",
-    "image": "images/auction/items/unobtainium.png",
-    "effect": "none",
-    "display_height": 120,
-    "presentation": "floating",
-    "introduction": "Unobtainium. Gruk obtained some. Already suspicious.",
-    "sales_pitch": "Rarest material in existence. Ownership apparently negotiable.",
-    "unsold_comment": "Nobody bid. Somehow, still not yours."
-  },
-  {
-    "slug": "devil-fruit",
-    "npc_interest": "moderate",
-    "name": "Demon Fruit - Forbidden Lunch",
+    "slug": "seven-wish-orbs",
+    "npc_interest": "high",
+    "name": "Seven Orbs of Questionable Wishes",
     "kind": "Relic",
-    "description": "A purple fruit covered in raised spirals, with a curled woody stem. One bite promises mysterious powers at the cost of swimming. Gruk recommends keeping the receipt dry.",
-    "image": "images/auction/items/demon-fruit.png",
+    "description": "Seven red-orange glass orbs containing one through seven eight-pointed stars, joined by dark burgundy constellation lines. Sold as a complete set. Wish fulfilment may involve unexpected career opportunities.",
+    "image": "images/auction/items/seven-wish-orbs.png",
     "effect": "none",
-    "display_height": 100,
-    "presentation": "seated",
+    "display_height": 150,
+    "introduction": "Seven balls. One wish. Gruk already checked - cannot wish for refund.",
+    "sales_pitch": "Last owner wished for unlimited wealth. Got job in accounting.",
     "speaker": "Gruk",
-    "introduction": "Demon Fruit. Gives great power. Takes away swimming. Fair trade. Gruk hates baths.",
-    "sales_pitch": "One bite. Mysterious powers. Gruk cannot be more specific. Pirate drowned.",
     "lines": [
       {
-        "cue": "idle",
-        "text": "Apparently tastes terrible. You buying powers or lunch?"
+        "cue": "sold",
+        "text": "Gruk wishes for orange juice."
       },
       {
         "cue": "sold",
-        "text": "Sold. No refunds. Stay out of fountain."
+        "text": "Ahhh, refreshing. Gruk get those to you. Eventually. Congratulations."
       }
     ],
     "deed": {
-      "template": "royal-parchment-compact-v1",
-      "artwork": "images/auction/deeds/devil-fruit-v1.png",
-      "title": "Demon Fruit",
-      "subtitle": "One Bite. Many Consequences.",
-      "origin": "Bought from a pirate before his final swimming lesson. Gruk recommends different instructor.",
-      "contents": "One mysterious fruit. Powers unspecified. Terrible taste included.",
-      "care": "One bite. Stay out of fountain. Gruk means all fountains."
+      "template": "royal-parchment-v1",
+      "artwork": "images/auction/deeds/seven-wish-orbs-v1.png",
+      "title": "Seven Wish Orbs",
+      "subtitle": "Ownership Certain. Location Less So.",
+      "origin": "Bought from a man who wished for unlimited wealth. Now works in accounting.",
+      "contents": "Seven wish orbs, complete set. All seven yours. Currently in seven other places.",
+      "care": "Keep this deed safe until orbs recovered. Then count seven. Gruk insists on counting.",
+      "delivery": {
+        "status": "Retrieval pending",
+        "stamp": "PROPERTY SECURED. LOCATION LESS SO.",
+        "arrangement": "Orbs departed shortly after sale. Gruk will find them and arrange delivery. Ownership remains yours. Delivery date remains a mystery.",
+        "note": "Gruk already looking. Very big sky. You first on list."
+      }
     },
-    "unsold_comment": "Back in lunch bag. Carefully."
+    "unsold_comment": "Nobody? Gruk wishes for richer customers."
   },
   {
     "slug": "necronomicon",
@@ -263,30 +240,6 @@
     "unsold_comment": "Good. Book was learning your names."
   },
   {
-    "slug": "big-friendly-greeting-device",
-    "enabled": false,
-    "npc_interest": "high",
-    "name": "Big Friendly Greeting Device",
-    "kind": "Weapon",
-    "description": "A bulky grey energy cannon with an ominously green core. Gruk insists it is a diplomatic instrument. Previous negotiations left very little paperwork.",
-    "image": "images/auction/items/big-friendly-greeting-device.png",
-    "effect": "none",
-    "display_height": 120,
-    "presentation": "floating",
-    "introduction": "Big Friendly Greeting Device. For when knocking fails.",
-    "sales_pitch": "Previous owner said it clears rooms. Gruk thought he meant cleaning.",
-    "deed": {
-      "template": "royal-parchment-compact-v1",
-      "artwork": "images/auction/deeds/big-friendly-greeting-device-v1.png",
-      "title": "Big Friendly Greeting Device",
-      "subtitle": "Diplomacy at Unreasonable Volume",
-      "origin": "Bought from a diplomat who said it clears rooms. Gruk thought he meant cleaning.",
-      "contents": "One green-powered greeting device. Enough hello for everyone.",
-      "care": "Point away from shop. Start negotiations with waving."
-    },
-    "unsold_comment": "Fine. Gruk will greet neighbours himself."
-  },
-  {
     "slug": "wabbajack",
     "npc_interest": "moderate",
     "name": "Wabbajack - Results May Vary",
@@ -319,6 +272,29 @@
       "care": "Point strange end away from self. If sheep, wait before complaining."
     },
     "unsold_comment": "Nobody? Fine. Gruk keeps mystery stick."
+  },
+  {
+    "slug": "holy-grail",
+    "npc_interest": "highest",
+    "name": "The Holy Grail",
+    "kind": "Relic",
+    "description": "An ancient golden chalice engraved with curling leaves. A quiet ivory radiance hints at eternal life. Gruk has listed it under crockery.",
+    "image": "images/auction/items/holy-grail.png",
+    "effect": "none",
+    "display_height": 100,
+    "presentation": "seated",
+    "introduction": "Next: fancy cup. No handle. Poor design.",
+    "sales_pitch": "Previous owner said it grants eternal life. Gruk asked if dishwasher safe. No answer.",
+    "deed": {
+      "template": "royal-parchment-compact-v1",
+      "artwork": "images/auction/deeds/holy-grail-v1.png",
+      "title": "The Holy Grail",
+      "subtitle": "Eternal Life. No Handle.",
+      "origin": "Bought from a very old knight. Said cup grants eternal life. Would not explain missing handle.",
+      "contents": "One golden cup. Holy glow. No saucer.",
+      "care": "Hand wash. Do not test eternal life by doing something stupid."
+    },
+    "unsold_comment": "Eternal life. Still not worth five ears?"
   },
   {
     "slug": "astral-prism",
@@ -358,5 +334,29 @@
       "contents": "One Astral Prism. Contents, consequences and structural repairs belong to the bearer.",
       "care": "Keep sealed. Do not feed it furniture. No refunds for missing rooms."
     }
+  },
+  {
+    "slug": "big-friendly-greeting-device",
+    "enabled": false,
+    "npc_interest": "high",
+    "name": "Big Friendly Greeting Device",
+    "kind": "Weapon",
+    "description": "A bulky grey energy cannon with an ominously green core. Gruk insists it is a diplomatic instrument. Previous negotiations left very little paperwork.",
+    "image": "images/auction/items/big-friendly-greeting-device.png",
+    "effect": "none",
+    "display_height": 120,
+    "presentation": "floating",
+    "introduction": "Big Friendly Greeting Device. For when knocking fails.",
+    "sales_pitch": "Previous owner said it clears rooms. Gruk thought he meant cleaning.",
+    "deed": {
+      "template": "royal-parchment-compact-v1",
+      "artwork": "images/auction/deeds/big-friendly-greeting-device-v1.png",
+      "title": "Big Friendly Greeting Device",
+      "subtitle": "Diplomacy at Unreasonable Volume",
+      "origin": "Bought from a diplomat who said it clears rooms. Gruk thought he meant cleaning.",
+      "contents": "One green-powered greeting device. Enough hello for everyone.",
+      "care": "Point away from shop. Start negotiations with waving."
+    },
+    "unsold_comment": "Fine. Gruk will greet neighbours himself."
   }
 ]

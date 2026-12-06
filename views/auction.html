@@ -216,6 +216,7 @@
         <span class="hud-hint" id="bid-status">Bidding is not open yet</span>
       </div>
       <div class="hud-balance">
+        {% if auction_live %}<button type="button" class="hud-find-seat" title="Find your seat" aria-label="Find your character in the audience">{{ auction_guest.name }}</button>{% endif %}
         <small>Your balance</small>
         {% if auction_guest.balance is defined %}
         <strong class="hud-amount" aria-label="{{ auction_guest.balance }} elf ears">{{ auction_guest.balance }}<img src="{{ url_for('static', filename='images/elf-ear-bloody.png') }}" alt=""></strong>

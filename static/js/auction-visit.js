@@ -15,7 +15,7 @@
         (saved.finale_id === null || typeof saved.finale_id === 'string')) visit = saved;
     sessionStorage.setItem(key, JSON.stringify(visit));
   } catch (_) { /* Without storage the current document still has a fixed visit. */ }
-  function close(cueId) {
+  function close(cueId, spell = null) {
     if (closing) return;
     closing = true;
     document.documentElement.classList.add('is-finale-leaving');
@@ -23,6 +23,8 @@
     try {
       sessionStorage.setItem('gruk-finale-seen', cueId);
       sessionStorage.setItem('gruk-renovations', '1');
+      sessionStorage.setItem('gruk-aftermath-caster', JSON.stringify({cue_id:cueId,
+        name:typeof spell?.caster_name === 'string' ? spell.caster_name.slice(0,24) : null}));
     } catch (_) {}
     location.replace('/listprod#renovations');
   }

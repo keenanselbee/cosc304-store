@@ -49,3 +49,9 @@ test('blocked browser storage still protects the running document and redirects'
   f.api.close('sql:1:10');
   assert.deepEqual(f.redirects, ['/listprod#renovations']);
 });
+
+test('aftermath handoff carries the spell caster rather than the Prism winner', () => {
+  const f = fixture();
+  f.api.close('sql:1:10', {caster_name:'Urgash',origin_id:'customer:2'});
+  assert.deepEqual(JSON.parse(f.storage.get('gruk-aftermath-caster')), {cue_id:'sql:1:10',name:'Urgash'});
+});

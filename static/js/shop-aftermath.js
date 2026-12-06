@@ -5,15 +5,27 @@
   const quote = document.querySelector('#gruk-quote'), bubble = quote.closest('.speech-bubble');
   const talk = document.querySelector('#talk-to-gruk'), menu = document.querySelector('#gruk-dialogue');
   const announcement = document.querySelector('#gruk-announcement');
+  let caster = 'Gruk';
+  try {
+    const saved = JSON.parse(sessionStorage.getItem('gruk-aftermath-caster'));
+    if (saved?.cue_id === sessionStorage.getItem('gruk-finale-seen') && typeof saved.name === 'string'
+        && saved.name.length > 0 && saved.name.length <= 24) caster = saved.name;
+    sessionStorage.removeItem('gruk-aftermath-caster');
+  } catch (_) { /* The static Gruk explanation works without storage. */ }
+  if (caster.toLowerCase() === 'gruk') caster = 'Gruk';
   const choices = [
+    ['What happened?', ['The event. We calling it the event. Less paperwork.',
+      `Necronomicon borrowed ${caster}'s mouth. Said 'BREAK. UNMAKE.' Prism listened. Gruk adding 'no cursed books' to shop rules.`]],
     ['Are you all right?', 'Gruk taking inventory. Two arms. Two legs. No ceiling. Could be worse.'],
-    ['What happened?', 'The event. We calling it the event. Less paperwork.'],
     ['Can I get a refund?', 'Look around. Even the refunds gone.'],
     ['When will you reopen?', 'When inside stays inside.'],
     ['I will leave you to it.', null],
   ];
   let actor, prepared, busy = false, closed = false, answers = 0, idle, generation = 0;
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  function lockMenu(locked) {
+    for (const button of menu.querySelectorAll('button')) button.disabled = locked || button.dataset.answered === 'true';
+  }
   function setMenu(open) {
     root.classList.toggle('is-aftermath-conversing', open);
     document.body.classList.toggle('is-conversing', open);
@@ -22,8 +34,7 @@
   }
   function armIdle() {
     clearTimeout(idle);
-    // A visible menu is an active choice, not an invitation to close on a reader.
-    if (!busy && !closed && menu.hidden && !document.hidden) idle = setTimeout(close, 30000);
+    if (!busy && !closed && !document.hidden) idle = setTimeout(close, 45000);
   }
   async function say(text, intent = 'casual', grin = true) {
     const token = generation;
@@ -37,25 +48,28 @@
   }
   async function close() {
     if (closed || busy || document.hidden) return;
-    busy = true; clearTimeout(idle); setMenu(false); talk.disabled = true;
+    const focusNotice = !menu.hidden || document.activeElement === talk;
+    busy = true; clearTimeout(idle); lockMenu(true); talk.disabled = true;
     if (!await say('Gruk looks forward to serving you again.', 'pleased')) return;
     if (!await say('Somewhere else. Not today.', 'dismissive', false)) return;
     bubble.classList.remove('has-interacted'); await window.shopShutter.close();
-    closed = true; busy = false; root.classList.add('is-renovations-closed');
+    closed = true; busy = false; setMenu(false); root.classList.add('is-renovations-closed');
     actor.classList.add('is-finished'); talk.hidden = true;
     announcement.textContent = 'Closed for renovations. Shopping is temporarily suspended following the event.';
-    if (menu.contains(document.activeElement) || document.activeElement === talk) {
+    if (focusNotice) {
       const notice = document.querySelector('.renovation-notice'); notice.tabIndex = -1; notice.focus({preventScroll:true});
     }
   }
   async function answer(button, text) {
     if (busy || closed) return;
     if (!text) { await close(); return; }
-    busy = true; clearTimeout(idle); setMenu(false); talk.disabled = true;
-    button.disabled = true; answers++;
-    if (!await say(text, text.startsWith('Look around') ? 'dismissive' : 'casual')) return;
+    busy = true; clearTimeout(idle); button.dataset.answered = 'true'; lockMenu(true); talk.disabled = true;
+    answers++;
+    for (const line of Array.isArray(text) ? text : [text]) {
+      if (!await say(line, line.startsWith('Look around') ? 'dismissive' : 'casual')) return;
+    }
     busy = false; talk.disabled = false;
-    if (answers >= 3) await close(); else setMenu(true);
+    if (answers >= 4) await close(); else { lockMenu(false); setMenu(true); armIdle(); }
   }
   function prepare() {
     if (prepared) return prepared;
@@ -75,7 +89,7 @@
       button.textContent = question; button.addEventListener('click', () => answer(button, reply)); options.append(button);
     }
     const back = document.createElement('button'); back.type = 'button'; back.className = 'dialogue-return'; back.textContent = 'Back to what is left';
-    back.addEventListener('click', () => {setMenu(false); talk.focus(); armIdle();}); menu.append(back);
+    back.addEventListener('click', () => {if (!busy) {setMenu(false); talk.focus(); armIdle();}}); menu.append(back);
     talk.addEventListener('click', () => {
       if (busy || closed) return;
       clearTimeout(idle); setMenu(menu.hidden); armIdle();
@@ -87,7 +101,7 @@
     for (const type of ['pointerdown', 'keydown', 'focusin']) document.addEventListener(type, armIdle, {passive:true});
     document.addEventListener('visibilitychange', () => {
       actor.classList.toggle('is-suspended', document.hidden); clearTimeout(idle);
-      if (!document.hidden) armIdle();
+      if (!document.hidden) { if (answers >= 4 && !busy) close(); else armIdle(); }
     });
     window.addEventListener('pagehide', () => {generation++; clearTimeout(idle); window.shopVoice?.stop();});
     prepared = Promise.race([Promise.all(images.map(image => image.decode().catch(() => null))), wait(4000)]);
@@ -97,7 +111,7 @@
     await prepare(); busy = true; talk.hidden = false; talk.disabled = true; await wait(650);
     if (!await say("Thank you for attending another successful session of Gruk's Secret Auction!", 'boastful')) return;
     if (!await say('Everything sold. Some things no longer exist. Very efficient.', 'pleased')) return;
-    busy = false; talk.disabled = false; armIdle();
+    busy = false; talk.disabled = false; setMenu(true); armIdle();
   }
   window.shopAftermath = {prepare, start, snapshot: () => ({busy, closed, answers, menuOpen: !menu.hidden})};
 })();

@@ -77,11 +77,19 @@ module.exports = async function checkAudience(page, state) {
       await settle();
       name = document.querySelector(`.audience-name[data-person="${npc.id}"]`);
       if (!name?.querySelector('.audience-reaction--crown')) throw Error('Winner reaction missing');
-      update(renamedRoster, {outcome:'sold',winner_id:npc.id,cue_id:'prism-curse',item:{slug:'astral-prism'}});
+      update(renamedRoster, {outcome:'sold',winner_id:npc.id,cue_id:'prism-curse',item:{slug:'astral-prism'},spell:{origin_id:npc.id,break_at:0}});
       await settle();
       name = document.querySelector(`.audience-name[data-person="${npc.id}"]`);
       if (!name?.querySelector('.audience-reaction--curse') || name.querySelector('.audience-reaction--crown')) throw Error('Prism winner must have only a curse rune');
-      if (!document.querySelector('#auction-room').classList.contains('has-cursed-winner')) throw Error('Scarlet winner missing');
+      if (!document.querySelector(`.audience-person[data-person="${npc.id}"].is-cursed`)) throw Error('Scarlet caster missing');
+      update(renamedRoster, {outcome:'sold',winner_id:npc.id,cue_id:'host-possessed',item:{slug:'astral-prism'},spell:{origin_id:null,break_at:0}});
+      await settle();
+      if (!document.querySelector(`.audience-name[data-person="${npc.id}"] .audience-reaction--crown`)) throw Error('Separate Prism winner keeps crown');
+      if (!document.querySelector('.auction-host-name.is-cursed .audience-reaction--curse')) throw Error('Unsold book possesses Gruk');
+      update(renamedRoster, {outcome:'sold',winner_id:npc.id,cue_id:'other-possessed',item:{slug:'astral-prism'},spell:{origin_id:second.id,break_at:0}});
+      await settle();
+      if (!document.querySelector(`.audience-name[data-person="${second.id}"].is-cursed .audience-reaction--curse`)) throw Error('Book owner receives curse');
+      if (!document.querySelector(`.audience-name[data-person="${npc.id}"] .audience-reaction--crown`)) throw Error('Other winner retains crown');
       const host = state.roster.find(person => person.kind === 'admin');
       if (!host) throw Error('Host missing from audience check');
       update(renamedRoster, {outcome: 'sold', winner_id: npc.id, cue_id: 'host-lost',
@@ -95,7 +103,7 @@ module.exports = async function checkAudience(page, state) {
       await settle();
       if (!document.querySelector('.auction-host-name .audience-reaction--crown'))
         throw Error('Gruk must keep his winner crown');
-      update(renamedRoster, {outcome:'sold',winner_id:host.id,cue_id:'host-curse',item:{slug:'astral-prism'}});
+      update(renamedRoster, {outcome:'sold',winner_id:host.id,cue_id:'host-curse',item:{slug:'astral-prism'},spell:{origin_id:null,break_at:0}});
       await settle();
       if (!document.querySelector('.auction-host-name .audience-reaction--curse')) throw Error('Gruk also receives the Prism curse');
       crowd.clearWinner(); await settle();
@@ -120,6 +128,11 @@ module.exports = async function checkAudience(page, state) {
     })), 'Names remain within the resized screen');
   }
   await page.screenshot({path:'tmp/auction-audience-optimized-100.png'});
+  await page.locator('.hud-bid').hover();
+  await page.waitForTimeout(200);
+  assert.equal(await page.locator('.audience-name.is-self').evaluate(el=>getComputedStyle(el).scale),'1.15');
+  await page.locator('.hud-find-seat').click();
+  assert(await page.locator('#auction-room').evaluate(el=>el.classList.contains('is-finding-self')));
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.waitForTimeout(100);
   assert.equal(await page.evaluate(() => document.getAnimations().filter(a=>a.id==='audience-idle').length), 0);

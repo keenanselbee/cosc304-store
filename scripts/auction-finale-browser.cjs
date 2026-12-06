@@ -93,7 +93,7 @@ async function waitState(page,predicate) {
       const demo = await waitState(page,s=>s.settings.demo_mode);
       assert.equal(demo.next_settings.bid_seconds,15);
       assert.equal(demo.next_settings.bid_max_seconds,30);
-      assert.deepEqual(demo.lineup_order.slice(0,5),['ronni-the-witch','seven-wish-orbs','necronomicon','wabbajack','holy-grail']);
+      assert.equal(demo.demo_jump_pending,false);
       await page.locator('#auction-controls > summary').click();
     }
     if (queueOnly) diagnostics.queue=await require('./check-item-queue-browser.cjs')(page,{action,json,waitState});
@@ -105,7 +105,7 @@ async function waitState(page,predicate) {
       const normal=await json(page,'/auction/live/state');
       assert.equal(normal.settings.demo_mode,false);
       assert.equal(normal.next_settings.bid_seconds,20);
-      assert.deepEqual(normal.lineup_order,[]);
+      assert.equal(normal.demo_jump_pending,false);
       diagnostics.demo={enabledByControl:true,timingOverride:true,normalRestoredAfterFinale:true};
     }
     assert.deepEqual(diagnostics.errors,[]);

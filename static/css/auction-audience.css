@@ -33,6 +33,15 @@
 .audience-name-text { display: block; overflow: hidden; text-overflow: ellipsis; }
 .audience-name.is-offset::before { content: ''; position: absolute; left: var(--pointer-x); top: 100%; width: var(--pointer-length); height: 1px; background: var(--race-color); opacity: .55; transform-origin: 0 0; transform: rotate(var(--pointer-angle)); pointer-events: none; }
 .audience-name.is-selected { z-index: 2; max-width: 290.95px; background: #241b16f5; outline: 1px solid var(--race-color); }
+.audience-name.is-self { transform-origin: center bottom; transition: scale 170ms ease; }
+.audience-name.is-self:not(.is-winner):not(.is-cursed) { color: #fff0ce; border: 1px solid #d7c8a4; outline: none; box-shadow: 0 0 0 2px #241b12, inset 0 0 0 1px #74654a; padding: 3px 9px; }
+:is(body:has(.hud-bid:hover,.hud-bid:focus-visible),.auction-room.is-finding-self) .audience-name.is-self { scale: 1.15; }
+:is(body:has(.hud-bid:hover,.hud-bid:focus-visible),.auction-room.is-finding-self) .audience-name.is-self:not(.is-winner):not(.is-cursed) { background: #31271bf5; box-shadow: 0 0 0 2px #241b12, 0 0 9px #e7d5a370, inset 0 0 0 1px #e9dab3; }
+:is(body:has(.hud-bid:hover,.hud-bid:focus-visible),.auction-room.is-finding-self) .audience-person.is-self:not(.is-winner):not(.is-cursed) { filter: drop-shadow(0 0 2px #ecddbd) drop-shadow(0 0 5px #dec58b90); }
+:is(body:has(.hud-bid:hover,.hud-bid:focus-visible),.auction-room.is-finding-self) .gruk-layer.is-self:not(.is-winner):not(.is-cursed) { --gruk-bid-glow: 5px; --gruk-glow-color: #ecddbd; }
+.hud-find-seat { display: block; margin: 0 0 3px; padding: 1px 5px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: #241b12; color: #fff0ce; border: 1px solid #d7c8a4; border-radius: 3px; font: 13px Georgia,serif; cursor: pointer; }
+.hud-find-seat:focus-visible { outline: 2px solid #fff0ce; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .audience-name.is-self { transition: none; } }
 .audience-name[data-race="goblin"] { font-size: 14.5475px; }
 .audience-reaction { position: absolute; left: 50%; bottom: calc(100% + 2px); width: 40px; height: 40px; max-width: none; object-fit: cover; transform: translateX(-50%); pointer-events: none; }
 .audience-reaction--crown { width: 56px; object-fit: contain; }

@@ -76,10 +76,10 @@ test('lookahead effects load two at a time and stop scheduling after a round cha
   assert.equal(f.loads.length,5,'Final lot does not prefetch the opening lot again');
 });
 
-test('demo lookahead follows the server order instead of template order',async()=>{
+test('explicit or demo jump warms the server-selected next item',async()=>{
   const f=fixture();
   for(let i=0;i<f.templates.length;i++) f.templates[i].id='auction-lot-'+['first','second','orbs'][i];
-  f.context.state.lineup_order=['first','orbs','second'];
+  f.context.state.next_item_slug='orbs';
   f.context.prepare(f.templates[0]);f.loads[0].resolve();await flush();
   assert.equal(f.loads[1].source,'orbs.png');
 });

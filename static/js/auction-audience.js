@@ -387,7 +387,13 @@
     syncBounceMotion();
   }
   let attendees = [], selected = '', visitor = '', winner = '', winningCue = '', celebration = null, layoutFrame = null;
-  let cursedWinner = false;
+  let cursed = '';
+  let locateTimer, welcomed = false;
+  function locate(duration = 2400) {
+    clearTimeout(locateTimer); room.classList.add('is-finding-self');
+    locateTimer = setTimeout(() => room.classList.remove('is-finding-self'), duration);
+  }
+  const isCursed = (id, host = false) => Boolean(cursed && (cursed === id || cursed === 'host' && host));
   let losingBidders = new Set(), annoyedId = '', annoyedMotion = null, confusedId = '';
   const reactionFiles = ['loser-sad-v1', 'loser-teary-v1', 'loser-angry-v1', 'loser-furious-v1'];
   // Decode during the round so result icons can appear with the winner glow.
@@ -397,7 +403,7 @@
   }
   function decorateName(label, id, text) {
     const decoration = JSON.stringify([id, text, winner, confusedId, annoyedId,
-      losingBidders.has(id), winningCue, cursedWinner]);
+      losingBidders.has(id), winningCue, cursed]);
     label.classList.toggle('is-annoyed', id === annoyedId);
     if (label.dataset.decoration === decoration) return;
     label.dataset.decoration = decoration;
@@ -412,10 +418,10 @@
       image.alt = ''; image.setAttribute('aria-hidden', 'true');
       label.append(image);
     }
-    if (id === confusedId) icon('winner-mindblown-v1', 'confused');
+    if (isCursed(id, label.classList.contains('auction-host-name'))) icon('winner-curse-v1', 'curse');
+    else if (id === confusedId) icon('winner-mindblown-v1', 'confused');
     else if (winner && id === winner) {
-      if (cursedWinner) icon('winner-curse-v1', 'curse');
-      else if (id === annoyedId) icon('loser-angry-v1', 'annoyed');
+      if (id === annoyedId) icon('loser-angry-v1', 'annoyed');
       else icon('winner-crown-v1', 'crown');
     }
     // Gruk hosts the sale even when his own bid loses.
@@ -610,11 +616,13 @@
     for (const [id, label] of existingLabels) if (!visibleIds.has(id)) label.remove();
     // Important names reserve space first. A foreground idle character in a
     // large NPC's sightline gets the last choice of nearby label positions.
-    const priority = person => person.id === winner || person.id === confusedId ? 4 : person.id === selected ? 3 : person.id === visitor ? 2 : Number(person.npc);
+    const priority = person => person.id === visitor || isCursed(person.id) ? 5 : person.id === winner || person.id === confusedId ? 4 : person.id === selected ? 3 : Number(person.npc);
     for (const entry of visible) {
       const {person} = entry;
       const label = existingLabels.get(person.id) || document.createElement('span');
       label.className = `audience-name${person.npc ? ' audience-name--npc' : ''}${person.id === selected ? ' is-selected' : ''}${person.id === winner ? ' is-winner' : ''}`;
+      label.classList.toggle('is-self', person.id === visitor);
+      label.classList.toggle('is-cursed', isCursed(person.id));
       decorateName(label, person.id, person.latestBid ? `${person.name} · ${person.latestBid}` : person.name);
       label.style.setProperty('--race-color', races[person.race].color);
       label.dataset.race = person.race;
@@ -650,7 +658,11 @@
       for (const [shift, rise] of candidates) {
         const left = Math.max(4, Math.min(bounds.width - w - 4, x - w / 2 + shift));
         const y = top - h - 4 - rise;
-        const candidate = {left: left - sideSpace, top: y - (hasReaction ? 42 : 0), right: left + w + sideSpace, bottom: y + h};
+        // Reserve the local name's hover growth once, without relayout on hover.
+        const selfMarginX = person.id === visitor ? w * .075 : 0;
+        const selfMarginY = person.id === visitor ? h * .15 : 0;
+        const candidate = {left: left - sideSpace - selfMarginX, top: y - (hasReaction ? 42 : 0) - selfMarginY,
+          right: left + w + sideSpace + selfMarginX, bottom: y + h};
         if (candidate.top < 0 || candidate.bottom > bounds.height || occupied.some(other => intersects(candidate, other))) continue;
         label.style.left = `${left}px`; label.style.top = `${y}px`;
         const startX = Math.max(5, Math.min(w - 5, x - left));
@@ -669,6 +681,8 @@
     audience.querySelectorAll('.audience-person').forEach(el => {
       el.classList.toggle('is-selected', el.dataset.person === selected);
       el.classList.toggle('is-winner', el.dataset.person === winner);
+      el.classList.toggle('is-self', el.dataset.person === visitor);
+      el.classList.toggle('is-cursed', isCursed(el.dataset.person));
     });
     celebrateCrowd();
     wiggleAnnoyedWinner();
@@ -767,7 +781,7 @@
     if (layoutFrame === null) layoutFrame = requestAnimationFrame(layout);
   }
   function presentationKey() {
-    return JSON.stringify([selected, visitor, winner, confusedId, winningCue, annoyedId,
+    return JSON.stringify([selected, visitor, winner, cursed, confusedId, winningCue, annoyedId,
       [...losingBidders], celebration?.start, celebration?.duration,
       attendees.map(person => [person.id, person.name, person.latestBid])]);
   }
@@ -779,12 +793,17 @@
     if (label) {
       label.classList.toggle('is-selected', hostSelected);
       label.classList.toggle('is-winner', Boolean(host && host.id === winner));
+      label.classList.toggle('is-self', Boolean(host && host.id === visitor));
+      label.classList.toggle('is-cursed', isCursed(host?.id, true));
       decorateName(label, host?.id, host?.latest_bid ? `Gruk · ${host.latest_bid}` : 'Gruk');
     }
     room.querySelector('.gruk-layer')?.classList.toggle('is-selected', hostSelected);
     room.querySelector('.gruk-layer')?.classList.toggle('is-winner', Boolean(host && host.id === winner));
+    room.querySelector('.gruk-layer')?.classList.toggle('is-self', Boolean(host && host.id === visitor));
+    room.querySelector('.gruk-layer')?.classList.toggle('is-cursed', isCursed(host?.id, true));
   }
   window.auctionAudience = {
+    locate,
     stopForFinale() { stopIdleMotion(); stopBounces(); stopThrows(); stopDuck(); },
     duck(duration = 2750) {
       if (reducedMotion.matches || document.hidden || !attendees.length) return;
@@ -870,7 +889,7 @@
     clearWinner() {
       stopDuck();
       confusedId = '';
-      winner = ''; cursedWinner = false; room.classList.remove('has-cursed-winner'); winningCue = ''; celebration = null;
+      winner = ''; cursed = ''; winningCue = ''; celebration = null;
       losingBidders.clear(); annoyedId = ''; annoyedMotion = null;
       stopBounces(); updateHost(); scheduleLayout();
     },
@@ -893,8 +912,7 @@
       winner = result?.outcome === 'sold' || apparentWin ? result.winner_id : '';
       confusedId = result?.outcome === 'vanished' && !apparentWin ? result.winner_id : '';
       winningCue = winner ? result.cue_id || result.round_id : '';
-      cursedWinner = Boolean(winner && result?.item?.slug === 'astral-prism');
-      room.classList.toggle('has-cursed-winner', cursedWinner);
+      cursed = result?.spell && serverTime >= result.spell.break_at ? result.spell.origin_id || 'host' : '';
       losingBidders = new Set(result?.bidder_ids || roster.filter(person => person.latest_bid).map(person => person.id));
       if (!winner || annoyedId && annoyedId !== winner) { annoyedId = ''; annoyedMotion = null; }
       // State updates maintain the glow but never start or replay the outburst.
@@ -919,7 +937,10 @@
       pan: seat.side === 'left' ? -.55 : .55, depth: 1 - seat.row / (rows.length - 1)})),
   };
   new ResizeObserver(scheduleLayout).observe(room);
-  new MutationObserver(idleMotion).observe(room, {attributes: true, attributeFilter: ['class']});
+  new MutationObserver(() => {
+    idleMotion();
+    if (!welcomed && visitor && room.classList.contains('is-ready')) { welcomed = true; locate(4000); }
+  }).observe(room, {attributes: true, attributeFilter: ['class']});
   window.addEventListener('pagehide', () => { stopDuck(); stopIdleMotion(); stopBounces(); });
   document.querySelectorAll('[data-audience-preview]').forEach(button => {
     button.addEventListener('click', () => {

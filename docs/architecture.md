@@ -37,18 +37,20 @@ README; the auction keeps its full-height layout without a footer.
 ## Browser artwork and audience updates
 
 Class demo mode is an optional boolean in the existing SQL room settings. It
-defaults to false for existing records. `auction/demo.py` supplies one authored
-priority order and a 15/5/30-second bidding override for new round snapshots.
-Saved normal timing values and catalogue positions remain untouched. The same
-SQL position expression handles selection, gathering previews and progression;
-the public order hint keeps browser lookahead aligned without extra poll queries.
-Hosts can change mode during any item. A presentation flag restarts the lineup
-after that round finishes, preserving its settings and deadline. Changing mode
+defaults to false for existing records. `auction/demo.py` supplies a Ronni start
+position lookup and a 15/5/30-second bidding override for new round snapshots.
+Normal and demo modes share the stored catalogue order. A bounded
+`demo_start_pending` presentation flag skips forward to Ronni after an earlier
+round finishes; enabling at Ronni or later never rewinds. Disabling cancels the
+pending jump and restores saved timing for subsequent rounds. Explicit queues
+take priority. The public `next_item_slug` hint keeps browser lookahead aligned
+without extra poll queries. Hosts can change mode during any item, preserving
+its settings and deadline. Changing mode
 also preserves a gathering/waking preview: its slug and effective settings are
 saved in the existing presentation snapshot until that round starts. Repeated
 toggles cannot replace it; an explicit item selection or queued finale still wins.
-Reset and finale completion clear this temporary snapshot. Demo order
-starts with Ronni and excludes Thundergrumble; the normal order remains intact.
+Reset and finale completion clear this temporary snapshot. Catalogue order changes
+use the existing explicit importer with writers stopped, not schema migrations.
 Browser lookahead retargets the next item's art/audio without replaying the fade.
 The ordinary settings revision and room transaction protect concurrent changes.
 Prism completion clears the flag and increments settingsRevision in the same
@@ -265,9 +267,11 @@ existing 15-second destruction. Under the settlement lock, one parameterized que
 finds the latest settled Necronomicon round in this event/generation. A sold book
 uses its present customer or NPC owner; unsold, skipped, absent-owner and previous-run
 cases possess Gruk. Both origins use the approved Necronomicon Command voice;
-Gruk's ordinary reactions keep his own voice. The result freezes `spell` (origin ID, voice and word times),
+Gruk's ordinary reactions keep his own voice. The result freezes `spell` (origin ID, caster name, voice and word times),
 `collapse_at` and `finale_ends_at`. No schema or ownership changes are needed.
-The winner of the Prism, separately, receives scarlet glow and the curse rune.
+The possessed character receives scarlet glow and the curse rune at BREAK.
+The Prism winner retains gold and a crown unless also possessed. These independent
+presentation roles do not change ownership, payment or the deed.
 The rune's centering uses a separate CSS translate so pulse and shudder transforms
 cannot move it off the nameplate. Spell captions reuse the existing parchment
 bubbles with Necronomicon colours: Gruk's right-tail shape beside the desk, or the
@@ -275,7 +279,7 @@ book's bubble beside its audience owner. Both use room-relative coordinates and
 reposition on resize, outside the decorative scene's accessibility-hidden layer.
 `auction-finale.js` seeks that server timeline on reconnect: cracks/plates, display
 name change to **Sphere of Annihilation**, unlit room/lamps, hiding Gruk and crowd
-evacuation. It uses six image fragments, twelve CSS wind streaks and at most 100
+evacuation. It uses bounded generated sprite effects and at most 100
 transform-animated audience copies; no per-frame geometry reads. Reduced motion
 uses static beats. Navigation, reset and visibility changes cancel animations and
 wind audio. A one-use session marker opens the shuttered shop; refresh consumes
@@ -320,11 +324,12 @@ pedestal. One 1.3-second CSS translate transition retargets from its current
 position; the independent inner hover never restarts. Gruk/unknown seats stay
 central. Settlement recentres it before opening. Reduced motion keeps it central.
 Its fine seam overlay follows the shell at full opacity with an 80-100% pulse.
-The restored electricity atlas overlays it at 95%, with a static bright pale-red
-lighting filter. BREAK and UNMAKE intensify these layers; the existing opening
+The restored electricity atlas overlays it at 95%. Seams, electricity and plate
+tendrils share one static scarlet CSS tint, retaining their texture and alpha.
+BREAK and UNMAKE brighten the tinted layers without washing them white; the existing opening
 then fades the electricity as the shell separates. Spell words use one red bubble
 anchored to the book owner's head or the desk, with short transform-only shudders.
-Audio uses the approved book/Gruk banks and the shared word deadlines; late clients
+Audio uses the approved Necronomicon command bank and the shared word deadlines; late clients
 skip expired words. Reduced motion keeps static readable text.
 
 Five generated 4-by-4 WebP atlases and a single registered seam overlay supply a deforming opaque black mass with torn
@@ -335,18 +340,20 @@ is 16.25 MiB decoded RGBA; sources and prompts are under `assets/design/prism-vf
 The sphere's changing silhouette and internal turbulence replace the rigid CSS
 disc and spinning ring. Finite stepped transform animations seek the server clock.
 The eight plates open to authored unequal distances clear of Gruk and the braziers,
-with blue tethers behind them, then tremble and tumble inward at 4.6 seconds under the existing
+with scarlet tethers behind them, then tremble and tumble inward at 4.6 seconds under the existing
 450-ms pale flash. The final contraction and accelerating surge retain the same
 15-second deadline. Hidden/reduced-motion fallbacks remain static and readable.
 
 Four lanterns lean toward the sphere; both flames bend before lights-out. One
-420-ms room translation supplies the impact without moving the HUD. Six animated
-dust ribbons follow staggered, curved, accelerating paths; eighteen textured scraps and at most eight existing loose floor/desk
+420-ms room translation supplies the impact without moving the HUD. Ten animated
+dust ribbons follow staggered, curved, accelerating paths; thirty-six textured scraps and at most eight existing loose floor/desk
 props use precomputed transform/opacity paths, independent of audience size. The
 props are cloned and their originals hidden only locally; wall stains stay fixed,
 and cleanup restores visibility. SQL still owns clutter lifetime. There is no
-particle loop, animated blur or runtime image processing. Ordinary nameplates hide at destruction entry. The cursed winner label and
-scarlet glow remain until evacuation; the rune replaces the crown, including for Gruk.
+particle loop, animated blur or runtime image processing. Extra ribbons and scraps
+arrive late to sustain the devouring surge; scraps are darkened and desaturated
+to match the room. Ordinary nameplates hide at destruction entry. The winner and
+possessed labels retain their separate gold/crown and scarlet/rune treatments until evacuation.
 All loops end before the final blackout; reduced motion omits
 the moving effects, shake and flash.
 
@@ -379,10 +386,21 @@ navigation; cleanup never exposes the lit room during that handoff. The shop's
 early head script covers first paint, decodes `shop-aftermath.webp` with a bounded
 four-second wait, then reveals the damaged unlit room and two aligned 768px Gruk
 poses. `shop-aftermath.js` owns this local epilogue: subtle breathing, an exhausted
-rest pose and a cheerful speaking face crossfade. The original title/counter stay
-hidden. After the opening, Talk to Gruk offers four replies and an exit. Three
-replies, explicit exit or 30 seconds idle outside the choice menu trigger the
-farewell. No timeout interrupts speech or a visible choice menu. The existing
+rest pose and a cheerful speaking face switch instantly on the same continuously
+breathing wrapper. The original title stays hidden;
+the default shop counter keeps its artwork, size and shadow in front of Gruk.
+Normal shop Gruk and the aftermath pose share a 5.6-second CSS breathing cycle.
+Independent scale preserves normal Gruk's responsive framing and keeps the body
+and foreground hands synchronized. The closed shutter pauses normal breathing;
+reduced motion disables both versions.
+After the opening, four questions and an exit appear automatically. The menu stays
+visible during replies and farewell; answered questions remain dimmed and disabled.
+Four answers, explicit exit or 45 seconds idle trigger the farewell. Speech and
+hidden tabs suspend the idle timer. "What happened?" is one answer in two beats:
+the existing event/paperwork joke, then the explanation naming the possessed
+character. A one-use, cue-matched session handoff carries the frozen caster name
+from the result, including late visits; textContent and the local shop voice handle
+it without HTML interpolation or a new audio service. The existing
 `shop-shutter.js` then supplies the same 1.915-second descent, landing shake and
 recording, followed by the notice. Page exit stops voice and invalidates callbacks.
 The shared controller respects mute and attempts to restore this tab's audio unlock;
@@ -1082,7 +1100,7 @@ NPC refill is only for `scope=npcs`, excludes Gruk, and snapshots the selected
 preset allowance. The customers scope includes offline enrolled customers and excludes Gruk.
 Item selection persists one `next_item` slug in the existing room presentation JSON.
 The current round and its deadlines stay unchanged. Round creation consumes the slug
-and resolves its position in the then-active normal/demo order, ahead of automatic
+and resolves its shared catalogue position, ahead of automatic
 restarts. Selection and an early finale replace each other; receipt retries cannot
 re-arm a consumed or superseded choice. Reset clears it. An active Prism rejects
 further selection. Host state exposes the selected name beside the dropdown.

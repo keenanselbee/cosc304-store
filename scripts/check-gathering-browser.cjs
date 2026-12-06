@@ -19,7 +19,7 @@ module.exports = async function checkGathering(page, {action, json, waitState}) 
   const demoPreview = await json(page, '/auction/live/state');
   assert.equal(demoPreview.upcoming_item.slug, 'thundergrumble');
   assert.equal(demoPreview.deadline, gathering.deadline);
-  assert(demoPreview.lineup_restart_pending);
+  assert(demoPreview.demo_jump_pending);
   await action(page, 'queue_finale');
   await displayed(page, 'astral-prism');
   // A fresh visitor must reveal the queued item, never the default sword.

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gruk: personal nameplate options</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#19130e;color:#f4e4c8;font:16px Georgia,serif}main{max-width:1120px;margin:auto;padding:22px}h1{font-size:25px;margin:0 0 9px}p{color:#bfb29d;margin:0 0 18px;line-height:1.5}.columns,.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}.columns{margin:12px 0 8px;text-align:center;font:12px Arial,sans-serif;text-transform:uppercase;letter-spacing:.14em;color:#c8b590}h2{font-size:18px;margin:18px 0 8px;font-weight:normal}.scene{position:relative;height:233px;overflow:hidden;border:1px solid #68502b;border-radius:7px;background:#27190f url('../../../static/images/auction/backgrounds/auction-room.webp') 50% 58%/1050px auto;isolation:isolate}.scene:before{content:'';position:absolute;inset:0;background:#0a050428;z-index:-1}.person{position:absolute;bottom:35px;width:170px;height:150px;left:calc(50% - 85px)}.person img{position:absolute;height:190px;width:190px;object-fit:contain;bottom:-15px;left:-10px}.person.side{left:5%;bottom:40px;width:130px;filter:brightness(.8)}.person.side img{width:170px;height:170px}.person.other{left:auto;right:-15px;bottom:34px;width:170px;filter:brightness(.85)}.name{position:absolute;left:50%;top:0;transform:translateX(-50%);padding:3px 7px;border-radius:4px;background:#110e0be8;color:#bacb8a;font:16px/1.2 Georgia,serif;text-shadow:0 1px #000;white-space:nowrap}.side .name{left:54%;top:2px;color:#cdb887;font-size:14px}.other .name{top:-7px;color:#a4d0c7;font-size:15px}.self .name{z-index:2;transition:scale 170ms ease,box-shadow 170ms ease,background 170ms ease;transform-origin:center bottom}.self img{transition:filter 170ms ease}.rail{position:absolute;bottom:35px;left:0;right:0;height:21px;background:linear-gradient(#76512c,#3e2817 30%,#25180e 75%,#120c08);border-top:2px solid #997443;box-shadow:0 4px 6px #0008}.hud{position:absolute;bottom:0;left:0;right:0;height:37px;background:#27170de8;border-top:1px solid #80603b;display:flex;align-items:center;justify-content:center;gap:18px;font-size:12px;color:#c7af83}.bid{font:bold 16px Georgia;color:#fff0bd;background:#435700;border:1px solid #998236;border-radius:3px;padding:3px 25px;cursor:pointer}.hovered .bid,.bid:hover,.bid:focus-visible{background:#607513;outline:1px solid #d9be78;outline-offset:1px}.hovered .self .name,.scene:has(.bid:hover,.bid:focus-visible) .self .name{scale:1.15}
+.self .name{top:-27px}.side .name{top:-18px}.other .name{top:-27px}
+/* A: ivory frame, distinct from gold victory and scarlet possession. */
+.ivory .self .name{color:#fff0ce;border:1px solid #d7c8a4;box-shadow:0 0 0 2px #241b12,inset 0 0 0 1px #74654a;padding:4px 10px}
+.ivory.hovered .self .name,.ivory:has(.bid:hover,.bid:focus-visible) .self .name{background:#31271bf5;box-shadow:0 0 0 2px #241b12,0 0 9px #e7d5a370,inset 0 0 0 1px #e9dab3}
+.ivory.hovered .self img,.ivory:has(.bid:hover,.bid:focus-visible) .self img{filter:drop-shadow(0 0 2px #ecddbd) drop-shadow(0 0 5px #dec58b90)}
+/* B: moss enamel and a small diamond below the plate. */
+.moss .self .name{color:#eef2cf;border:1px solid #aab77a;background:#222b18f5;padding:4px 11px;box-shadow:0 0 0 2px #171d10}
+.moss .self .name:after{content:'';position:absolute;width:5px;height:5px;background:#c4d296;border:1px solid #303d1d;left:calc(50% - 2.5px);bottom:-5px;rotate:45deg}
+.moss.hovered .self .name,.moss:has(.bid:hover,.bid:focus-visible) .self .name{background:#354522;box-shadow:0 0 0 2px #171d10,0 0 10px #b7ce6470}
+.moss.hovered .self img,.moss:has(.bid:hover,.bid:focus-visible) .self img{filter:drop-shadow(0 0 2px #cedd94) drop-shadow(0 0 5px #91a55790)}
+/* C: bronze corner brackets, keeping the centre dark. */
+.bronze .self .name{color:#f4dfb6;border:1px solid #8a693e;padding:4px 11px;border-radius:1px;box-shadow:0 0 0 2px #24170c}
+.bronze .self .name:before,.bronze .self .name:after{content:'';position:absolute;top:-3px;bottom:-3px;width:7px;border-top:2px solid #d7ad6b;border-bottom:2px solid #d7ad6b}.bronze .self .name:before{left:-3px;border-left:2px solid #d7ad6b}.bronze .self .name:after{right:-3px;border-right:2px solid #d7ad6b}
+.bronze.hovered .self .name,.bronze:has(.bid:hover,.bid:focus-visible) .self .name{background:#3c2916;box-shadow:0 0 0 2px #24170c,0 0 9px #d2a35e70}
+.bronze.hovered .self img,.bronze:has(.bid:hover,.bid:focus-visible) .self img{filter:drop-shadow(0 0 2px #dcb371) drop-shadow(0 0 5px #bc8a4590)}
+@media(max-width:700px){main{padding:12px}.columns,.pair{gap:8px}.scene{height:220px}.person.side{left:-45px}.person.other{right:-70px}.hud{gap:7px}.bid{padding:3px 12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<main><h1>Find your seat: nameplate studies</h1><p>Only your name. A quiet permanent frame, with a stronger character outline and 15% larger nameplate when preparing to bid. Character size stays fixed.</p><div class="columns"><span>Normal</span><span>Bid hovered / focused</span></div><div id="options"></div></main>
+<script>
+const assets='../../../static/images/auction/characters/stylized/';
+for(const [type,title] of [['ivory','A. Warm ivory frame'],['moss','B. Moss-green enamel'],['bronze','C. Bronze corner brackets']]){
+ const heading=document.createElement('h2');heading.textContent=title;document.querySelector('#options').append(heading);
+ const pair=document.createElement('div');pair.className='pair';
+ for(const hover of [false,true]){
+  const scene=document.createElement('div');scene.className=`scene ${type} ${hover?'hovered':''}`;
+  scene.innerHTML=`<div class="person side"><img src="${assets}morg.webp" alt=""><span class="name">Morg</span></div><div class="person other"><img src="${assets}durn.webp" alt=""><span class="name">Durn</span></div><div class="person self"><img src="${assets}goblin-armored-v2.webp" alt="Your goblin character"><span class="name">Urgash</span></div><div class="rail"></div><div class="hud"><span>Opening bid: 5 ears</span><button class="bid">Bid 5</button><span>Balance: 246</span></div>`;
+  pair.append(scene);
+ }
+ document.querySelector('#options').append(pair);
+}
+</script></html>

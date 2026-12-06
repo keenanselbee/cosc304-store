@@ -120,8 +120,8 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   assert((await page.locator('.sphere-vortex img').getAttribute('src')).includes('annihilation-mass-sheet.webp'));
   assert.equal(await page.locator('.sphere-core,.sphere-rim,.prism-cracks').count(),0);
   assert.equal(await page.locator('.prism-fragment').count(),8);
-  assert((await page.locator('.finale-debris-piece').count()) <= 18);
-  assert.equal(await page.locator('.finale-wind-streak').count(), 6);
+  assert((await page.locator('.finale-debris-piece').count()) <= 36);
+  assert.equal(await page.locator('.finale-wind-streak').count(), 10);
   assert.equal(await page.locator('.sphere-infall').count(), 0);
   assert((await page.locator('.finale-loose-prop').count()) <= 8);
   // The impact briefly throws the lanterns back through zero before suction wins.
@@ -153,10 +153,11 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   await reduced.waitForFunction(() => document.querySelector('#auction-room').classList.contains('is-finale-evacuating'));
   await page.waitForFunction(() => window.auctionFinale.snapshot().elapsed >= 13200);
   assert.equal(await page.locator('.finale-escapee').count(), 0, 'Departed crowd sprites are retired before blackout');
-  assert.equal(await page.locator('.finale-debris-piece').count(), 0, 'Ingested debris is retired');
+  assert((await page.locator('.finale-debris-piece').count()) > 0, 'Late debris continues feeding the final expansion');
   assert(await page.locator('#auction-room').evaluate(el => el.classList.contains('is-finale-hiding')));
   await page.screenshot({path: 'tmp/prism-final-surge.png'});
   await page.waitForFunction(() => window.auctionFinale?.snapshot().elapsed >= 14500);
+  assert.equal(await page.locator('.finale-debris-piece').count(), 0, 'Ingested late debris is retired');
   assert(await page.evaluate(() => window.auctionFinale.snapshot().playing), 'The destructive ending continues through final expansion');
   const frames = await page.evaluate(() => {
     const gaps = window.finaleFrameGaps.slice(1).sort((a,b) => a-b);

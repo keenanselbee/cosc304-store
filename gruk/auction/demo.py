@@ -1,8 +1,6 @@
 """One-run presentation overrides; saved normal settings stay untouched."""
 
-ORDER = ('ronni-the-witch', 'seven-wish-orbs', 'necronomicon', 'wabbajack',
-         'holy-grail', 'affectionate-cube', 'unobtainium', 'devil-fruit',
-         'astral-prism')
+START_SLUG = 'ronni-the-witch'
 
 
 def effective_settings(settings):
@@ -11,10 +9,8 @@ def effective_settings(settings):
     return dict(settings)
 
 
-def position_sql(settings):
-    if not settings.get('demo_mode', False):
-        return 'q.position'
-    # Fixed authored identifiers, never request input. Future items precede Prism.
-    ranks = [(slug, 10000 if slug == 'astral-prism' else index + 1)
-             for index, slug in enumerate(ORDER)]
-    return 'CASE i.slug ' + ' '.join(f"WHEN '{slug}' THEN {rank}" for slug, rank in ranks) + ' ELSE 100+q.position END'
+def start_position(cursor, event_id):
+    row = cursor.execute('''SELECT q.position FROM auction_event_item q
+        JOIN auction_item i ON i.itemId=q.itemId WHERE q.eventId=? AND i.slug=?''',
+        event_id, START_SLUG).fetchone()
+    return row[0] if row else 1

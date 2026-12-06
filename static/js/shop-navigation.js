@@ -3,6 +3,7 @@
   try { sessionStorage.removeItem('gruk-auction-visit'); } catch (_) {}
   let renovations = location.hash === '#renovations';
   try { renovations ||= sessionStorage.getItem('gruk-renovations') === '1'; sessionStorage.removeItem('gruk-renovations'); } catch (_) {}
+  if (!renovations) try { sessionStorage.removeItem('gruk-aftermath-caster'); } catch (_) {}
   if (renovations) {
     document.documentElement.classList.add('is-renovations', 'is-renovations-loading');
     // This script runs before CSS/markup. Cover the first paint as well as slow

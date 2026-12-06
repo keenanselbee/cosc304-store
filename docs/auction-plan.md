@@ -479,10 +479,11 @@ starts a 3.2-second BREAK / UNMAKE spell, then the existing 15-second transforma
 The Necronomicon speaks from its latest purchaser in the current run. If unsold,
 skipped or its purchaser is absent, Necro possesses Gruk at his desk. Both use
 the approved Command spell voice, followed by Gruk's own normal reactions. The server
-freezes the speaker and cue timing once. The Prism winner gets scarlet glow and a
-curse rune instead of gold and a crown; the deed remains **Astral Prism**.
-The shell carries amplified pale-red seams and the restored electricity atlas at
-95% opacity, following its table-confined bid-side hover. The spell intensifies
+freezes the speaker, name and cue timing once. The possessed character gets scarlet
+glow and a curse rune; the Prism winner keeps gold and a crown unless also possessed.
+The deed remains **Astral Prism**.
+The shell seams, electricity and inward-reaching plate tendrils share a scarlet tint.
+The electricity atlas remains at 95% opacity, following the table-confined bid-side hover. The spell intensifies
 these layers before Gruk's warning, opening plates, inward collapse and blue-black
 Sphere of Annihilation. The existing storm and Reality ripper ending retain their
 full 15 seconds without speech ducking. After his panic line Gruk hides; the crowd
@@ -492,8 +493,10 @@ Exhausted Gruk sits against the wall, breathing gently and looking down. When
 speaking he forces his cheerful grin, then slumps again. He thanks visitors for
 another successful session and observes that everything sold, while some things
 no longer exist. **Talk to Gruk** offers brief questions about his condition, the
-event, refunds and reopening. Three answers, leaving, or 30 seconds idle outside
-the choice menu lead to his farewell and the existing shutter animation/sound.
+event, refunds and reopening. The menu opens automatically and stays visible during
+replies. "What happened?" keeps the paperwork joke, then explains the spell and names
+its caster. Four answers, leaving, or 45 seconds idle lead to his farewell and the
+existing shutter animation/sound. Speech and hidden tabs suspend the idle timer.
 Reduced motion keeps static poses. The notice says shopping is temporarily
 suspended following **the event**. Compact damaged stock cards retain normal
 search/categories, names, prices and disabled red **Not for sale** buttons.
@@ -618,37 +621,37 @@ and show zero paid; it is not part of the first implementation.
 
 ### Approved rotation and administrator preview order
 
-The current ten-item rotation spaces the major sale surprises at positions 3,
-6 and 10. The administrator preview uses this same SQL lineup order:
+The ten-item rotation leaves four opening lots before the class-demo highlights.
+The administrator preview and both modes use this same SQL lineup order:
 
 | Position | Item | Pacing / desk prop |
 | --- | --- | --- |
 | 1 | Thundergrumble, Blessed Blade of the Winded | Lightning and a strong opening announcement |
 | 2 | Suspiciously Affectionate Cube | Quieter hopping-cube comedy |
-| 3 | Seven Orbs of Questionable Wishes | First major spectacle; starts the orange-juice gag |
-| 4 | The Holy Grail | Calm golden glow; juice 75% full |
-| 5 | Ronni, Talking Doll | Character banter; juice 50% full |
-| 6 | Unobtainium - Allegedly | Surprise disappearance; juice 25% full |
-| 7 | Demon Fruit - Forbidden Lunch | Colourful breather; juice removed |
-| 8 | Necronomicon - Slightly Used | Talking-book humour and dark smoke |
-| 9 | Wabbajack - Results May Vary | Sheep transformation before the final lot |
+| 3 | Unobtainium - Allegedly | Surprise disappearance |
+| 4 | Demon Fruit - Forbidden Lunch | Colourful breather |
+| 5 | Ronni, Talking Doll | Character banter; demo jump starts here |
+| 6 | Seven Orbs of Questionable Wishes | Dragon spectacle; starts the orange-juice gag |
+| 7 | Necronomicon - Slightly Used | Talking-book humour and dark smoke |
+| 8 | Wabbajack - Results May Vary | Sheep transformation |
+| 9 | The Holy Grail | Calm golden glow before the final lot |
 | 10 | Astral Prism | Sphere of Annihilation finale; ends the run |
 
 Big Friendly Greeting Device is temporarily disabled. These are active lot numbers;
 disabled catalogue entries keep their SQL identities and saved ownership records.
 
-The optional **Class demo mode** starts with Ronni, Seven Wish Orbs, Necronomicon, Wabbajack
-and Holy Grail, followed by Cube, Unobtainium, Demon Fruit and
-Astral Prism. Thundergrumble is excluded. Enable the toggle during any item;
-the current round completes unchanged before this lineup starts. Demo rounds
+The optional **Class demo mode** jumps forward to Ronni after the current round
+if it is earlier in this order. At Ronni or later it continues without repeating
+items. The current round or gathering preview keeps its timing. Disabling cancels
+a pending jump without rewinding; an explicit item queue wins over the jump and
+continues from that item's shared position. Demo rounds
 use 15-second bidding, five-second late-bid replies and a 30-second hard maximum.
 Queue Prism during Wabbajack or Grail to fit the presentation time. Prism ending,
 sold or unsold, switches demo mode off and restores saved normal timing/order,
-preserving accounts, balances and Loot. No catalogue positions are rewritten.
+preserving accounts, balances and Loot. Toggling never rewrites catalogue positions.
 
-Juice levels above apply after a successful wish; an unsold set
-creates no drink. Keep Ronni and Necronomicon apart. As the remaining ten items
-are approved, revise this sequence to preserve the spacing of large effects.
+The juice gag starts after a successful wish and advances through later rounds;
+an unsold set creates no drink. Wish Orbs separates Ronni and Necronomicon.
 The preview dropdown reads `auction_event_item.position`, the same order planned
 for live rounds. Fresh setup follows the catalogue file order. Existing stores
 adopt it with the [explicit reorder-only command](architecture.md#auction-item-catalogue);

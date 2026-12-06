@@ -142,29 +142,35 @@ human extensions capped at 40 seconds, and six-second intermissions. Empty rooms
 drain the current lot before sleeping. Settings apply to the next round.
 
 Gruk can **Queue next item** during an ordinary round without interrupting it.
-The selected item runs next, then the active normal/demo lineup continues from
+The selected item runs next, then the shared lineup continues from
 that position. **Next: [item]** confirms the choice beside the dropdown. During
 the ten-second gathering countdown, the table preview updates immediately for
 everyone; Thundergrumble is the default. He can preview 25/50/75/100 audience characters,
 review voices, and grant a collectible to himself without replacing the live lot.
 **Queue Astral Prism finale** brings the ending forward to the next round.
-**Class demo mode**, off by default, starts with Ronni, Seven Wish Orbs,
-Necronomicon, Wabbajack and Holy Grail, excluding Thundergrumble. Bidding starts at 15 seconds,
-with five-second late-bid replies capped at 30 seconds. Enable it during any item;
-that round finishes normally, then Ronni starts the demo lineup. An item already
-displayed during gathering also keeps its turn and original timing. Queue Prism
+The shared order is Thundergrumble, Cube, Unobtainium, Demon Fruit, Ronni,
+Seven Wish Orbs, Necronomicon, Wabbajack, Holy Grail and Astral Prism.
+**Class demo mode**, off by default, skips forward to Ronni after the current
+round if it is earlier in that order. From Ronni onward it continues without
+repeating items. Bidding starts at 15 seconds, with five-second late-bid replies
+capped at 30 seconds. An item already displayed during gathering also keeps its
+turn and original timing. Turning demo mode off cancels a pending jump without
+rewinding. Explicit item choices take priority. Queue Prism
 during Wabbajack or Grail according to remaining time; the
 current round finishes first. After Prism, sold or unsold, demo mode switches off
 and the saved normal timing/order return. Ears and Loot remain saved.
 Big Friendly Greeting Device is temporarily disabled, keeping ten active items.
 If the prism sells, the Necronomicon casts BREAK / UNMAKE from its current-run
 buyer, or possesses Gruk if the book has no present owner. Both use Necro's
-approved Command voice. The Prism winner
-glows scarlet with a curse rune. Its plates open into the Sphere of Annihilation, the lights go out and everyone flees. The winner keeps an
+approved Command voice. The possessed character glows scarlet with a curse rune;
+the Prism winner keeps the gold glow and crown unless also possessed.
+Its plates open into the Sphere of Annihilation, the lights go out and everyone flees. The winner keeps an
 **Astral Prism** deed. Continuous vortex sound and a blackout lead to the damaged,
-unlit shop. Exhausted Gruk forces a cheerful farewell and answers up to three
-questions through **Talk to Gruk**, then closes the familiar shutter. Leaving or
-30 seconds idle outside the choice menu also ends the conversation. The parchment
+unlit shop. Exhausted Gruk forces a cheerful farewell and offers four questions
+through **Talk to Gruk**. The menu stays visible during replies. "What happened?"
+starts with his paperwork joke, then names the possessed character and explains
+the Necronomicon. Four answers, leaving or 45 seconds idle ends the conversation
+with the familiar shutter; speech and hidden tabs suspend the idle timer. The parchment
 retains search/categories, prices and 15 damaged items marked **Not for sale**. Refreshing restores the normal shop and purchasing.
 The early finale can be cancelled before its lot starts; the regular last lot stays.
 An unsold prism has no cinematic. Either outcome ends the run, sends viewers to

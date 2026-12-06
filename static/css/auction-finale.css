@@ -1,13 +1,14 @@
 /* A single bounded finale: reusable art, composited transforms, no particles loop. */
 .auction-item[data-item-slug="astral-prism"] { height: calc(var(--item-height) * .4); top: calc(32.3% - var(--item-height) * .4); }
-.astral-prism { position: absolute; left: 50%; height: 100%; aspect-ratio: 1; transform: translateX(-50%); translate: 0 0; transition: translate 1.3s cubic-bezier(.25,.6,.3,1); }
+.astral-prism { --prism-energy-tint: brightness(.7) sepia(1) saturate(8) hue-rotate(320deg); position: absolute; left: 50%; height: 100%; aspect-ratio: 1; transform: translateX(-50%); translate: 0 0; transition: translate 1.3s cubic-bezier(.25,.6,.3,1); }
 .astral-prism > .auction-item-art { position: relative; width: 100%; height: 100%; object-fit: contain; }
 .prism-sheet { position: absolute; inset: 0; overflow: hidden; contain: layout paint; pointer-events: none; }
 .prism-sheet > img { position: absolute; left: 0; top: 0; width: 400%; height: 400%; max-width: none; }
-.prism-electricity { position: absolute; inset: 0; pointer-events: none; z-index: 3; opacity: 1; filter: brightness(2) saturate(.55); }
+.prism-electricity, .prism-electricity-cloud, .prism-tether { filter: var(--prism-energy-tint); }
+.prism-electricity { position: absolute; inset: 0; pointer-events: none; z-index: 3; opacity: 1; }
 .prism-electricity img { width: 100%; height: 100%; object-fit: contain; animation: prism-seam-pulse 2.2s ease-in-out infinite; }
 @keyframes prism-seam-pulse { 0%,100% { opacity: .8; } 45% { opacity: 1; } 65% { opacity: .9; } }
-.prism-electricity-cloud { position: absolute; inset: -12%; z-index: 4; opacity: .95; pointer-events: none; filter: brightness(1.8) saturate(.5); transition: opacity 350ms; }
+.prism-electricity-cloud { position: absolute; inset: -12%; z-index: 4; opacity: .95; pointer-events: none; transition: opacity 350ms; }
 .prism-electricity-cloud img { animation: prism-electricity-frames 1.6s steps(1,end) infinite; }
 @keyframes prism-electricity-frames {
   0%,100% { transform: translate(0,0); } 6.25% { transform: translate(-25%,0); } 12.5% { transform: translate(-50%,0); } 18.75% { transform: translate(-75%,0); }
@@ -17,8 +18,8 @@
 }
 .is-paused .prism-electricity-cloud img { animation-play-state: paused; }
 .is-finale .prism-electricity-cloud { opacity: 0; }
-.is-spell-breaking .prism-electricity { filter: brightness(2.6) saturate(.45); }
-.is-spell-unmaking .prism-electricity-cloud { filter: brightness(2.8) saturate(.4); }
+.is-spell-breaking .prism-electricity { filter: var(--prism-energy-tint) brightness(1.18); }
+.is-spell-unmaking .prism-electricity-cloud { filter: var(--prism-energy-tint) brightness(1.3); }
 .auction-curse-speech { --item-bubble-tint: #b65c60dd; z-index: 22; box-sizing: border-box; padding: 18px 36px; color: #400b14; text-wrap: balance; }
 .auction-curse-speech, .auction-curse-speech::after { background-image: linear-gradient(var(--item-bubble-tint),var(--item-bubble-tint)),url('/static/images/parchment-background.webp'); }
 .auction-curse-speech[data-caster="gruk"]::after { left: calc(100% - 90px); width: 92px; }
@@ -28,14 +29,14 @@
 .auction-curse-speech[data-word=unmake] p { animation: curse-unmake 350ms linear; }
 @keyframes curse-word { 25%,75% { transform: translateX(-1px); } 50% { transform: translateX(1px); } }
 @keyframes curse-unmake { 25%,75% { transform: translateX(-2px); } 50% { transform: translateX(2px); } }
-.auction-room.has-cursed-winner .audience-person.is-winner { filter: drop-shadow(0 0 6px #ff5e78) drop-shadow(0 0 12px #b20a2d); }
-.has-cursed-winner .audience-name.is-winner { outline-color: #ff7790; box-shadow: 0 0 10px #c20d35; color: #ffe4e8; }
-.has-cursed-winner .gruk-layer.is-winner { --gruk-glow-color: #ff4165; }
+.auction-room .audience-person.is-cursed { filter: drop-shadow(0 0 6px #ff5e78) drop-shadow(0 0 12px #b20a2d); }
+.auction-room .audience-name.is-cursed { outline: 1px solid #ff7790; border-color: #ff7790; box-shadow: 0 0 10px #c20d35; color: #ffe4e8; }
+.auction-room .gruk-layer.is-cursed { --gruk-glow-color: #ff4165; filter: drop-shadow(0 0 6px #ff4165) drop-shadow(0 0 12px #b20a2d); }
 .audience-reaction--curse { width: 56px; object-fit: contain; translate: -50% 0; transform: none; animation: curse-rune 2s ease-in-out infinite; }
 @keyframes curse-rune { 50% { opacity: .65; transform: scale(.96); } }
 .is-spell-unmaking .audience-reaction--curse { animation: curse-unmake 350ms linear; }
-.is-finale .audience-name:not(.is-winner) { visibility: hidden; }
-.is-finale-evacuating .audience-name.is-winner { visibility: hidden; }
+.is-finale .audience-name:not(.is-winner):not(.is-cursed) { visibility: hidden; }
+.is-finale-evacuating :is(.audience-name.is-winner,.audience-name.is-cursed) { visibility: hidden; }
 .is-finale-evacuating .audience-labels { opacity: 0; }
 .is-paused .prism-electricity img { animation-play-state: paused; }
 .is-finale-dark .prism-electricity { display: none; }
@@ -73,7 +74,7 @@
 .finale-wind { z-index: 4; overflow: hidden; }
 .finale-wind-streak { position: absolute; width: 18%; height: 10%; transform-origin: 50% 50%; opacity: 0; }
 .finale-debris { z-index: 5; overflow: hidden; }
-.finale-debris-piece { position: absolute; opacity: 0; background: url('/static/images/auction/items/prism-fragments-sheet.webp') var(--fragment-x) var(--fragment-y)/400% 400% no-repeat; }
+.finale-debris-piece { position: absolute; opacity: 0; filter: brightness(.65) saturate(.55); background: url('/static/images/auction/items/prism-fragments-sheet.webp') var(--fragment-x) var(--fragment-y)/400% 400% no-repeat; }
 .finale-loose-prop { position: absolute; pointer-events: none; }
 .finale-loose-prop img { width: 100%; height: 100%; object-fit: contain; }
 .is-finale-dark .finale-loose-prop { filter: brightness(.5) saturate(.65); }
