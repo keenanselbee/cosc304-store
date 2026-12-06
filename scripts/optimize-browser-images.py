@@ -44,7 +44,7 @@ def sources():
                 continue
             for filename in re.findall(r'images/[a-zA-Z0-9_./-]+\.(?:png|webp)', code.read_text(encoding='utf-8')):
                 original = Path(filename).with_suffix('.png').as_posix()
-                if (STATIC / original).is_file():
+                if not original.startswith('images/favicon/') and (STATIC / original).is_file():
                     selected.add(original)
     # These paths are assembled in JS rather than written as literal URLs.
     selected.update(path.relative_to(STATIC).as_posix()
@@ -68,10 +68,25 @@ def sources():
     return sorted(selected)
 
 
+def compact_size(source):
+    if source.startswith('images/products/'):
+        return 512 if source.endswith('-gruk.png') else 896
+    if source in {'images/auction/items/lightning-orb-sheet.png',
+                  'images/auction/items/wabbajack-magic.png',
+                  'images/auction/items/wabbajack-blast.png',
+                  'images/auction/items/necronomicon-smoke.png'}:
+        return 1024
+    if source.startswith('images/auction/items/ronni-talking-doll'):
+        return 768
+    if source.startswith('images/auction/items/gruk-orange-juice'):
+        return 384
+    return None
+
+
 def browser_size(source, original):
     # Audience art can reach ~350 CSS pixels in front seats; 768 retains detail
     # at common laptop scaling. Gruk is much smaller and uses 512px copies.
-    maximum = (768 if source.startswith('images/auction/characters/') else
+    maximum = compact_size(source) or (768 if source.startswith('images/auction/characters/') else
                512 if source.startswith('images/auction/gruk/') else
                256 if source.startswith('images/auction/reactions/') or source == 'images/elf-ear-bloody.png' else
                768 if source.startswith('images/auction/lanterns/') else None)
@@ -88,8 +103,8 @@ def encode(source):
     lossless = source == BACKGROUND
     source_hash = hashlib.sha256(path.read_bytes()).hexdigest()
     previous = PREVIOUS.get(source)
-    recipe = 'webp-q90-sized-v2'
-    sized = source.startswith(('images/auction/characters/', 'images/auction/gruk/', 'images/auction/reactions/', 'images/auction/lanterns/')) or source == 'images/elf-ear-bloody.png'
+    recipe = 'webp-q90-compact-v3' if compact_size(source) else 'webp-q90-sized-v2'
+    sized = bool(compact_size(source)) or source.startswith(('images/auction/characters/', 'images/auction/gruk/', 'images/auction/reactions/', 'images/auction/lanterns/')) or source == 'images/elf-ear-bloody.png'
     if previous and (previous.get('recipe') == recipe or not sized) and previous['source_sha256'] == source_hash and target.is_file() \
             and previous['sha256'] == hashlib.sha256(target.read_bytes()).hexdigest():
         return source, previous

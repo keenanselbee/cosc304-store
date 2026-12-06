@@ -1,10 +1,41 @@
 """ProductTests: current route and data behavior."""
 from decimal import Decimal
+from hashlib import sha256
+from gruk.database.connection import get_connection
 from flask import url_for
 from support import app, DatabaseTest, Page, read_rows
 
 
 class ProductTests(DatabaseTest):
+    def test_database_image_webp_negotiation_preserves_original_and_custom_blobs(self):
+        original = bytes(read_rows('SELECT TOP 1 productImage FROM product WHERE productImage IS NOT NULL ORDER BY productId')[0][0])
+        product_id, _, _ = self.create_product('browser image', Decimal('1'))
+        def replace(data):
+            connection = get_connection()
+            try:
+                connection.execute('UPDATE product SET productImage=? WHERE productId=?', data, product_id)
+                connection.commit()
+            finally:
+                connection.close()
+        replace(original)
+        url = f'/displayImage?id={product_id}'
+        variant = app.extensions['browser_image_variants'][sha256(original).hexdigest()]
+        with self.client.get(url, headers={'Accept': 'image/webp,image/*;q=.8'}) as response:
+            self.assertEqual(response.mimetype, 'image/webp')
+            self.assertEqual(response.data, variant.read_bytes())
+            self.assertIn('Accept', response.vary)
+            tag = response.headers['ETag']
+        for accept in ('image/png', 'image/webp;q=0,image/*;q=1'):
+            response = self.client.get(url, headers={'Accept': accept})
+            self.assertEqual(response.data, original)
+            self.assertIn('Accept', response.vary)
+        custom = b'\x89PNG\r\n\x1a\ncustom stored image'
+        replace(custom)
+        response = self.client.get(url, headers={'Accept': 'image/webp,image/png', 'If-None-Match': tag})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.mimetype, 'image/png')
+        self.assertEqual(response.data, custom)
+
     def test_product_details_and_both_image_sources(self):
         products = read_rows("SELECT TOP 1 productId, productName, productPrice, productDesc, "
                              "productImageURL, productImage FROM product "

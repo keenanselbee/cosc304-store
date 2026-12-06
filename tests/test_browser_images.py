@@ -25,7 +25,13 @@ class BrowserImageTests(unittest.TestCase):
                     self.assertEqual(a.info.get('icc_profile', b''), b.info.get('icc_profile', b''))
                     self.assertEqual(list(b.size), entry['size'])
                     expected = a.convert('RGBA')
-                    maximum = (768 if '/characters/' in source or '/lanterns/' in source else
+                    maximum = (512 if source.startswith('images/products/') and source.endswith('-gruk.png') else
+                               896 if source.startswith('images/products/') else
+                               768 if source.startswith('images/auction/items/ronni-talking-doll') else
+                               384 if source.startswith('images/auction/items/gruk-orange-juice') else
+                               1024 if source in {f'images/auction/items/{name}.png' for name in
+                                                  ('lightning-orb-sheet', 'wabbajack-magic', 'wabbajack-blast', 'necronomicon-smoke')} else
+                               768 if '/characters/' in source or '/lanterns/' in source else
                                512 if '/auction/gruk/' in source else
                                256 if '/reactions/' in source or source == 'images/elf-ear-bloody.png' else None)
                     if maximum:

@@ -1,6 +1,7 @@
-"""Serve a product's database image as a PNG or JPEG response."""
+"""Serve SQL-owned image bytes, using a prebuilt WebP for matching originals."""
 
-from flask import Blueprint, Response, current_app, request
+from hashlib import sha256
+from flask import Blueprint, Response, current_app, request, send_file
 from gruk.database.connection import get_connection, close_connection
 
 bp = Blueprint("display_image", __name__)
@@ -32,10 +33,18 @@ def display_image():
         # --------------------------------
         # send the image
         image_data = bytes(row[0])
+        if request.accept_mimetypes['image/webp'] > 0:
+            variant = current_app.extensions.get('browser_image_variants', {}).get(sha256(image_data).hexdigest())
+            if variant and variant.is_file():
+                response = send_file(variant, mimetype='image/webp')
+                response.vary.add('Accept')
+                return response
         image_type = "image/jpeg"
         if image_data.startswith(b"\x89PNG"):
             image_type = "image/png"
-        return Response(image_data, mimetype=image_type)
+        response = Response(image_data, mimetype=image_type)
+        response.vary.add('Accept')
+        return response
         # --------------------------------
     except Exception:
         current_app.logger.exception("Unable to load database image")

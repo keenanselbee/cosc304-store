@@ -13,6 +13,12 @@ def configure_static_assets(app):
     versions = {}
     manifest = root / 'browser-images.json'
     browser_images = json.loads(manifest.read_text(encoding='utf-8')) if manifest.is_file() else {}
+    # SQL image bytes remain authoritative. Known originals can use the same
+    # offline browser copies; custom/replaced BLOBs never inherit stale artwork.
+    app.extensions['browser_image_variants'] = {
+        entry['source_sha256']: root / entry['file'] for entry in browser_images.values()
+        if entry.get('source_sha256')
+    }
 
     def version(filename):
         cached = versions.get(filename)
