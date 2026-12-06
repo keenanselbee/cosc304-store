@@ -1,8 +1,8 @@
 # Public classroom demo
 
 The live site is https://gruk.bid on the 4-vCPU/8-GB DigitalOcean Droplet.
-Verified December 6, 2026: schema **19**, application source `78767ef4c091038b1db93ef6b6be4f2021441cac`,
-release `78767ef4c091038b1db93ef6b6be4f2021441cac-ce6ae54d`, image `sha256:9343f4606acb4293f92683c533a4090baf73b1bbb6ae2160ed41ee9feafc3df0`.
+Verified December 6, 2026: schema **19**, application source `07fe1632e31a4848ade938c5b07e9d2022a28ae0`,
+release `07fe1632e31a4848ade938c5b07e9d2022a28ae0-8dbad509`, image `sha256:d4d2e2f772fc88f32fcf5a898a899bfd983c346c5d8136d31097f84e2b5f528b`.
 
 The first arrival starts the normal ten-item run, with Thundergrumble shown during
 the ten-second gathering countdown and Astral Prism last. Big Friendly Greeting
@@ -83,7 +83,8 @@ SQL prices, disabled purchase buttons, combined search/category filtering, no
 damaged-image requests on normal visits, and refresh recovery. The aftermath
 conversation replaces stock while open, keeps the menu through replies and farewell,
 and returns to stock after the existing shutter closes. Browser-clock checks cover
-the paperwork joke before the named explanation, all four answers and the 45-second
+the paperwork joke before the named explanation and separate shop-rules punchline,
+all four answers and the 45-second
 idle deadline paused while hidden. Audience checks at
 25, 50, 75 and 100 characters confirmed staggered seating and stable unchanged updates.
 The 100-figure preview includes seven NPCs and leaves the 18 inner stage-overflow
@@ -96,7 +97,9 @@ item and finale selections still work. The late destruction surge uses twenty wi
 ribbons and seventy-two darker scraps, all retired before blackout. Peak-flare
 inspection confirmed transparent glow edges, versus 40% opacity at the old bottom edge.
 Public Chrome through normal `gruk.bid` DNS and HTTPS confirmed the deployed
-static assets, public sound credits and plain named balance with no find-seat badge.
+static assets, including the updated speaking pose and storm audio, public sound
+credits and the named balance. Queue next item is visible in the main controls;
+Gift to yourself expands by keyboard. No find-seat badge is present.
 No live bids were placed by this release check.
 
 The current sound component check covered all six word-timed book lines, two
@@ -106,7 +109,7 @@ existing slam cue, with gains raised by about 6 dB. A rising stereo howl is mixe
 into the existing storm file without extra browser sources or speech ducking.
 Public credits include biww and ZenoWaves. All 45 dark sprites
 retain exact alpha and dimensions with a slightly stronger baked contrast curve.
-The 100-character finale recorded a 30 ms frame-gap p95 on this loaded development
+The 100-character finale recorded a 10.1 ms frame-gap p95 on this loaded development
 machine; that is not a presentation-laptop benchmark.
 
 The previous **100-customer, 60-second** local capacity baseline passed with no missed polls/heartbeats,
@@ -128,10 +131,10 @@ SQL, web, scheduler and renderer are healthy; the tunnel is running with no pend
 activation. Limits remain SQL **4,608 MiB**, web **768 MiB**, scheduler **256 MiB**,
 renderer **768 MiB** and tunnel **128 MiB**.
 
-Current evidence: `tmp/presentation-final-verify.log`, `tmp/presentation-js-tests.log`,
-`tmp/presentation-audience.log`, `tmp/presentation-finale-final.log`,
-`tmp/presentation-deploy.log`, `tmp/presentation-postdeploy-status.json` and
-`tmp/presentation-public-result.json`. The retained capacity baseline is
+Current evidence: `tmp/sound-epilogue-release-verify.log`,
+`tmp/sound-epilogue-js-tests.log`, `tmp/sound-epilogue-finale.log`,
+`tmp/sound-epilogue-deploy.log`, `tmp/sound-epilogue-postdeploy-status.json` and
+`tmp/sound-epilogue-public-result.json`. The retained capacity baseline is
 `tmp/demo-capacity.log`; live customer evidence is `tmp/release-demo-live-browser-ready.json`.
 
 Local auction demos use the same production SQL topology with separate disposable
@@ -156,7 +159,7 @@ Normal setup preserves compatible records. If a clean reset becomes necessary,
 perform it deliberately during maintenance: it erases accounts, orders, balances
 and winnings. Do not reset automatically when activation fails.
 
-The current bundle is `tmp/releases/78767ef4c091038b1db93ef6b6be4f2021441cac`.
+The current bundle is `tmp/releases/07fe1632e31a4848ade938c5b07e9d2022a28ae0`.
 Its release manifest records `smoke_checked: true` and `checked_backend: sql`.
 
 For a new application build, commit intended runtime changes, then verify once:
