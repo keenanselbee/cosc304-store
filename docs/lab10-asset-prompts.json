@@ -4092,6 +4092,31 @@
         "static/images/favicon/gruk-grin.ico"
       ],
       "processing": "Trim transparent exterior, preserve aspect ratio and alpha, downsample with Lanczos; scripts/build-prism-art.py."
+    },
+    {
+      "id": "shared-aged-gold-trim-20261206",
+      "tool": "Built-in image_gen",
+      "date": "2026-12-06",
+      "source": "assets/design/gold-trim/frame-source-v2.png",
+      "file": "static/images/ui/aged-gold-frame.webp",
+      "prompts": [
+        {
+          "file": "frame-source.png",
+          "prompt": "Generate a production UI ASSET, not a mockup: ONE square antique gold/brass picture-frame border on genuinely transparent background, centre fully transparent too. Match the modest worn-gold beveled popup border in the reference, NOT any of the text, panels, timber or page. Front-on orthographic, no perspective, no lighting cast beyond the asset. Frame outer bounds form a precise square filling the canvas edge-to-edge, no outside margin; uniform metal band width exactly about 8% of the square's width; inner cutout occupies middle84%. Almost square corners with very slight rounded chamfer (radius roughly4% of full width), no protrusions. Top left metal edge subtly catches warm light; thin dark bronze outside lip, warm dull gold broad middle bevel with fine mottling/scratches, thin pale gold inside lip. All four sides equally substantial and perfectly straight, no warping. Use subtle material wear visible at UI scale, no black speckles or large dents. No embellishments, text, symbols, flourishes, rivets, gemstones, drop shadow or surrounding object. Designed for CSS nine-slice: corner squares16% of canvas each preserve turns, middle68% of each edge straight and repeating without directional motifs. Transparent centre and corners outside silhouette, true alpha not checkerboard. Single isolated frame only."
+        },
+        {
+          "file": "frame-source-v2.png",
+          "prompt": "Edit this isolated gold frame asset. Preserve its exact aged gold material, uniform metal band thickness about7% of overall square width, straight sides, lighting and fully transparent background/centre. Change ONLY the corners: make all FOUR outer corner radii substantially larger, exactly about16% of the total square width. Corresponding inner corner radius about9% of square width. This must be a perfectly symmetrical softly rounded square rectangle, not an oval; the middle68% of each side remains perfectly straight for CSS nine-slice repeating. Frame fillscanvas edge-to-edge, no outside margin, no drop shadow, no text, no decoration, no background. Keep worn gold fine grain subtle, thin dark bronze outer lip and pale gold inside lip. Remove any stray coloured pixels in transparent areas; genuine transparent alpha. The generous rounded corners are critical; the reference's too-small corner radius is the only geometry to change."
+        }
+      ],
+      "processing": "scripts/build-gold-frame.py: proportional 384x384 Lanczos resize, lossless WebP; decoded RGBA exactly matches resized pixels; transparent centre verified.",
+      "validation": "Chrome 1440x1000, 1280x720 and 390x844; modal scrolling, independent selection/focus, muted disabled actions and forced-colour border fallback. No frame added to inputs, product cards, audience nameplates, timber/iron or deed artwork.",
+      "size": [
+        384,
+        384
+      ],
+      "bytes": 61462,
+      "sha256": "9316cb834b0127eacc8fa31a1e53fe4c388dab2b1071c396e98edd9757358e61"
     }
   ],
   "location_manifest": "docs/history/artifact-locations-2026-12-01.json",

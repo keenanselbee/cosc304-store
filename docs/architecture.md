@@ -1979,6 +1979,15 @@ The locked navigation board opens the existing dialogue menu and speaks the
 distrust line without resetting active questions. Only its lock SVG shakes at
 random three-to-six-second idle intervals; unlock, hidden tabs and reduced motion
 cancel it. Account and auction dialogs share the parchment/gold frame.
+`popups.css` applies one 384-pixel lossless WebP nine-slice frame: substantial
+trim on popups, slim trim on action buttons, and fine trim on quick-character
+cards, categories and utility panels. The 80-pixel corner slices remain fixed
+while straight edges repeat; border painting does not change control dimensions
+or require JavaScript. `scripts/build-gold-frame.py` builds the 61,462-byte asset
+from the preserved generated source. Portrait circles use matching simple gold
+rims. Inputs, product cards, audience nameplates, deed artwork and structural
+timber/iron keep their existing borders. Focus and selection outlines remain
+independent; disabled buttons stay muted and forced-colour mode uses plain borders.
 Explicit primary, secondary and warning button classes in `popups.css` keep
 account actions green, retry/close actions brass and sign-out/reset warnings
 rust-red across links, buttons and submit inputs. Dialogue and navigation retain

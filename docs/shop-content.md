@@ -22,6 +22,13 @@ The shop identity, catalogue, product subtext and speech-bubble pool below are i
 - Text: War axes, sturdy armour and potions of mostly known origin. Browse Gruk's finest supplies before your next questionable adventure.
 - Button: Browse Gear
 
+The shared UI trim uses aged gold: substantial popup frames, slimmer action-button
+edges and fine trim on character choices, categories and utility panels. Green,
+parchment and rust-red action colours still distinguish their roles. Inputs and
+product cards keep simple borders; timber, iron and deed artwork retain their
+existing frames. The generated frame source and prompts are in
+`assets/design/gold-trim/`; the browser reuses one small lossless WebP.
+
 ## Meet Gruk
 
 Gruk is a broad green orc with two large tusks, one nicked eyebrow and a worn leather merchant's apron. He stands behind a wooden counter with an axe on display and a few colourful potion bottles nearby. His expression is a confident grin: he is delighted that someone has finally come to appreciate his stock.
