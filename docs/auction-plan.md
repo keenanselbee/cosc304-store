@@ -475,34 +475,28 @@ Keep critical text literal and readable; Gruk's jokes and later speech supplemen
 temporarily disabled, with its artwork and saved deeds retained. Gruk's queue
 control brings the finale forward to the next lot; cancellation removes only that
 early queue. NPC interest is High, one tier below the Grail. Only a sale
-starts the 15-second transformation: glowing cracks, expanding plates, a growing
-blue-black vortex and plates sucked inward. The displayed name becomes **Sphere
-of Annihilation**; the winner's deed remains **Astral Prism**. Gruk reacts, hides,
-the room and lanterns go dark, and the audience files out. Red electricity overlays
-the hovering Prism at 85% opacity. During bidding it drifts slightly toward the
-latest accepted bidder's side, staying above its own table; its hover continues
-without restarting. Settlement recentres it before the collapse flash masks lights-out.
-The Annihilation Storm audio continues through Gruk's speech without ducking,
-then fades during blackout. The irregular dark vortex pulls lanterns, bent flames,
-generated tapered dust ribbons, textured scraps and a few existing loose props inward.
-An animated sprite sheet makes the black silhouette undulate and tear inward,
-with intermittent blue edge turbulence instead of a rigid circular portal.
-Eight metal plates open to staggered table-local positions, clear of Gruk and the
-braziers. Blue sprite-sheet lightning links them to the sphere while they tremble,
-then collapse rapidly around the impact. The empty room ends with accelerating sphere
-growth. Audience members recoil and bob toward the aisle, then accelerate out in
-staggered groups; each takes roughly 3.2–3.6 seconds. Gruk says **“Oh, that bad.
-EVERY ORC FOR HIMSELF! Gruk outta here!”** in one performance with two pauses,
-then ducks at 9.2 seconds. A full-screen blackout carries
-viewers into the damaged, unlit shop with Gruk absent. Its shutter starts open
-briefly, then uses the normal shutter descent, impact shake and sound before
-displaying the renovation note.
-The shutter note says **Shopping is temporarily suspended following the event.**
-The parchment keeps **Your ears and Loot are safe.** and **View your Loot** above
-the usual five-column stock grid. All 15 items have damaged artwork, their original
-names, a short damage caption and **Not for sale**, with no prices or purchase links.
-Filters and dialogue stay hidden. Damaged WebPs load only during aftermath visits,
-with later rows loaded lazily; normal inventory and orders remain unchanged.
+starts a 3.2-second BREAK / UNMAKE spell, then the existing 15-second transformation.
+The Necronomicon speaks from its latest purchaser in the current run. If unsold,
+skipped or its purchaser is absent, Gruk reads the spell at his desk. The server
+freezes the speaker and cue timing once. The Prism winner gets scarlet glow and a
+curse rune instead of gold and a crown; the deed remains **Astral Prism**.
+The shell carries amplified pale-red seams and the restored electricity atlas at
+95% opacity, following its table-confined bid-side hover. The spell intensifies
+these layers before Gruk's warning, opening plates, inward collapse and blue-black
+Sphere of Annihilation. The existing storm and Reality ripper ending retain their
+full 15 seconds without speech ducking. After his panic line Gruk hides; the crowd
+evacuates and a blackout carries viewers into the damaged unlit shop.
+
+Exhausted Gruk sits against the wall, breathing gently and looking down. When
+speaking he forces his cheerful grin, then slumps again. He thanks visitors for
+another successful session and observes that everything sold, while some things
+no longer exist. **Talk to Gruk** offers brief questions about his condition, the
+event, refunds and reopening. Three answers, leaving, or 30 seconds idle outside
+the choice menu lead to his farewell and the existing shutter animation/sound.
+Reduced motion keeps static poses. The notice says shopping is temporarily
+suspended following **the event**. Compact damaged stock cards retain normal
+search/categories, names, prices and disabled red **Not for sale** buttons.
+Images load only on aftermath visits. Inventory and orders remain unchanged.
 The auction entrance stays locked; refresh restores normal presentation.
 The queue, sale and deadline are saved in SQL, but the closure is browser-only and
 does not reset accounts, balances or Loot. An unsold prism has no catastrophe.
@@ -642,8 +636,8 @@ The current ten-item rotation spaces the major sale surprises at positions 3,
 Big Friendly Greeting Device is temporarily disabled. These are active lot numbers;
 disabled catalogue entries keep their SQL identities and saved ownership records.
 
-The optional **Class demo mode** starts with Ronni, Seven Wish Orbs, Wabbajack
-and Holy Grail, followed by Cube, Unobtainium, Demon Fruit, Necronomicon and
+The optional **Class demo mode** starts with Ronni, Seven Wish Orbs, Necronomicon, Wabbajack
+and Holy Grail, followed by Cube, Unobtainium, Demon Fruit and
 Astral Prism. Thundergrumble is excluded. Enable the toggle during any item;
 the current round completes unchanged before this lineup starts. Demo rounds
 use 15-second bidding, five-second late-bid replies and a 30-second hard maximum.

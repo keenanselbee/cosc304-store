@@ -147,7 +147,7 @@ for everyone; Thundergrumble is the default. He can preview 25/50/75/100 audienc
 review voices, and grant a collectible to himself without replacing the live lot.
 **Queue Astral Prism finale** brings the ending forward to the next round.
 **Class demo mode**, off by default, starts with Ronni, Seven Wish Orbs,
-Wabbajack and Holy Grail, excluding Thundergrumble. Bidding starts at 15 seconds,
+Necronomicon, Wabbajack and Holy Grail, excluding Thundergrumble. Bidding starts at 15 seconds,
 with five-second late-bid replies capped at 30 seconds. Enable it during any item;
 that round finishes normally, then Ronni starts the demo lineup. An item already
 displayed during gathering also keeps its turn and original timing. Queue Prism
@@ -155,15 +155,17 @@ during Wabbajack or Grail according to remaining time; the
 current round finishes first. After Prism, sold or unsold, demo mode switches off
 and the saved normal timing/order return. Ears and Loot remain saved.
 Big Friendly Greeting Device is temporarily disabled, keeping ten active items.
-If the prism sells, its plates open into the
-Sphere of Annihilation, the lights go out and everyone flees. The winner keeps an
+If the prism sells, the Necronomicon casts BREAK / UNMAKE from its current-run
+buyer, or Gruk reads the spell if the book has no present owner. The Prism winner
+glows scarlet with a curse rune. Its plates open into the Sphere of Annihilation, the lights go out and everyone flees. The winner keeps an
 **Astral Prism** deed. Continuous vortex sound and a blackout lead to the damaged,
-unlit shop: its shutter briefly stays open, then closes and displays the renovation note.
-The parchment shows damaged versions of the 15 shop items marked **Not for sale**,
-with a Loot link above. Refreshing restores the normal shop and purchasing.
+unlit shop. Exhausted Gruk forces a cheerful farewell and answers up to three
+questions through **Talk to Gruk**, then closes the familiar shutter. Leaving or
+30 seconds idle outside the choice menu also ends the conversation. The parchment
+retains search/categories, prices and 15 damaged items marked **Not for sale**. Refreshing restores the normal shop and purchasing.
 The early finale can be cancelled before its lot starts; the regular last lot stays.
 An unsold prism has no cinematic. Either outcome ends the run, sends viewers to
-the shuttered shop and clears room presence. Refresh the shop and enter again to
+the aftermath shop and clears room presence. Refresh the shop and enter again to
 start at Thundergrumble, preserving balances and Loot. Old tabs cannot restart it;
 an explicit administrator pause still requires **Resume**.
 **Sample deed** creates no award. Room resets preserve balances and Loot;

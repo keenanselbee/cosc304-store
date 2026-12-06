@@ -260,7 +260,13 @@ lock, CSRF, administrator check and request receipts; one saved presentation fla
 is consumed by the next round, bringing the ending forward.
 Reset clears the queue. Unsold prisms use the ordinary result path. A sold prism
 uses normal exactly-once settlement and an immutable **Astral Prism** deed, then
-publishes a 15-second `finale_ends_at` interval after the three-second sale.
+publishes a 3.2-second spell lead-in after the three-second sale, followed by the
+existing 15-second destruction. Under the settlement lock, one parameterized query
+finds the latest settled Necronomicon round in this event/generation. A sold book
+uses its present customer or NPC owner; unsold, skipped, absent-owner and previous-run
+cases use Gruk. The result freezes `spell` (origin ID, voice and word times),
+`collapse_at` and `finale_ends_at`. No schema or ownership changes are needed.
+The winner of the Prism, separately, receives scarlet glow and the curse rune.
 `auction-finale.js` seeks that server timeline on reconnect: cracks/plates, display
 name change to **Sphere of Annihilation**, unlit room/lamps, hiding Gruk and crowd
 evacuation. It uses six image fragments, twelve CSS wind streaks and at most 100
@@ -305,14 +311,19 @@ accepted leader maps through the existing audience `sideFor` lookup to a maximum
 pedestal. One 1.3-second CSS translate transition retargets from its current
 position; the independent inner hover never restarts. Gruk/unknown seats stay
 central. Settlement recentres it before opening. Reduced motion keeps it central.
-Its generated fine red seam overlay follows the shell's existing geometry at 65%
-opacity, with a subtle opacity pulse instead of a moving full-square haze.
+Its fine seam overlay follows the shell at full opacity with an 80-100% pulse.
+The restored electricity atlas overlays it at 95%, with a static bright pale-red
+lighting filter. BREAK and UNMAKE intensify these layers; the existing opening
+then fades the electricity as the shell separates. Spell words use one red bubble
+anchored to the book owner's head or the desk, with short transform-only shudders.
+Audio uses the approved book/Gruk banks and the shared word deadlines; late clients
+skip expired words. Reduced motion keeps static readable text.
 
-Four generated 4-by-4 WebP atlases and a single registered seam overlay supply a deforming opaque black mass with torn
+Five generated 4-by-4 WebP atlases and a single registered seam overlay supply a deforming opaque black mass with torn
 blue edges, tapered dust ribbons, snaking blue tendrils and eight dimensional shell
 plates plus eight textured scraps. `scripts/build-prism-art.py` registers frames,
 adds transparent gutters and prepares the browser copies offline. The atlas budget
-is 15.25 MiB decoded RGBA; sources and prompts are under `assets/design/prism-vfx/`.
+is 16.25 MiB decoded RGBA; sources and prompts are under `assets/design/prism-vfx/`.
 The sphere's changing silhouette and internal turbulence replace the rigid CSS
 disc and spinning ring. Finite stepped transform animations seek the server clock.
 The eight plates open to authored unequal distances clear of Gruk and the braziers,
@@ -326,8 +337,8 @@ dust ribbons follow staggered, curved, accelerating paths; eighteen textured scr
 props use precomputed transform/opacity paths, independent of audience size. The
 props are cloned and their originals hidden only locally; wall stains stay fixed,
 and cleanup restores visibility. SQL still owns clutter lifetime. There is no
-particle loop, animated blur or runtime image processing. Nameplates and winner
-glow clear at finale entry to keep the sphere readable.
+particle loop, animated blur or runtime image processing. Ordinary nameplates hide at destruction entry. The cursed winner label and
+scarlet glow remain until evacuation; the rune replaces the crown, including for Gruk.
 All loops end before the final blackout; reduced motion omits
 the moving effects, shake and flash.
 
@@ -358,14 +369,19 @@ caption-matched opening/panic lines separately.
 Normal completion and stale visits share a full-viewport black handoff before
 navigation; cleanup never exposes the lit room during that handoff. The shop's
 early head script covers first paint, decodes `shop-aftermath.webp` with a bounded
-four-second wait, then reveals the damaged unlit room with Gruk and his title
-hidden. After 1.8 seconds, `shop-shutter.js` uses the same 1.915-second descent,
-landing shake and shutter recording as entry and rejection, followed by the notice.
+four-second wait, then reveals the damaged unlit room and two aligned 768px Gruk
+poses. `shop-aftermath.js` owns this local epilogue: subtle breathing, an exhausted
+rest pose and a cheerful speaking face crossfade. The original title/counter stay
+hidden. After the opening, Talk to Gruk offers four replies and an exit. Three
+replies, explicit exit or 30 seconds idle outside the choice menu trigger the
+farewell. No timeout interrupts speech or a visible choice menu. The existing
+`shop-shutter.js` then supplies the same 1.915-second descent, landing shake and
+recording, followed by the notice. Page exit stops voice and invalidates callbacks.
 The shared controller respects mute and attempts to restore this tab's audio unlock;
 blocked or missing audio never delays closure. Reduced motion uses a shorter
 dissolve and instant closure with only the recording's impact and tail after a brief view.
 The shutter notice says shopping is suspended following **the event**. The
-parchment retains normal search/category controls without Talk to Gruk. Fifteen damaged
+parchment retains normal search/category controls, plus Talk to Gruk until closure. Fifteen damaged
 stock cards use artwork from `gruk/shop_aftermath.py` and authoritative SQL names,
 categories and prices, with the usual responsive grid and disabled red Not for sale buttons.
 Their inert HTML template is mounted only on aftermath visits, so normal visits
@@ -2069,10 +2085,11 @@ controls. Signup remains bounded by the viewport and scrollable when necessary.
 Host audience previews are local additions inside `auction-audience.js`, after
 real seat assignment. The 25/50/75/100 targets include existing seated attendees;
 no real attendee is removed. Preview entries never enter the shared roster or
-audio roster, and disappear on Actual/reload. Label placement measures once per
-layout and searches a bounded list of nearby positions in stable priority/seat
+audio roster, and disappear on Actual/reload. Label placement reserves Gruk's authored stage footprint, his nameplate and the
+current item (with hover margins). It measures once per layout and searches a bounded list of nearby positions in stable priority/seat
 order; it does not run a per-frame collision simulation. Winner, leader and self
-reserve space first. Idle labels in front of large NPCs with conflicting default
+reserve the remaining space first. Sideways/lower candidates precede upward
+offsets; labels that cannot fit are hidden. Item decode schedules a fresh layout. Idle labels in front of large NPCs with conflicting default
 positions get the last choice, with pointers connecting displaced labels.
 
 `auction-room-effects.js` consumes the existing deduplicated `sale_impact` cue.

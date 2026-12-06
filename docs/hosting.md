@@ -9,7 +9,7 @@ the ten-second gathering countdown and Astral Prism last. Big Friendly Greeting
 Device remains disabled. **Class demo mode** is off by default and can be enabled
 during any item: even the item already displayed during gathering keeps its turn
 and original timing. The current round finishes normally, then Ronni, Seven Wish
-Orbs, Wabbajack and Holy Grail lead the demo order. Thundergrumble is excluded.
+Orbs, Necronomicon, Wabbajack and Holy Grail lead the demo order. Thundergrumble is excluded.
 Demo bidding uses 15 seconds initially, five-second replies and a 30-second maximum.
 Queue Prism during Wabbajack or Grail according to presentation time. After Prism,
 sold or unsold, demo mode switches off and saved normal timing/order return.
@@ -19,16 +19,17 @@ Prism plates open at staggered distances with snaking blue sprite tendrils, clea
 and the braziers. Fine red seam glow keeps the small shell readable. Generated wind ribbons curve and accelerate into the animated
 black mass. The sold line is now "Sold! No refunds." with separate warning and panic beats.
 Gruk holds his shocked pose through the combined departure line before hiding. The normal
-15-second finale, continuous storm audio with the Reality ripper ending, mute/reduced-motion behavior and shared
-shutter animation remain. The aftermath briefly reveals the damaged unlit shop,
-then closes its shutter. Its note says shopping is suspended following **the event**.
-The parchment retains search/categories without Talk to Gruk and shows 15 damaged
+3.2-second book spell and 15-second destruction, continuous storm audio with the Reality ripper ending, mute/reduced-motion behavior and shared
+shutter animation remain. The aftermath reveals exhausted, breathing Gruk in the damaged unlit shop. He
+forces a cheerful farewell, offers a few replies, then closes the existing shutter. Its note says shopping is suspended following **the event**.
+The parchment retains search/categories and Talk to Gruk until closure and shows 15 damaged
 stock cards with SQL prices and disabled red **Not for sale** buttons. Extra Loot
 copy and damage captions are removed. Filters stay on this one-visit page. Their optimized
 WebPs total 2,712,552 bytes and load only for aftermath visits; source PNGs remain
 under `assets/design/shop-aftermath-stock/`. Refresh restores the ordinary shop;
 deliberately re-enter the auction to start another run.
-The four VFX atlases plus seam overlay total 855,794 bytes / 15.25 MiB decoded, with fixed effect counts.
+The five VFX atlases plus seam overlay use 16.25 MiB decoded, with fixed effect counts.
+Gruk's two aftermath poses total 251,188 bytes; the curse rune is 8,928 bytes.
 
 Broad popup frames retain the gold texture; small controls retain their original component borders.
 Audience arrivals spread across depth with featured-armour preference, selected race
