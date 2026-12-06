@@ -1,68 +1,64 @@
 # Public classroom demo
 
 The live site is https://gruk.bid on the 4-vCPU/8-GB DigitalOcean Droplet.
-Verified December 6, 2026: schema **19**, application source `6da2627523ac79b537786f1bb81160b6145f2ace`,
-release `6da2627523ac79b537786f1bb81160b6145f2ace-41675133`, image
-`sha256:f47525f854d22a64d1a80359ea8a6189d4df62f3b4f2d2dc334d8e66ac1c8ad4`.
+Verified December 6, 2026: schema **19**, application source `11bad290c28c18f6005b0372b850f2fd16086947`,
+release `11bad290c28c18f6005b0372b850f2fd16086947-d905f19c`, image `sha256:a47c1cbe506156b56769aee0fa2d9ffcfe789a8aa64934dc67442d0030b00bb0`.
 
-The first arrival starts ten active lots: nine regular items followed by Astral
-Prism. Big Friendly Greeting Device is disabled; the host can queue Prism next.
-The ten-second introduction previews Thundergrumble by default. Choosing another
-item or queuing Prism changes that preview across connected browsers without
-restarting the introduction or revealing a stale item after intermission.
+The first arrival starts the normal ten-item run, with Thundergrumble shown during
+the ten-second gathering countdown and Astral Prism last. Big Friendly Greeting
+Device remains disabled. **Class demo mode** is off by default and can be enabled
+during any item: the current round finishes normally, then Ronni, Seven Wish
+Orbs, Wabbajack and Holy Grail lead the demo order. Thundergrumble is excluded.
+Demo bidding uses 15 seconds initially, five-second replies and a 30-second maximum.
+Queue Prism during Wabbajack or Grail according to presentation time. After Prism,
+sold or unsold, demo mode switches off and saved normal timing/order return.
+Accounts, balances, Loot and host pauses remain intact.
 
-Prism drifts toward the latest accepted bidder's side of its own display table,
-then recentres before opening. Generated sprite artwork supplies the undulating
-black mass, electricity, dust, metal plates and loose debris. Foreground audience
-members escape first through four nearby aisle paths. Gruk finishes “Gruk outta
-here!” before ducking. Annihilation Storm remains continuous under speech; mute
-and reduced motion work. The 15-second finale and six-second intermissions remain.
+Prism plates open at staggered distances with blue sprite tethers, clear of Gruk
+and the braziers. Generated wind ribbons curve and accelerate into the animated
+black mass. Gruk finishes the combined departure line before hiding. The normal
+15-second finale, continuous storm audio, mute/reduced-motion behavior and shared
+shutter animation remain. The aftermath briefly reveals the damaged unlit shop,
+then closes its shutter; refresh and deliberately re-enter to start another run.
+The five VFX atlases total 1,144,642 bytes / 19 MiB decoded, with fixed effect counts.
 
-Blackout reveals the damaged unlit shop without Gruk, then uses the normal
-1.915-second shutter descent, landing shake and recording. The renovation note
-and parchment's event message retain the Loot link. Refresh and deliberately
-re-enter to start a new run; balances, Loot, host pauses and settings remain intact.
-The selected Gruk's grin favicon replaces the ear. The dialogue's small unlock
-icon disappears as soon as the account gains auction access.
+Broad popup frames retain the gold texture; small controls use smooth brass borders.
+Thundergrumble sits farther left on its deed. Spectator result popups say **Sold for:**.
+Forty-one smaller browser copies save 56% (15.25 MB to 6.72 MB), while original
+art and the lossless auction background stay intact. Matching SQL product images
+can use those prebuilt WebPs. Current artwork gates the fade; nearby item art/audio
+warms in bounded queues, including revised demo order.
 
-Popups now have the substantial aged-gold frame, actions use slimmer trim and
-quick-character cards, categories and utility panels use fine trim. One cached
-**61,462-byte**, 384-pixel lossless WebP supplies the rectangular frames. Circular
-portrait rims use matching gold colours. Inputs, product cards, audience nameplates,
-deeds and timber/iron keep their existing borders. Selection, keyboard focus and
-disabled states stay distinct; forced-colour mode falls back to plain borders.
+The committed image passed **413 Python tests**, **42 JavaScript checks**,
+packaging and disposable SQL production activation/startup/HTTP checks. The local
+100-character finale passed, including automatic demo-off, late/reloaded/stale
+visits, muted/reduced motion and shutter recovery: 1,556 sampled frame intervals,
+p95 10.1 ms, five intervals above 50 ms. Both flame atlases were inspected across
+all 16 frames under enlarged flare and distorted finale masks.
 
-The committed image passed **402 Python tests**, image packaging and disposable
-SQL production activation/startup/HTTP checks. Chrome checked the actual public
-site at **1440×1000**, **1280×720** and **390×844**: popup bounds and scrolling,
-character selection, disabled actions, keyboard focus, forced-colour fallback
-and unchanged simple input/product borders. An authenticated host check confirmed
-the actual auction bid button and winnings popup, ordinary header logout styling,
-new CSS/artwork bytes, favicon, host controls and damaged-shop shutter recovery.
-No live bids or new customer accounts were created by these visual checks.
+The **100-customer, 60-second** local check passed with no missed polls/heartbeats,
+unavailable states or missing accepted-bid observations. State p95 was **401.2 ms**
+and bid p95 **33.3 ms**; state latency was higher than the earlier local sample.
+The real browser winner's deed decoded **1.70 seconds before opening**, with
+**0 ms observed popup wait**. Three staggered Loot visitors and PNG downloads passed.
+This is a short local sample, not classroom-network or presentation-laptop capacity
+validation. Six-second intermissions remain; the extreme gallery burst is optional.
 
-The preceding Prism release's **39 JavaScript checks** and **100-character**
-visual run remain the unchanged-animation baseline: 1589 frame intervals,
-p95 10.1 ms and seven intervals above 50 ms. Its full finale, table-confined drift,
-mute/reduced motion and late/reloaded/stale visits were exercised locally. These
-desktop diagnostics do not establish presentation-laptop or classroom-network
-performance. The four VFX atlases still total 1,279,752 bytes / 18 MiB decoded;
-effects use fixed counts without particle simulation or added backend traffic.
-The base auction background remains lossless. The prior live two-customer bid,
-winner deed, private Loot/PNG and password-claiming check remains the customer
-flow baseline. No capacity or full-finale trial was repeated for this CSS change.
+Chrome checked public HTTPS, current asset bytes, host controls, default-off demo
+mode and aftermath recovery. Smooth borders, focus, selection and forced colours
+were checked at 1440x1000, 1280x720 and 390x844. Two live customers exercised competing
+bids, one winner charge, private Loot/WebP/PNG, reconnect and password claiming.
+The public winner popup image wait was **0 ms**.
 
 Deployment used `--skip-backup` without schema migration or database reset.
-SQL confirmed approved settings and ten enabled items with Prism last. SQL, web,
-scheduler and renderer are healthy; the tunnel is running and no activation is
-pending. Memory limits remain SQL **4,608 MiB**, web **768 MiB**, scheduler **256 MiB**,
-renderer **768 MiB**, tunnel **128 MiB**.
+SQL, web, scheduler and renderer are healthy; the tunnel is running with no pending
+activation. Limits remain SQL **4,608 MiB**, web **768 MiB**, scheduler **256 MiB**,
+renderer **768 MiB** and tunnel **128 MiB**.
 
-Current evidence: `tmp/gold-release-verify.log`, `tmp/gold-browser-preview.json`,
-`tmp/gold-browser-live.json`, `tmp/gold-release-deploy.log`,
-`tmp/gold-postdeploy-audit.log` and `tmp/gold-public-host-result.json`.
-Prism animation evidence remains in `tmp/prism-atlas-browser.log` and
-`tmp/prism-art-js-tests.log`; the one-minute backend capacity result is below.
+Current evidence: `tmp/demo-release-verify.log`, `tmp/demo-finale-final.log`,
+`tmp/demo-capacity.log`, `tmp/demo-release-deploy.log`,
+`tmp/demo-postdeploy-audit.log`, `tmp/demo-public-host-result.json`,
+`tmp/smooth-browser-live.json` and `tmp/release-demo-live-browser-ready.json`.
 
 Local auction demos use the same production SQL topology with separate disposable
 data. The old in-memory rehearsal engine and simulation-only controls are retired;
@@ -86,20 +82,8 @@ Normal setup preserves compatible records. If a clean reset becomes necessary,
 perform it deliberately during maintenance: it erases accounts, orders, balances
 and winnings. Do not reset automatically when activation fails.
 
-The current bundle is `tmp/releases/6da2627523ac79b537786f1bb81160b6145f2ace`.
-Its committed image passed **402 Python tests**, **39 JavaScript checks**,
-packaging and SQL production activation/startup/HTTP checks, including shared-IP
-identity/limit scenarios. The release records `smoke_checked: true` and
-`checked_backend: sql`.
-
-The preceding **100-customer, 60-second** local test on the four-CPU production topology
-passed: state p95 **59.9 ms**, no missed polls/heartbeats, unavailable states or
-failed scheduler ticks. The real browser winner's image was decoded **1.87 seconds
-before opening**, with **0 ms observed popup wait**. Three staggered Loot visitors
-and PNG downloads also passed. This is one observed win and a short local sample,
-not public-tunnel, full-cycle or presentation-device capacity validation.
-Evidence is under `tmp/auction-capacity-prism-*`. Six-second intermissions remain
-unchanged; the extreme cold-gallery burst remains an optional diagnostic.
+The current bundle is `tmp/releases/11bad290c28c18f6005b0372b850f2fd16086947`.
+Its release manifest records `smoke_checked: true` and `checked_backend: sql`.
 
 For a new application build, commit intended runtime changes, then verify once:
 
