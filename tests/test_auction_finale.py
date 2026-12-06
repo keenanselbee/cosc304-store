@@ -36,7 +36,9 @@ class FinaleTests(SqlAuctionCase):
         self.assertEqual(backend.settle_round(result['round_id'], 'spell-retry')['spell'], result['spell'])
 
     def test_absent_book_owner_falls_back_to_gruk(self):
-        self.assertEqual(self.book_then_prism(self.alice, absent=True)['spell']['speaker'], 'Gruk')
+        spell = self.book_then_prism(self.alice, absent=True)['spell']
+        self.assertIsNone(spell['origin_id'])
+        self.assertEqual(spell['speaker'], 'Necronomicon')
 
     def test_unsold_book_falls_back_to_gruk(self):
         self.assertIsNone(self.book_then_prism()['spell']['origin_id'])
@@ -81,7 +83,7 @@ class FinaleTests(SqlAuctionCase):
         result = backend.get_room_state(self.alice)['result']
         self.assertEqual(result['finale_ends_at'] - result['post_sale_at'], 18200)
         self.assertEqual(result['finale_ends_at'] - result['collapse_at'], 15000)
-        self.assertEqual(result['spell']['speaker'], 'Gruk')
+        self.assertEqual(result['spell']['speaker'], 'Necronomicon')
         self.assertIsNone(result['spell']['origin_id'])
         self.assertEqual(result['item']['name'], 'Astral Prism')
         self.assertEqual(result['item']['deed']['title'], 'Astral Prism')

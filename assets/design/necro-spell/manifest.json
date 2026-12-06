@@ -1,0 +1,39 @@
+{
+  "source": "Approved Delay Orc Unbound legion warning and omen takes, reused from current runtime files",
+  "selected": "A. Command; approved for both audience possession and possessed Gruk",
+  "note": "Stylized vocalizations paired with BREAK / UNMAKE captions, not literal spoken English. Review only.",
+  "timing": "BREAK at 0; UNMAKE at 1.4 seconds. Both end before the existing collapse cue.",
+  "inputs": [
+    {
+      "file": "assets\\design\\necro-spell\\source-break.wav",
+      "sha256": "a4bec296fa28e48d006c08a55bae96f34aec1a949e46a9da6039f61246dbf273"
+    },
+    {
+      "file": "assets\\design\\necro-spell\\source-unmake.wav",
+      "sha256": "be0644dc58e36aaa981ce80f8a0d29a9c260b01be2ac5138a83f08fe6b162932"
+    }
+  ],
+  "files": [
+    {
+      "file": "current.wav",
+      "seconds": 3.0,
+      "peak": 0.68824,
+      "rms": 0.115,
+      "sha256": "497fd827b461440d36b118af1e2b893613c9e9ad59b7089ae40924de28090bc3"
+    },
+    {
+      "file": "a-command.wav",
+      "seconds": 3.0,
+      "peak": 0.655,
+      "rms": 0.115,
+      "sha256": "223678ea33407e8c1692f60d88b331ebe34812fe64cf069acbcb014ac7a1ea05"
+    },
+    {
+      "file": "b-legion.wav",
+      "seconds": 3.0,
+      "peak": 0.67057,
+      "rms": 0.115,
+      "sha256": "1df7c7331739178a693296359d306ed55b4e2f1eaec3243231e8d9b9a098367c"
+    }
+  ]
+}

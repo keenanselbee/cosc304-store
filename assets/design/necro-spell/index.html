@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Necronomicon spell auditions</title>
+<style>
+:root{color-scheme:dark;font:18px/1.5 Georgia,serif;background:#160f16;color:#f6e3ca}
+body{max-width:780px;margin:auto;padding:30px 20px}h1{line-height:1.2}
+section{background:#281923;border:1px solid #a78248;border-radius:12px;padding:18px 24px;margin:20px 0}
+h2{margin:0 0 8px}p{color:#dbc5bc}audio{width:100%}
+output{display:block;min-height:2em;color:#ffc8bd;font-weight:bold;letter-spacing:.14em;font-size:25px}
+audio:focus-visible{outline:3px solid #edcc82;outline-offset:5px}
+</style>
+<h1>BREAK / UNMAKE</h1>
+<p>Necro's existing Unbound legion voice, emphasized as a spell. These are stylized creature vocalizations with captions, not literal spoken English. Three-second previews use the existing word spacing, with comparable levels.</p>
+<section><h2>Current</h2><p>The existing short warning and omen takes.</p><output aria-hidden="true"></output><audio controls preload="metadata" aria-label="Current spell" src="current.wav"></audio></section>
+<section><h2>A. Command</h2><p>Recommended: a longer, heavier delivery with a restrained low double and short room tail. Keeps the voice in front.</p><output aria-hidden="true"></output><audio controls preload="metadata" aria-label="A. Command" src="a-command.wav"></audio></section>
+<section><h2>B. Legion</h2><p>More layered voices and a broader echo, as though several presences cast the spell together.</p><output aria-hidden="true"></output><audio controls preload="metadata" aria-label="B. Legion" src="b-legion.wav"></audio></section>
+<p>A. Command is approved for both audience possession and possessed Gruk. These comparison files remain design sources; the audio importer splits the approved master into two timed runtime clips. Effects are baked into small WAV files, requiring no extra runtime audio processing.</p>
+<script>
+for(const player of document.querySelectorAll('audio')){
+  player.volume=.75;
+  player.addEventListener('play',()=>document.querySelectorAll('audio').forEach(other=>{if(other!==player)other.pause()}));
+  const caption=player.previousElementSibling;
+  player.addEventListener('timeupdate',()=>{caption.textContent=player.ended?'':player.currentTime<1.4?'BREAK':'BREAK / UNMAKE'});
+  player.addEventListener('ended',()=>{caption.textContent=''});
+}
+</script></html>

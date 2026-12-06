@@ -751,27 +751,15 @@
     },
     {
       "file": "static/audio/auction/astral-prism-spell-book-break.wav",
-      "source": "Approved Delay Orc Unbound legion spell",
-      "sha256": "a4bec296fa28e48d006c08a55bae96f34aec1a949e46a9da6039f61246dbf273",
-      "seconds": 0.54
-    },
-    {
-      "file": "static/audio/auction/astral-prism-spell-gruk-break.wav",
-      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
-      "sha256": "1aa3944ec5fbf8961f310a139be00d5b5de1427538d261b38497e6a9b56dc36b",
-      "seconds": 0.40116666666666667
+      "source": "Approved Command spell; assets/audio/masters/auction/necronomicon-command.wav",
+      "sha256": "7e30c03b42536443e4c03aef1ec689a62779db9c3ca91dfa21399e26229e626e",
+      "seconds": 1.32
     },
     {
       "file": "static/audio/auction/astral-prism-spell-book-unmake.wav",
-      "source": "Approved Delay Orc Unbound legion spell",
-      "sha256": "be0644dc58e36aaa981ce80f8a0d29a9c260b01be2ac5138a83f08fe6b162932",
-      "seconds": 0.7
-    },
-    {
-      "file": "static/audio/auction/astral-prism-spell-gruk-unmake.wav",
-      "source": "Approved Gruk bank and delay-orc/dist/speech-plan.js",
-      "sha256": "1aa3944ec5fbf8961f310a139be00d5b5de1427538d261b38497e6a9b56dc36b",
-      "seconds": 0.40116666666666667
+      "source": "Approved Command spell; assets/audio/masters/auction/necronomicon-command.wav",
+      "sha256": "3ba417e60d1cbd136faf7e8dd8161fceaf82c3133699be3877ee299cc1b75de4",
+      "seconds": 1.32
     }
   ],
   "grukSources": [

@@ -21,6 +21,12 @@ SPEC.loader.exec_module(BROWSER_IMAGES)
 SATURATION = .18
 GAINS = (.28, .36, .50)
 LUMA = (.2126, .7152, .0722)
+# Open up costume/face highlights against the dark room without lifting black.
+# Apply identically to every pose and race, baked before WebP encoding.
+CONTRAST = 1.28
+SHADOW_PIVOT = 8
+CONTRAST_LUT = [max(0, min(255, round(SHADOW_PIVOT + (value - SHADOW_PIVOT) * CONTRAST)))
+                for value in range(256)]
 MATRIX = tuple(value for channel, gain in enumerate(GAINS)
                for value in (*[gain * ((1 - SATURATION) * weight + (SATURATION if channel == i else 0))
                                for i, weight in enumerate(LUMA)], 0))
@@ -31,7 +37,7 @@ def encode(source):
     target = path.parent / 'dark' / path.with_suffix('.webp').name
     target.parent.mkdir(parents=True, exist_ok=True)
     original = BROWSER_IMAGES.browser_size(source, Image.open(path).convert('RGBA'))
-    result = original.convert('RGB').convert('RGB', MATRIX).convert('RGBA')
+    result = original.convert('RGB').convert('RGB', MATRIX).point(CONTRAST_LUT * 3).convert('RGBA')
     result.putalpha(original.getchannel('A'))
     result.save(target, 'WEBP', quality=90, method=6, exact=True,
                 icc_profile=original.info.get('icc_profile', b''))
@@ -51,10 +57,11 @@ if __name__ == '__main__':
     log_path = ROOT / 'docs/lab10-asset-prompts.json'
     log = json.loads(log_path.read_text(encoding='utf-8'))
     log['astral_prism_finale']['dark_characters'] = {
-        'date': '2026-12-05',
+        'date': '2026-12-06',
         'tool': 'Pillow; deterministic colour matrix, explicitly approved by user',
         'process': 'Original PNGs unchanged. WebP quality 90, method 6; matching browser sprite dimensions (audience 768px, Gruk 512px) and exact resized alpha. No AI redraw or new image prompt.',
-        'recipe': {'saturation': SATURATION, 'rgb_gains': GAINS, 'luma': LUMA},
+        'recipe': {'saturation': SATURATION, 'rgb_gains': GAINS, 'luma': LUMA,
+                   'contrast': CONTRAST, 'shadow_pivot': SHADOW_PIVOT},
         'generator': 'scripts/build-finale-character-art.py',
         'validation': 'Every output decoded and checked for identical dimensions and alpha against its resized source. Original PNGs unchanged.',
         'files': records,

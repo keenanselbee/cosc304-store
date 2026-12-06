@@ -9,6 +9,7 @@ const gatheringOnly=process.argv.includes('--gathering');
 const audienceOnly=process.argv.includes('--audience');
 const demoMode=process.argv.includes('--demo');
 const epilogueOnly=process.argv.includes('--epilogue');
+const queueOnly=process.argv.includes('--queue');
 const fixture=JSON.parse(fs.readFileSync(manifest,'utf8'));
 assert(/^gruk-auction-check-[a-f0-9]{12}$/.test(fixture.project));
 assert.equal(path.dirname(manifest),path.resolve('tmp',fixture.project));
@@ -95,7 +96,8 @@ async function waitState(page,predicate) {
       assert.deepEqual(demo.lineup_order.slice(0,5),['ronni-the-witch','seven-wish-orbs','necronomicon','wabbajack','holy-grail']);
       await page.locator('#auction-controls > summary').click();
     }
-    if (audienceOnly) diagnostics.audience=await require('../scripts/check-audience-browser.cjs')(page,await json(page,'/auction/live/state'));
+    if (queueOnly) diagnostics.queue=await require('./check-item-queue-browser.cjs')(page,{action,json,waitState});
+    else if (audienceOnly) diagnostics.audience=await require('../scripts/check-audience-browser.cjs')(page,await json(page,'/auction/live/state'));
     else if (artOnly) diagnostics.art=await require('../scripts/check-browser-art.cjs')(page);
     else if (gatheringOnly) diagnostics.gathering=await require('../scripts/check-gathering-browser.cjs')(page,{action,json,waitState});
     else diagnostics.finale=await require('../scripts/check-finale-browser.cjs')(page,{action,json,waitState});

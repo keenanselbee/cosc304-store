@@ -40,8 +40,9 @@ class GatheringPreviewTests(SqlAuctionCase):
         state = backend.get_room_state(self.alice)
         self.assertEqual(state['round']['item']['slug'], 'affectionate-cube')
         self.assertIsNone(state['upcoming_item'])
-        self.assert_error('round_busy', backend.perform_action, self.admin,
-                          self.payload('select_item', slug='thundergrumble'))
+        queued = backend.perform_action(self.admin, self.payload('select_item', slug='thundergrumble'))['state']
+        self.assertEqual(queued['round']['id'], state['round']['id'])
+        self.assertEqual(queued['admin']['next_item']['slug'], 'thundergrumble')
 
     def test_cancel_prism_restores_selected_preview_and_queued_prism_starts(self):
         self.gathering()

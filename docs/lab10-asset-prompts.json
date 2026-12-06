@@ -4382,7 +4382,7 @@
     "code_art": "CSS gradients and masks create the blue-black vortex, rotating speckles and twelve wind streaks. Six clipped copies of the approved prism image animate as plates. The centered shell displays at 40% of its original size; the released sphere retains full scale. A red CSS tint reuses images/auction/items/lightning-orb-sheet.png for a 1.8-second stepped electrical halo; static for reduced motion and hidden during the finale. Browser Web Audio synthesizes a bounded filtered wind bed. No additional external media.",
     "validation": "Inspected supplied prism, generated room and lantern, and local production browser screenshots of opening, darkness, 100-character evacuation and shuttered shop. SQL tests preserve immutable Astral Prism deed ownership while display changes to Sphere of Annihilation. Reduced motion, late arrival, reload seeking and refresh restoration checked. Smaller-shell browser check confirmed 60 scene pixels (40% of 150), horizontal pedestal center at 56.4%, animated red sprite and static reduced-motion fallback. Close-up inspected; complete finale/re-entry and offline-tab checks passed again after the visual change.",
     "dark_characters": {
-      "date": "2026-12-05",
+      "date": "2026-12-06",
       "tool": "Pillow; deterministic colour matrix, explicitly approved by user",
       "process": "Original PNGs unchanged. WebP quality 90, method 6; matching browser sprite dimensions (audience 768px, Gruk 512px) and exact resized alpha. No AI redraw or new image prompt.",
       "recipe": {
@@ -4396,7 +4396,9 @@
           0.2126,
           0.7152,
           0.0722
-        ]
+        ],
+        "contrast": 1.28,
+        "shadow_pivot": 8
       },
       "generator": "scripts/build-finale-character-art.py",
       "validation": "Every output decoded and checked for identical dimensions and alpha against its resized source. Original PNGs unchanged.",
@@ -4405,496 +4407,496 @@
           "source": "images/auction/characters/stylized/dragonborn-bronze.png",
           "file": "images/auction/characters/stylized/dark/dragonborn-bronze.webp",
           "source_sha256": "910a1a7d200a4b98b45eb1ec57f6485f7830f020c02531af327614f2b9a2a55a",
-          "sha256": "89a4549bc859abc114d0b9a5e188836bd3eb2c94c7a10fe4052a739ce1722a97",
+          "sha256": "399571f3b6cf02e38fc6fcb07a398e0f18ed425cad6a068373ba14fa2d864500",
           "size": [
             768,
             768
           ],
-          "bytes": 38002
+          "bytes": 41808
         },
         {
           "source": "images/auction/characters/stylized/dragonborn-jade-guard.png",
           "file": "images/auction/characters/stylized/dark/dragonborn-jade-guard.webp",
           "source_sha256": "ac391275f5d09dce8f2bc186670cda7adddd231f95b3575994cb959e007d877b",
-          "sha256": "38cdc3d03e729ea6a522510333927ff7db5dbec25b192c2c80c8ccaecb520804",
+          "sha256": "22cc78d90aac10c0cfa5dcd76d26f016222032b1ac40e16f4c6d44b7f2a889ef",
           "size": [
             768,
             768
           ],
-          "bytes": 55770
+          "bytes": 63608
         },
         {
           "source": "images/auction/characters/stylized/dragonborn-slate.png",
           "file": "images/auction/characters/stylized/dark/dragonborn-slate.webp",
           "source_sha256": "84cc430ef560a2e1060c2367a6a2d6e07e327708bd9a2ffbe2aa5f47b0e5a332",
-          "sha256": "9b2a8b6f355a7d18ed5acbb0d32e5534cd5ebfb70a172e775bdde99d31a33cd6",
+          "sha256": "94b3fca904165e926f25377cde023b4917a9f29555ce9df8b85a22ade1d73be9",
           "size": [
             768,
             768
           ],
-          "bytes": 42238
+          "bytes": 46666
         },
         {
           "source": "images/auction/characters/stylized/durn.png",
           "file": "images/auction/characters/stylized/dark/durn.webp",
           "source_sha256": "58d6af9dd6d823e9fa296a34482126886d1e38715314a6961ef1dda8b5f0ff5d",
-          "sha256": "69d9dd73d2bbce913ff5d9c2a0bbc87205780474026e7d5a4dc3945f21c2632d",
+          "sha256": "aa0dd2d8f1ac25efe8002e013e20c3f339074d17c585cdf7603eb23c16f163ed",
           "size": [
             768,
             768
           ],
-          "bytes": 54792
+          "bytes": 59998
         },
         {
           "source": "images/auction/characters/stylized/elf-braided-v2.png",
           "file": "images/auction/characters/stylized/dark/elf-braided-v2.webp",
           "source_sha256": "840536a9a02acb7ad73de41f2656673b49331b18b7c379cbfced47dd8b9988d4",
-          "sha256": "ee2b241e8b46187b9635887c3f9f438363cb821ee4ae3269d1add1a674c58d20",
+          "sha256": "e48766dc95eb7c5b37646451bf5b9640d5d2cb7963a2a4aad080462233f44e40",
           "size": [
             768,
             768
           ],
-          "bytes": 34124
+          "bytes": 38510
         },
         {
           "source": "images/auction/characters/stylized/elf-greyhood-v2.png",
           "file": "images/auction/characters/stylized/dark/elf-greyhood-v2.webp",
           "source_sha256": "8b5d0ccd599560ed55c5a1e56e81147f5db6b87ba4e81e5ec721b24e44bc833a",
-          "sha256": "5eab55db82efae3fb75866d584849cc760806d8ca481190dd33bbb55a56a120f",
+          "sha256": "d4fdd4900bb2feada33647d06a6ec709806097a7c6db30618340152c4e2b35b4",
           "size": [
             768,
             768
           ],
-          "bytes": 36842
+          "bytes": 40240
         },
         {
           "source": "images/auction/characters/stylized/goblin-armored-v2.png",
           "file": "images/auction/characters/stylized/dark/goblin-armored-v2.webp",
           "source_sha256": "64f376698d6c62e515deca46d6deb861a2648f35247b2a7d953166e0e3c4b345",
-          "sha256": "632302a0259d229938c427b3a9893e7386618a2545cc3f24edf9705faebca7bc",
+          "sha256": "e9d2ed556690ed75524147ed234924aaa62c5ff82257091b6978441a3483ffc2",
           "size": [
             768,
             768
           ],
-          "bytes": 61402
+          "bytes": 69368
         },
         {
           "source": "images/auction/characters/stylized/goblin-cowl.png",
           "file": "images/auction/characters/stylized/dark/goblin-cowl.webp",
           "source_sha256": "a4b040ba75d88d1eb940d5c300924c48ff32c3205cbc0f37e6d89868e19faca5",
-          "sha256": "68427664029d53c2c2b2dd02f56fbf2347269a1ba52cc530839b8e825435882a",
+          "sha256": "9a5112917428ede142fe2c1f00b763ee731f929553534890497d9e05d666ee58",
           "size": [
             768,
             768
           ],
-          "bytes": 37280
+          "bytes": 41170
         },
         {
           "source": "images/auction/characters/stylized/goblin-patches.png",
           "file": "images/auction/characters/stylized/dark/goblin-patches.webp",
           "source_sha256": "78907fe8b752bf225834ea722bb8f3cdd051446d18505bd4014366b9a0d86140",
-          "sha256": "6545b254f9dd3ac276cfc87fb8f154c4868729538ddfc1c13f239f69d168c1a2",
+          "sha256": "e10ae6addbf1cc8402e39eb69a5cd07574ded70b2230757a302b41b22765529a",
           "size": [
             768,
             768
           ],
-          "bytes": 40822
+          "bytes": 44976
         },
         {
           "source": "images/auction/characters/stylized/goblin-scarf.png",
           "file": "images/auction/characters/stylized/dark/goblin-scarf.webp",
           "source_sha256": "9a2eccb4ed8c57b36d083895c935da3469ace4e025bb0340e2962e64ef332471",
-          "sha256": "ddd5c043cd8a5a0a8710c67ecdfdce2c0b1307bf135548f4ccb99d738b2994a7",
+          "sha256": "c2e03c1c8980c8ab55e428afe4240a0e7a135edab890a85ec4369efda2bbabe0",
           "size": [
             768,
             768
           ],
-          "bytes": 34276
+          "bytes": 37572
         },
         {
           "source": "images/auction/characters/stylized/karr-crimson-armor.png",
           "file": "images/auction/characters/stylized/dark/karr-crimson-armor.webp",
           "source_sha256": "3bc9b038fd1d49fd2d860dfb921dd3408fc22f143d30086f53134eae525a2ef0",
-          "sha256": "4e1df3542880d2e38911883fbbbf5937d21101338ee13750ca784d2ca28d64c7",
+          "sha256": "2186caefd153d86cad53f92ab1427655172b5a4b3cce9f86751d3438254c144c",
           "size": [
             768,
             768
           ],
-          "bytes": 60126
+          "bytes": 67536
         },
         {
           "source": "images/auction/characters/stylized/morg.png",
           "file": "images/auction/characters/stylized/dark/morg.webp",
           "source_sha256": "bc429e738ca811f9a8fcb8be8a55d96232687144c54619aef8c09b13a7926710",
-          "sha256": "777db08769787040a47e3518ba592ce2ea40121a41f36b399408fe14d86bbc2c",
+          "sha256": "00786d06cf79b392895f591564e4b35c3342407ba4245f8ba2ba79d4dc72f9ec",
           "size": [
             768,
             768
           ],
-          "bytes": 38150
+          "bytes": 41388
         },
         {
           "source": "images/auction/characters/stylized/nix.png",
           "file": "images/auction/characters/stylized/dark/nix.webp",
           "source_sha256": "f0fc5ca58cc668a54b688fb10c43768618694511042e4ca4c9baf275f30f1aa1",
-          "sha256": "c01c65ce938efce33cea01b489b6a7fff8a0a5ea9c6ca58fef3d485c277e4dad",
+          "sha256": "d6953ef1192c30a2b1cca69a31f962449e2d60facb518d6398e89df3ea135e21",
           "size": [
             768,
             768
           ],
-          "bytes": 43602
+          "bytes": 47376
         },
         {
           "source": "images/auction/characters/stylized/ogre-hood.png",
           "file": "images/auction/characters/stylized/dark/ogre-hood.webp",
           "source_sha256": "21cbdc20a10233aa9fdcd2f61106d8529d8d9fbe3f35a7b5ece7018f339c1440",
-          "sha256": "fd71dd9e4ec872a218dd118cbe14b0c99f42bd9299dd83fa552b8dac923f8a5d",
+          "sha256": "666e6b6f08715de569e7647bb02135d198151809f01e3146c68ef0bfd9104fc8",
           "size": [
             768,
             768
           ],
-          "bytes": 44456
+          "bytes": 49330
         },
         {
           "source": "images/auction/characters/stylized/ogre-vest.png",
           "file": "images/auction/characters/stylized/dark/ogre-vest.webp",
           "source_sha256": "b71b8df652bb67a67d38c9e5375f165124ebc38ab32387344700d72059c7e470",
-          "sha256": "b0a6cb9a84e7b54c14119c8655bf009249e99be0704a412b609f0308487fdf63",
+          "sha256": "e50827d82ac22e9b2581015a7a6202394974657557873ab5d328dd2c38098a70",
           "size": [
             768,
             768
           ],
-          "bytes": 38070
+          "bytes": 41456
         },
         {
           "source": "images/auction/characters/stylized/orc-armored.png",
           "file": "images/auction/characters/stylized/dark/orc-armored.webp",
           "source_sha256": "5f0887e5a93262b1411d56207dab12f0511f452e30c82b56ef25e096125bfb07",
-          "sha256": "3d8a20d4cbb3aaa6b753f9ecad1fb5fe818e3734c7ae382d5ac4db07cdb745aa",
+          "sha256": "ec4ff3ecb06026592c91521554a4e4ba4bb2301cf3efcb59ef1729f759cba2b4",
           "size": [
             768,
             768
           ],
-          "bytes": 63310
+          "bytes": 70840
         },
         {
           "source": "images/auction/characters/stylized/orc-braid.png",
           "file": "images/auction/characters/stylized/dark/orc-braid.webp",
           "source_sha256": "f91d399511288f530df2e5caa8eccf67674653868ec38f123858ee2cc04d1938",
-          "sha256": "7fa6ac309892b726f3eb65875749a7c3c7b5156870c84629d52d8f952b38ee4c",
+          "sha256": "6b3073f75db01296e33e0f33350fcf057ef3dafb927e4b77f9143df4f25ffc4b",
           "size": [
             768,
             768
           ],
-          "bytes": 40540
+          "bytes": 44598
         },
         {
           "source": "images/auction/characters/stylized/orc-bronze-lamellar.png",
           "file": "images/auction/characters/stylized/dark/orc-bronze-lamellar.webp",
           "source_sha256": "629a1c82161f929e7a95f42fcb57cd2e4020af3d32da85ec846080814d455ebf",
-          "sha256": "624367d9770ff3721759ea72cb703172db96e975a5091a2b6d3da2000228c674",
+          "sha256": "f4ffdbb6c24c5fd7ce1e40458455279d9dc9b53d767677e1f0ac5c25855afe4b",
           "size": [
             768,
             768
           ],
-          "bytes": 70250
+          "bytes": 81158
         },
         {
           "source": "images/auction/characters/stylized/orc-cowl.png",
           "file": "images/auction/characters/stylized/dark/orc-cowl.webp",
           "source_sha256": "26b6295c84f87a19d634ff154d3195a5720a53b8ceeaf8c3ee9866957d255d3a",
-          "sha256": "0f09e1bd43635f299cf77ad1cc2b8f5457933a65a3e244d36b3e63ee54be3406",
+          "sha256": "5b3fca0adb783644a1f297d451a936674b1d3da7e13cc156e6ba0392eec5afec",
           "size": [
             768,
             768
           ],
-          "bytes": 40264
+          "bytes": 44434
         },
         {
           "source": "images/auction/characters/stylized/orc-mantle.png",
           "file": "images/auction/characters/stylized/dark/orc-mantle.webp",
           "source_sha256": "13659b01e0422dc5693eef78396f41a03d0cbf5b165ac50845c051c5d38c123b",
-          "sha256": "307cef6ee1bb8b2ea279caa0982555f7df8f50ce997b4b4a998c8be08e08df0e",
+          "sha256": "b5b03c30190add17667dcaa4ebee7c05b095fcab5194fcecc3bee783933c86f1",
           "size": [
             768,
             768
           ],
-          "bytes": 47874
+          "bytes": 52294
         },
         {
           "source": "images/auction/characters/stylized/orc-shaved.png",
           "file": "images/auction/characters/stylized/dark/orc-shaved.webp",
           "source_sha256": "d05eea582b983af95d5b46d9720fd896205f69d2e29f649a06d8d66471447288",
-          "sha256": "2e89cd4846ab86cf1a42d16cd429477ed539c6ed4a7d47cd05a4819dec908b0f",
+          "sha256": "c157be4e15d8860f551e1759d7a019fd94407faef730e97e75de641014b5b99b",
           "size": [
             768,
             768
           ],
-          "bytes": 48910
+          "bytes": 53882
         },
         {
           "source": "images/auction/characters/stylized/thrak.png",
           "file": "images/auction/characters/stylized/dark/thrak.webp",
           "source_sha256": "05f6675f77ccc1cc0752549461edf844510e1a076e60d8f0c4a2e90a6fd9933d",
-          "sha256": "496042edbd956a0bbf92acbacd0cc7d6122ad50b88073a95c412adc08c4ac135",
+          "sha256": "5a6fe22fc6211973c657fc3ded512c4c7cab78c4d447ac95c5530d694ca7ae61",
           "size": [
             768,
             768
           ],
-          "bytes": 50886
+          "bytes": 55800
         },
         {
           "source": "images/auction/characters/stylized/tiefling-braid.png",
           "file": "images/auction/characters/stylized/dark/tiefling-braid.webp",
           "source_sha256": "ef1ae41de1f085dadd1157920020d3661f8ce15bbc9fa578d3ef2981fd808a84",
-          "sha256": "dc7e830b48d64eb18ec0e5bcf5cdf3b2008c6cdfff22f4ce863da025b9fae57a",
+          "sha256": "ba7f27a9a10b3674c14665747451783c052cb348edb3ef4ad9d36b5fd7ee2ce6",
           "size": [
             768,
             768
           ],
-          "bytes": 40372
+          "bytes": 44386
         },
         {
           "source": "images/auction/characters/stylized/tiefling-cowl.png",
           "file": "images/auction/characters/stylized/dark/tiefling-cowl.webp",
           "source_sha256": "0e636999030bf747657a7c1d5df2f24b00a75f9e3a634fca339989e6bad34203",
-          "sha256": "56255428cf42f2366297d25098337d31e808ebcdc435295005b1b2ac5f0508bd",
+          "sha256": "2c06217678bc032085388b734ca2348ff9941c3cbbae44266cbd5619a79a00d2",
           "size": [
             768,
             768
           ],
-          "bytes": 40916
+          "bytes": 44862
         },
         {
           "source": "images/auction/characters/stylized/tiefling-silver-duelist.png",
           "file": "images/auction/characters/stylized/dark/tiefling-silver-duelist.webp",
           "source_sha256": "0abbd8324d9e0f25f508698ee733e836a725d1dcb4570b61910206213f5093ca",
-          "sha256": "f272353275de43edaa27f51a7c4ca4158c1770d790836082cf8c7d336d505e0b",
+          "sha256": "4e18ac2d4048a32b3f01c9d563be274fd937fa84d4f49d1ed05284a443ccc44e",
           "size": [
             768,
             768
           ],
-          "bytes": 51952
+          "bytes": 58358
         },
         {
           "source": "images/auction/characters/stylized/troll-bone-iron.png",
           "file": "images/auction/characters/stylized/dark/troll-bone-iron.webp",
           "source_sha256": "48b82d9b7e8b20b9bfa48eaa56fde9041d6b436f1826536b96eb9b58d3aa12a7",
-          "sha256": "8ac8f3a3a7eed1920779755cac7ed0308f2947cd0a7717e63d0203b81829a024",
+          "sha256": "4bac39de472e2807d41e424317d8c8592109b3ee9e7ab4e518638a2b26a6f0a0",
           "size": [
             768,
             768
           ],
-          "bytes": 60502
+          "bytes": 67406
         },
         {
           "source": "images/auction/characters/stylized/troll-braids.png",
           "file": "images/auction/characters/stylized/dark/troll-braids.webp",
           "source_sha256": "438ece87190d0fefa5b9e73a06c270dcd4e3464e339a030ea4957d8831cc3024",
-          "sha256": "14519f5d78bb35e293597897ac97e52d59bfe9a5f5ced44ebbb97028b44eb5a4",
+          "sha256": "741f4ef67ffc2d1c69e7a6b380c813d114150d0cdbe8ae0ce82b58d71d8d71de",
           "size": [
             768,
             768
           ],
-          "bytes": 44486
+          "bytes": 49592
         },
         {
           "source": "images/auction/characters/stylized/troll-wrap-tusks.png",
           "file": "images/auction/characters/stylized/dark/troll-wrap-tusks.webp",
           "source_sha256": "5e06592a372c565c279ba3fcf7e54bb244dd076f274fcf8836da20be0c26a42e",
-          "sha256": "b8154edf74ee56e6b9de28c06f9a954ec1a403f9a4e4911d1d4c55124bdef909",
+          "sha256": "f3fc098c7ee0f85ba48297ec7e57195d5b4d76b4ed13f22019e5ffbd2979581e",
           "size": [
             768,
             768
           ],
-          "bytes": 43716
+          "bytes": 47992
         },
         {
           "source": "images/auction/characters/stylized/vesh-v2.png",
           "file": "images/auction/characters/stylized/dark/vesh-v2.webp",
           "source_sha256": "e38c93f410c109e44124808c00616b0728b0074ad1c8be42fb3e53a159b07fa7",
-          "sha256": "0493647dae942e39609ce63b6994dde2eda794b514c1815b8dc038816ccd48dd",
+          "sha256": "bf6f9a82a2e754cf14f6c49fa050d77269f2c26cb56bafafd1892a4e4b776fed",
           "size": [
             768,
             768
           ],
-          "bytes": 41760
+          "bytes": 46122
         },
         {
           "source": "images/auction/characters/stylized/zug.png",
           "file": "images/auction/characters/stylized/dark/zug.webp",
           "source_sha256": "84ef5e7465064d24b508f5894fc8b7a6efec3fa09fae9e8087f3b80867b2cf39",
-          "sha256": "244ea8ea6b3dcf07ad42ad3a2c9d2131bdf5303fa59d0c5cd03e8ddff0edadd4",
+          "sha256": "0c5f67655d77bb390103a5ac6d3dfa298db6fba4a3a1fead853a5d4c27191e2d",
           "size": [
             768,
             768
           ],
-          "bytes": 56462
+          "bytes": 61884
         },
         {
           "source": "images/auction/gruk/bid-left-broad.png",
           "file": "images/auction/gruk/dark/bid-left-broad.webp",
           "source_sha256": "b369b8738b408b2ed749208724dfaa690409351f047edf57b8870652252db229",
-          "sha256": "9a7b6cd134c73d4e2c6201150ff2fba5fe514967d8279107e9f99998ff986190",
+          "sha256": "354d3aca14037a71d4f7ebfea537a9b1b149701c5e3b9b8103e8f4bd10327407",
           "size": [
             512,
             512
           ],
-          "bytes": 34898
+          "bytes": 39120
         },
         {
           "source": "images/auction/gruk/bid-right-broad.png",
           "file": "images/auction/gruk/dark/bid-right-broad.webp",
           "source_sha256": "5dbfdb3895941f568aef7a90aef7c64452aefdb3bab76a069a4f9b594c887123",
-          "sha256": "b3661cc7765267b2727dad80ff3e3fb66ef78987d4f1b5b22db62d726f50d151",
+          "sha256": "9c7590e99485adc58816ce461396a7d2d293f1feece107e003c34b0bb86cf9ae",
           "size": [
             512,
             512
           ],
-          "bytes": 33316
+          "bytes": 37110
         },
         {
           "source": "images/auction/gruk/duck-a.png",
           "file": "images/auction/gruk/dark/duck-a.webp",
           "source_sha256": "cc9a8a710eb646713bf688cb60c0b6187a87f85b887d61ce78b973b337dc5f22",
-          "sha256": "8f257c15bd0baab24d113dc0d514d3964216121bb7e0ca649c8e2d04685c9cb2",
+          "sha256": "957bd18901da06f28edb66ff898d5049b77c4979a3e30da97506dc092d845e7a",
           "size": [
             512,
             512
           ],
-          "bytes": 29158
+          "bytes": 32532
         },
         {
           "source": "images/auction/gruk/duck-b.png",
           "file": "images/auction/gruk/dark/duck-b.webp",
           "source_sha256": "f2b67cae452aea458995bb799479a419825fbe0a73f12b4ddb48c4905cc360fc",
-          "sha256": "05bead0b4e02e6cbbc6f0beb02fd48797e00d41b255a354b1e5f204d9056a711",
+          "sha256": "4b5bcb70d02d2eac2726bb716e7f325c6b86c889c06643345d1a7d60a99e9a6a",
           "size": [
             512,
             512
           ],
-          "bytes": 36180
+          "bytes": 40674
         },
         {
           "source": "images/auction/gruk/final-call-a.png",
           "file": "images/auction/gruk/dark/final-call-a.webp",
           "source_sha256": "dedae38454ddee34eca7b42393d96e8a3ee383a1722b235c8721e6fc8d30636b",
-          "sha256": "53f869c45242577048f3cb64beecf571945b38d8df8afbcfecc27ea5e0982c73",
+          "sha256": "73cec66c37e1cc99f6ca8b20fbebcbcc11909185ea221d1aad94b69c25012704",
           "size": [
             512,
             512
           ],
-          "bytes": 38000
+          "bytes": 41834
         },
         {
           "source": "images/auction/gruk/final-call-b.png",
           "file": "images/auction/gruk/dark/final-call-b.webp",
           "source_sha256": "ca9b741e8a002cd84baca119f37bf3e7e751574ff2254cab107376d7d60375c8",
-          "sha256": "d2e08229fbd2d70ddafb336fc39150f9f77fa36493c607f4cbf811963ef292c8",
+          "sha256": "8384a0a21a9efa6059139cdf582f21e2de7df964f0c52fd140adbc537a8dcd15",
           "size": [
             512,
             512
           ],
-          "bytes": 39534
+          "bytes": 44128
         },
         {
           "source": "images/auction/gruk/juice-drink.png",
           "file": "images/auction/gruk/dark/juice-drink.webp",
           "source_sha256": "bca929e4a59a016857b45ce4788fa3df292442e58fac341af2388dd81295b3e3",
-          "sha256": "731bd469f3d80031bd71aae381262f143f28d59f4ce57bdb8fe55ba9e70cbe75",
+          "sha256": "532dcb643ddf13ab85c219722e69def60c7f996f1581751106068824b4272fa8",
           "size": [
             512,
             512
           ],
-          "bytes": 36494
+          "bytes": 40236
         },
         {
           "source": "images/auction/gruk/juice-reach.png",
           "file": "images/auction/gruk/dark/juice-reach.webp",
           "source_sha256": "78c81783425ac13d5e634ca376824b3e5859309d31dea178ee1c3e0857b695fc",
-          "sha256": "6fb749a0c979fa60ba8697a8c7f498625151833c45022cd076df8e188fe463e5",
+          "sha256": "d50e9a40a5133f42ba7520cef1b7c5a6fc84d8d7c67b39ce459643cc32128931",
           "size": [
             512,
             512
           ],
-          "bytes": 37980
+          "bytes": 42244
         },
         {
           "source": "images/auction/gruk/presenting-a-broad.png",
           "file": "images/auction/gruk/dark/presenting-a-broad.webp",
           "source_sha256": "d7a7b6831e08f2a43db343307b24aa6fea9f5daa0b4249864101b43e99a0bde7",
-          "sha256": "1c611aab9e612a2dca67e6c85cd3360ec3b8215b6530fd75d70e4de509f0b377",
+          "sha256": "519a871b8aa2f5d96c7b7ccc893c3ac370b56b938bdac476e1843aa5c8ceea51",
           "size": [
             512,
             512
           ],
-          "bytes": 27578
+          "bytes": 30898
         },
         {
           "source": "images/auction/gruk/presenting-b.png",
           "file": "images/auction/gruk/dark/presenting-b.webp",
           "source_sha256": "80572d67b20c2976c3829925d6a4fdcb7db7a8dac4826430b56a4ed1ca8923e6",
-          "sha256": "ba49834401182123194e363ba9e15ba43327b0fac8e3f151ef6473884c34066b",
+          "sha256": "da65161c6c26f435e687dc4174c4da34e67c5f2d99abcd6e83ebc733c96ec1ad",
           "size": [
             512,
             512
           ],
-          "bytes": 36820
+          "bytes": 40468
         },
         {
           "source": "images/auction/gruk/shocked.png",
           "file": "images/auction/gruk/dark/shocked.webp",
           "source_sha256": "df0c2d3b6d18da31f7e037429508d137932891cff3e978356ab74c9ee0ce0d88",
-          "sha256": "af400c2546c302b3e4d345dc415560f4189a4814f46cae4cd8a8d4a304907a41",
+          "sha256": "31ec05374324817bb163421fa2f3b76c6b297d6d6e2a4c15f86e8cb4fe0a5dc3",
           "size": [
             512,
             512
           ],
-          "bytes": 34720
+          "bytes": 39478
         },
         {
           "source": "images/auction/gruk/sold-a.png",
           "file": "images/auction/gruk/dark/sold-a.webp",
           "source_sha256": "71e0d9330f4b10950f2ee65943848318b4b6cbe94641787596aa59964faf330f",
-          "sha256": "7a180e8826f4286b3cfb8073a34a4be860d313c93e9f34ab5cadf518925934e3",
+          "sha256": "28b29c77b4fe819c063a243af6414ec9f3f2c75f0f541c645206fb400468f852",
           "size": [
             512,
             512
           ],
-          "bytes": 38490
+          "bytes": 42264
         },
         {
           "source": "images/auction/gruk/sold-b.png",
           "file": "images/auction/gruk/dark/sold-b.webp",
           "source_sha256": "5dbbca1ddeee9a338ff21a69651d3265103c8dcbae18ddaa905ece2c451c4e07",
-          "sha256": "ab9495035e6c98a22cfa3fd96999e7250ff57f98c0ad37c5a4908ec250a49e2c",
+          "sha256": "a3108effdc2306fcc6cac98541e55e4020d33b4d4fceba602f961e8a27eb0e56",
           "size": [
             512,
             512
           ],
-          "bytes": 41910
+          "bytes": 47238
         },
         {
           "source": "images/auction/gruk/waiting-a.png",
           "file": "images/auction/gruk/dark/waiting-a.webp",
           "source_sha256": "8b8bd19e3f699a3e41500f32582775bb0a2ad8169a00b4cca23a609665290d4b",
-          "sha256": "6db16d5c33202ed188eec3a8bdd5cd8b936a917c878395a52d6180f9a2be9925",
+          "sha256": "2089d116a966f97456ee771451fccc0bae48cd0af4680847df6a05fbd8bcdfbd",
           "size": [
             512,
             512
           ],
-          "bytes": 32362
+          "bytes": 36926
         },
         {
           "source": "images/auction/gruk/waiting-b.png",
           "file": "images/auction/gruk/dark/waiting-b.webp",
           "source_sha256": "e4007d759cd28047537ccd170fd3578c4cef17132ad2953e3deaaa0db9d9c99b",
-          "sha256": "5a9185ea86a9c2be515e802ad27777919090b1e13bf97eea92803acabc69345e",
+          "sha256": "2c045770b3acc2543f4c5e8241ed0cc7d0fa7ad4e1de4435601a7617a6b8867c",
           "size": [
             512,
             512
           ],
-          "bytes": 35276
+          "bytes": 39928
         }
       ]
     },

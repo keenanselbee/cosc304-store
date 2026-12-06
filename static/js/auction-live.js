@@ -199,6 +199,7 @@
     window.auctionAudio?.stopVoice();
     $('#auction-speech')?.setAttribute('hidden', '');
     $('#auction-item-speech')?.setAttribute('hidden', '');
+    $('#auction-curse-speech')?.setAttribute('hidden', '');
     $('.auction-item')?.classList.remove('is-speaking');
     dialogue = null;
   }
@@ -216,15 +217,16 @@
     dialogue = {id, priority, until: now() + duration};
     if (spell) {
       $('#auction-speech').hidden = true; $('#auction-item-speech').hidden = true;
-      const bubble = $('#auction-curse-speech'), box = room.getBoundingClientRect();
+      const bubble = $('#auction-curse-speech');
       const anchor = window.auctionAudience?.anchorFor(spell.origin_id);
-      const host = room.querySelector('.auction-host-name').getBoundingClientRect();
-      const point = anchor || {x: host.left + host.width / 2, y: host.top};
+      bubble.dataset.origin = spell.origin_id || '';
+      bubble.dataset.caster = anchor ? 'audience' : 'gruk';
+      bubble.classList.toggle('auction-item-speech', Boolean(anchor));
+      bubble.querySelector('.sr-only').textContent = anchor ? 'The Necronomicon speaks through the bidder: ' : 'The Necronomicon speaks through Gruk: ';
       bubble.hidden = false;
       bubble.dataset.word = line === 'BREAK.' ? 'break' : 'unmake';
       bubble.querySelector('p').textContent = line === 'BREAK.' ? 'BREAK.' : 'BREAK.\nUNMAKE.';
-      bubble.style.left = `${Math.max(12, Math.min(box.width - bubble.offsetWidth - 12, point.x - box.left - bubble.offsetWidth / 2))}px`;
-      bubble.style.top = `${Math.max(12, point.y - box.top - bubble.offsetHeight - 16)}px`;
+      positionSpeech();
       if (!anchor) window.auctionGruk?.play('shocked');
     } else if (item) showItemSpeech(line, index); else showGrukSpeech(line);
     emitCue(`${state.generation}:${state.round.id}:speech:${id}`, 'dialogue', {
@@ -298,6 +300,31 @@
       // corner beside the mouth; longer replies grow upward from the same tip.
       itemBubble.style.top = `${itemMouthY - 20 * scale - itemBubble.offsetHeight}px`;
     }
+    positionCurseSpeech(frame, scale, mouthX, mouthY, beamClearance);
+  }
+  function positionCurseSpeech(frame, scale, mouthX, mouthY, beamClearance) {
+    const bubble = $('#auction-curse-speech');
+    if (!bubble || bubble.hidden) return;
+    const anchor = bubble.dataset.caster === 'audience'
+      ? window.auctionAudience?.anchorFor(bubble.dataset.origin) : null;
+    if (!anchor) {
+      bubble.style.width = `${Math.max(160, Math.min(260, mouthX - 50))}px`;
+      bubble.style.left = `${Math.max(12, mouthX - bubble.offsetWidth - 38)}px`;
+      bubble.style.top = `${Math.max(beamClearance, mouthY - bubble.offsetHeight - 28)}px`;
+      return;
+    }
+    // The bubble and anchor now share the room frame. Keep the short book tail
+    // beside the head instead of covering the nameplate or its curse rune.
+    const x = anchor.x - frame.left, y = anchor.y - frame.top;
+    const gap = Math.max(20, 32 * scale);
+    const rightSpace = frame.width - x - gap - 12, leftSpace = x - gap - 12;
+    const right = rightSpace >= 240 || rightSpace >= leftSpace;
+    bubble.dataset.tail = right ? 'left' : 'right';
+    bubble.style.width = `${Math.max(160, Math.min(240, right ? rightSpace : leftSpace))}px`;
+    bubble.style.left = `${Math.max(12, Math.min(frame.width - bubble.offsetWidth - 12,
+      right ? x + gap : x - gap - bubble.offsetWidth))}px`;
+    bubble.style.top = `${Math.max(12, Math.min(frame.height - bubble.offsetHeight - 12,
+      y - bubble.offsetHeight - 12 * scale))}px`;
   }
   function presentResultCue(result) {
     const cue = result.cue_id || `${state.generation}:${result.round_id}`;
@@ -1139,6 +1166,9 @@
       if (select.selectedOptions[0]?.disabled) select.value = [...select.options].find(option => !option.disabled)?.value || '';
     }
     message('#auction-finale-status', state.admin?.finale_queued ? 'Astral Prism queued for the next round.' : 'Finale is not queued.');
+    message('#auction-next-item-status', state.admin?.next_item ? `Next: ${state.admin.next_item.name}`
+      : state.admin?.can_queue_item === false ? 'Finale already underway.' : 'Following the current lineup.');
+    $('#auction-item-form button').disabled = Boolean(pendingAdmin) || state.admin?.can_queue_item === false;
     const form = $('#auction-settings-form');
     if (form && !settingsLoaded) {
       for (const [key, value] of Object.entries(state.settings)) {
@@ -1221,7 +1251,9 @@
         pendingAdmin = null;
         if (error.code === 'stale_settings') { settingsLoaded = false; renderAdmin(); }
       }
-      message('#auction-admin-status', error.definite ? error.message : 'Connection interrupted. Retry this same control to confirm its outcome.');
+      const controlError = error.definite ? error.message : 'Connection interrupted. Retry this same control to confirm its outcome.';
+      message('#auction-admin-status', controlError);
+      if (action === 'select_item') message('#auction-next-item-status', controlError);
       if (!error.definite && !stopped) {
         let button = retryButton;
         if (!button) {
@@ -1260,7 +1292,7 @@
   if (!room) { poll(); return; }
   const speechLayout = new ResizeObserver(positionSpeech);
   speechLayout.observe(room);
-  for (const selector of ['#auction-speech', '#auction-item-speech']) if ($(selector)) speechLayout.observe($(selector));
+  for (const selector of ['#auction-speech', '#auction-item-speech', '#auction-curse-speech']) if ($(selector)) speechLayout.observe($(selector));
   $('.hud-bid').addEventListener('click', () => {
     if ($('.hud-bid').disabled || pendingBid) return;
     const amount = Number($('.hud-bid').dataset.amount);

@@ -6,6 +6,11 @@ module.exports = async function checkAudience(page, state) {
     await page.locator(`[data-audience-preview="${count}"]`).evaluate(button => button.click());
     await page.waitForTimeout(250);
     assert.equal(await page.evaluate(() => window.auctionAudience.members().length), count);
+    const seated = await page.evaluate(()=>window.auctionAudience.members().map(person=>person.seat));
+    assert(seated.every(id=>{
+      const [row,side,column]=id.split('-');
+      return Number(row)>2 || (side==='left'?Number(column)<=5:Number(column)>5) || ['1-left-6','1-right-5'].includes(id);
+    }), 'The first 100 figures must leave stage-centre overflow empty');
     const distribution = await page.evaluate(() => window.auctionAudience.members().map(p => Number(p.seat.split('-')[0])));
     assert(new Set(distribution).size >= 7, 'Arrivals must span depth rather than filling rear rows first');
     await page.screenshot({path:`tmp/audience-staggered-${count}.png`});

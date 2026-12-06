@@ -217,7 +217,7 @@ assisted rather than a self-service feature. These are class-demo limitations.
 - The room should feel like a large, secret high-fantasy black market. Gruk is the announcer. Attendees are shady cloaked trolls, ogres, orcs, horned tieflings and humanoid dragonborn. The distinctive elf wears a black hood with only a small purple ear tip visible. Match mockup 19's continuous benches, shadowy audience and perspective; keep horns and clothing anatomically consistent.
 - Keep an always-present cast of seven NPCs with predetermined names, races, appearances and stable seats. Spread them across both banks, bench widths and the full room depth, including the foreground. SQL bidding uses the shared item-interest caps, difficulty and crowd scaling.
 - Every attendee has a stable race, with matching name colour. Use mockup 19's varied crowd: broad ogres, tall trolls, orcs, horned tieflings, dragonborn and occasional hooded elves. Larger characters reserve more bench width; do not enlarge artwork into a neighbour's seat. Race also appears as text in the attendee list.
-- In the two rows nearest the stage, reserve the centre-facing seats for small goblins or similarly small creatures so they do not obscure Gruk, the desk or the item. Mix other races, including larger figures, into the outer ends. The prototype protects the central x=620..1080 sightline with separate seating zones. All names, including goblins, appear above heads rather than on bench rails. Morg is a goblin.
+- The first 100 visible places (including seven NPCs) leave 18 inner seats in the two stage rows empty as overflow. Keep the centre's small silhouettes for arrivals beyond that count. Balance both banks and depths, soften NPC sightline penalties, and apply race preference within safe seats first. The stage label reservation protects Gruk, his desk and the item. All names, including goblins, appear above heads rather than on bench rails. Morg is a goblin.
 - Each joining guest adds an audience character at a stable bench position, with their accepted name above their head. Keep seat assignment and appearance consistent across browsers and reconnects. Plan capacity for 100 guests in addition to the NPCs.
 - Reuse guest artwork as attendance grows; each guest still has a distinct identity and position. Scale figures by row depth and layer them behind the appropriate bench foreground. Generate one properly seated character and a bench mask before producing the full cast.
 - Keep labels as HTML text, separate from the artwork. Idle names are subdued. On an accepted bid, show the amount beside the bidder's name and make that label more opaque and place it above non-bidding labels. Highlight the leading bidder distinctly; a participant's older bid must not look like the current highest offer.
@@ -477,7 +477,8 @@ control brings the finale forward to the next lot; cancellation removes only tha
 early queue. NPC interest is High, one tier below the Grail. Only a sale
 starts a 3.2-second BREAK / UNMAKE spell, then the existing 15-second transformation.
 The Necronomicon speaks from its latest purchaser in the current run. If unsold,
-skipped or its purchaser is absent, Gruk reads the spell at his desk. The server
+skipped or its purchaser is absent, Necro possesses Gruk at his desk. Both use
+the approved Command spell voice, followed by Gruk's own normal reactions. The server
 freezes the speaker and cue timing once. The Prism winner gets scarlet glow and a
 curse rune instead of gold and a crown; the deed remains **Astral Prism**.
 The shell carries amplified pale-red seams and the restored electricity atlas at

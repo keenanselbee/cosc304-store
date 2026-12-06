@@ -141,9 +141,11 @@ round funding, five-second introductions, 20-second initial bidding, five-second
 human extensions capped at 40 seconds, and six-second intermissions. Empty rooms
 drain the current lot before sleeping. Settings apply to the next round.
 
-Gruk can select the opening item during the ten-second gathering countdown, or
-pause between rounds to select the next item. The table previews that selection
-for everyone; Thundergrumble is the default. He can preview 25/50/75/100 audience characters,
+Gruk can **Queue next item** during an ordinary round without interrupting it.
+The selected item runs next, then the active normal/demo lineup continues from
+that position. **Next: [item]** confirms the choice beside the dropdown. During
+the ten-second gathering countdown, the table preview updates immediately for
+everyone; Thundergrumble is the default. He can preview 25/50/75/100 audience characters,
 review voices, and grant a collectible to himself without replacing the live lot.
 **Queue Astral Prism finale** brings the ending forward to the next round.
 **Class demo mode**, off by default, starts with Ronni, Seven Wish Orbs,
@@ -156,7 +158,8 @@ current round finishes first. After Prism, sold or unsold, demo mode switches of
 and the saved normal timing/order return. Ears and Loot remain saved.
 Big Friendly Greeting Device is temporarily disabled, keeping ten active items.
 If the prism sells, the Necronomicon casts BREAK / UNMAKE from its current-run
-buyer, or Gruk reads the spell if the book has no present owner. The Prism winner
+buyer, or possesses Gruk if the book has no present owner. Both use Necro's
+approved Command voice. The Prism winner
 glows scarlet with a curse rune. Its plates open into the Sphere of Annihilation, the lights go out and everyone flees. The winner keeps an
 **Astral Prism** deed. Continuous vortex sound and a blackout lead to the damaged,
 unlit shop. Exhausted Gruk forces a cheerful farewell and answers up to three

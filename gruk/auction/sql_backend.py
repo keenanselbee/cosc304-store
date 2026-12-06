@@ -175,7 +175,7 @@ def get_room_state(actor):
         if not lot and room['phase'] in ('gathering', 'waking'):
             upcoming = catalogue_item(cursor, room,
                 'astral-prism' if presentation.get('finale_queued') else
-                presentation.get('demo_preview', {}).get('slug'), preview=True)
+                presentation.get('next_item') or presentation.get('demo_preview', {}).get('slug'), preview=True)
         state = dict(simulation=False, available=os.getenv('APP_ENV') != 'production' or health.available(room, now),
                     server_time=milliseconds(now), generation=room['generation'],
                     revision=room['revision'], phase=room['phase'], deadline=milliseconds(room['deadline']),
@@ -193,6 +193,10 @@ def get_room_state(actor):
         if user['isAdmin']:
             state['admin'] = dict(pending_actions=sql_balances.admin_history(cursor, room['eventId']),
                                  finale_queued=bool(presentation.get('finale_queued')),
+                                 next_item=catalogue_item(cursor, room, 'astral-prism' if presentation.get('finale_queued')
+                                     else presentation['next_item'], preview=True)
+                                     if presentation.get('finale_queued') or presentation.get('next_item') else None,
+                                 can_queue_item=not lot or json.loads(lot['itemSnapshot'])['slug'] != 'astral-prism',
                                  balance_preview=sql_balances.preview(cursor, room['eventId']))
         if lot and room['phase'] == 'results':
             state['patron'] = sql_patron.view(cursor, room['eventId'], lot['roundId'], user['customerId'])
@@ -377,6 +381,8 @@ def admin_action(cursor, room, user, action, data, receipt, now):
             raise AuctionError('invalid_item', 'Import the Astral Prism catalogue before queuing it.', 422)
         presentation = sql_presentation.room_state(room)
         presentation['finale_queued'] = action == 'queue_finale'
+        if action == 'queue_finale':
+            presentation.pop('next_item', None)
         sql_presentation.save_room(cursor, room, presentation)
         receipt['status'] = 'queued' if action == 'queue_finale' else 'cancelled'
     elif action == 'patron_test':
@@ -437,9 +443,9 @@ def admin_action(cursor, room, user, action, data, receipt, now):
         preview(cursor, award)
         receipt['award'] = award
     elif action == 'select_item':
-        choosing = room['phase'] in ('gathering', 'waking') or (room['phase'] == 'waiting' and room['paused'])
-        if not choosing or current_round(cursor, room):
-            raise AuctionError('round_busy', 'Choose during gathering, or pause and wait for the current result to finish.')
+        lot = current_round(cursor, room)
+        if lot and json.loads(lot['itemSnapshot'])['slug'] == 'astral-prism':
+            raise AuctionError('round_busy', 'The Astral Prism round has already started.')
         if not isinstance(data.get('slug'), str) or len(data['slug']) > 64:
             raise AuctionError('invalid_item', 'Choose an enabled auction item.', 422)
         item = one(cursor, f'''SELECT {demo.position_sql(room['rules'])} AS position FROM auction_event_item q JOIN auction_item i ON i.itemId=q.itemId
@@ -447,15 +453,15 @@ def admin_action(cursor, room, user, action, data, receipt, now):
             AND (?=0 OR i.slug!='thundergrumble')''', event, data['slug'], room['rules']['demo_mode'])
         if not item:
             raise AuctionError('invalid_item', 'Choose an enabled auction item.', 422)
-        cursor.execute('UPDATE auction_room SET lineupPosition=? WHERE eventId=?', item['position'], event)
         # The latest explicit selection wins, including a previously queued finale.
+        # Resolve its position at round creation using the then-active demo mode.
         presentation = sql_presentation.room_state(room)
+        presentation['next_item'] = data['slug']
+        presentation['finale_queued'] = False
         if presentation.get('demo_preview'):
             presentation['demo_preview']['slug'] = data['slug']
-            sql_presentation.save_room(cursor, room, presentation)
-        if presentation.get('finale_queued'):
-            presentation['finale_queued'] = False
-            sql_presentation.save_room(cursor, room, presentation)
+        sql_presentation.save_room(cursor, room, presentation)
+        receipt['status'] = 'queued'
     else:
         raise AuctionError('unsupported_action', 'That control is not part of the basic SQL auction.', 422)
 
@@ -488,14 +494,17 @@ def catalogue_item(cursor, room, slug=None, *, preview=False):
 def new_round(cursor, room, now):
     presentation = sql_presentation.room_state(room)
     queued = presentation.get('finale_queued', False)
+    next_item = presentation.pop('next_item', None)
     preview = presentation.pop('demo_preview', None)
-    item = catalogue_item(cursor, room, 'astral-prism' if queued else preview['slug'] if preview else None)
+    item = catalogue_item(cursor, room, 'astral-prism' if queued else next_item or (preview['slug'] if preview else None))
     if not item:
         cursor.execute("""UPDATE auction_room SET phase='waiting',deadline=NULL,
             paused=1,lineupPosition=1,hasStarted=0 WHERE eventId=?""", room['eventId'])
         return
-    if queued or preview:
+    if queued or next_item or preview:
         presentation['finale_queued'] = False
+        if next_item:
+            presentation.pop('demo_restart_pending', None)
         sql_presentation.save_room(cursor, room, presentation)
     round_rules = preview['settings'] if preview and not queued else demo.effective_settings(room['rules'])
     round_id = cursor.execute('''INSERT INTO auction_round(eventId,generation,itemId,itemSnapshot,settingsSnapshot,introStartedAt)

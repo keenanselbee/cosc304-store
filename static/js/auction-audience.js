@@ -129,15 +129,21 @@
       && seat.row > person.seat.row && seat.row <= person.seat.row + 2
       && Math.abs(seat.x - person.seat.x) < (seat.size + person.seat.size) * .55);
   }
+  // Keep 100 ordinary places (including the seven NPCs) clear of the desk and
+  // pedestal. The remaining 18 inner places are overflow, regardless of race.
+  function stageOverflow(seat) {
+    return seat.row < 2 && (seat.side === 'left' ? seat.column >= 5 : seat.column < 5)
+      && !['1-left-6', '1-right-5'].includes(seat.id);
+  }
   function orderGuestSeats(available, armorBonus = 1, seed = '') {
     const remaining = [...available];
     const occupied = npcs.map(person => person.seat);
     const ordered = [];
     while (remaining.length) {
       let best = 0, bestScore = -1;
-      const clearSeatsRemain = seed && remaining.some(seat => !blocksCastSightline(seat));
+      const clearSeatsRemain = seed && remaining.some(seat => !stageOverflow(seat));
       remaining.forEach((seat, i) => {
-        if (clearSeatsRemain && blocksCastSightline(seat)) return;
+        if (clearSeatsRemain && stageOverflow(seat)) return;
         const distance = Math.min(...occupied.map(other =>
           ((seat.x - other.x) / width) ** 2 + ((seat.y - other.y) / 412) ** 2));
         const featured = guestStyleOverrides[seat.id] || guestReplacements[seat.id];
@@ -145,7 +151,14 @@
         for (const char of `${seed}:${seat.id}`) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
         // Small seeded variation keeps spacing and featured art meaningful.
         const variation = seed ? .85 + ((hash >>> 0) / 4294967296) * .3 : 1;
-        const score = distance * (featured ? armorBonus : 1) * variation;
+        // Prefer the least-filled row/bank, then spacing and featured armour.
+        // A modest sightline penalty avoids leaving whole foreground banks empty.
+        const section = candidate => candidate.side === seat.side && candidate.row === seat.row;
+        const capacity = seats.filter(candidate => section(candidate) && !stageOverflow(candidate)).length || 1;
+        const fullness = occupied.filter(section).length / capacity;
+        const balance = seed ? 1 / (1 + fullness * 3) : 1;
+        const sightline = seed && blocksCastSightline(seat) ? .75 : 1;
+        const score = distance * (featured ? armorBonus : 1) * variation * balance * sightline;
         if (score > bestScore) { best = i; bestScore = score; }
       });
       const [seat] = remaining.splice(best, 1);
@@ -422,8 +435,10 @@
     // Reserve absent customers too. Monotonic SQL seat numbers keep everyone's
     // assignment stable across arrivals, departures and separate browsers.
     for (const person of [...roster].filter(p => p.kind === 'customer').sort((a, b) => a.seat - b.seat)) {
-      let index = person.race ? available.findIndex(p => p.race === person.race) : 0;
-      if (index < 0) index = available.reduce((best, p, i) => p.seat.space > available[best].seat.space ? i : best, 0);
+      const safeRemain = available.some(p => !stageOverflow(p.seat));
+      const eligible = p => !safeRemain || !stageOverflow(p.seat);
+      let index = person.race ? available.findIndex(p => eligible(p) && p.race === person.race) : available.findIndex(eligible);
+      if (index < 0) index = available.findIndex(eligible);
       const appearance = available.splice(index, 1)[0];
       if (!appearance) continue;
       if (person.race && person.race !== appearance.race && races[person.race]) {
@@ -572,8 +587,8 @@
     // Stable scene-space reservations include idle motion and the Prism hover.
     // No geometry reads or collision solving during animation frames.
     const occupied = [];
-    occupied.push({left: offsetX + image.width * .40, right: offsetX + image.width * .535,
-      top: offsetY + image.height * .19, bottom: offsetY + image.height * .335});
+    occupied.push({left: offsetX + image.width * .38, right: offsetX + image.width * .62,
+      top: offsetY + image.height * .16, bottom: offsetY + image.height * .39});
     for (const selector of ['.auction-host-name', '.auction-item-art']) {
       const node = room.querySelector(selector);
       if (!node) continue;
@@ -616,6 +631,7 @@
     const baseBox = entry => ({left: entry.x - entry.w / 2, right: entry.x + entry.w / 2,
       top: entry.top - entry.h - 4, bottom: entry.top - 4});
     const placementPriority = entry => priority(entry.person) >= 2 ? priority(entry.person)
+      : stageOverflow(entry.person.seat) ? -2
       : visible.some(other => other.person.npc && ['troll', 'ogre', 'dragonborn'].includes(other.person.race)
         && entry.person.seat.row > other.person.seat.row && intersects(baseBox(entry), baseBox(other)))
         ? -1 : priority(entry.person);

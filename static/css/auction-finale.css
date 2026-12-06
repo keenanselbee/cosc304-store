@@ -19,8 +19,11 @@
 .is-finale .prism-electricity-cloud { opacity: 0; }
 .is-spell-breaking .prism-electricity { filter: brightness(2.6) saturate(.45); }
 .is-spell-unmaking .prism-electricity-cloud { filter: brightness(2.8) saturate(.4); }
-.auction-curse-speech { position: absolute; z-index: 22; max-width: min(220px,65vw); padding: 12px 22px; border: 2px solid #e77d88; border-radius: 48% 44% 42% 46%; background: #4d0a18f2; box-shadow: 0 0 16px #9b152966; color: #fff0ed; pointer-events: none; }
-.auction-curse-speech p { white-space: pre-line; text-align: center; margin: 0; font-family: Georgia,serif; font-size: clamp(20px,2vw,30px); font-weight: 900; letter-spacing: .1em; text-shadow: 1px 2px #240208,0 0 6px #ff637c; }
+.auction-curse-speech { --item-bubble-tint: #b65c60dd; z-index: 22; box-sizing: border-box; padding: 18px 36px; color: #400b14; text-wrap: balance; }
+.auction-curse-speech, .auction-curse-speech::after { background-image: linear-gradient(var(--item-bubble-tint),var(--item-bubble-tint)),url('/static/images/parchment-background.webp'); }
+.auction-curse-speech[data-caster="gruk"]::after { left: calc(100% - 90px); width: 92px; }
+.auction-curse-speech.auction-item-speech[data-tail="right"]::after { left: calc(100% - 56px); transform: none; }
+.auction-curse-speech p { white-space: pre-line; text-align: center; margin: 0; font-family: Georgia,serif; font-size: clamp(20px,2vw,30px); font-weight: 900; letter-spacing: .06em; }
 .auction-curse-speech[data-word=break] p { animation: curse-word 260ms linear; }
 .auction-curse-speech[data-word=unmake] p { animation: curse-unmake 350ms linear; }
 @keyframes curse-word { 25%,75% { transform: translateX(-1px); } 50% { transform: translateX(1px); } }
@@ -28,7 +31,7 @@
 .auction-room.has-cursed-winner .audience-person.is-winner { filter: drop-shadow(0 0 6px #ff5e78) drop-shadow(0 0 12px #b20a2d); }
 .has-cursed-winner .audience-name.is-winner { outline-color: #ff7790; box-shadow: 0 0 10px #c20d35; color: #ffe4e8; }
 .has-cursed-winner .gruk-layer.is-winner { --gruk-glow-color: #ff4165; }
-.audience-reaction--curse { width: 56px; object-fit: contain; animation: curse-rune 2s ease-in-out infinite; }
+.audience-reaction--curse { width: 56px; object-fit: contain; translate: -50% 0; transform: none; animation: curse-rune 2s ease-in-out infinite; }
 @keyframes curse-rune { 50% { opacity: .65; transform: scale(.96); } }
 .is-spell-unmaking .audience-reaction--curse { animation: curse-unmake 350ms linear; }
 .is-finale .audience-name:not(.is-winner) { visibility: hidden; }

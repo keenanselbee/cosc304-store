@@ -13,9 +13,10 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   await page.locator('#auction-room').click({position: {x: 50, y: 50}});
   await page.waitForFunction(() => window.auctionAudio.snapshot().running);
   await page.evaluate(() => {
-    window.finaleSoundSamples = []; window.finaleLines = [];
+    window.finaleSoundSamples = []; window.finaleLines = []; window.finaleSpellVoices = [];
     document.querySelector('#auction-room').addEventListener('auction-cue', e => {
       if (e.detail.type === 'dialogue') window.finaleLines.push(e.detail.text);
+      if (['BREAK.','UNMAKE.'].includes(e.detail.text)) window.finaleSpellVoices.push(e.detail.speaker);
     });
     const monitor = setInterval(() => {
       const state = window.auctionFinale?.snapshot();
@@ -92,6 +93,8 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   assert.equal(sale.result.finale_ends_at - sale.result.post_sale_at, 18200);
   await page.waitForFunction(() => document.querySelector('#auction-curse-speech')?.dataset.word === 'unmake');
   assert.equal(await page.locator('#auction-curse-speech p').innerText(), 'BREAK.\nUNMAKE.');
+  assert.deepEqual(await page.evaluate(()=>window.finaleSpellVoices),['Necronomicon','Necronomicon']);
+  assert.equal(await page.locator('#auction-curse-speech').getAttribute('data-caster'),'gruk');
   assert(await page.locator('.auction-host-name .audience-reaction--curse').isVisible());
   await page.screenshot({path:'tmp/prism-curse-spell.png'});
   await page.waitForFunction(() => document.querySelector('.hud-item-group strong')?.textContent === 'Sphere of Annihilation', null, {timeout: 20000});

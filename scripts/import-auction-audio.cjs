@@ -108,19 +108,17 @@ function bookClosing() {
     url:save(id, samples, 'Approved Delay Orc Unbound legion bank; final threat performance'), seconds:samples.length / rate, words});
 }
 function prismSpell() {
-  const book = sourceData('necronomicon'), profile = book.profiles.find(p => p.id === 'legion');
-  for (const [word, clip] of [['BREAK.', 'warning'], ['UNMAKE.', 'omen']]) {
+  const approved = fs.readFileSync(path.join(masters, 'necronomicon-command.wav'));
+  assert.equal(approved.readUInt32LE(24), rate); assert.equal(approved.readUInt16LE(22), 1);
+  manifest.lines = manifest.lines.filter(line => !line.id.startsWith('astral-prism-spell-'));
+  provenance.assets = provenance.assets.filter(asset => !path.basename(asset.file).startsWith('astral-prism-spell-'));
+  for (const [word, start] of [['BREAK.', 0], ['UNMAKE.', 1.4]]) {
     const key = word.slice(0, -1).toLowerCase();
-    for (const speaker of ['book', 'gruk']) {
-      const id = `astral-prism-spell-${speaker}-${key}`;
-      manifest.lines = manifest.lines.filter(line => line.id !== id);
-      provenance.assets = provenance.assets.filter(asset => path.basename(asset.file) !== id + '.wav');
-      if (speaker === 'gruk') { gruk(id, 'astral-prism', word, 'suspicious'); continue; }
-      const samples = pcm(profile.bank.find(c => c.id === clip).url);
-      manifest.lines.push({id, item_slug:'astral-prism', speaker:'Necronomicon', text:word, gain:.85,
-        url:save(id,samples,'Approved Delay Orc Unbound legion spell'), seconds:samples.length/rate,
-        words:[{at:0,word}]});
-    }
+    const id = `astral-prism-spell-book-${key}`;
+    const samples = Float64Array.from({length:Math.round(1.32*rate)}, (_,i)=>approved.readInt16LE(44+2*(Math.round(start*rate)+i))/32768);
+    manifest.lines.push({id, item_slug:'astral-prism', speaker:'Necronomicon', text:word, gain:.85,
+      url:save(id,samples,'Approved Command spell; assets/audio/masters/auction/necronomicon-command.wav'), seconds:samples.length/rate,
+      words:[{at:0,word}]});
   }
 }
 if (bookOnly) {

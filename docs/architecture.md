@@ -264,9 +264,15 @@ publishes a 3.2-second spell lead-in after the three-second sale, followed by th
 existing 15-second destruction. Under the settlement lock, one parameterized query
 finds the latest settled Necronomicon round in this event/generation. A sold book
 uses its present customer or NPC owner; unsold, skipped, absent-owner and previous-run
-cases use Gruk. The result freezes `spell` (origin ID, voice and word times),
+cases possess Gruk. Both origins use the approved Necronomicon Command voice;
+Gruk's ordinary reactions keep his own voice. The result freezes `spell` (origin ID, voice and word times),
 `collapse_at` and `finale_ends_at`. No schema or ownership changes are needed.
 The winner of the Prism, separately, receives scarlet glow and the curse rune.
+The rune's centering uses a separate CSS translate so pulse and shudder transforms
+cannot move it off the nameplate. Spell captions reuse the existing parchment
+bubbles with Necronomicon colours: Gruk's right-tail shape beside the desk, or the
+book's bubble beside its audience owner. Both use room-relative coordinates and
+reposition on resize, outside the decorative scene's accessibility-hidden layer.
 `auction-finale.js` seeks that server timeline on reconnect: cracks/plates, display
 name change to **Sphere of Annihilation**, unlit room/lamps, hiding Gruk and crowd
 evacuation. It uses six image fragments, twelve CSS wind streaks and at most 100
@@ -295,7 +301,9 @@ refreshing the shop allows deliberate re-entry without resetting balances or awa
 
 Finale character lighting is baked into sibling `dark/*.webp` files by
 `scripts/build-finale-character-art.py`, using the original PNGs, a shared cool
-colour matrix and the lit browser copies' dimensions and exact resized alpha. No image processing runs on the
+colour matrix, a 1.28 contrast curve around an 8/255 shadow pivot, and the lit browser
+copies' dimensions and exact resized alpha. The curve lifts costume and face highlights
+against the room while retaining dark shadows. No image processing runs on the
 server or during animation. `auction-finale-art.js` starts low-priority loading
 when the Prism round appears, with four concurrent decodes and one cached copy per
 unique sprite. It loads the seated audience and Gruk's finale poses, then applies
@@ -1060,8 +1068,8 @@ Keep auction amounts as integer ears; preserve decimal arithmetic in the shop.
 | `owned_deed(actor, round_id)` | Trusted actor and requested award | Complete saved sold result with deed identity/content for its owner, otherwise `not_owned`/404. Authorize before cached output or job creation. |
 
 `perform_action` accepts `bid`; admin-only `pause`, `resume`, `reset_room`,
-`settings` (`settings_revision`, `settings` dictionary), `select_item` (`slug`, only
-paused between rounds), `restrict` (`actor_id`, Boolean `restricted`), and
+`settings` (`settings_revision`, `settings` dictionary), `select_item` (`slug`, queues
+during ordinary rounds and updates gathering previews immediately), `restrict` (`actor_id`, Boolean `restricted`), and
 `adjust_balances`. Adjustment fields are `mode` (`grant`, `reset`, `npc_refill`),
 `scope` (`customers`, `npcs`, `all`), Boolean `include_admin` (default false),
 trimmed `reason` (1-160 characters), and `amount` (grant only, 1-100000).
@@ -1072,6 +1080,12 @@ the recipients independently of later arrivals. State polls return compact recen
 operation summaries and counts; full before/after values remain in the SQL audit.
 NPC refill is only for `scope=npcs`, excludes Gruk, and snapshots the selected
 preset allowance. The customers scope includes offline enrolled customers and excludes Gruk.
+Item selection persists one `next_item` slug in the existing room presentation JSON.
+The current round and its deadlines stay unchanged. Round creation consumes the slug
+and resolves its position in the then-active normal/demo order, ahead of automatic
+restarts. Selection and an early finale replace each other; receipt retries cannot
+re-arm a consumed or superseded choice. Reset clears it. An active Prism rejects
+further selection. Host state exposes the selected name beside the dropdown.
 SQL acceptance uses disposable test fixtures for rollback injection; there is no
 public fault-injection control.
 
@@ -1635,9 +1649,15 @@ application. See the delivery plan for current release evidence and limitations.
 Initial live seats were moved into visible stage rows for short laptop viewports.
 Nameplates and text receive a further 15% enlargement. Outcome labels show the
 deed-inspired crown for the winner and one of four painted sad/angry faces for
-actual losing bidders, including NPCs and the host. A hash of the shared result
+actual losing bidders, including NPCs but excluding the host. A hash of the shared result
 cue and actor ID chooses the face once, consistently across clients and polls.
-Icons participate in label collision bounds and clear with the next round;
+Icons participate in label collision bounds and clear with the next round.
+The first 100 visible places, including seven NPCs, exclude 18 inner overflow
+seats around Gruk and the pedestal. New arrivals balance row/bank occupancy,
+spacing and featured armour. A soft NPC sightline penalty avoids leaving whole
+foreground sections empty. Race preference applies within safe seats before
+overflow. The wider stage reservation also excludes labels; overflow labels are
+placed last. Existing occupied seats remain stable across presence changes.
 Unobtainium's apparent crown disappears with the item. During the wish-orb scene,
 a non-host winner's crown is replaced by a centred annoyed face when Gruk speaks his
 orange-juice wish. Their continuous 450ms rocking/bouncing cycle follows the
