@@ -206,7 +206,7 @@
       // A denser, faster late wave keeps feeding the growing mass until blackout.
       const slot = Math.floor(i / 2);
       const delay = (slot < 18 ? 5100 + slot * 350 : 9000 + (slot - 18) * 225) + i % 2 * 110;
-      const duration = slot < 18 ? 1650 + i % 3 * 140 : 1300 + i % 3 * 140;
+      const duration = Math.min(slot < 18 ? 1650 + i % 3 * 140 : 1300 + i % 3 * 140, 14400 - delay);
       if (elapsed >= delay + duration) continue;
       const piece = add('i', 'finale-debris-piece', debris), frame = 8 + i % 8;
       const x = bounds.width * (.1 + ((i * 37) % 81) / 100), y = bounds.height * (.36 + ((i * 13) % 45) / 100);
