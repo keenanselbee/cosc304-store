@@ -57,6 +57,7 @@ def new_round(cursor, room, round_id, item):
 def reset(cursor, room):
     state = room_state(room)
     state.pop('demo_restart_pending', None)
+    state.pop('demo_preview', None)
     state.update(juice=dict(level=0, available=False), older=[], previous=[], current=[], finale_queued=False)
     save_room(cursor, room, state)  # Preserve idle pools and the event's appearance seed.
 

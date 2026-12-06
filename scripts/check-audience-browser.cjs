@@ -64,6 +64,19 @@ module.exports = async function checkAudience(page, state) {
       await settle();
       name = document.querySelector(`.audience-name[data-person="${npc.id}"]`);
       if (!name?.querySelector('.audience-reaction--crown')) throw Error('Winner reaction missing');
+      const host = state.roster.find(person => person.kind === 'admin');
+      if (!host) throw Error('Host missing from audience check');
+      update(renamedRoster, {outcome: 'sold', winner_id: npc.id, cue_id: 'host-lost',
+        bidder_ids: [npc.id, second.id, host.id]});
+      await settle();
+      if (document.querySelector('.auction-host-name .audience-reaction'))
+        throw Error('Gruk must not show a losing-bid reaction');
+      if (!document.querySelector(`.audience-name[data-person="${second.id}"] .audience-reaction--loser`))
+        throw Error('Other losing bidders still need their reactions');
+      update(renamedRoster, {outcome: 'sold', winner_id: host.id, cue_id: 'host-won', bidder_ids: [host.id]});
+      await settle();
+      if (!document.querySelector('.auction-host-name .audience-reaction--crown'))
+        throw Error('Gruk must keep his winner crown');
       crowd.clearWinner(); await settle();
       if (name.querySelector('.audience-reaction')) throw Error('Winner reaction did not clear');
       update(others); await settle();

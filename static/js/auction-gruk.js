@@ -191,9 +191,9 @@
     if (action === 'juice-reach' || action === 'juice-drink') { show(action); return; }
     // A directed line holds the pointing pose until its sequence releases it.
     if (action === 'point') { show(side === 'left' ? 'bid-left' : 'bid-right'); return; }
-    if (action === 'shocked') {
+    if (action === 'shocked' || action === 'shocked-hold') {
       show('shocked');
-      later(2600, idle);
+      if (action === 'shocked') later(2600, idle);
       return;
     }
     if (action === 'presenting' || action === 'final-call') {

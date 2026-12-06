@@ -40,7 +40,9 @@
 }
 .brazier-burst .flame { filter: brightness(1.5) saturate(1.2); animation-delay: -.333333s; animation-play-state: paused; }
 .is-sale-outburst .brazier-burst .flame { animation-play-state: running; }
-.brazier-glow { position: absolute; left: -140%; bottom: -50%; width: 380%; height: 400%; opacity: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 70%, #fff0b5aa, #ffad3666 30%, #ff7b171f 52%, transparent 72%); }
+/* Explicit radii keep every edge transparent. The previous off-centre,
+   farthest-corner ellipse still had colour at the bottom of its paint box. */
+.brazier-glow { position: absolute; left: -140%; bottom: -50%; width: 380%; height: 400%; opacity: 0; pointer-events: none; background: radial-gradient(ellipse 50% 45% at 50% 50%, #fff0b5aa, #ffad3666 30%, #ff7b171f 60%, transparent 100%); }
 .brazier-fire--left { left: 36.9%; }
 .brazier-fire--right { left: 60.65%; top: 20.28%; }
 /* Separate 4x4 atlases: 16 registered 256x384 frames at 12 fps. Move between

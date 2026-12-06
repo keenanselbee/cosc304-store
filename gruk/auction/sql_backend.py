@@ -174,7 +174,8 @@ def get_room_state(actor):
         upcoming = None
         if not lot and room['phase'] in ('gathering', 'waking'):
             upcoming = catalogue_item(cursor, room,
-                'astral-prism' if presentation.get('finale_queued') else None, preview=True)
+                'astral-prism' if presentation.get('finale_queued') else
+                presentation.get('demo_preview', {}).get('slug'), preview=True)
         state = dict(simulation=False, available=os.getenv('APP_ENV') != 'production' or health.available(room, now),
                     server_time=milliseconds(now), generation=room['generation'],
                     revision=room['revision'], phase=room['phase'], deadline=milliseconds(room['deadline']),
@@ -355,8 +356,14 @@ def admin_action(cursor, room, user, action, data, receipt, now):
         rules = validate_settings(room['rules'], changes)
         if rules['demo_mode'] != room['rules']['demo_mode']:
             lot = current_round(cursor, room)
-            if lot:
-                presentation = sql_presentation.room_state(room)
+            presentation = sql_presentation.room_state(room)
+            preview = None if lot or room['phase'] not in ('gathering', 'waking') else catalogue_item(cursor, room)
+            if lot or preview:
+                # Gathering already displays a lot. Keep that lot and its timing
+                # even though its SQL round is created only after gathering ends.
+                if preview:
+                    presentation.setdefault('demo_preview', dict(slug=preview['slug'],
+                        settings=demo.effective_settings(room['rules'])))
                 presentation['demo_restart_pending'] = True
                 sql_presentation.save_room(cursor, room, presentation)
             else:
@@ -443,6 +450,9 @@ def admin_action(cursor, room, user, action, data, receipt, now):
         cursor.execute('UPDATE auction_room SET lineupPosition=? WHERE eventId=?', item['position'], event)
         # The latest explicit selection wins, including a previously queued finale.
         presentation = sql_presentation.room_state(room)
+        if presentation.get('demo_preview'):
+            presentation['demo_preview']['slug'] = data['slug']
+            sql_presentation.save_room(cursor, room, presentation)
         if presentation.get('finale_queued'):
             presentation['finale_queued'] = False
             sql_presentation.save_room(cursor, room, presentation)
@@ -478,17 +488,19 @@ def catalogue_item(cursor, room, slug=None, *, preview=False):
 def new_round(cursor, room, now):
     presentation = sql_presentation.room_state(room)
     queued = presentation.get('finale_queued', False)
-    item = catalogue_item(cursor, room, 'astral-prism' if queued else None)
+    preview = presentation.pop('demo_preview', None)
+    item = catalogue_item(cursor, room, 'astral-prism' if queued else preview['slug'] if preview else None)
     if not item:
         cursor.execute("""UPDATE auction_room SET phase='waiting',deadline=NULL,
             paused=1,lineupPosition=1,hasStarted=0 WHERE eventId=?""", room['eventId'])
         return
-    if queued:
+    if queued or preview:
         presentation['finale_queued'] = False
         sql_presentation.save_room(cursor, room, presentation)
+    round_rules = preview['settings'] if preview and not queued else demo.effective_settings(room['rules'])
     round_id = cursor.execute('''INSERT INTO auction_round(eventId,generation,itemId,itemSnapshot,settingsSnapshot,introStartedAt)
-        OUTPUT INSERTED.roundId VALUES (?,?,?,?,?,?)''', room['eventId'], room['generation'], item['id'], encode(item), encode(demo.effective_settings(room['rules'])), now).fetchone()[0]
-    sql_npcs.create_round(cursor, dict(room, rules=demo.effective_settings(room['rules'])), round_id, item, present(cursor, room['eventId'], now), now)
+        OUTPUT INSERTED.roundId VALUES (?,?,?,?,?,?)''', room['eventId'], room['generation'], item['id'], encode(item), encode(round_rules), now).fetchone()[0]
+    sql_npcs.create_round(cursor, dict(room, rules=round_rules), round_id, item, present(cursor, room['eventId'], now), now)
     sql_presentation.new_round(cursor, room, round_id, item)
     cursor.execute('''UPDATE auction_room SET phase='introduction',deadline=?,lineupPosition=?,hasStarted=1 WHERE eventId=?''',
                    now + timedelta(seconds=room['rules']['intro_seconds']),

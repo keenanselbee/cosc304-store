@@ -13,6 +13,13 @@ module.exports = async function checkGathering(page, {action, json, waitState}) 
     document.querySelector('#auction-stage .auction-item')?.dataset.itemSlug === expected &&
     !document.querySelector('#auction-room').classList.contains('is-item-loading'), slug);
   await displayed(page, 'thundergrumble');
+  await action(page, 'settings', {settings_revision: gathering.settings_revision, settings: {demo_mode: true}});
+  await waitState(page, s => s.settings.demo_mode);
+  await displayed(page, 'thundergrumble');
+  const demoPreview = await json(page, '/auction/live/state');
+  assert.equal(demoPreview.upcoming_item.slug, 'thundergrumble');
+  assert.equal(demoPreview.deadline, gathering.deadline);
+  assert(demoPreview.lineup_restart_pending);
   await action(page, 'queue_finale');
   await displayed(page, 'astral-prism');
   // A fresh visitor must reveal the queued item, never the default sword.
@@ -56,6 +63,6 @@ module.exports = async function checkGathering(page, {action, json, waitState}) 
     assert(!shownAfterResults.includes('thundergrumble'));
     await displayed(page, 'astral-prism');
     return {defaultSword:true, queuedPrism:true, freshJoin:true, selectedCube:true,
-      sharedPreview:true, unchangedCountdown:true, bidsClosedUntilRound:true, noStaleSwordAfterResults:true};
+      sharedPreview:true, demoQueuedWithoutReplacement:true, unchangedCountdown:true, bidsClosedUntilRound:true, noStaleSwordAfterResults:true};
   } finally { await visitor.close(); }
 };

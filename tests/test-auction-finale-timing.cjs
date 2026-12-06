@@ -43,6 +43,8 @@ for (const reduced of [false, true]) test(`Gruk finishes his departure before hi
     assert(current.at + audio.seconds * 1000 < following, 'Speech must finish before the next line or hiding');
   }
   assert(f.classes.has('is-finale-evacuating'));
+  assert.equal(f.poses.filter(pose => pose.at >= 4600 && pose.at < 9200).every(pose => pose.pose === 'shocked-hold'), true);
+  assert(f.poses.some(pose => pose.pose === 'shocked-hold' && pose.at === 4600));
   assert.equal(f.poses.filter(pose => pose.pose === 'hide').length, 1);
 });
 

@@ -76,6 +76,36 @@ class DemoTests(SqlAuctionCase):
         backend.perform_action(self.admin, self.payload('queue_finale'))
         self.assertEqual(backend.get_room_state(self.alice)['upcoming_item']['slug'], 'astral-prism')
 
+    def test_enable_during_gathering_preserves_display_then_queues_ronni(self):
+        self.presence(self.alice); backend.tick()
+        before = backend.get_room_state(self.alice)
+        self.assertEqual(before['upcoming_item']['slug'], 'thundergrumble')
+        state = self.settings(demo_mode=True)
+        self.assertEqual(state['upcoming_item'], before['upcoming_item'])
+        self.assertEqual(state['deadline'], before['deadline'])
+        self.assertTrue(state['lineup_restart_pending'])
+        # Repeated toggles cannot replace the already-displayed item or timing.
+        self.settings(demo_mode=False); self.settings(demo_mode=True)
+        self.expire_phase(); backend.tick()
+        current = backend.get_room_state(self.alice)['round']
+        self.assertEqual(current['item']['slug'], 'thundergrumble')
+        self.assertEqual(current['settings']['bid_seconds'], before['settings']['bid_seconds'])
+        self.expire_phase(); backend.tick()
+        self.bid(self.alice, 5, current['id'])
+        self.close_bidding(); backend.tick(); self.finish_result()
+        self.presence(self.alice); backend.tick()
+        next_round = backend.get_room_state(self.alice)['round']
+        self.assertEqual(next_round['item']['slug'], 'ronni-the-witch')
+        self.assertEqual(next_round['settings']['bid_max_seconds'], 30)
+
+    def test_queued_finale_still_overrides_preserved_demo_preview(self):
+        self.presence(self.alice); backend.tick()
+        self.settings(demo_mode=True)
+        backend.perform_action(self.admin, self.payload('queue_finale'))
+        self.assertEqual(backend.get_room_state(self.alice)['upcoming_item']['slug'], 'astral-prism')
+        self.expire_phase(); backend.tick()
+        self.assertEqual(backend.get_room_state(self.alice)['round']['item']['slug'], 'astral-prism')
+
     def test_enable_during_prism_still_ends_and_clears_pending_restart(self):
         self.open_round('astral-prism')
         self.settings(demo_mode=True)

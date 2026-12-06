@@ -313,7 +313,9 @@
       room.classList.toggle('is-finale-hiding', stage >= 4);
       room.classList.toggle('is-finale-evacuating', stage >= 3);
       if (stage >= 1) { const title = room.closest('.auction-panel')?.querySelector('.hud-item-group strong') || document.querySelector('.hud-item-group strong'); if (title) title.textContent = 'Sphere of Annihilation'; }
-      if (stage === 1) window.auctionGruk?.play('shocked');
+      // Hold through the departure line; ordinary shock returns to idle after 2.6s.
+      // Apply on late arrival too, then explicitly release into the hiding pose.
+      if (stage >= 1 && stage < 4) window.auctionGruk?.play('shocked-hold');
       if (stage >= 3) window.auctionAudience?.stopForFinale();
       if (stage >= 4) window.auctionGruk?.play('hide');
     }

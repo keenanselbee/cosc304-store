@@ -404,7 +404,8 @@
       if (id === annoyedId) icon('loser-angry-v1', 'annoyed');
       else icon('winner-crown-v1', 'crown');
     }
-    else if (winner && losingBidders.has(id)) {
+    // Gruk hosts the sale even when his own bid loses.
+    else if (winner && losingBidders.has(id) && !label.classList.contains('auction-host-name')) {
       let seed = 0;
       for (const char of `${winningCue}:${id}`) seed = (Math.imul(seed, 31) + char.charCodeAt(0)) >>> 0;
       icon(reactionFiles[seed % reactionFiles.length], 'loser');
