@@ -1,8 +1,8 @@
 # Public classroom demo
 
 The live site is https://gruk.bid on the 4-vCPU/8-GB DigitalOcean Droplet.
-Verified December 6, 2026: schema **19**, application source `c162ff6244ca9335286c5c196e449eb5fd9fd5e6`,
-release `c162ff6244ca9335286c5c196e449eb5fd9fd5e6-649efa67`, image `sha256:ddbb03d1e8c98092c4629990d9a74e4ad3c1abb3bca19c07786714c887f17a79`.
+Verified December 6, 2026: schema **19**, application source `21784810c17c4364b7dbfb8a049b51d6b642405b`,
+release `21784810c17c4364b7dbfb8a049b51d6b642405b-e991b94b`, image `sha256:ce0c57359e745b28b17831e72823c6c92e5f879fd4f74c4e3f8f691b2a203f84`.
 
 The first arrival starts the normal ten-item run, with Thundergrumble shown during
 the ten-second gathering countdown and Astral Prism last. Big Friendly Greeting
@@ -37,7 +37,8 @@ priority and late filling of seats that obscure prominent NPCs. Preview extras u
 the same order. The Necronomicon ends with its approved final threat; Gruk's juice
 reaction begins "Ahhh, refreshing."
 Thundergrumble sits farther left on its deed. Spectator result popups say **Sold for:**.
-Gruk never displays losing-bid reaction emojis, but retains his winning crown.
+Gruk never displays losing-bid reaction emojis. Ordinary wins retain the crown;
+the Prism winner instead receives scarlet lighting and the curse rune.
 The sale-flare glow now reaches full transparency at every paint-box edge,
 removing the horizontal bottom cutoff while preserving the flame atlas masks.
 Forty-one smaller browser copies save 56% (15.25 MB to 6.72 MB), while original
@@ -45,13 +46,16 @@ art and the lossless auction background stay intact. Matching SQL product images
 can use those prebuilt WebPs. Current artwork gates the fade; nearby item art/audio
 warms in bounded queues, including revised demo order.
 
-The committed image passed **417 Python tests**, **42 JavaScript checks**,
+The committed image passed **423 Python tests**, **44 JavaScript checks**,
 packaging and disposable SQL production activation/startup/HTTP checks. The local
-100-character finale passed, including the held shocked pose, automatic demo-off,
-late/reloaded/stale visits, muted/reduced motion and shutter recovery. Browser checks
+100-character finale passed, including BREAK / UNMAKE, the curse rune, the held
+shocked pose, automatic demo-off, late/reloaded/stale visits, muted/reduced motion
+and shutter recovery. Browser checks
 confirmed all damaged artwork, five-column desktop and single-column mobile cards,
 SQL prices, disabled purchase buttons, combined search/category filtering, no
-damaged-image requests on normal visits, and refresh recovery. Audience checks at
+damaged-image requests on normal visits, and refresh recovery. The aftermath
+conversation replaces stock while open, keeps keyboard focus on available replies,
+and returns to stock before the existing shutter closes. Audience checks at
 25, 50, 75 and 100 characters confirmed staggered seating and stable unchanged updates.
 The gathering check confirmed that demo mode queues without replacing the displayed
 item or countdown, while explicit item and finale selections still work. Peak-flare
@@ -77,10 +81,10 @@ SQL, web, scheduler and renderer are healthy; the tunnel is running with no pend
 activation. Limits remain SQL **4,608 MiB**, web **768 MiB**, scheduler **256 MiB**,
 renderer **768 MiB** and tunnel **128 MiB**.
 
-Current evidence: `tmp/presentation-release-final-verify.log`, `tmp/presentation-js-tests.log`,
-`tmp/presentation-audience.log`, `tmp/presentation-finale.log`,
-`tmp/presentation-deploy.log`, `tmp/presentation-postdeploy-status.json`,
-`tmp/presentation-public-browser.log` and
+Current evidence: `tmp/cursed-release-final-verify.log`, `tmp/cursed-js-tests.log`,
+`tmp/cursed-audience.log`, `tmp/cursed-finale-final.log`, `tmp/cursed-epilogue-final.log`,
+`tmp/cursed-deploy.log`, `tmp/cursed-postdeploy-status.json`,
+`tmp/cursed-public-browser.log` and
 `tmp/aftermath-public-host-result.json`. The retained capacity baseline is
 `tmp/demo-capacity.log`; live customer evidence is `tmp/release-demo-live-browser-ready.json`.
 
@@ -106,7 +110,7 @@ Normal setup preserves compatible records. If a clean reset becomes necessary,
 perform it deliberately during maintenance: it erases accounts, orders, balances
 and winnings. Do not reset automatically when activation fails.
 
-The current bundle is `tmp/releases/c162ff6244ca9335286c5c196e449eb5fd9fd5e6`.
+The current bundle is `tmp/releases/21784810c17c4364b7dbfb8a049b51d6b642405b`.
 Its release manifest records `smoke_checked: true` and `checked_backend: sql`.
 
 For a new application build, commit intended runtime changes, then verify once:
