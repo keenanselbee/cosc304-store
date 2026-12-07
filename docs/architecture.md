@@ -151,12 +151,11 @@ data. Test-only `EXECUTE AS` fixtures must `REVERT` before closing; production
 connects directly using restricted runtime credentials.
 
 Production uses two web workers with 64 threads each, capped at 512 connections
-per worker. The local candidate uses a 120-second origin keepalive, longer than
-the tunnel's default 90-second idle reuse window; live still uses two seconds
-until this candidate is explicitly deployed. See the [Gunicorn keepalive guidance](https://gunicorn.org/reference/settings/#keepalive)
+per worker. Production uses a 120-second origin keepalive, longer than
+the tunnel's default 90-second idle reuse window. See the [Gunicorn keepalive guidance](https://gunicorn.org/reference/settings/#keepalive)
 and [Cloudflare origin settings](https://developers.cloudflare.com/tunnel/reference/origin-parameters/).
 Increasing threads/processes and
-connection reuse alone did not meet mixed-load targets. The candidate batches transaction
+connection reuse alone did not meet mixed-load targets. The transaction helper batches transaction
 settings, the room-lock read and the server clock into one driver call. These
 remain separate SQL statements: the clock is evaluated after acquiring the lock,
 never before a bid's lock wait. A real blocking-transaction regression checks this
@@ -172,9 +171,9 @@ take the exclusive room lock. The web role can update only the `expiresAt`
 column directly; production startup checks this grant and rejects broader tab-ID
 update access. Apply runtime grants through the existing privileged setup step.
 Evaluate this against the full mixed workload;
-earlier ordinary-load results do not establish capacity for this candidate.
+API-only results do not establish media delivery or browser rendering capacity.
 The browser's HTTPS connection terminates at Cloudflare; these flags govern HTTP
-connections to the application origin. See the auction plan for completed
+connections to the application origin. See [hosting](hosting.md#current-verification) for completed
 measurements and remaining acceptance; local probes do not establish Droplet or
 classroom-network capacity.
 
@@ -699,8 +698,8 @@ and authorized activation. The contracts below describe the implemented SQL back
 is maintained in [Provenance](PROVENANCE.md).
 
 Keenan owns and reviews the auction SQL; Codex assisted with implementation and
-verification. Retain accurate contribution attribution. Remaining work is candidate
-verification and an explicitly authorized live release, not unimplemented SQL bodies.
+verification. Retain accurate contribution attribution. The SQL backend is deployed;
+current verification and classroom capacity limitations are recorded in [hosting](hosting.md#current-verification).
 
 ### Current SQL readiness
 
@@ -1073,7 +1072,7 @@ Local capacity checks share logical CPUs 0-3, matching the upgraded four-CPU/8-G
 host budget. Container limits and local results do not establish actual host capacity.
 
 The origin uses Gunicorn 27.0.1 with two workers, 64 threads each, 512 connections
-per worker. The candidate's 120-second keepalive passes a same-socket reuse check
+per worker. The 120-second keepalive passes a same-socket reuse check
 after three idle seconds. This verifies configuration behavior, not the cause of
 live resets or a capacity improvement. Version 23 could stop reading accepted sockets when
 a burst reached the connection cap, leaving a worker spinning despite low SQL

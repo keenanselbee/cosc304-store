@@ -1,9 +1,9 @@
 # Public classroom demo
 
 The live site is https://gruk.bid on the 4-vCPU/8-GB DigitalOcean Droplet.
-Verified December 7, 2026: schema **19**, application source `10987c2cfbf087cffb650d6f27091826cd316e5f`,
-release `10987c2cfbf087cffb650d6f27091826cd316e5f-78494d46`,
-image `sha256:969601978db4944d6658a8c40bc5e305fcb5aa71025bf369cd8d1f87ea019ec7`.
+Verified December 7, 2026: schema **19**, application source `4703e0b6f99117922533d799ee32879346cdbe48`,
+release `4703e0b6f99117922533d799ee32879346cdbe48-2139361e`,
+image `sha256:de27837793f9307a4afaedeeb041141dbbad39f660b27f5df901c5215d254863`.
 
 The first arrival starts the normal ten-item run: Thundergrumble, Cube,
 Unobtainium, Demon Fruit, Ronni, Seven Wish Orbs, Necronomicon, Wabbajack,
@@ -30,182 +30,106 @@ and [architecture](architecture.md) for implementation details.
 
 ## Current verification
 
-The committed image passed **443 Python/SQL tests**, packaging and disposable
-production activation/startup/HTTP checks. **60 JavaScript tests** and focused
-browser checks passed. Those checks cover five-column desktop Loot, mobile layout,
-Gruk's anchored nameplate, the book-closing scared pose, the tired farewell,
-decoded aftermath pose changes, dialogue flow and audio fallbacks.
+The deployed checkpoint passed **448 Python/SQL tests**, **69 JavaScript tests**,
+built-image packaging and disposable production activation/startup/HTTP checks.
+The counter tests include both 35-session shared-IP scenarios, exact allowances,
+atomic rollback, admission timeout and connection-cleanup failure checks.
+Deployment used the verified image, `--skip-backup`, no schema migration and no
+database reset. Existing accounts, balances, awards and room settings were kept.
 
-Live testing exposed two accumulated-seat problems, now corrected. The server
-reuses an offline seat when its saved allocation is full, under the existing room
-transaction. The browser releases departed visual reservations while retaining
-present customers' places. Regression checks cover competing arrivals, rollback,
-preserved winnings and 100 visible customers despite 200 departed participants.
-The public protocol check confirmed a fresh customer could join and place a bid.
+Normal public DNS/HTTPS Chrome checks matched 15 deployed asset hashes, including
+the user's gold border and the new ten-item lineup preview. Customer keyboard
+navigation and the separate administrator controls passed with no JavaScript
+errors. Private state remains `no-store`; public image/audio copies use the CDN.
+Two fresh quick customers placed competing bids. Checks confirmed one winner
+charge, unchanged loser balance, cross-account deed denial, private Loot/full
+deed/PNG download, reconnect and password claiming without changing identity.
+The winner's decoded deed was visible **9.5 ms** after receipt of the results
+response that makes the popup due, against the **500 ms** target. This includes
+local popup preparation but excludes settlement-to-poll delay. The earlier
+functional attempt measured 10.1 ms, then stopped at a test assumption that PNG
+would be immediately ready. The corrected check used the real download button
+and its bounded preparation retries. These are low-load browser results.
 
-Browser audio now uses **210 MP3 copies totaling 4.50 MiB**, down from **25.17 MiB**
+Browser audio uses **210 MP3 copies totaling 4.50 MiB**, down from **25.17 MiB**
 of WAV transfers. All decoded in Chrome with at most **1.75 ms** duration drift.
-Editing sources are retained outside the deployment image. The lossless auction
-background and full-resolution deed PNG downloads remain unchanged. Essential
-crowd beds load first; nearby item art/audio and the Prism bank warm in bounded
-queues. The user's updated gold border is deployed and matched byte for byte.
+Editing sources are excluded from deployment. The lossless auction background
+and full-resolution deed PNG downloads remain unchanged. Current speech and
+essential ambience take priority; the full next-item dialogue preloads, obsolete
+lookahead work is cancelled and essential crowd retries use roughly 1-5 seconds.
+The lineup preview adds no API requests or periodic timers.
 
-Normal public DNS/HTTPS Chrome checks verified deployed asset hashes, the Gruk
-header/balance and queue controls with no JavaScript errors. Public image and MP3
-requests returned Cloudflare **HIT** with `public, max-age=14400`; manifests
-revalidate and private auction state remains `no-store`. Public WAV requests
-return 404 because editing sources are excluded from the image.
+### Optional public capacity check
 
-Earlier samples did not control unrelated downloads on the development connection;
-their timings are end-to-end observations, not isolated server processing times.
-Optional **60-second public cold-arrival trials** produced these results:
+**The 100-person arrival target has not passed.** The completed December 7 trial
+used 100 pre-created customer accounts, independent HTTP/2 sessions, normal
+browser request pacing and a 60-second measurement through `gruk.bid`. It had
+zero real browsers or media downloads. Existing item ordering, NPC settings and
+host controls were preserved. The interrupted attempt produced no result and
+is excluded. The comparison is with the preceding API-only trial after the user
+stopped their competing download; these are separate live samples, not an
+isolated measurement of one code change.
 
-| Customers | State p95 | Bid p95 | Browser room reveal | Initial ambience wait | Result |
-| --- | --- | --- | --- | --- | --- |
-| 50 | 948 ms | 1,158 ms | 7.3-7.6 s | 5.5-5.9 s | Missed strict latency/audio targets; 3 skipped poll slots |
-| 100 | 3,457 ms | 3,076 ms | 9.1-12.4 s | 4.2-28.0 s | Failed; 9 presence gateway errors and 1,255 skipped poll slots |
-
-Both trials admitted and displayed every customer, plus seven NPCs. All **11,184**
-and **23,814** media requests succeeded, respectively, with over 99% recorded
-Cloudflare cache hits. Eight and nine HTTP bids were accepted. The 50-person run
-had no unexpected HTTP or browser JavaScript errors. The 100-person gateway responses were
-HTTP 502; tunnel logs show origin connection resets/broken pipes on presence
-requests. The app log showed no worker crash, and services were healthy afterward.
-The cause of those origin resets remains unproven. The local candidate extends
-origin keepalive from 2 to 120 seconds, beyond the tunnel's default 90-second idle
-reuse window. Linux socket tests verify reuse after three idle seconds, but this
-configuration has not been activated or compared on live. Do not claim the
-100-person cold-arrival target has passed or assume a RAM upgrade fixes it.
-
-These trials used two fresh Chrome observers and 48/98 HTTP clients replaying
-their public asset requests, with six streams, 10 Mbps pacing per visitor and
-80 ms request delay, through one development connection. Accounts were prepared
-before measurement. They are not 100 real browsers or classroom Wi-Fi validation,
-and ran during different ordinary items. No observer won an award in these two
-samples, so they provide **no new live winner-popup latency measurement**.
-They remain separate from the normal release gate. The user will check the laptop.
-
-The optional API-only controls reproduced stalls without media downloads. The
-fixed-rate 100-client control recorded state/bid p95 **5,019/6,397 ms**, 22 request
-counter HTTP 503s and three presence HTTP 502s. Normal browser pacing reduced
-pressure but did not reliably pass: one trial recorded **941/4,851 ms** with four
-counter timeouts; the final read-only SQL diagnostic trial recorded
-**2,339/5,934 ms** with 15 scheduler-health HTTP 503s. SQL samples show shared and
-exclusive key-lock queues; they do not establish that the request counter alone
-is the root cause. The deployed services remained healthy afterward. No live
-timeouts, SQL permissions, data resets or application code were changed.
-
-An API-only repeat after the user stopped the competing download still failed:
-100 customers, normal browser pacing, state/bid p95 **1,219/5,386 ms** and **24
-HTTP 503s**. Matching app logs identify request-counter lock timeouts. There were
-no HTTP 502s, missed poll slots or expired visits, and services were healthy after
-the trial. After the first 15 seconds, state/bid p95 fell to **487/589 ms**.
-The added small cached-file control returned HIT throughout: median latency was
-**24/21/23 ms** before/during/after load, with during-load p95 **166 ms** and no
-control errors. This corroborates a server-side arrival problem even with the
-download stopped; it does not prove the home link has enough bandwidth for the
-larger media workload or isolate the exact cause of every slow request. Physical
-adapter counters averaged about **15 Mbps received** over a 31-second portion of
-the API trial. No large media replay or bandwidth saturation test was repeated.
-
-The unpublished candidate prioritizes current speech and essential ambience,
-preloads all next-item dialogue, cancels obsolete lookahead work, preserves needed
-downloads across round changes and uses a roughly 1-5-second crowd retry backoff.
-It also releases the coherent state read lock before Python response formatting.
-This shortens the critical section without changing bid/settlement locking,
-authorization, counters or server deadlines. Live benefit still needs validation.
-The preceding loading/connection candidate passed **446 Python/SQL tests**, built-image packaging and startup
-checks, plus **69 JavaScript tests**. The new concurrency regression verifies
-that another transaction can update the room during response formatting without
-mixing that later update into the copied snapshot.
-
-The subsequent counter candidate bounds SQL counter work to four concurrent
-batches per web worker, eight across the production pair. Requests wait at most
-three seconds before opening a connection, then fail closed if no slot is free.
-The existing SQL transaction, exact browser/network allowances and rollback
-semantics are unchanged. All **16 counter/security tests** passed, including both
-35-session shared-IP scenarios and new admission/cleanup failure checks.
-In an isolated 100-caller diagnostic, the slowest caller's six counter operations
-took about **1.97 seconds** with the bound versus **4.27 seconds** without it;
-neither run returned counter errors. This is not a public HTTP latency result.
-Matching one-minute local API controls used 100 pre-created customers, browser
-pacing and hard NPC bidding in the same disposable SQL stack:
-
-| Counter admission | State p95 | Presence p95 | Bid p95 | HTTP errors / missed polls |
+| Public API sample | State p95 | Presence p95 | Bid p95 | Unexpected HTTP errors |
 | --- | --- | --- | --- | --- |
-| Before | 184 ms | 1,106 ms | 125 ms | 0 / 0 |
-| Four batches per worker | 51 ms | 195 ms | 127 ms | 0 / 0 |
+| Before this release | 1,219 ms | 7,334 ms | 5,386 ms | 24 request-counter lock failures |
+| Deployed checkpoint | 463 ms | 3,065 ms | 2,740 ms | 50 counter-admission timeouts, all presence requests |
 
-Both met the state/bid targets locally; the candidate accepted 14 bids. This
-comparison supports the bound but does not reproduce or prove resolution of the
-public failure. The counter change remains unpublished, with no migration,
-limit increase, administrator priority or extra service.
+The deployed trial accepted **14 of 75 bid attempts**; the others were normal
+too-low or round-closed responses. All 50 HTTP 503s occurred **3.3-4.5 seconds**
+into the trial. App logs identify the four-batch-per-worker counter gate's
+three-second admission timeout. The gate preserved SQL limits and failed closed,
+but its local success did not translate to a clean public burst. Lower latency
+with more rejected presence requests is not an acceptance pass.
 
-Separate local one-minute trials used 100 customers, two Chrome observers,
-98 HTTP media clients and a simulated shared static cache. NPC bidding was
-disabled to obtain browser winners; live controls retained the live NPC settings:
+After the first 15 seconds, state/presence/bid p95 were **384/741/502 ms**.
+There were no expired visits, missed poll schedules or HTTP 502s. Tunnel logs
+showed no new origin resets during this sample, and all services remained healthy.
+The small cached-file control returned HIT throughout: median latency was
+**29/21/21 ms** before/during/after load, during-load p95 **54 ms**, and no control
+errors. This supports a server-side arrival bottleneck; it does not measure
+available bandwidth or prove the keepalive change fixed the earlier resets.
 
-| Scenario | Observed media readiness | Capacity limitation |
-| --- | --- | --- |
-| Quick-account arrivals, API only | 98/100 entered within 8.6 s; two name collisions require rolling again | No browser/media playback in this admission trial |
-| Ronni to Orbs | All 11 observed speech cues decoded; both items ready at reveal; winner deed visible in 33 ms | State/bid p95 3,332/1,806 ms, so overall capacity failed |
-| Necronomicon to Wabbajack | All 12 observed speech cues decoded; both items ready; winner deed visible in 43 ms | State p95 212 ms; browser bid latency was not recorded, so this is incomplete capacity evidence |
-| Grail to manually queued Prism | All 18 observed speech cues decoded; storm playing and 208 dark-image elements decoded in each observer | State p95 2,847 ms; finale reset produced 52 stale-generation rejections from synthetic clients and navigation aborted remaining requests |
+The next focused investigation is counter service time and queue contention
+during the first arrival burst, preserving exact browser/network limits and
+fail-closed behavior. Do not merely extend the queue timeout or weaken limits.
+Repeat the short API comparison after a justified change, then check cold media
+and simultaneous quick registration separately. Do not repeat unchanged trials
+or treat this diagnostic as a mandatory release gate.
 
-Deed timing starts at receipt of the results response that makes the popup due
-and ends at the visibly rendered decoded image, including local popup preparation.
-It excludes settlement-to-poll delay. The book and Prism samples bypassed browser
-cache throughout; the current probe uses fresh contexts with normal cache reuse.
-These samples precede the final SQL lock-duration change. They establish measured
-media readiness, not a consistently smooth public 100-person arrival or a full
-multi-minute demo played by 100 real browsers. Optional diagnostics remain outside
-normal release verification.
+### Remaining media and device validation
 
-The final candidate API-only control used 100 pre-created customers, normal
-browser pacing and hard NPC bidding for 60 seconds, after the SQL lock-duration
-change. State p95 was **131 ms**, bid p95 **1,903 ms** and presence p95 **2,451 ms**,
-with 13 accepted bids, no unexpected HTTP errors, expired visits or skipped poll
-slots. It still failed the sub-second bid target. Slow requests also occurred
-after the first 15 seconds, so arrival-only throttling is not an established fix.
-This was local evidence without media or the public tunnel, before the subsequent
-counter-admission change and matched comparison above. Public validation of the
-candidate is still needed before claiming 100-person readiness.
+Earlier live media trials used two Chrome observers plus HTTP asset replayers
+through one development connection, with accounts created before measurement.
+All media responses succeeded with over 99% CDN hits, but 100 arrivals missed
+latency/audio targets and produced presence gateway errors. Competing local
+downloads were not controlled in those older samples. They do not establish
+100-browser playback, classroom Wi-Fi capacity or first-time quick registration.
 
-The prior quiet local **100-customer, 60-second** normal workload passed with
-state p95 **124 ms**, bid p95 **34.8 ms**, no API errors or missed polls and a
-winner WebP ready when its popup opened (**0 ms wait**). The new asset-arrival
-diagnostic exercises a different load and must not be substituted for that result.
-The six-second results interval and normal winner readiness gate remain unchanged.
+Separate local scenario trials observed **41/41 speech cues decoded**, item art
+ready at reveal, two winner deeds visible in **33/43 ms**, and the queued Prism's
+storm playing with **208 dark-image elements decoded per observer**. Some of
+those mixed-load trials failed capacity targets. They precede the final counter
+change and are supporting media evidence, not a public capacity pass or a full
+multi-minute demo played by 100 browsers. The presentation laptop still needs
+the user's rendering/audio check.
 
-Deployment used `--skip-backup` without schema migration or database reset.
-SQL, web, scheduler and renderer are healthy; the tunnel is running, with no
-pending activation. Limits remain SQL **4,608 MiB**, web **768 MiB**, scheduler
-**256 MiB**, renderer **768 MiB** and tunnel **128 MiB**. No administrator priority
-or server upgrade was introduced.
+Production uses two web workers, 64 threads and 512 connections each, a
+120-second origin keepalive, and four concurrent SQL counter batches per worker.
+Limits remain SQL **4,608 MiB**, web **768 MiB**, scheduler **256 MiB**, renderer
+**768 MiB** and tunnel **128 MiB**. No administrator priority, extra service or
+server upgrade was introduced. SQL, web, scheduler and renderer are healthy;
+the tunnel is running, with no pending activation.
 
-Evidence: `tmp/present-seat-release-verify.log`, `tmp/present-seat-deploy.log`,
-`tmp/media-public-result.json`, `tmp/public-media-cache.json`,
-`tmp/live-probe-protocol-final.log`, `tmp/media-release-js*.log`, and
-`tmp/auction-capacity-media-quiet-*`. Live arrival evidence is
-`tmp/arrival-live-50.json`, `tmp/arrival-live-100.json`, their `*-final.log`
-and `*-final-server.jsonl` files, `tmp/live-arrivals-tunnel-log.txt` and
-`tmp/present-seat-poststress-status.json`. The follow-up controls are
-`tmp/arrival-live-100-api-only.json`,
-`tmp/arrival-live-100-api-only-browser-paced-before-locks.json`,
-`tmp/arrival-live-100-api-only-browser-paced.json` and `tmp/live-sql-waits.log`.
-Local cue-readiness results are `tmp/arrival-100-shared-cache-browser-paced-ronni.json`,
-`tmp/arrival-100-shared-cache-browser-paced-book.json` and
-`tmp/arrival-100-shared-cache-browser-paced-prism.json`.
-The final API control is `tmp/arrival-100-api-only-browser-paced-npc-hard.json`;
-the full candidate regression log is `tmp/delivery-candidate-suite.log`.
-The idle-connection repeat is
-`tmp/arrival-live-100-api-only-browser-paced-idle-network.json`, with matching
-`tmp/idle-network-app.log` and `tmp/arrival-idle-network-adapters.json`.
-Counter checks are `tmp/counter-limit-final-tests.log`,
-`tmp/arrival-100-api-only-browser-paced-npc-hard-before-counter.json` and
-`tmp/arrival-100-api-only-browser-paced-npc-hard-after-counter.json`.
-Temporary evidence is local; repository
-helpers reproduce the checks. Historic release details remain in Git.
+Local evidence: `tmp/arrival-release-verify.log`, `tmp/arrival-release-js.log`,
+`tmp/arrival-release-deploy.log`, `tmp/arrival-release-status.log`,
+`tmp/arrival-public-host-result.json`, `tmp/arrival-public-customer-result.json`,
+`tmp/arrival-live-100-api-only-browser-paced-published-counter.json`,
+`tmp/arrival-published-app.log`, `tmp/arrival-published-tunnel.log` and
+`tmp/arrival-published-health.log`. The comparison baseline is
+`tmp/arrival-live-100-api-only-browser-paced-idle-network.json`.
+Temporary evidence is local; repository helpers reproduce the optional checks.
+Historical release details remain in Git.
 
 Local auction demos use the same production SQL topology with separate disposable
 data. The old in-memory rehearsal engine and simulation-only controls are retired;
@@ -286,7 +210,7 @@ activation, the release helper runs the existing privileged catalogue importer
 with `--current-event`, while writers are stopped. This brings current item art
 and dialogue into the open event without changing saved rounds, awards, balances,
 settings or existing lineup order/enabled flags. The approved shared ten-item
-lineup was explicitly applied at an idle opening boundary for this release,
+lineup was previously applied at an idle opening boundary,
 preserving the current position and queued overrides. Future deliberate lineup changes
 use `--current-event --apply-lineup` through privileged setup with writers stopped.
 No schema migration or reset is needed for content updates. Verify
