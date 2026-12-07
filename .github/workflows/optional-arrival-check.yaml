@@ -1,0 +1,56 @@
+name: Optional public arrival check
+run-name: Public arrival check (${{ inputs.customers }} customers, ${{ inputs.tag }})
+
+# Deliberate live data writes: disposable customers and fictional bids/awards.
+# Never runs on push/PR and never deploys, resets or changes auction settings.
+on:
+  workflow_dispatch:
+    inputs:
+      customers:
+        description: 'Load customers; also includes two runner-side Chrome observers'
+        type: choice
+        options: ['50', '100']
+        default: '50'
+      start_at:
+        description: 'UTC start within 15 minutes, allowing setup; pair with local --observe-only'
+        required: true
+        type: string
+      tag:
+        description: 'Short lowercase evidence label'
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: optional-public-arrivals
+  cancel-in-progress: false
+jobs:
+  arrivals:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Install diagnostic browser tools
+        run: |
+          npm install --prefix tmp/browser-tools --no-save --package-lock=false playwright@1.58.2
+          if ! command -v google-chrome >/dev/null; then
+            npx --prefix tmp/browser-tools playwright install --with-deps chrome
+          fi
+      - name: One-minute public trial
+        env:
+          CUSTOMERS: ${{ inputs.customers }}
+          START_AT: ${{ inputs.start_at }}
+          TAG: ${{ inputs.tag }}
+        run: node scripts/probe-auction-arrivals.cjs --live-gruk-bid "$CUSTOMERS" --browser-pacing --network-control "--start-at=$START_AT" "--tag=$TAG"
+      - name: Keep timings and screenshots even when a target fails
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: public-arrival-evidence
+          retention-days: 7
+          path: |
+            tmp/arrival-*.json
+            tmp/arrival-*-browser-*.png

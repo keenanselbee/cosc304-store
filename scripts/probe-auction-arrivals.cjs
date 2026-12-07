@@ -9,6 +9,11 @@ const {performance,monitorEventLoopDelay}=require('node:perf_hooks');
 const {chromium}=require('../tmp/browser-tools/node_modules/playwright');
 const root=path.resolve(__dirname,'..'),live=process.argv[2]==='--live-gruk-bid',file=path.resolve(process.argv[2]||''),count=Number(process.argv[3]);
 const apiOnly=process.argv.includes('--api-only');
+const observeOnly=process.argv.includes('--observe-only');
+assert(!observeOnly||(live&&count===2&&!apiOnly),'Observer-only mode is two live browsers without synthetic traffic');
+const startAtArg=process.argv.find(value=>value.startsWith('--start-at='))?.slice(11);
+const startAt=startAtArg?Date.parse(startAtArg):null;
+assert(!startAtArg||(live&&/Z$/.test(startAtArg)&&Number.isFinite(startAt)&&startAt>Date.now()&&startAt-Date.now()<=15*60*1000),'Live synchronized start must be UTC within the next 15 minutes');
 const quickAccounts=process.argv.includes('--quick-accounts');
 const browserPacing=process.argv.includes('--browser-pacing');
 const networkControl=process.argv.includes('--network-control');
@@ -22,7 +27,7 @@ assert(['ordinary','ronni','book','grail','prism'].includes(scenario));
 assert(!live||scenario==='ordinary','Only the disposable stack may change demo ordering');
 assert(!quickAccounts||apiOnly,'Quick-account admission is a separate API-only trial');
 const sharedCache=process.argv.includes('--shared-cache'),label=`${live?'live-':''}${count}${sharedCache?'-shared-cache':''}${apiOnly?'-api-only':''}${quickAccounts?'-quick':''}${browserPacing?'-browser-paced':''}${npcHard?'-npc-hard':''}${scenario==='ordinary'?'':'-'+scenario}${tag?'-'+tag:''}`;
-assert([50,100].includes(count));
+assert([50,100].includes(count)||observeOnly);
 assert(!live||!sharedCache,'Live checks must use the actual public CDN');
 const fixture=live?null:JSON.parse(fs.readFileSync(file,'utf8'));
 if(!live){assert(/^gruk-auction-check-[a-f0-9]{12}$/.test(fixture.project));assert.equal(file,path.join(root,'tmp',fixture.project,'manifest.json'));}
@@ -188,16 +193,22 @@ async function openBrowsers(people){
     await cdp.send('Network.enable');
     await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:80,downloadThroughput:rate,uploadThroughput:625000});
     const record={index:person.index,errors:[],failed:[],rounds:[],voices:[]};observers.push(record);
-    const bidStarts=new WeakMap();
-    page.on('request',request=>{if(new URL(request.url()).pathname==='/auction/live/action'&&request.postDataJSON()?.action==='bid')bidStarts.set(request,performance.now());});
+    const requestStarts=new WeakMap();
+    page.on('request',request=>{if(new URL(request.url()).pathname.startsWith('/auction/live/'))requestStarts.set(request,performance.now());});
     page.on('pageerror',error=>record.errors.push(error.message));
-    page.on('requestfailed',request=>record.failed.push({url:new URL(request.url()).pathname,aborted:request.failure()?.errorText,at_ms:performance.now()-started}));
+    page.on('requestfailed',request=>record.failed.push({url:new URL(request.url()).pathname,origin:new URL(request.url()).origin,aborted:request.failure()?.errorText,at_ms:performance.now()-started}));
     page.on('response',async response=>{try{
       const url=new URL(response.url());
+      const began=requestStarts.get(response.request());
+      if(url.pathname.startsWith('/auction/live/'))await response.finished();
+      if(measuring&&began!==undefined&&['/auction/live/state','/auction/live/presence'].includes(url.pathname)){
+        track(url.pathname.endsWith('/state')?'state':'presence',performance.now()-began);
+        if(response.status()>=400)record.failed.push({url:url.pathname,origin:url.origin,status:response.status()});
+      }
       if(url.pathname.startsWith('/static/')&&response.status()>=400)record.failed.push({url:url.pathname,status:response.status()});
       if(url.pathname==='/auction/live/state'){const state=await response.json();person.state=state;if(state.round&&!record.rounds.some(r=>r.id===state.round.id))record.rounds.push({id:state.round.id,slug:state.round.item.slug,observed_ms:performance.now()-started});}
       if(url.pathname==='/auction/live/action'&&response.request().postDataJSON()?.action==='bid'){
-        const began=bidStarts.get(response.request());if(began!==undefined)track('bid',performance.now()-began);
+        if(began!==undefined)track('bid',performance.now()-began);
         if(response.ok()){record.acceptedBid=true;accepted++;}
       }
     }catch{}});
@@ -224,7 +235,10 @@ async function openBrowsers(people){
         visibleCharacters:document.querySelectorAll('.audience-person').length,characterIds:window.arrivalReadiness.characterIds,
         broken:[...document.querySelectorAll('#auction-room img')].filter(img=>img.currentSrc&&!img.hidden&&(!img.complete||!img.naturalWidth)).map(img=>img.currentSrc),
         resources:performance.getEntriesByType('resource').filter(r=>new URL(r.name).pathname.startsWith('/static/')).map(r=>({url:new URL(r.name).pathname,bytes:r.encodedBodySize,duration:r.duration}))}));
-      for(const failed of record.failed)failed.intentional=Boolean(failed.aborted?.includes('ERR_ABORTED')&&record.snapshot.readiness.cancelled.includes(failed.url));
+      for(const failed of record.failed){
+        failed.intentional=Boolean(failed.aborted?.includes('ERR_ABORTED')&&record.snapshot.readiness.cancelled.includes(failed.url));
+        failed.externalTelemetry=failed.origin==='https://static.cloudflareinsights.com'&&failed.url.startsWith('/beacon.min.js/')&&failed.aborted==='csp';
+      }
       await page.screenshot({path:path.join(root,`tmp/arrival-${label}-browser-${person.index}.png`)});
     };
     person.win=async()=>{
@@ -262,6 +276,14 @@ async function openBrowsers(people){
     assert.equal(host.state.phase,'bidding','Could not stage the queued-Prism transition');
   }
   const loopDelay=monitorEventLoopDelay({resolution:20});loopDelay.enable();
+  if(startAt){
+    assert(Date.now()<startAt,'Preparation exceeded the synchronized start time; no measured load was launched');
+    console.log(`Prepared; waiting for synchronized start ${new Date(startAt).toISOString()}.`);
+    while(Date.now()<startAt){
+      await Promise.all(people.map(async person=>assert.equal((await person.presence()).status,200,'A prepared visit expired before the synchronized start')));
+      await sleep(Math.min(5000,startAt-Date.now()));
+    }
+  }
   started=performance.now();startedUtc=new Date().toISOString();measuring=true;const end=started+seconds*1000;
   if(quickAccounts){
     console.log(`Starting ${count} simultaneous quick-account entrance flows inside the one-minute window.`);
@@ -288,7 +310,7 @@ async function openBrowsers(people){
   }
   let queued=false,bidIndex=0;
   const bids=(async()=>{while(performance.now()<end-5000){await sleep(2000);if(host)await host.poll();
-    if(!apiOnly&&performance.now()-started>8000)await safe(()=>real[0].win());
+    if(!apiOnly&&!observeOnly&&performance.now()-started>8000)await safe(()=>real[0].win());
     if(host&&host.state.phase!=='bidding')continue;
     if(host&&scenario==='prism'&&!queued){assert.equal((await host.action('queue_finale')).status,200);queued=true;}
     if(real[0]?.submitted)continue;
@@ -316,16 +338,16 @@ async function openBrowsers(people){
       items:evidence.items,finale:evidence.finale,confirmedBrowserBid:Boolean(observer.acceptedBid),
       winner, winnerDueToVisibleMs:winner.ready!==null&&winner.due!==null?Math.max(0,winner.ready-winner.due):null,
       winnerClock:'First successful results response received by the browser until the decoded deed is visible; includes local popup preparation',
-      unexpectedAborts:observer.failed.filter(failure=>failure.aborted&&!failure.intentional)};
+      unexpectedAborts:observer.failed.filter(failure=>failure.aborted&&!failure.intentional&&!failure.externalTelemetry)};
   });
   const deadlineChecks={
     dialogue:apiOnly?null:readiness.length>0&&readiness.every(r=>r.voicesChecked>0&&!r.missingVoices.length),
     itemArt:apiOnly?null:readiness.every(r=>r.items.length>0&&r.items.every(item=>item.ready)),
-    winnerDeed:apiOnly||scenario==='prism'?null:readiness.some(r=>r.confirmedBrowserBid&&r.winner.award&&r.winnerDueToVisibleMs!==null&&r.winnerDueToVisibleMs<=500),
+    winnerDeed:apiOnly||observeOnly||scenario==='prism'?null:readiness.some(r=>r.confirmedBrowserBid&&r.winner.award&&r.winnerDueToVisibleMs!==null&&r.winnerDueToVisibleMs<=500),
     queuedPrism:scenario!=='prism'?null:queued&&readiness.every(r=>r.finale?.audio?.decoded&&r.finale.darkSprites>0&&r.finale.spritesDecoded)
   };
   const report={scope:apiOnly?`${live?'Public gruk.bid DNS/HTTPS/tunnel':'Disposable local origin'}; API-only HTTP clients, zero real browsers and no media downloads`:live?'Public gruk.bid DNS/HTTPS/CDN, two fresh Chrome browsers and HTTP asset/polling clients from one development connection; not 100 real browsers or classroom Wi-Fi':'Local production origin, two cold Chrome browsers and remaining independent HTTP asset/polling clients; no classroom Wi-Fi simulation',
-    run,startedUtc,apiOnly,transport:live?'One HTTP/2 TLS session per HTTP visitor':'HTTP/1.1 to disposable origin',project:fixture?.project,image:fixture?.image,customers:count,realBrowsers:real.length,seconds,measured_ms:measurementEnd-started,
+    run,startedUtc,apiOnly,observeOnly,scheduledStartUtc:startAt?new Date(startAt).toISOString():null,transport:live?'One HTTP/2 TLS session per HTTP visitor':'HTTP/1.1 to disposable origin',project:fixture?.project,image:fixture?.image,customers:count,realBrowsers:real.length,seconds,measured_ms:measurementEnd-started,
     sharedStaticCache:sharedCache?{scope:'Local public-asset proxy with request coalescing; not verified Cloudflare behavior',...cacheStats}:null,
     scenario,settings:configured,browserCache:apiOnly?null:'Fresh isolated contexts, normal caching enabled after arrival',pacing:browserPacing?'One outstanding request per poll/presence loop, wait after completion like the browser':'Fixed-rate pressure: up to two outstanding requests per loop',assets:apiOnly?'None':'Unique public static requests from the first real observer, mirrored once per HTTP visitor; six streams and aggregate 10 Mbps pacing per visitor, 80ms delay per request',
     registration:quickAccounts?'Simultaneous first-time quick-account entrance included in the measurement window':'Accounts and entrance prepared before measurement; this tests auction arrivals, not simultaneous registration',
@@ -337,7 +359,8 @@ async function openBrowsers(people){
       firstRequestedSetAssets:firstSet.length,firstRequestedSetCompleteMs:summary(firstReady.filter(v=>v!==null)),incompleteInitialClients:firstReady.filter(v=>v===null).length,
       pending:clients.reduce((n,c)=>n+c.queue.length+c.active,0),latency:summary(downloads.map(d=>d.latency_ms)),drain_ms:mediaDrainMs},
     observers,readiness,deadlineChecks,generator:{eventLoopP95Ms:loopDelay.percentile(95)/1e6,eventLoopMaxMs:loopDelay.max/1e6,rssBytes:process.memoryUsage().rss},
-    passed:!errors.length&&!missed&&times.state.length>0&&times.bid.length>0&&percentile(times.state,.95)<1000&&percentile(times.bid,.95)<1000&&(accepted>0||observers.some(o=>o.acceptedBid))&&(!quickAccounts||times.signup.length===count)&&observers.every(o=>!o.errors.length&&!o.failed.some(f=>!f.intentional)&&!o.missingCustomers.length&&!o.snapshot.broken.length&&o.reveal_ms<10000&&o.audioReady_ms-o.audioEnabled_ms<5000)&&!clients.some(c=>c.active||c.queue.length)};
+    passed:!errors.length&&!missed&&times.state.length>0&&percentile(times.state,.95)<1000&&(observeOnly||(times.bid.length>0&&percentile(times.bid,.95)<1000&&(accepted>0||observers.some(o=>o.acceptedBid))))&&(!quickAccounts||times.signup.length===count)&&observers.every(o=>!o.errors.length&&!o.failed.some(f=>!f.intentional&&!f.externalTelemetry)&&!o.missingCustomers.length&&!o.snapshot.broken.length&&o.reveal_ms<10000&&o.audioReady_ms-o.audioEnabled_ms<5000)&&!clients.some(c=>c.active||c.queue.length)};
+  if(observeOnly)report.scope='Two fresh Chrome observers on this connection, no synthetic traffic and no bids; correlate UTC windows with the separately launched bulk run';
   report.passed=report.passed&&Object.values(deadlineChecks).every(value=>value===null||value===true);
   loopDelay.disable();fs.writeFileSync(path.join(root,`tmp/arrival-${label}.json`),JSON.stringify(report,null,2));
   console.log(JSON.stringify({passed:report.passed,metrics:report.metrics,networkControl:report.networkControl?.phases,accepted_bids:accepted,business_rejections:business,expiredVisits:report.expiredVisits,errors:errors.length,missedSchedules:missed,media:report.media,observers:observers.map(o=>({index:o.index,reveal_ms:o.reveal_ms,audioWait_ms:o.audioReady_ms-o.audioEnabled_ms,errors:o.errors,winner:o.snapshot.winner})),evidence:`tmp/arrival-${label}.json`},null,2));

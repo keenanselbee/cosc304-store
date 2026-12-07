@@ -38,7 +38,10 @@ module.exports = function observeAuctionMedia() {
     const cssImage = !images.length && document.getElementById(`auction-lot-${slug}`)?.dataset.itemImage;
     return {slug: item?.dataset.slug || item?.dataset.itemSlug || null,
       ready: cssImage ? urls.has(new URL(cssImage, location.href).href) : images.length > 0 && images.every(image => image.complete && image.naturalWidth > 0 && (decoded.has(image) || urls.has(image.currentSrc || image.src))),
-      images: images.length, cssImage:cssImage || null};
+      images: images.length, cssImage:cssImage || null,
+      sources:images.map(image=>({url:new URL(image.currentSrc || image.src,location.href).pathname,
+        complete:image.complete, width:image.naturalWidth, decodedAt:decoded.get(image) ?? null,
+        sourceDecoded:urls.has(image.currentSrc || image.src)}))};
   }
   document.addEventListener('auction-cue', event => {
     const cue = event.detail;
@@ -48,15 +51,28 @@ module.exports = function observeAuctionMedia() {
     evidence.voices.push(entry);
     setTimeout(() => {entry.playingId = window.auctionAudio?.snapshot().voiceId || null;}, 150);
   });
-  const visible = node => node && !node.hidden && node.getBoundingClientRect().width > 0 &&
+  const visible = node => node && !node.hidden && (node.getBoundingClientRect().width > 0 || getComputedStyle(node).display === 'contents') &&
     getComputedStyle(node).visibility !== 'hidden' && Number(getComputedStyle(node).opacity) > 0;
+  const revealedItems = new WeakMap();
   function sample() {
     const room = document.querySelector('#auction-room');
     const people = [...document.querySelectorAll('.audience-person')].map(person=>person.dataset.person);
     if (people.length > evidence.characterIds.length) evidence.characterIds=people;
-    if (room?.classList.contains('is-dialogue-ready')) {
+    const stage = document.querySelector('#auction-stage'), item = stage?.querySelector('.auction-item');
+    // Speech readiness can briefly remain set after replacing a lot. Measure
+    // the actual visible table, including its loading and blackout ancestors.
+    if (room?.classList.contains('is-ready') && item && visible(stage) && visible(item) &&
+        visible(room.querySelector('.room-scene')) &&
+        !['is-loading','is-item-loading','is-item-blackout','is-awaiting-lot','is-result'].some(name=>room.classList.contains(name))) {
       const art = tableReady();
-      if (art.slug && !evidence.items.some(item => item.slug === art.slug)) evidence.items.push({...art, at:performance.now()});
+      let entry = revealedItems.get(item);
+      if (art.slug && !entry) {
+        entry = {...art, at:performance.now(), readyAt:null, lateReadyMs:null};
+        evidence.items.push(entry); revealedItems.set(item,entry);
+      }
+      if (entry && art.ready && entry.readyAt === null) {
+        entry.readyAt=performance.now();entry.lateReadyMs=entry.readyAt-entry.at;
+      }
     }
     if (!evidence.finale && room?.classList.contains('is-finale-dark')) {
       const images = [...document.querySelectorAll('[data-finale-dark-art]')];

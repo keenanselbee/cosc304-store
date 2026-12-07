@@ -2533,6 +2533,12 @@ a comparison. Pause unrelated downloads and record that condition in the results
 
 Evidence in `tmp/arrival-*.json` includes request failures and aborts, decoded
 dialogue at cues, decoded table art at reveal, and Prism dark-art/storm readiness.
+Table reveal checks inspect the actual stage visibility and blackout/loading
+ancestors, rather than using the speech-ready class alone. They retain each
+mounted lot's first visible readiness result and record when a late image finally
+decodes; a later success never erases a missed deadline. Failed requests include
+their origin. Only CSP-blocked Cloudflare Insights telemetry is reported separately
+from game assets; no site CSP policy is weakened.
 Only explicit obsolete-preload or presentation-pause aborts are treated as
 intentional; timeout aborts remain failures. Browser winner checks require an
 accepted browser bid and an owned award. The 500 ms timer starts when the browser
@@ -2550,6 +2556,26 @@ media burst can saturate the generator's link even with no other downloads.
 Separate API and media results, inspect cached-file latency and server evidence,
 and do not attribute an end-to-end slowdown to the backend without corroboration.
 Stable tiny-file latency does not prove enough capacity for the full media burst.
+
+For a separate generator connection, manually dispatch **Optional public arrival
+check** in GitHub Actions. It creates the same disposable live accounts and bids,
+uses the existing hosted runner and uploads timings/screenshots, even on failure.
+It never runs on push/PR and is not a release gate. Begin with 50 load customers.
+Set a shared UTC start roughly six minutes ahead (at most 15 minutes), allowing
+browser setup and account preparation, and launch the local observers:
+
+```powershell
+node scripts/probe-auction-arrivals.cjs --live-gruk-bid 2 --observe-only --network-control --start-at=YYYY-MM-DDTHH:MM:SSZ --tag=separate-viewers
+```
+
+Observer-only mode creates two customer browsers, sends no bids or synthetic
+asset traffic, and leaves the winner target unverified. The runner's usual two
+Chrome browsers still test the winner. Compare actual `startedUtc` and measured
+windows, not merely requested start times. The combined trial has 52 or 102
+customers, with four real browsers across two connections. It is neither 100
+independent rendered browsers nor proof of classroom Wi-Fi or the whole demo.
+Early preparation failure or a missed synchronized start invalidates the pairing.
+Keep the runner and viewing-network evidence together; CDN geography can differ.
 
 Local mode verifies the generated disposable identity before writes and uses
 shortened gathering/intro timings and normal demo 15/30-second bidding to include
