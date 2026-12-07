@@ -56,6 +56,8 @@ requests returned Cloudflare **HIT** with `public, max-age=14400`; manifests
 revalidate and private auction state remains `no-store`. Public WAV requests
 return 404 because editing sources are excluded from the image.
 
+Earlier samples did not control unrelated downloads on the development connection;
+their timings are end-to-end observations, not isolated server processing times.
 Optional **60-second public cold-arrival trials** produced these results:
 
 | Customers | State p95 | Bid p95 | Browser room reveal | Initial ambience wait | Result |
@@ -69,8 +71,11 @@ Cloudflare cache hits. Eight and nine HTTP bids were accepted. The 50-person run
 had no unexpected HTTP or browser JavaScript errors. The 100-person gateway responses were
 HTTP 502; tunnel logs show origin connection resets/broken pipes on presence
 requests. The app log showed no worker crash, and services were healthy afterward.
-The cause of those origin resets still needs a focused follow-up; do not claim
-the 100-person cold-arrival target has passed or assume a RAM upgrade fixes it.
+The cause of those origin resets remains unproven. The local candidate extends
+origin keepalive from 2 to 120 seconds, beyond the tunnel's default 90-second idle
+reuse window. Linux socket tests verify reuse after three idle seconds, but this
+configuration has not been activated or compared on live. Do not claim the
+100-person cold-arrival target has passed or assume a RAM upgrade fixes it.
 
 These trials used two fresh Chrome observers and 48/98 HTTP clients replaying
 their public asset requests, with six streams, 10 Mbps pacing per visitor and
@@ -79,6 +84,92 @@ before measurement. They are not 100 real browsers or classroom Wi-Fi validation
 and ran during different ordinary items. No observer won an award in these two
 samples, so they provide **no new live winner-popup latency measurement**.
 They remain separate from the normal release gate. The user will check the laptop.
+
+The optional API-only controls reproduced stalls without media downloads. The
+fixed-rate 100-client control recorded state/bid p95 **5,019/6,397 ms**, 22 request
+counter HTTP 503s and three presence HTTP 502s. Normal browser pacing reduced
+pressure but did not reliably pass: one trial recorded **941/4,851 ms** with four
+counter timeouts; the final read-only SQL diagnostic trial recorded
+**2,339/5,934 ms** with 15 scheduler-health HTTP 503s. SQL samples show shared and
+exclusive key-lock queues; they do not establish that the request counter alone
+is the root cause. The deployed services remained healthy afterward. No live
+timeouts, SQL permissions, data resets or application code were changed.
+
+An API-only repeat after the user stopped the competing download still failed:
+100 customers, normal browser pacing, state/bid p95 **1,219/5,386 ms** and **24
+HTTP 503s**. Matching app logs identify request-counter lock timeouts. There were
+no HTTP 502s, missed poll slots or expired visits, and services were healthy after
+the trial. After the first 15 seconds, state/bid p95 fell to **487/589 ms**.
+The added small cached-file control returned HIT throughout: median latency was
+**24/21/23 ms** before/during/after load, with during-load p95 **166 ms** and no
+control errors. This corroborates a server-side arrival problem even with the
+download stopped; it does not prove the home link has enough bandwidth for the
+larger media workload or isolate the exact cause of every slow request. Physical
+adapter counters averaged about **15 Mbps received** over a 31-second portion of
+the API trial. No large media replay or bandwidth saturation test was repeated.
+
+The unpublished candidate prioritizes current speech and essential ambience,
+preloads all next-item dialogue, cancels obsolete lookahead work, preserves needed
+downloads across round changes and uses a roughly 1-5-second crowd retry backoff.
+It also releases the coherent state read lock before Python response formatting.
+This shortens the critical section without changing bid/settlement locking,
+authorization, counters or server deadlines. Live benefit still needs validation.
+The preceding loading/connection candidate passed **446 Python/SQL tests**, built-image packaging and startup
+checks, plus **69 JavaScript tests**. The new concurrency regression verifies
+that another transaction can update the room during response formatting without
+mixing that later update into the copied snapshot.
+
+The subsequent counter candidate bounds SQL counter work to four concurrent
+batches per web worker, eight across the production pair. Requests wait at most
+three seconds before opening a connection, then fail closed if no slot is free.
+The existing SQL transaction, exact browser/network allowances and rollback
+semantics are unchanged. All **16 counter/security tests** passed, including both
+35-session shared-IP scenarios and new admission/cleanup failure checks.
+In an isolated 100-caller diagnostic, the slowest caller's six counter operations
+took about **1.97 seconds** with the bound versus **4.27 seconds** without it;
+neither run returned counter errors. This is not a public HTTP latency result.
+Matching one-minute local API controls used 100 pre-created customers, browser
+pacing and hard NPC bidding in the same disposable SQL stack:
+
+| Counter admission | State p95 | Presence p95 | Bid p95 | HTTP errors / missed polls |
+| --- | --- | --- | --- | --- |
+| Before | 184 ms | 1,106 ms | 125 ms | 0 / 0 |
+| Four batches per worker | 51 ms | 195 ms | 127 ms | 0 / 0 |
+
+Both met the state/bid targets locally; the candidate accepted 14 bids. This
+comparison supports the bound but does not reproduce or prove resolution of the
+public failure. The counter change remains unpublished, with no migration,
+limit increase, administrator priority or extra service.
+
+Separate local one-minute trials used 100 customers, two Chrome observers,
+98 HTTP media clients and a simulated shared static cache. NPC bidding was
+disabled to obtain browser winners; live controls retained the live NPC settings:
+
+| Scenario | Observed media readiness | Capacity limitation |
+| --- | --- | --- |
+| Quick-account arrivals, API only | 98/100 entered within 8.6 s; two name collisions require rolling again | No browser/media playback in this admission trial |
+| Ronni to Orbs | All 11 observed speech cues decoded; both items ready at reveal; winner deed visible in 33 ms | State/bid p95 3,332/1,806 ms, so overall capacity failed |
+| Necronomicon to Wabbajack | All 12 observed speech cues decoded; both items ready; winner deed visible in 43 ms | State p95 212 ms; browser bid latency was not recorded, so this is incomplete capacity evidence |
+| Grail to manually queued Prism | All 18 observed speech cues decoded; storm playing and 208 dark-image elements decoded in each observer | State p95 2,847 ms; finale reset produced 52 stale-generation rejections from synthetic clients and navigation aborted remaining requests |
+
+Deed timing starts at receipt of the results response that makes the popup due
+and ends at the visibly rendered decoded image, including local popup preparation.
+It excludes settlement-to-poll delay. The book and Prism samples bypassed browser
+cache throughout; the current probe uses fresh contexts with normal cache reuse.
+These samples precede the final SQL lock-duration change. They establish measured
+media readiness, not a consistently smooth public 100-person arrival or a full
+multi-minute demo played by 100 real browsers. Optional diagnostics remain outside
+normal release verification.
+
+The final candidate API-only control used 100 pre-created customers, normal
+browser pacing and hard NPC bidding for 60 seconds, after the SQL lock-duration
+change. State p95 was **131 ms**, bid p95 **1,903 ms** and presence p95 **2,451 ms**,
+with 13 accepted bids, no unexpected HTTP errors, expired visits or skipped poll
+slots. It still failed the sub-second bid target. Slow requests also occurred
+after the first 15 seconds, so arrival-only throttling is not an established fix.
+This was local evidence without media or the public tunnel, before the subsequent
+counter-admission change and matched comparison above. Public validation of the
+candidate is still needed before claiming 100-person readiness.
 
 The prior quiet local **100-customer, 60-second** normal workload passed with
 state p95 **124 ms**, bid p95 **34.8 ms**, no API errors or missed polls and a
@@ -98,7 +189,22 @@ Evidence: `tmp/present-seat-release-verify.log`, `tmp/present-seat-deploy.log`,
 `tmp/auction-capacity-media-quiet-*`. Live arrival evidence is
 `tmp/arrival-live-50.json`, `tmp/arrival-live-100.json`, their `*-final.log`
 and `*-final-server.jsonl` files, `tmp/live-arrivals-tunnel-log.txt` and
-`tmp/present-seat-poststress-status.json`. Temporary evidence is local; committed
+`tmp/present-seat-poststress-status.json`. The follow-up controls are
+`tmp/arrival-live-100-api-only.json`,
+`tmp/arrival-live-100-api-only-browser-paced-before-locks.json`,
+`tmp/arrival-live-100-api-only-browser-paced.json` and `tmp/live-sql-waits.log`.
+Local cue-readiness results are `tmp/arrival-100-shared-cache-browser-paced-ronni.json`,
+`tmp/arrival-100-shared-cache-browser-paced-book.json` and
+`tmp/arrival-100-shared-cache-browser-paced-prism.json`.
+The final API control is `tmp/arrival-100-api-only-browser-paced-npc-hard.json`;
+the full candidate regression log is `tmp/delivery-candidate-suite.log`.
+The idle-connection repeat is
+`tmp/arrival-live-100-api-only-browser-paced-idle-network.json`, with matching
+`tmp/idle-network-app.log` and `tmp/arrival-idle-network-adapters.json`.
+Counter checks are `tmp/counter-limit-final-tests.log`,
+`tmp/arrival-100-api-only-browser-paced-npc-hard-before-counter.json` and
+`tmp/arrival-100-api-only-browser-paced-npc-hard-after-counter.json`.
+Temporary evidence is local; repository
 helpers reproduce the checks. Historic release details remain in Git.
 
 Local auction demos use the same production SQL topology with separate disposable
@@ -123,8 +229,8 @@ Normal setup preserves compatible records. If a clean reset becomes necessary,
 perform it deliberately during maintenance: it erases accounts, orders, balances
 and winnings. Do not reset automatically when activation fails.
 
-The current bundle is `tmp/releases/92d2aec5279743e8925be194e7e00f52454903f2`.
-Its release manifest records `smoke_checked: true` and `checked_backend: sql`.
+Verified bundles are stored under `tmp/releases/COMMIT`. Before deployment, the
+release manifest must record `smoke_checked: true` and `checked_backend: sql`.
 
 For a new application build, commit intended runtime changes, then verify once:
 

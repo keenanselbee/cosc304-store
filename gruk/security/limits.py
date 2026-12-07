@@ -4,12 +4,18 @@ import hmac
 import math
 import secrets
 from collections import OrderedDict
-from threading import Lock
+from threading import BoundedSemaphore, Lock
 from time import monotonic
 
 from flask import abort, current_app, jsonify, request, session
 from werkzeug.exceptions import TooManyRequests
 from gruk.database.connection import get_connection, close_connection
+
+
+# Two production workers admit at most eight counter batches to SQL. Queue
+# briefly before opening a connection, rather than filling SQL with requests
+# waiting on the same classroom counter. The database still owns every limit.
+_counter_slots = BoundedSemaphore(4)
 
 
 def visitor_id():
@@ -88,9 +94,11 @@ def consume_limits(limits, seconds=60):
     keys = [(limit_key(scope, identity), maximum) for scope, identity, maximum in limits]
     if not keys:
         return 0
-    connection = get_connection(autocommit=True)
-    cursor = None
+    if not _counter_slots.acquire(timeout=3):
+        raise TimeoutError('Request counter admission unavailable')
+    connection = cursor = None
     try:
+        connection = get_connection(autocommit=True)
         cursor = connection.cursor()
         # Keep the complete ordered pair in one batch. In particular, release
         # the classroom network lock without waiting for another driver trip.
@@ -137,7 +145,10 @@ def consume_limits(limits, seconds=60):
             END CATCH;
             SELECT @retry;''', seconds, *parameters).fetchone()[0]
     finally:
-        close_connection(connection, cursor)
+        try:
+            close_connection(connection, cursor)
+        finally:
+            _counter_slots.release()
 
 
 def require_limit(action):

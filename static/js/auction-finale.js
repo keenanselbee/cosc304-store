@@ -364,7 +364,7 @@
     if (leaving) return true;
     latest = state; options = callbacks;
     followBid(state);
-    if ((state.round?.item || state.upcoming_item)?.slug === 'astral-prism' || state.next_item_slug === 'astral-prism') { preload(); window.auctionFinaleArt?.prepare(); }
+    if ((state.round?.item || state.upcoming_item)?.slug === 'astral-prism' || state.effective_next_slug === 'astral-prism' || state.next_item_slug === 'astral-prism') { preload(); window.auctionFinaleArt?.prepare(); }
     const result = state.round?.result || state.result;
     if (!result?.finale_ends_at || result.item?.slug !== 'astral-prism' || result.outcome !== 'sold') {
       if (active && state.generation === active.generation && options.now() >= active.finale_ends_at) finish();

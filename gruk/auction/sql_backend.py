@@ -138,70 +138,78 @@ def get_room_state(actor):
         customer_rows = cursor.fetchall()
         cursor.nextset()
         bid_rows = cursor.fetchall()
-        roster = []
-        for npc, name, seat, eligible, balance in npc_rows:
-            row = dict(id=f'npc:{npc}', name=name, kind='npc', seat=seat, present=True,
-                       leading=bool(lot and lot['leaderNpcId'] == npc))
-            if user['isAdmin']:
-                row.update(eligible=bool(eligible), balance=balance)
-            roster.append(row)
-        for customer_id, name, admin, seat, eligible, balance, race, online in customer_rows:
-            row = dict(id=f'customer:{customer_id}', name=name, kind='admin' if admin else 'customer',
-                       seat=seat, present=bool(online), race=race,
-                       leading=bool(lot and lot['leaderId'] == customer_id))
-            if user['isAdmin']:
-                row.update(eligible=bool(eligible), balance=balance)
-            roster.append(row)
-        round_state, bids, result = None, [], None
-        if lot:
-            result = json.loads(lot['resultSnapshot']) if lot['resultSnapshot'] else None
-            rules = json.loads(lot['settingsSnapshot'])
-            leader_id = f'customer:{lot["leaderId"]}' if lot['leaderId'] else f'npc:{lot["leaderNpcId"]}' if lot['leaderNpcId'] else None
-            leader = dict(id=leader_id, name=lot['leaderName']) if leader_id else None
-            round_state = dict(id=lot['roundId'], item=json.loads(lot['itemSnapshot']), settings=rules,
-                               opening=rules['opening'], increment=rules['increment'], amount=lot['offer'],
-                               leader=leader, result=result, intro_started_at=milliseconds(lot['introStartedAt']),
-                               bid_started_at=milliseconds(lot['bidStartedAt']), bid_deadline=milliseconds(lot['bidDeadline']),
-                               hard_deadline=milliseconds(lot['hardDeadline']),
-                               dialogue=sql_presentation.dialogue_state(lot)['dialogue'])
-            if user['isAdmin']:
-                round_state.update(sql_npcs.diagnostics(cursor, lot['roundId']))
-            for bid_id, customer_id, npc_id, amount, accepted in bid_rows:
-                bids.append(dict(id=bid_id, actor_id=f'customer:{customer_id}' if customer_id else f'npc:{npc_id}', round_id=lot['roundId'],
-                                 amount=amount, time=milliseconds(accepted)))
-            bids.reverse()
         presentation = sql_presentation.room_state(room)
         upcoming = None
         if not lot and room['phase'] in ('gathering', 'waking'):
             upcoming = catalogue_item(cursor, room,
                 'astral-prism' if presentation.get('finale_queued') else
                 presentation.get('next_item') or presentation.get('demo_preview', {}).get('slug'), preview=True)
-        state = dict(simulation=False, available=os.getenv('APP_ENV') != 'production' or health.available(room, now),
-                    server_time=milliseconds(now), generation=room['generation'],
-                    revision=room['revision'], phase=room['phase'], deadline=milliseconds(room['deadline']),
-                    event_id=room['eventId'], completed_finale=presentation.get('completed_finale'),
-                    empty_deadline=milliseconds(room['emptyDeadline']), paused=bool(room['paused']), settings=room['rules'],
-                    settings_revision=room['settingsRevision'], next_settings=demo.effective_settings(room['rules']),
-                    can_change_demo=True,
-                    demo_jump_pending=bool(presentation.get('demo_start_pending')),
-                    next_item_slug='astral-prism' if presentation.get('finale_queued') else
-                        presentation.get('next_item') or (demo.START_SLUG if presentation.get('demo_start_pending') else None),
-                    round=round_state, upcoming_item=upcoming, result=result, bids=bids,
-                    roster=roster, appearance_seed=f'sql-{room["eventId"]}',
-                    stage_clutter=presentation.get('older', []) + presentation['previous'] + presentation['current'], patron=None,
-                    juice=presentation['juice'], me=dict(id=actor['id'], name=user['userid'],
-                    balance=user['balance'] or 0, eligible=bool(user['isEligible']), is_admin=bool(user['isAdmin'])))
+        npc_diagnostics = sql_npcs.diagnostics(cursor, lot['roundId']) if lot and user['isAdmin'] else None
         if user['isAdmin']:
-            state['admin'] = dict(pending_actions=sql_balances.admin_history(cursor, room['eventId']),
+            admin_state = dict(pending_actions=sql_balances.admin_history(cursor, room['eventId']),
                                  finale_queued=bool(presentation.get('finale_queued')),
                                  next_item=catalogue_item(cursor, room, 'astral-prism' if presentation.get('finale_queued')
                                      else presentation['next_item'], preview=True)
                                      if presentation.get('finale_queued') or presentation.get('next_item') else None,
                                  can_queue_item=not lot or json.loads(lot['itemSnapshot'])['slug'] != 'astral-prism',
                                  balance_preview=sql_balances.preview(cursor, room['eventId']))
-        if lot and room['phase'] == 'results':
-            state['patron'] = sql_patron.view(cursor, room['eventId'], lot['roundId'], user['customerId'])
-        return state
+        patron = sql_patron.view(cursor, room['eventId'], lot['roundId'], user['customerId']) if lot and room['phase'] == 'results' else None
+    # All SQL rows and account-specific extras are copied under the shared
+    # room lock. Release it before formatting the response, so Python work
+    # cannot delay the scheduler or bids. No snapshot is cached across users.
+    roster = []
+    for npc, name, seat, eligible, balance in npc_rows:
+        row = dict(id=f'npc:{npc}', name=name, kind='npc', seat=seat, present=True,
+                   leading=bool(lot and lot['leaderNpcId'] == npc))
+        if user['isAdmin']:
+            row.update(eligible=bool(eligible), balance=balance)
+        roster.append(row)
+    for customer_id, name, admin, seat, eligible, balance, race, online in customer_rows:
+        row = dict(id=f'customer:{customer_id}', name=name, kind='admin' if admin else 'customer',
+                   seat=seat, present=bool(online), race=race,
+                   leading=bool(lot and lot['leaderId'] == customer_id))
+        if user['isAdmin']:
+            row.update(eligible=bool(eligible), balance=balance)
+        roster.append(row)
+    round_state, bids, result = None, [], None
+    if lot:
+        result = json.loads(lot['resultSnapshot']) if lot['resultSnapshot'] else None
+        rules = json.loads(lot['settingsSnapshot'])
+        leader_id = f'customer:{lot["leaderId"]}' if lot['leaderId'] else f'npc:{lot["leaderNpcId"]}' if lot['leaderNpcId'] else None
+        leader = dict(id=leader_id, name=lot['leaderName']) if leader_id else None
+        round_state = dict(id=lot['roundId'], item=json.loads(lot['itemSnapshot']), settings=rules,
+                           opening=rules['opening'], increment=rules['increment'], amount=lot['offer'],
+                           leader=leader, result=result, intro_started_at=milliseconds(lot['introStartedAt']),
+                           bid_started_at=milliseconds(lot['bidStartedAt']), bid_deadline=milliseconds(lot['bidDeadline']),
+                           hard_deadline=milliseconds(lot['hardDeadline']),
+                           dialogue=sql_presentation.dialogue_state(lot)['dialogue'])
+        if user['isAdmin']:
+            round_state.update(npc_diagnostics)
+        for bid_id, customer_id, npc_id, amount, accepted in bid_rows:
+            bids.append(dict(id=bid_id, actor_id=f'customer:{customer_id}' if customer_id else f'npc:{npc_id}', round_id=lot['roundId'],
+                             amount=amount, time=milliseconds(accepted)))
+        bids.reverse()
+    state = dict(simulation=False, available=os.getenv('APP_ENV') != 'production' or health.available(room, now),
+                server_time=milliseconds(now), generation=room['generation'],
+                revision=room['revision'], phase=room['phase'], deadline=milliseconds(room['deadline']),
+                event_id=room['eventId'], completed_finale=presentation.get('completed_finale'),
+                empty_deadline=milliseconds(room['emptyDeadline']), paused=bool(room['paused']), settings=room['rules'],
+                settings_revision=room['settingsRevision'], next_settings=demo.effective_settings(room['rules']),
+                can_change_demo=True,
+                demo_jump_pending=bool(presentation.get('demo_start_pending')),
+                lineup_position=room['lineupPosition'],
+                next_item_slug='astral-prism' if presentation.get('finale_queued') else
+                    presentation.get('next_item') or (demo.START_SLUG if presentation.get('demo_start_pending') else None),
+                round=round_state, upcoming_item=upcoming, result=result, bids=bids,
+                roster=roster, appearance_seed=f'sql-{room["eventId"]}',
+                stage_clutter=presentation.get('older', []) + presentation['previous'] + presentation['current'], patron=None,
+                juice=presentation['juice'], me=dict(id=actor['id'], name=user['userid'],
+                balance=user['balance'] or 0, eligible=bool(user['isEligible']), is_admin=bool(user['isAdmin'])))
+    if user['isAdmin']:
+        state['admin'] = admin_state
+    if lot and room['phase'] == 'results':
+        state['patron'] = patron
+    return state
 
 
 def presence_person(cursor, room, actor, data):

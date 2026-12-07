@@ -135,7 +135,7 @@ async function main() {
       web_workers: 2,
       web_threads_per_worker: 64,
       web_worker_connections: 512,
-      web_keepalive_seconds: 2,
+      web_keepalive_seconds: 120,
       memory_budget_mib: 6528,
       scope: 'Disposable production topology; not final classroom capacity'}, null, 2));
     const data = load(file), command = compose(data);

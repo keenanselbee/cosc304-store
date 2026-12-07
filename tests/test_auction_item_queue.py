@@ -4,6 +4,19 @@ from gruk.auction import sql_backend as backend
 
 
 class ItemQueueTests(SqlAuctionCase):
+    def test_public_lineup_cursor_tracks_actual_round_and_queue_without_admin_data(self):
+        self.open_round('necronomicon')
+        state = backend.get_room_state(self.alice)
+        self.assertEqual(state['lineup_position'], state['round']['item']['position'])
+        self.assertNotIn('admin', state)
+        self.queue('holy-grail')
+        queued = backend.get_room_state(self.alice)
+        self.assertEqual(queued['lineup_position'], state['lineup_position'])
+        self.assertEqual(queued['next_item_slug'], 'holy-grail')
+        advanced = self.advance()
+        self.assertEqual(advanced['lineup_position'], advanced['round']['item']['position'])
+        self.assertEqual(advanced['round']['item']['slug'], 'holy-grail')
+
     def queue(self, slug):
         return backend.perform_action(self.admin, self.payload('select_item', slug=slug))
 

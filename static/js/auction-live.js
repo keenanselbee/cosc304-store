@@ -261,6 +261,9 @@
       introductionReady = false;
     }
     if (dialogue || state.phase !== 'bidding' || now() >= round.bid_deadline) return;
+    // A short introduction can end while the entrance animation is still
+    // finishing. Its callback must get the first line before the sales pitch.
+    if (pitchPending && !spokenLines.has('introduction')) return;
     if (pitchPending) {
       pitchPending = false;
       speak(round.item.sales_pitch, {id: 'sales-pitch', priority: 2, force: false});
@@ -660,6 +663,7 @@
     window.auctionLoot?.restore(next.result);
     const previous = state;
     state = next; lastReceived = Date.now(); clockOffset = next.server_time - Date.now(); failures = 0;
+    state.effective_next_slug = window.auctionLineup?.update(state)?.next ?? state.next_item_slug;
     if (previous && previous.generation !== next.generation) { clearDeedPreviews(true); resetEffects(); currentLot = ''; resultShown = ''; }
     if (room) render(previous);
     window.auctionThrows?.syncClutter(next, !connected);
@@ -690,13 +694,14 @@
       return lotArtLoads.get(source);
     }));
   }
-  async function warmLotEffects(template, run) {
+  let upcomingArtRun = 0;
+  async function warmLotEffects(template, run, upcoming = upcomingArtRun) {
     if (!template) return;
     const sources = [...new Set(Array.from(template.content.querySelectorAll('img'), image => image.getAttribute('src')).filter(Boolean))];
     // Only one nearby lot, two optional image decodes at a time. A changed
     // round or hidden tab stops scheduling the rest; current art gates reveal.
     for (let i = 0; i < sources.length; i += 2) {
-      if (run !== lotArtRun || document.hidden) return;
+      if (run !== lotArtRun || upcoming !== upcomingArtRun || document.hidden) return;
       await Promise.allSettled(sources.slice(i, i + 2).map(source => {
         if (!lotArtLoads.has(source)) {
           const image = new Image(); image.fetchPriority = 'low'; image.src = source;
@@ -727,21 +732,23 @@
     current.then(() => prepareUpcomingArt(template, run));
   }
   async function prepareUpcomingArt(template, run) {
+    const upcoming = ++upcomingArtRun;
     if (run !== lotArtRun || document.hidden || template?.id === 'auction-lot-astral-prism') return;
     const templates = Array.from(document.querySelectorAll('template[id^="auction-lot-"]'));
     // The final Prism ends the run; do not warm the opening lot during its finale.
-    const next = state.next_item_slug ? templates.find(node => node.id === `auction-lot-${state.next_item_slug}`)
+    const nextSlug = state.effective_next_slug ?? state.next_item_slug;
+    const next = nextSlug ? templates.find(node => node.id === `auction-lot-${nextSlug}`)
       : templates[templates.indexOf(template) + 1];
     window.auctionAudio?.prepareLot(next?.id?.replace('auction-lot-', '') || '');
     if (next?.id === 'auction-lot-wabbajack') prepareMagicAudio();
     await preloadLotArt(next, 'low');
-    if (run === lotArtRun && !document.hidden) warmLotEffects(next, run);
+    if (run === lotArtRun && upcoming === upcomingArtRun && !document.hidden) warmLotEffects(next, run, upcoming);
   }
   function render(previous) {
     const round = state.round;
     const item = round?.item || state.upcoming_item;
     if (item && previous?.round?.id === round?.id &&
-        (previous?.settings?.demo_mode !== state.settings.demo_mode || previous?.next_item_slug !== state.next_item_slug)) {
+        (previous?.settings?.demo_mode !== state.settings.demo_mode || previous?.effective_next_slug !== state.effective_next_slug || previous?.next_item_slug !== state.next_item_slug)) {
       prepareUpcomingArt(document.getElementById('auction-lot-' + item.slug), lotArtRun);
     }
     if (item?.slug === 'wabbajack') prepareMagicAudio();

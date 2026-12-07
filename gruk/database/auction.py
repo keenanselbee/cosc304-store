@@ -23,7 +23,7 @@ def showcase_items(*, include_manual=False):
         content = 'i.deedContent,i.npcInterest,i.unsoldComment' if extended else "NULL,'low',NULL"
         rows = cursor.execute(f'''SELECT i.itemId,i.slug,i.itemName,
             i.kind,i.description,i.imagePath,i.effectKey,i.displayHeight,i.introduction,i.salesPitch,
-            i.presentation,i.speakerName,{content}
+            i.presentation,i.speakerName,{content},q.position
             FROM auction_event e
             JOIN auction_event_item q ON q.eventId=e.eventId
             JOIN auction_item i ON i.itemId=q.itemId
@@ -33,7 +33,7 @@ def showcase_items(*, include_manual=False):
         for row in rows:
             item = dict(zip(('id','slug','name','kind','description','image','effect','height',
                              'introduction','sales_pitch','presentation','speaker',
-                             'deed_content','npc_interest','unsold_comment'), row))
+                             'deed_content','npc_interest','unsold_comment','position'), row))
             deed = item.pop('deed_content')
             if deed:
                 item['deed'] = json.loads(deed)

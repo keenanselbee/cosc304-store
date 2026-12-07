@@ -67,6 +67,9 @@ hosted database. Verification scope is recorded under [current evidence](#curren
   Queue next item works during any ordinary round and takes effect after its result; gathering selection remains immediate. Resets queue behind an open lot and
   its result, preserving money, wins and manual pause. Customer restrictions block
   future bids without cancelling a previously accepted leading offer.
+- A compact, always-visible item preview for customers and hosts, with gold for
+  the current item and ivory for the next. Host controls collapse separately below
+  it. The preview follows manual queues and demo jumps through existing state polls.
 - Persisted empty-room grace/sleep deadlines, a shared three-second wake,
   automatic lineup reset after sleep, and retry-safe host reset operations.
 - Audited balance grants and original-allowance resets, with host-only recipient

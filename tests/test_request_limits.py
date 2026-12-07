@@ -67,6 +67,32 @@ class RequestLimitTests(DatabaseTest):
         self.assertTrue(all(0 <= wait <= 60 for wait in results))
         self.assertEqual(read_rows('SELECT hits FROM request_limit WHERE limitKey=?', [key]), [(5,)])
 
+    def test_counter_admission_timeout_fails_closed_before_connecting(self):
+        with patch('gruk.security.limits._counter_slots') as slots, \
+                patch('gruk.security.limits.get_connection') as connect, \
+                app.test_request_context('/auction/live/presence'):
+            slots.acquire.return_value = False
+            with self.assertRaises(HTTPException) as unavailable:
+                require_limit('auction_presence')
+            self.assertEqual(unavailable.exception.code, 503)
+            connect.assert_not_called()
+            slots.release.assert_not_called()
+
+    def test_failed_connection_or_cleanup_cannot_leak_counter_admission(self):
+        for fail_connect in (True, False):
+            with self.subTest(fail_connect=fail_connect), app.app_context(), \
+                    patch('gruk.security.limits._counter_slots') as slots, \
+                    patch('gruk.security.limits.get_connection') as connect, \
+                    patch('gruk.security.limits.close_connection') as close:
+                slots.acquire.return_value = True
+                if fail_connect:
+                    connect.side_effect = RuntimeError('SQL unavailable')
+                else:
+                    close.side_effect = RuntimeError('Cleanup failed')
+                with self.assertRaises(RuntimeError):
+                    consume('admission-test', 'visitor', 1)
+                slots.release.assert_called_once_with()
+
     def test_expiry_reopens_window_and_old_rows_are_pruned(self):
         scope = 'test-expiry-' + self.token
         key = self.key(scope, 'visitor')

@@ -17,10 +17,11 @@
   const pickBid = window.AuctionBidPlan.picker();
   let data, ctx, voiceBus, ambienceBus, crowdBus, crowd, current, voice, ambient, effect;
   let muted = false, unlocked = false, stopped = false, voiceRun = 0, activeSlug = '', audition = false, nextSlug = '';
-  let crowdStarting = false, crowdRetryAt = 0, crowdSignature = '', cubeCycle = -1, cubeAt = 0, cubeReadyAt = 0;
+  let crowdStarting = false, crowdRetryAt = 0, crowdFailures = 0, crowdSignature = '', cubeCycle = -1, cubeAt = 0, cubeReadyAt = 0;
   let reviewNodes = [], reviewRun = 0, fadingAmbient = null;
   let seen = new Set(), requests = new Map(), buffers = new Map(), failures = new Map(), activeFetches = 0;
   const queue = [];
+  let batchingLoads = false;
   // All bidder profiles plus Ronni's lines and shared cues need 67 buffers.
   // Leave room for nearby lots without evicting clips on every state poll.
   const bufferLimit = 96;
@@ -58,7 +59,8 @@
     finally { soundState(); }
   }
   function pump() {
-    if (!ctx || document.hidden || stopped) return;
+    if (!ctx || document.hidden || stopped || batchingLoads) return;
+    queue.sort((a, b) => a.priority - b.priority);
     while (activeFetches < 4 && queue.length) {
       const job = queue.shift(); activeFetches++;
       const controller = new AbortController(); job.controller = controller;
@@ -69,45 +71,64 @@
         buffers.set(job.url, buffer);
         while (buffers.size > bufferLimit) buffers.delete(buffers.keys().next().value);
         job.resolve(buffer);
-      }).catch(() => { if (!job.cancelled) failures.set(job.url, Date.now() + 15000); job.resolve(null); })
+      }).catch(() => { if (!job.cancelled) failures.set(job.url, Date.now() + (job.priority <= 1 ? 1000 : 5000)); job.resolve(null); })
         .finally(() => { clearTimeout(timeout); activeFetches--; requests.delete(job.url); pump(); });
     }
   }
-  function load(url) {
+  function load(url, priority = 0) {
     if (!url?.startsWith('/static/audio/auction/') || !ctx) return Promise.resolve(null);
     if (buffers.has(url)) { const buffer = buffers.get(url); buffers.delete(url); buffers.set(url, buffer); return Promise.resolve(buffer); }
     if ((failures.get(url) || 0) > Date.now()) return Promise.resolve(null);
-    if (requests.has(url)) return requests.get(url).promise;
+    if (requests.has(url)) {
+      const job = requests.get(url); job.priority = Math.min(job.priority, priority);
+      pump(); return job.promise;
+    }
     let resolve; const promise = new Promise(done => { resolve = done; });
-    const job = {url, promise, resolve}; requests.set(url, job); queue.push(job); pump(); return promise;
+    const job = {url, promise, resolve, priority}; requests.set(url, job); queue.push(job); pump(); return promise;
   }
   function preload() {
     if (!data || !ctx || muted || document.hidden || stopped) return;
     const slug = current?.round?.item?.slug || current?.upcoming_item?.slug || '';
-    load(bidUrl);
-    Object.values(notifications).forEach(load);
-    if (data.effects.deskKnock) load(data.effects.deskKnock.url);
-    for (const name of ['fireBurst', 'fireRush']) if (data.effects[name]) load(data.effects[name].url);
-    data.lines.filter(l => l.item_slug === slug || l.item_slug === '*').forEach(l => load(l.url));
-    if (slug === 'seven-wish-orbs') load(data.effects.elderArrival.url);
-    if (slug === 'holy-grail') load(data.effects.grail.url);
-    if (slug === 'affectionate-cube') for (const key of ['soft-hop', 'soft-bounce', 'soft-curious', 'soft-settle']) load(data.effects[key].url);
+    const wanted = new Map();
+    const want = (url, priority) => { if (url) wanted.set(url, Math.min(priority, wanted.get(url) ?? Infinity)); };
+    // An actual cue uses priority 0. Prepare entrance speech and the three
+    // essential beds before the rest of the current lot (1), next lot (2),
+    // then optional voices (3). All essential work shares four fetch slots.
+    data.lines.filter(l => l.id === slug + '-introduction').forEach(l => want(l.url, 1));
+    for (const clip of data.crowd.beds) if (clip.id.endsWith('-idle')) want(clip.url, 1);
+    data.lines.filter(l => l.item_slug === slug || l.item_slug === '*').forEach(l => want(l.url, 1));
+    want(bidUrl, 1);
+    Object.values(notifications).forEach(url => want(url, 1));
+    for (const name of ['deskKnock', 'fireBurst', 'fireRush']) want(data.effects[name]?.url, 1);
+    const effectsFor = (item, priority) => {
+      if (item === 'seven-wish-orbs') want(data.effects.elderArrival.url, priority);
+      if (item === 'holy-grail') want(data.effects.grail.url, priority);
+      if (item === 'affectionate-cube') for (const key of ['soft-hop', 'soft-bounce', 'soft-curious', 'soft-settle']) want(data.effects[key].url, priority);
+    };
+    effectsFor(slug, 1);
+    if (nextSlug && nextSlug !== slug) {
+      data.lines.filter(l => l.item_slug === nextSlug).forEach(l => want(l.url, 2));
+      effectsFor(nextSlug, 2);
+    }
+    if (slug === 'astral-prism' || nextSlug === 'astral-prism') {
+      for (const line of data.lines) if (line.id.startsWith('astral-prism-spell-')) want(line.url, slug === 'astral-prism' ? 1 : 2);
+    }
     const appearances = window.auctionAudience?.audioRoster() || [];
     const profiles = new Set((current?.roster || []).filter(p => p.present).map(actor =>
       window.AuctionBidPlan.profile(data.bidVoices, actor, appearances.find(p => p.id === actor.id))?.id));
-    for (const clip of data.bidVoices?.clips || []) if (profiles.has(clip.profile)) load(clip.url);
+    for (const clip of data.bidVoices?.clips || []) if (profiles.has(clip.profile)) want(clip.url, 3);
     // Any lot can receive a surprisingly large bid.
-    for (const clip of data.shock.clips) if (clip.variant === 'ripple') load(clip.url);
-    // Warm just the next introduction/pitch after the current working set.
-    // The shared four-request queue, deduplication and cache cap still apply.
-    if (nextSlug && nextSlug !== slug) {
-      for (const line of data.lines) {
-        if (line.item_slug === nextSlug && [nextSlug + '-introduction', nextSlug + '-pitch'].includes(line.id)) load(line.url);
-      }
+    for (const clip of data.shock.clips) if (clip.variant === 'ripple') want(clip.url, 3);
+    for (const job of requests.values()) {
+      if (job.priority === 0) continue;
+      if (wanted.has(job.url)) { job.priority = wanted.get(job.url); continue; }
+      job.cancelled = true;
+      if (job.controller) job.controller.abort('obsolete-preload');
+      else { queue.splice(queue.indexOf(job), 1); requests.delete(job.url); job.resolve(null); }
     }
-    if (slug === 'astral-prism' || nextSlug === 'astral-prism') {
-      for (const line of data.lines) if (line.item_slug === 'astral-prism' || line.id.startsWith('astral-prism-spell-')) load(line.url);
-    }
+    batchingLoads = true;
+    try { for (const [url, priority] of wanted) load(url, priority); }
+    finally { batchingLoads = false; pump(); }
   }
   function kill(node) { if (!node) return; try { node.source.stop(); } catch (_) {} node.source.disconnect(); node.gain.disconnect(); }
   function play(buffer, gain, destination, loop = false, rate = 1, delay = 0) {
@@ -313,10 +334,11 @@
   async function startCrowd() {
     if (!data || !permitted() || crowdStarting || crowd?.running || !current || Date.now() < crowdRetryAt) return;
     if (!crowd) crowd = new window.AudienceAudio(data.crowd, {context: ctx, destination: crowdBus,
-      canWarm: () => permitted() && !activeFetches && !queue.length});
+      canWarm: () => permitted() && !activeFetches && !queue.length,
+      loadEssential: url => load(url, 1)});
     crowd.setRoster(roster()); crowdStarting = true;
-    try { await crowd.start(); if (!permitted()) crowd.stop(); }
-    catch (_) { crowdRetryAt = Date.now() + 15000; status('Crowd audio unavailable. Voices and captions remain available.'); }
+    try { await crowd.start(); crowdFailures = 0; crowdRetryAt = 0; if (!permitted()) crowd.stop(); }
+    catch (_) { crowdRetryAt = Date.now() + Math.min(5000, 1000 * 2 ** Math.min(crowdFailures++, 3)) + Math.random() * 250; status('Crowd audio unavailable. Retrying shortly; captions remain available.'); }
     finally { crowdStarting = false; }
   }
   function roster() {
@@ -336,7 +358,7 @@
     if (signature !== crowdSignature) { crowdSignature = signature; crowd?.setRoster(people); }
     preload(); updateAmbience(); startCrowd();
   }
-  function pause({fade = false} = {}) {
+  function pause({fade = false, cancelLoads = document.hidden || muted || stopped} = {}) {
     stopFlare();
     throwSounds.forEach(kill); throwSounds = [];
     stopPatron();
@@ -347,8 +369,12 @@
     if (fade) fadeAmbience(); else { kill(ambient); kill(fadingAmbient); ambient = fadingAmbient = null; }
     crowd?.stop({fade}); audition = false;
     crowd?.abort?.abort(); reviewRun++; reviewNodes.forEach(kill); reviewNodes = [];
-    for (const job of requests.values()) { job.cancelled = true; job.controller?.abort(); }
-    for (const job of queue.splice(0)) { job.resolve(null); requests.delete(job.url); }
+    // Round/cue changes stop playback, not the essential and next-lot downloads.
+    // preload() removes obsolete work once the new state is known.
+    if (cancelLoads) {
+      for (const job of requests.values()) { job.cancelled = true; job.controller?.abort('presentation-paused'); }
+      for (const job of queue.splice(0)) { job.resolve(null); requests.delete(job.url); }
+    }
   }
   function setMuted(value) {
     const changed = muted !== value;
@@ -437,6 +463,11 @@
     document.querySelector('#auction-voice-stop').addEventListener('click', () => { stopVoice(); kill(effect); effect = null; reviewRun++; reviewNodes.forEach(kill); reviewNodes = []; audition = false; crowd?.endReaction(); label.textContent = ''; });
   }
   window.auctionAudio = {context, update, setMuted, unlock, stopVoice, stopNotice, stopPatron, pause, effect: effectSound,
+    // Read-only diagnostics for optional cue-deadline trials; no logging by default.
+    readiness(text, slug, speaker) {
+      const line = data?.lines.find(l => l.text === text && (!speaker || l.speaker === speaker) && (l.item_slug === slug || l.item_slug === '*'));
+      return {id: line?.id || null, decoded: Boolean(line && buffers.has(line.url)), permitted: Boolean(permitted())};
+    },
     prepareLot(slug) { nextSlug = slug || ''; preload(); },
     timing(text) { return data?.lines.find(line => line.text === text && line.item_slug === activeSlug); },
     duration(text) {
@@ -452,7 +483,7 @@
   document.addEventListener('pointerdown', gestureUnlock, {passive: true});
   document.addEventListener('keydown', event => { if (['Enter', ' '].includes(event.key)) gestureUnlock(event); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); else if (unlocked) unlock(); });
-  window.addEventListener('pagehide', pause);
+  window.addEventListener('pagehide', () => pause({cancelLoads: true}));
   try { if (sessionStorage.getItem('gruk-sound-unlocked') === 'true' && !muted) unlock(); } catch (_) {}
   setInterval(cubeTick, 40);
 })();

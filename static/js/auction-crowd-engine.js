@@ -2,8 +2,8 @@
 (function(root){'use strict';
  const P=root.AudiencePlan;
  class AudienceAudio{
-  constructor(data,{context=null,destination=null,onUpdate=()=>{},onVoice=()=>{},canWarm=()=>true}={}){
-   this.canWarm=canWarm;this.requests=new Map();this.controllers=new Set();
+  constructor(data,{context=null,destination=null,onUpdate=()=>{},onVoice=()=>{},canWarm=()=>true,loadEssential=null}={}){
+   this.canWarm=canWarm;this.loadEssential=loadEssential;this.requests=new Map();this.controllers=new Set();
    this.onOnline=()=>{if(this.running)this.warmOptional();};root.addEventListener?.('online',this.onOnline);
    this.data=data;this.ctx=context;this.destination=destination;this.onUpdate=onUpdate;this.onVoice=onVoice;this.buffers=new Map();this.nodes=new Set();this.bedNodes=[];this.people=[];this.director=P.director(17);this.volume=data.defaultVolume;this.muted=false;this.running=false;this.generation=0;this.mode='idle';this.until=0;this.next=0;this.seen=new Set();this.peakNodes=0;this.destroyed=false;this.ownsContext=!context;
   }
@@ -22,6 +22,13 @@
    if(this.buffers.has(clip.id))return Promise.resolve(this.buffers.get(clip.id));
    if(this.requests.has(clip.id))return this.requests.get(clip.id);
    if(this.destroyed)return Promise.reject(Error('This mixer has been disposed.'));
+   if(this.loadEssential&&clip.id.endsWith('-idle')){
+    const promise=this.loadEssential(clip.url).then(buffer=>{
+     if(!buffer)throw Error('Could not load crowd audio.');
+     if(!this.destroyed)this.buffers.set(clip.id,buffer);return buffer;
+    }).finally(()=>this.requests.delete(clip.id));
+    this.requests.set(clip.id,promise);return promise;
+   }
    const abort=new AbortController();this.controllers.add(abort);
    const timeout=setTimeout(()=>abort.abort(),10000);
    const promise=(async()=>{

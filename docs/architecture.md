@@ -151,12 +151,20 @@ data. Test-only `EXECUTE AS` fixtures must `REVERT` before closing; production
 connects directly using restricted runtime credentials.
 
 Production uses two web workers with 64 threads each, capped at 512 connections
-per worker with a two-second origin keepalive. Increasing threads/processes and
+per worker. The local candidate uses a 120-second origin keepalive, longer than
+the tunnel's default 90-second idle reuse window; live still uses two seconds
+until this candidate is explicitly deployed. See the [Gunicorn keepalive guidance](https://gunicorn.org/reference/settings/#keepalive)
+and [Cloudflare origin settings](https://developers.cloudflare.com/tunnel/reference/origin-parameters/).
+Increasing threads/processes and
 connection reuse alone did not meet mixed-load targets. The candidate batches transaction
 settings, the room-lock read and the server clock into one driver call. These
 remain separate SQL statements: the clock is evaluated after acquiring the lock,
 never before a bid's lock wait. A real blocking-transaction regression checks this
-ordering. Active-tab renewals extend only their existing lease under a shared
+ordering. Public state copies all SQL rows, ownership checks and administrator
+extras under the existing shared room lock, then releases it before Python
+response formatting. A concurrent-writer regression verifies both lock release
+and preservation of the copied revision. No state is cached across accounts.
+Active-tab renewals extend only their existing lease under a shared
 room lock, retaining generation, identity and scheduler-health checks. They do
 not change roster membership or room revision. Arrivals, departures, expired
 leases and seat assignment retain the exclusive path. Financial writes still
@@ -1065,7 +1073,9 @@ Local capacity checks share logical CPUs 0-3, matching the upgraded four-CPU/8-G
 host budget. Container limits and local results do not establish actual host capacity.
 
 The origin uses Gunicorn 27.0.1 with two workers, 64 threads each, 512 connections
-per worker and two-second keepalive. Version 23 could stop reading accepted sockets when
+per worker. The candidate's 120-second keepalive passes a same-socket reuse check
+after three idle seconds. This verifies configuration behavior, not the cause of
+live resets or a capacity improvement. Version 23 could stop reading accepted sockets when
 a burst reached the connection cap, leaving a worker spinning despite low SQL
 latency. The capped-connection regression sends delayed headers to every accepted
 socket; it fails on 23 and passes on 27.0.1. Keep this regression and the mixed
@@ -1178,6 +1188,20 @@ and queued-Prism priority used to create the next round. Host selection is allow
 during this countdown or paused waiting, only with no current round. A valid item
 selection clears an early-Prism override without resetting the countdown. Once a
 round exists its saved item remains authoritative; previews cannot open bidding.
+
+The read-only lineup strip is shared by customers and administrators. The host's
+collapsible controls are a separate panel 2px below it. A gold silhouette glow
+marks the displayed lot; softer ivory marks the next lot, including a host queue
+or pending demo jump. Gathering
+already displays the selected lot, so its queue is not mistaken for a repeat.
+The final Prism has no next marker. Names and status are available on hover,
+keyboard focus and tap, without an extra caption row.
+`auction-lineup.js` combines the existing page's SQL-ordered catalogue positions
+with `lineup_position`, `upcoming_item` and existing queue/demo fields from state.
+This adds no database query or polling request. The ten icons share one 31 KB
+WebP atlas built by `scripts/build-lineup-icons.py`; unchanged current/next pairs
+perform no DOM writes. The strip has no continuous animation or full-size image
+loads. A page reload picks up catalogue imports, as with the existing lot templates.
 
 A round saves id, item snapshot, settings snapshot, opening/increment, nullable
 leader `{id, name}`, amount, nullable result, `intro_started_at`, fixed
@@ -1854,13 +1878,19 @@ change between polls; multiple bids within that poll produce one accent, not a b
 Current-item and fallback lines preload through four concurrent requests, ten-second
 request timeouts and a 96-buffer LRU cache. This accommodates all bidder profiles,
 Ronni's lines and shared cues without repeatedly evicting the current lot's audio
-on state polls. Failed URLs back off for fifteen seconds;
-intentional cancellation is not treated as a failed asset.
+on state polls. Essential failed URLs back off for one second; optional failures
+back off for five seconds. Crowd startup retries after roughly 1, 2, 4 and then
+5 seconds, with small jitter. Intentional cancellation does not poison retries.
 Before a round, the authoritative upcoming item selects its lines. Once current
-table art is ready, only the next catalogue lot's introduction and pitch join the
-same bounded audio queue. Wabbajack's two magic clips prepare during its preceding
+table art is ready, all dialogue for the effective next lot joins the
+same bounded audio queue, following manual queues and demo jumps. Wabbajack's two magic clips prepare during its preceding
 or current lot. When Prism is next, its full speech/spell set, storm and dark
-art prepare before the finale. Current-item audio remains first in the shared queue. These decodes require unlocked, unmuted audio and a visible page;
+art prepare before the finale. Actual cues promote queued audio ahead of
+preloads. Current speech and essential crowd beds precede the next lot, which
+precedes optional bidder/reaction voices. Changed queues cancel obsolete audio
+and stop scheduling obsolete image batches. Round transitions stop playback while
+preserving still-needed downloads; mute, hidden tabs and teardown cancel them.
+These decodes require unlocked, unmuted audio and a visible page;
 preparation never starts playback or changes SQL timing.
 A live line fetched more than 700ms late is skipped. Duplicated or restored cues
 never replay speech. New lots, fades, reset, hidden tabs, stale connections, identity
@@ -2231,6 +2261,13 @@ rejection retains the browser attempt, while a database failure rolls back the
 pair and fails closed. The batch uses repeated bound statements instead of a
 temporary SQL table. Both 35-browser shared-IP scenarios and concurrent allowance checks
 remain required regression coverage.
+Each web worker admits at most four SQL counter batches at once, using a small
+semaphore before opening the database connection. With two production workers,
+at most eight batches compete for the classroom counter. Waiting requests have
+three seconds to obtain a slot, then fail closed with the existing 503 response.
+The slot is returned even when connection creation or cleanup fails. This bounds
+SQL contention; it does not cache allowances, change limits, bypass the browser
+check or replace the database transaction. State polling does not use this gate.
 
 | Action | Browser / network requests per 60 seconds |
 | --- | --- |
@@ -2449,10 +2486,17 @@ verification. Run them only when investigating delivery capacity:
 ```powershell
 node scripts/probe-auction-arrivals.cjs MANIFEST 50
 node scripts/probe-auction-arrivals.cjs MANIFEST 100 --shared-cache
+node scripts/probe-auction-arrivals.cjs MANIFEST 100 --api-only --quick-accounts --browser-pacing
+node scripts/probe-auction-arrivals.cjs MANIFEST 100 --api-only --browser-pacing --npc-hard
+node scripts/probe-auction-arrivals.cjs MANIFEST 100 --shared-cache --browser-pacing --scenario=ronni
+node scripts/probe-auction-arrivals.cjs MANIFEST 100 --shared-cache --browser-pacing --scenario=book
+node scripts/probe-auction-arrivals.cjs MANIFEST 100 --shared-cache --browser-pacing --scenario=prism
 node scripts/check-public-media-cache.cjs
 # Explicitly authorized live stress test only: creates customers and places bids.
 node scripts/probe-auction-arrivals.cjs --live-gruk-bid 50
 node scripts/probe-auction-arrivals.cjs --live-gruk-bid 100
+node scripts/probe-auction-arrivals.cjs --live-gruk-bid 100 --api-only --browser-pacing
+node scripts/probe-auction-arrivals.cjs --live-gruk-bid 100 --api-only --browser-pacing --network-control --tag=idle-network
 ```
 
 Each arrival sample lasts one minute, with two real Chrome observers and the
@@ -2461,17 +2505,49 @@ Live HTTP clients multiplex these requests over one HTTP/2 TLS session per
 visitor. They use the document's fixed finale acknowledgement for presence and
 bids, and validate seat admission before measuring. Missing customer figures and
 unexpected 409 responses fail the probe instead of being counted as normal bids.
-Media uses six streams and 10 Mbps/80 ms pacing per visitor. Accounts are prepared
-before measurement, so this does not test simultaneous registration. Evidence
-includes API latency, CDN headers, missing assets, audio observations and room
-readiness in `tmp/arrival-*.json`. Browser winners also record deed popup timing
-when a win occurs naturally during the sample. Live runs use normal DNS/HTTPS,
+Media uses six streams and 10 Mbps/80 ms pacing per visitor. Normally accounts
+are prepared before measurement. `--api-only --quick-accounts` instead includes
+simultaneous shop/quick-account entrance flows in the measured minute, without
+media or real browsers. It reports name collisions rather than silently retrying
+them. `--api-only` isolates API work from media traffic. `--browser-pacing` waits
+after each response and keeps one request outstanding per loop, matching browser
+poll/presence pacing; the default fixed-rate pressure mode allows two outstanding
+requests and records missed slots. Do not compare those workloads as equivalent.
+For a live API-only comparison, `--network-control` samples a small public favicon
+over a separate HTTP/2 connection five times before and after load, and about once
+per second during the same measured minute. It records cache status, first-byte
+time, complete response time and errors separately from auction requests. Compare
+cached HIT samples; this checks latency/jitter, not available download bandwidth
+or origin processing time. `--tag=NAME` preserves prior result files when repeating
+a comparison. Pause unrelated downloads and record that condition in the results.
+
+Evidence in `tmp/arrival-*.json` includes request failures and aborts, decoded
+dialogue at cues, decoded table art at reveal, and Prism dark-art/storm readiness.
+Only explicit obsolete-preload or presentation-pause aborts are treated as
+intentional; timeout aborts remain failures. Browser winner checks require an
+accepted browser bid and an owned award. The 500 ms timer starts when the browser
+receives the results response that makes the popup due, ending when its decoded
+deed is visibly rendered. It includes local popup preparation, but does not measure
+server settlement-to-poll latency. No observed winner means unverified, not a pass.
+Prism suppresses its normal popup, so that scenario measures finale readiness and
+the separate Ronni/book trials measure deeds. Live runs use normal DNS/HTTPS,
 make no admin setting changes and never reset data. Generated test accounts and
 their fictional bids/awards remain in SQL. The two browsers and all HTTP clients
 share the development machine's Internet connection, not classroom Wi-Fi.
+Per-visitor pacing is a ceiling, not provisioned bandwidth: 100 visitors paced at
+10 Mbps can collectively demand up to 1 Gbps through that one connection. A large
+media burst can saturate the generator's link even with no other downloads.
+Separate API and media results, inspect cached-file latency and server evidence,
+and do not attribute an end-to-end slowdown to the backend without corroboration.
+Stable tiny-file latency does not prove enough capacity for the full media burst.
 
 Local mode verifies the generated disposable identity before writes and uses
-shortened timings to include a second round. Its optional shared-cache proxy is
+shortened gathering/intro timings and normal demo 15/30-second bidding to include
+a transition. NPC bidding defaults to off to obtain an observed browser winner;
+use `--npc-hard` for the separate local backend control with ordinary NPC bidding.
+Live mode never changes NPC difficulty. The queued-Prism trial starts late in the preceding round and queues
+Prism through the real admin action. Separate minutes do not prove a complete
+multi-minute demo. Its optional shared-cache proxy is
 only a diagnostic comparison, not evidence that Cloudflare is configured correctly.
 Start with 50 live clients and inspect results before escalating to 100. Keep these
 stress trials separate from the mandatory normal winner-popup release check.

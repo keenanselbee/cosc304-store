@@ -61,7 +61,8 @@ services:
       TRUSTED_HOSTS: ${PUBLIC_HOST:?Set PUBLIC_HOST}
       TRUST_CLOUDFLARE_TUNNEL: '1'
       PYTHONDONTWRITEBYTECODE: '1'
-    command: [sh, -c, 'python -m gruk.deployment check && exec gunicorn --config python:gruk.gunicorn_conf --bind 0.0.0.0:5000 --workers 2 --threads 64 --worker-connections 512 --keep-alive 2 --timeout 30 --no-control-socket --forwarded-allow-ips="" app:app']
+    # Retire origin connections after the tunnel's default 90-second idle pool.
+    command: [sh, -c, 'python -m gruk.deployment check && exec gunicorn --config python:gruk.gunicorn_conf --bind 0.0.0.0:5000 --workers 2 --threads 64 --worker-connections 512 --keep-alive 120 --timeout 30 --no-control-socket --forwarded-allow-ips="" app:app']
     depends_on:
       sqlserver:
         condition: service_healthy

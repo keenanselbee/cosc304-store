@@ -12,6 +12,7 @@ module.exports = async function checkItemQueue(page, {action, json, waitState}) 
   await page.locator('#auction-item-form select').selectOption('necronomicon');
   await page.locator('#auction-item-form button').click();
   await page.waitForFunction(()=>document.querySelector('#auction-next-item-status').textContent.startsWith('Next: Necronomicon'));
+  await page.locator('#auction-lineup .is-next[data-slug="necronomicon"]').waitFor();
   const queued = await json(page,'/auction/live/state');
   assert.equal(queued.round.id,bidding.round.id);
   assert.equal(queued.round.bid_deadline,bidding.round.bid_deadline);
@@ -20,6 +21,7 @@ module.exports = async function checkItemQueue(page, {action, json, waitState}) 
   const selected = await waitState(page,state=>state.round?.item.slug==='necronomicon');
   assert.notEqual(selected.round.id,bidding.round.id);
   assert.equal(selected.admin.next_item,null);
+  await page.locator('#auction-lineup .is-current[data-slug="necronomicon"]').waitFor();
   await action(page,'pause');await waitState(page,state=>state.phase==='waiting');
   return {queuedDuringBidding:true,currentDeadlinePreserved:true,selectedRoundStarted:true};
 };

@@ -11,6 +11,11 @@
   ],
   "assets": [
     {
+      "files": ["static/images/auction/lineup-icons.webp"],
+      "process": "scripts/build-lineup-icons.py creates ten alpha-cropped, proportional miniatures from the existing generated auction-item WebP artwork, with closer blade/head crops for the sword and staff. Wabbajack focuses on the three faces, ignoring near-transparent stray pixels when measuring crop bounds while retaining source alpha. One 800 by 80 transparent WebP atlas, quality 90, 31216 bytes. Source art is unchanged; this is deterministic resizing and packing, not new generated artwork.",
+      "validation": "Inspected at the live strip's small display size and checked responsive customer/admin layouts. Current and next highlights are static CSS alpha-shaped glows on at most two icons; the atlas contains no status labels or animation."
+    },
+    {
       "files": [
         "static/images/auction/backgrounds/auction-room.webp",
         "static/images/auction/characters/stylized/dragonborn-bronze.webp",

@@ -48,8 +48,21 @@
 @media (min-width: 651px) and (max-width: 1400px) {
   .hud-item-group > strong { min-block-size: 3.45em; }
 }
-.auction-live-admin { position: absolute; z-index: 12; top: 40px; left: 40px; max-width: calc(100% - 80px); max-height: calc(100% - 80px); box-sizing: border-box; overflow: auto; padding: 10px 12px; color: #eedcbd; background: #1c120bf5; border: 1px solid #a58552; border-radius: 5px; font: 13px/1.4 system-ui, sans-serif; }
-.auction-live-admin[open] { width: 410px; }
+.auction-overview { position: absolute; z-index: 12; top: 40px; left: 40px; width: 410px; max-width: calc(100% - 80px); pointer-events: none; }
+.auction-lineup { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; padding: 6px; background: #1c120bf5; border: 1px solid #a58552; border-radius: 5px; pointer-events: auto; }
+.auction-lineup .auction-lineup-item { position: relative; min-width: 0; aspect-ratio: 1; margin: 0; padding: 0; border: 1px solid transparent; border-radius: 4px; background: transparent; box-shadow: none; cursor: help; touch-action: manipulation; }
+.auction-lineup-icon { display: block; width: 100%; height: 100%; background: url('../images/auction/lineup-icons.webp') var(--icon-position) 50% / 1000% 100% no-repeat; opacity: .65; filter: grayscale(.45); pointer-events: none; }
+/* Static alpha-shaped glows on at most two tiny icons, matching the mockup. */
+.auction-lineup .is-current .auction-lineup-icon { opacity: 1; filter: drop-shadow(0 0 .8px #ffdc81) drop-shadow(0 0 3px #edaa25); }
+.auction-lineup .is-next .auction-lineup-icon { opacity: .88; filter: drop-shadow(0 0 .6px #e0cfb2) drop-shadow(0 0 1.5px #cbb89699); }
+.auction-lineup .is-current.is-next .auction-lineup-icon { opacity: 1; filter: drop-shadow(0 0 .5px #e0cfb2) drop-shadow(0 0 1px #ffdc81) drop-shadow(0 0 3px #edaa25); }
+.auction-lineup-tip { display: none; position: absolute; z-index: 2; top: calc(100% + 8px); left: -6px; width: max-content; max-width: min(220px, 45vw); padding: 7px 9px; border: 1px solid #a58552; border-radius: 4px; background: #1c120b; color: #f8e5bd; font: 13px/1.4 system-ui, sans-serif; text-align: left; pointer-events: none; }
+.auction-lineup-item:nth-child(n+6) .auction-lineup-tip { left: auto; right: -6px; }
+.auction-lineup-item:focus .auction-lineup-tip { display: block; }
+.auction-lineup-item:focus-visible { outline: 2px solid #f5e6c8; outline-offset: 2px; }
+@media (hover: hover) { .auction-lineup-item:hover .auction-lineup-tip { display: block; } }
+.auction-live-admin { width: fit-content; max-width: 100%; max-height: min(65vh, 650px); box-sizing: border-box; overflow: auto; margin-top: 2px; padding: 10px 12px; color: #eedcbd; background: #1c120bf5; border: 1px solid #a58552; border-radius: 5px; font: 13px/1.4 system-ui, sans-serif; pointer-events: auto; }
+.auction-live-admin[open] { width: 100%; }
 .auction-live-admin > summary { font-weight: 700; }
 .auction-live-admin p { margin: 7px 0; }
 .auction-live-admin a { color: #f5d383; }
@@ -120,7 +133,7 @@
   .hud-secondary { grid-column: 1 / -1; justify-content: center; }
 }
 @media (max-width: 800px) {
-  .auction-live-admin { top: 32px; left: 12px; max-width: calc(100% - 24px); max-height: calc(100% - 48px); }
+  .auction-overview { top: 32px; left: 12px; max-width: calc(100% - 24px); }
   .auction-hud { grid-template-columns: 1fr; padding: 24px 18px; }
   .hud-item-group { display: grid; gap: 5px; }
   .hud-item-group small { display: none; }
