@@ -6,9 +6,78 @@ import subprocess
 import sys
 import textwrap
 import unittest
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event, Lock
 from unittest.mock import Mock, patch
 
 from gruk.database.connection import get_connection, close_connection
+
+
+class CheckoutAdmissionTests(unittest.TestCase):
+    def test_checkout_bounds_driver_and_reset_work_not_connection_lifetime(self):
+        ready, release, lock = Event(), Event(), Lock()
+        active = maximum = 0
+        def connect(**kwargs):
+            nonlocal active, maximum
+            with lock:
+                active += 1
+                maximum = max(maximum, active)
+                if active == 4:
+                    ready.set()
+            connection = Mock()
+            calls = 0
+            def reset(*args):
+                nonlocal calls, active
+                calls += 1
+                if calls == 1:
+                    if not release.wait(2):
+                        raise RuntimeError('Test did not release reset')
+                else:
+                    with lock:
+                        active -= 1
+            connection.set_attr.side_effect = reset
+            return connection
+        with patch('gruk.database.connection.pyodbc.connect', side_effect=connect), \
+                ThreadPoolExecutor(max_workers=8) as workers:
+            futures = [workers.submit(get_connection) for _ in range(8)]
+            try:
+                self.assertTrue(ready.wait(1))
+            finally:
+                release.set()
+            connections = [future.result(timeout=2) for future in futures]
+        self.assertEqual(maximum, 4)
+        self.assertEqual(len(connections), 8)
+        # All eight handles can remain checked out for independent SQL work.
+        for connection in connections:
+            connection.close.assert_not_called()
+            connection.close()
+
+    def test_connect_and_reset_failures_release_admission(self):
+        for failure in ('connect', 'reset'):
+            with self.subTest(failure=failure):
+                connection = Mock()
+                connect = Mock(return_value=connection)
+                if failure == 'connect':
+                    connect.side_effect = RuntimeError('Unavailable')
+                else:
+                    connection.set_attr.side_effect = RuntimeError('Unavailable')
+                with patch('gruk.database.connection.pyodbc.connect', connect):
+                    for _ in range(4):
+                        with self.assertRaisesRegex(RuntimeError, 'Unavailable'):
+                            get_connection()
+                    connect.side_effect = None
+                    connection.set_attr.side_effect = None
+                    self.assertIs(get_connection(), connection)
+                self.assertEqual(connection.close.call_count, 4 if failure == 'reset' else 0)
+
+    def test_admission_timeout_does_not_open_connection(self):
+        with patch('gruk.database.connection._checkout_slots') as slots, \
+                patch('gruk.database.connection.pyodbc.connect') as connect:
+            slots.acquire.return_value = False
+            with self.assertRaisesRegex(TimeoutError, 'checkout unavailable'):
+                get_connection()
+            connect.assert_not_called()
+            slots.release.assert_not_called()
 
 
 class ConnectionTests(unittest.TestCase):

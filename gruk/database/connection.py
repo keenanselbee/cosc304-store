@@ -1,12 +1,18 @@
 """Shared SQL Server connection helper used by the store."""
 
 import os
+from threading import BoundedSemaphore
 import pyodbc
 
 # ODBC 3.8 SQL_ATTR_RESET_CONNECTION / SQL_RESET_CONNECTION_YES (sqlext.h).
 # pyodbc exposes set_attr but does not export these two constants.
 SQL_ATTR_RESET_CONNECTION = 116
 SQL_RESET_CONNECTION_YES = 1
+
+# Limit concurrent driver checkout/reset, not open connections or transactions.
+# A cold classroom burst otherwise starts dozens of TLS logins together, delaying
+# both polling and the counter slots. Two web workers admit eight checkouts.
+_checkout_slots = BoundedSemaphore(4)
 
 
 def close_connection(connection, cursor=None):
@@ -29,6 +35,15 @@ def get_connection(database=None, *, autocommit=False):
     The local Docker SQL host is cosc304_sqlserver; production sets DB_HOST.
     Trust the server certificate only on the private Docker database network.
     """
+    if not _checkout_slots.acquire(timeout=3):
+        raise TimeoutError('SQL connection checkout unavailable')
+    try:
+        return _open_connection(database, autocommit=autocommit)
+    finally:
+        _checkout_slots.release()
+
+
+def _open_connection(database=None, *, autocommit=False):
     host = os.getenv("DB_HOST", "cosc304_sqlserver")
     user = os.getenv("DB_USER", "sa")
     password = os.getenv("DB_PASSWORD", "304#sa#pw")
