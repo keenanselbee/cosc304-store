@@ -1,0 +1,19 @@
+{
+  "tool": "Built-in image_gen",
+  "purpose": "Preview-only stage inventory concepts, not replacement game assets",
+  "references": [
+    "static/images/auction/backgrounds/auction-room.webp",
+    "static/images/auction/lineup-icons.webp",
+    "static/images/auction/items/wabbajack.webp",
+    "static/images/auction/gruk/presenting-a-broad.webp"
+  ],
+  "shared_prompt_brief": "Preserve the frontal timber auction room, red curtains, desk, purple active-lot table, braziers and aisle. Show all ten catalogue lots once on stage, each in a distinct supported position. Thundergrumble occupies the active table. Use warm amber firelight, contact shadows, dark timber and worn iron. Keep the doll small, the Prism much smaller than the weapons, and the seven orbs together as one lot. No audience or UI. Keep Gruk, flames and active table unobstructed.",
+  "variants": [
+    {"file": "a-sideboards.png", "prompt_brief": "Two low trestle display benches. Left: Cube, mineral tray, fruit bowl and seated Ronni; Wabbajack on a narrow weapon rest at the outer end. Right: Necronomicon lectern, orb tray, Grail cushion and tiny Prism cradle. Low tidy inventory awaiting sale."},
+    {"file": "b-individual-stands.png", "prompt_brief": "Individual themed supports staggered across the side wings. Wabbajack iron rest, Cube crate, mineral stone block, fruit bowl on stool, doll chair on chest, velvet orb tray, book lectern, cushioned Grail column and tiny Prism cradle on a box."},
+    {"file": "c-racks.png", "prompt_brief": "Wall-adjacent rustic open shelving among existing crates. Left rack: Cube and mineral below, fruit and doll above, staff on outer pegs. Right cabinet: orb tray and Grail above, separate angled book lectern and small Prism crate. Keep the central floor open."},
+    {"file": "b-after-five-sales.png", "prompt_brief": "Edit B after five sales: remove sword, Cube, mineral, fruit and doll, retaining their empty furniture. Move the seven-orb cluster from its tray to the purple active table. Keep staff, book, Grail and Prism in their distinct original places. No duplicates, SOLD labels or new objects."}
+  ],
+  "scale_correction_prompt": "Precise edit: keep composition, room, furniture positions, lighting and all ten lots. Reduce far-left Wabbajack and mounting apparatus to 50 percent height and width, anchored at the same floor footprint. Reduce visible Gruk to 70 percent width/height, anchored at desktop with lower torso occluded. Increase the sword on the purple table by 20 percent height while preserving narrow proportions and its base. Do not change other items or composition.",
+  "review": "All concepts inspected. Generated images reinterpret some room geometry and fine item details; implementation must reuse the original layered assets and verify exact scale and audience sightlines. B's sold-state edit removes the miniature chair along with Ronni; the intended implementation retains furniture. Originals remain in the image-generation output directory."
+}
