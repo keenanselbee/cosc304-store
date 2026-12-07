@@ -196,7 +196,7 @@ class SqlAuctionTests(SqlAuctionCase):
         self.assertGreater(departed['revision'], resumed['revision'])
         self.assertEqual(self.sql('SELECT COUNT(*) FROM auction_presence WHERE eventId=?', self.event), [(0,)])
 
-    def test_full_saved_seat_allocation_reuses_only_offline_seat_and_keeps_loot(self):
+    def test_high_saved_seat_allocation_reuses_only_offline_seat_and_keeps_loot(self):
         lot = self.open_round()
         self.bid(self.alice, 5, lot)
         self.close_bidding()
@@ -229,9 +229,36 @@ class SqlAuctionTests(SqlAuctionCase):
                 return error.code
         with ThreadPoolExecutor(max_workers=2) as workers:
             outcomes = list(workers.map(arrive, (self.bob, self.admin)))
-        self.assertCountEqual(outcomes, ['accepted', 'room_full'])
+        self.assertCountEqual(outcomes, ['accepted', 'accepted'])
         self.assertEqual(self.sql('SELECT COUNT(*) FROM auction_participant WHERE eventId=? AND seat=206', self.event), [(1,)])
-        self.assertEqual(self.sql('SELECT COUNT(*) FROM auction_presence WHERE eventId=?', self.event), [(1,)])
+        self.assertEqual(self.sql('SELECT COUNT(*) FROM auction_presence WHERE eventId=?', self.event), [(2,)])
+        self.assertEqual(self.sql('SELECT seat FROM auction_participant WHERE eventId=? AND seat IS NOT NULL ORDER BY seat', self.event), [(7,), (206,)])
+
+    def test_sparse_live_seats_admit_concurrent_arrivals_without_moving_existing_customer(self):
+        alice, host = (int(a['id'].split(':')[1]) for a in (self.alice, self.admin))
+        self.sql('UPDATE auction_participant SET seat=206 WHERE eventId=? AND customerId=?', self.event, alice)
+        self.sql('UPDATE customer SET isAdmin=0 WHERE customerId=?', host)
+        self.presence(self.alice)
+        with ThreadPoolExecutor(max_workers=2) as workers:
+            list(workers.map(self.presence, (self.bob, self.admin)))
+        self.assertEqual(self.sql('SELECT seat FROM auction_participant WHERE eventId=? ORDER BY seat', self.event), [(7,), (8,), (206,)])
+        self.assertEqual(self.sql('SELECT seat,balance FROM auction_participant WHERE eventId=? AND customerId=?', self.event, alice), [(206,100)])
+
+    def test_actual_full_customer_capacity_rejects_extra_customer_but_allows_admin(self):
+        for _ in range(198):
+            self.extra_participant()
+        self.sql('''WITH seats AS (SELECT p.seat,ROW_NUMBER() OVER (ORDER BY p.customerId)+6 AS allocated
+            FROM auction_participant p JOIN customer c ON c.customerId=p.customerId
+            WHERE p.eventId=? AND c.isAdmin=0)
+            UPDATE seats SET seat=allocated''', self.event)
+        self.sql('''INSERT INTO auction_presence(eventId,customerId,sessionHash,tabId,expiresAt)
+            SELECT eventId,customerId,?,'capacity-test',DATEADD(hour,1,SYSUTCDATETIME())
+            FROM auction_participant WHERE eventId=? AND seat>=7''', 'a'*64, self.event)
+        newcomer=self.extra_participant()
+        self.assert_error('room_full', self.presence, newcomer)
+        self.presence(self.admin)
+        self.assertEqual(self.sql('SELECT COUNT(*),COUNT(DISTINCT seat) FROM auction_participant WHERE eventId=? AND seat>=7', self.event), [(200,200)])
+        self.assertEqual(self.sql('SELECT seat FROM auction_participant WHERE eventId=? AND customerId=?', self.event, int(self.admin['id'].split(':')[1])), [(-1,)])
 
     def test_failed_presence_rolls_back_offline_seat_reassignment(self):
         alice, bob = (int(a['id'].split(':')[1]) for a in (self.alice, self.bob))
@@ -243,6 +270,10 @@ class SqlAuctionTests(SqlAuctionCase):
         self.assertEqual(self.sql('SELECT seat FROM auction_participant WHERE eventId=? AND customerId=?', self.event, alice), [(206,)])
         self.assertEqual(self.sql('SELECT seat FROM auction_participant WHERE eventId=? AND customerId=?', self.event, bob), [(None,)])
         self.assertEqual(self.sql('SELECT COUNT(*) FROM auction_presence WHERE eventId=?', self.event), [(4,)])
+        # The same rollback guarantee applies when allocation uses a free gap.
+        self.presence(self.alice)
+        self.assert_error('too_many_tabs', self.presence, self.bob)
+        self.assertEqual(self.sql('SELECT seat FROM auction_participant WHERE eventId=? AND customerId=?', self.event, bob), [(None,)])
 
     def test_state_poll_authentication_is_fresh_and_uses_the_signed_identity(self):
         from app import app

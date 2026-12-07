@@ -2588,11 +2588,14 @@ only a diagnostic comparison, not evidence that Cloudflare is configured correct
 Start with 50 live clients and inspect results before escalating to 100. Keep these
 stress trials separate from the mandatory normal winner-popup release check.
 
-Customer seat assignments are retained for reconnects. When all 200 saved seat
-numbers have been allocated, a new arrival can reclaim an offline customer's
+Customer seat assignments are retained for reconnects. At the highest saved seat
+number, a new arrival can reclaim an offline customer's
 seat under the existing exclusive room transaction. A live presence lease protects
 its seat. Reassignment clears only the old seat number, preserving identity,
 balances and awards; failure to admit the new tab rolls both assignments back.
+If every assigned seat is live, allocation checks unused numbers from 7 through
+206 before rejecting the arrival. Sparse saved numbering must not shrink the
+200-customer capacity. The same lock prevents concurrent arrivals claiming a gap.
 The limit therefore bounds simultaneous occupancy rather than historical signups.
 
 The browser reserves visual places only for present customers. It retains each

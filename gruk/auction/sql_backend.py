@@ -262,10 +262,21 @@ def update_presence(actor, data, session_id):
                         WHERE v.eventId=p.eventId AND v.customerId=p.customerId AND v.expiresAt>?)
                     ORDER BY p.seat''', event, now).fetchone()
                 if retired is None:
-                    raise AuctionError('room_full', 'All customer seats are occupied.')
-                seat = retired[1]
-                cursor.execute('UPDATE auction_participant SET seat=NULL WHERE eventId=? AND customerId=?',
-                               event, retired[0])
+                    # A high saved seat does not mean every lower seat exists.
+                    # Find the first gap without moving any present customer.
+                    # The existing exclusive room lock serializes allocation.
+                    seat = cursor.execute('''SELECT MIN(s.candidate) FROM (
+                        SELECT 7 AS candidate UNION ALL
+                        SELECT seat+1 FROM auction_participant
+                        WHERE eventId=? AND seat BETWEEN 7 AND 205
+                    ) s WHERE NOT EXISTS (SELECT 1 FROM auction_participant p
+                        WHERE p.eventId=? AND p.seat=s.candidate)''', event, event).fetchone()[0]
+                    if seat is None:
+                        raise AuctionError('room_full', 'All customer seats are occupied.')
+                else:
+                    seat = retired[1]
+                    cursor.execute('UPDATE auction_participant SET seat=NULL WHERE eventId=? AND customerId=?',
+                                   event, retired[0])
             cursor.execute('UPDATE auction_participant SET seat=? WHERE eventId=? AND customerId=?', seat, event, customer)
         # The same room lock, identity checks and rollback apply. Send the small
         # heartbeat writes together so the room is not held across six round trips.

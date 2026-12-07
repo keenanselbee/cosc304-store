@@ -365,7 +365,16 @@ async function openBrowsers(people){
   loopDelay.disable();fs.writeFileSync(path.join(root,`tmp/arrival-${label}.json`),JSON.stringify(report,null,2));
   console.log(JSON.stringify({passed:report.passed,metrics:report.metrics,networkControl:report.networkControl?.phases,accepted_bids:accepted,business_rejections:business,expiredVisits:report.expiredVisits,errors:errors.length,missedSchedules:missed,media:report.media,observers:observers.map(o=>({index:o.index,reveal_ms:o.reveal_ms,audioWait_ms:o.audioReady_ms-o.audioEnabled_ms,errors:o.errors,winner:o.snapshot.winner})),evidence:`tmp/arrival-${label}.json`},null,2));
   if(!report.passed)process.exitCode=1;
-})().catch(error=>{console.error(error);process.exitCode=1;}).finally(async()=>{
+})().catch(error=>{
+  console.error(error);process.exitCode=1;
+  fs.mkdirSync(path.join(root,'tmp'),{recursive:true});
+  fs.writeFileSync(path.join(root,`tmp/arrival-${label}-aborted.json`),JSON.stringify({
+    passed:false,aborted:true,stage:started?'measurement':'preparation',error:error.message,
+    startedUtc:startedUtc||null,scheduledStartUtc:startAt?new Date(startAt).toISOString():null,
+    customers:count,preparedCustomers:clients.filter(c=>c.state&&c.index!=='host').length,
+    scope:'Incomplete diagnostic; do not interpret the paired observer result as a capacity pass',
+  },null,2));
+}).finally(async()=>{
   stop=true;if(live)await Promise.allSettled(clients.filter(c=>c.state).map(c=>c.request('/auction/live/presence',{tab_id:c.tab,visible:false,generation:c.state.generation,finale_seen:c.visit?.finale_id??null})));
   controlSession?.destroy();for(const client of clients)client.close();if(browser)await browser.close();if(proxy){proxy.closeAllConnections();await new Promise(resolve=>proxy.close(resolve));}
 });
