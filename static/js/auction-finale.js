@@ -26,7 +26,7 @@
   }
   try { const id = sessionStorage.getItem('gruk-finale-seen'); if (id) done.add(id); } catch (_) {}
   function preload() {
-    if (!soundBytes) soundBytes = fetch('/static/audio/auction/annihilation-storm.wav')
+    if (!soundBytes) soundBytes = fetch('/static/audio/auction/annihilation-storm.mp3')
       .then(response => response.ok ? response.arrayBuffer() : null).catch(() => null);
     if (!art) art = paths.map(src => {
       const image = new Image(); image.fetchPriority = 'low'; image.src = src;
@@ -364,7 +364,7 @@
     if (leaving) return true;
     latest = state; options = callbacks;
     followBid(state);
-    if ((state.round?.item || state.upcoming_item)?.slug === 'astral-prism') { preload(); window.auctionFinaleArt?.prepare(); }
+    if ((state.round?.item || state.upcoming_item)?.slug === 'astral-prism' || state.next_item_slug === 'astral-prism') { preload(); window.auctionFinaleArt?.prepare(); }
     const result = state.round?.result || state.result;
     if (!result?.finale_ends_at || result.item?.slug !== 'astral-prism' || result.outcome !== 'sold') {
       if (active && state.generation === active.generation && options.now() >= active.finale_ends_at) finish();

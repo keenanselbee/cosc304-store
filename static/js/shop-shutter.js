@@ -12,7 +12,7 @@
   let decodingShutter;
   // Measured onset of the impact in Keenan's mix, not its later peak or end.
   const shutterImpact = 1.915;
-  const shutterAudio = fetch('/static/audio/shutter-close.wav')
+  const shutterAudio = fetch('/static/audio/shutter-close.mp3')
     .then(response => response.ok ? response.arrayBuffer() : null).catch(() => null);
   let muted = false;
   try { muted = localStorage.getItem('gruk-auction-muted') === 'true'; } catch (_) { /* Optional preference. */ }

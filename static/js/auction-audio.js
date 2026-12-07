@@ -25,7 +25,7 @@
   // Leave room for nearby lots without evicting clips on every state poll.
   const bufferLimit = 96;
   try { muted = localStorage.getItem('gruk-auction-muted') === 'true'; } catch (_) {}
-  const ready = fetch('/static/audio/auction/manifest.json').then(r => {
+  const ready = fetch('/static/audio/auction/browser-manifest.json').then(r => {
     if (!r.ok) throw Error('Voice catalogue unavailable'); return r.json();
   }).then(value => { data = value; prepareReview(); preload(); return value; }).catch(() => {
     status('Voice files unavailable. Captions remain available.'); return null;
@@ -84,9 +84,6 @@
   function preload() {
     if (!data || !ctx || muted || document.hidden || stopped) return;
     const slug = current?.round?.item?.slug || current?.upcoming_item?.slug || '';
-    if (slug === 'astral-prism') {
-      for (const line of data.lines) if (line.id.startsWith('astral-prism-spell-')) load(line.url);
-    }
     load(bidUrl);
     Object.values(notifications).forEach(load);
     if (data.effects.deskKnock) load(data.effects.deskKnock.url);
@@ -107,6 +104,9 @@
       for (const line of data.lines) {
         if (line.item_slug === nextSlug && [nextSlug + '-introduction', nextSlug + '-pitch'].includes(line.id)) load(line.url);
       }
+    }
+    if (slug === 'astral-prism' || nextSlug === 'astral-prism') {
+      for (const line of data.lines) if (line.item_slug === 'astral-prism' || line.id.startsWith('astral-prism-spell-')) load(line.url);
     }
   }
   function kill(node) { if (!node) return; try { node.source.stop(); } catch (_) {} node.source.disconnect(); node.gain.disconnect(); }
@@ -312,7 +312,8 @@
   }
   async function startCrowd() {
     if (!data || !permitted() || crowdStarting || crowd?.running || !current || Date.now() < crowdRetryAt) return;
-    if (!crowd) crowd = new window.AudienceAudio(data.crowd, {context: ctx, destination: crowdBus});
+    if (!crowd) crowd = new window.AudienceAudio(data.crowd, {context: ctx, destination: crowdBus,
+      canWarm: () => permitted() && !activeFetches && !queue.length});
     crowd.setRoster(roster()); crowdStarting = true;
     try { await crowd.start(); if (!permitted()) crowd.stop(); }
     catch (_) { crowdRetryAt = Date.now() + 15000; status('Crowd audio unavailable. Voices and captions remain available.'); }

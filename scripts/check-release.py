@@ -1,5 +1,6 @@
 """Inside the built image: validate packaging and test against disposable SQL."""
 from pathlib import Path
+import json
 import os
 import runpy
 import sys
@@ -23,8 +24,27 @@ def check_packaging(root):
             raise RuntimeError(f'Unexpected packaged file: docs/{entry.name}')
 
 
+def check_browser_audio(root):
+    static = root / 'static'
+    assert not list((static / 'audio').rglob('*.wav')), 'Editing WAV sources must not ship'
+    exports = json.loads((static / 'browser-audio.json').read_text())
+    assert exports and all((static / entry['file']).is_file() for entry in exports.values())
+    def check_audio_urls(value):
+        if isinstance(value, dict):
+            for child in value.values():
+                check_audio_urls(child)
+        elif isinstance(value, list):
+            for child in value:
+                check_audio_urls(child)
+        elif isinstance(value, str) and value.startswith('/static/audio/'):
+            assert value.endswith('.mp3') and (static / value.removeprefix('/static/')).is_file(), value
+    for folder in ('auction', 'shop'):
+        check_audio_urls(json.loads((static / 'audio' / folder / 'browser-manifest.json').read_text()))
+
+
 def main():
     check_packaging(Path('/app'))
+    check_browser_audio(Path('/app'))
     assert SCHEMA.is_file()
     assert sum(url is not None for url, _ in load_pictures().values()) == sum(bool(item[5]) for item in CATALOGUE)
     from gruk.auction.deeds import LAYOUTS

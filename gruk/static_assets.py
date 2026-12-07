@@ -3,16 +3,31 @@ from hashlib import sha256
 import json
 import mimetypes
 from pathlib import Path
+from flask import request
 
 
 def configure_static_assets(app):
     # Minimal Linux images need not provide a system MIME database for WebP.
     mimetypes.add_type('image/webp', '.webp')
+    mimetypes.add_type('audio/mpeg', '.mp3')
     root = Path(app.static_folder).resolve()
     production = app.config.get('PRODUCTION', False)
     versions = {}
     manifest = root / 'browser-images.json'
     browser_images = json.loads(manifest.read_text(encoding='utf-8')) if manifest.is_file() else {}
+
+    @app.after_request
+    def public_asset_cache(response):
+        # Only successful public static files. HTML, state and private deeds
+        # retain their route-owned policy. Short TTLs bound unversioned art
+        # updates without a new asset-versioning or CDN-purge system.
+        if production and request.endpoint == 'static' and request.method in ('GET', 'HEAD') and response.status_code in (200, 206, 304):
+            filename = (request.view_args or {}).get('filename', '')
+            if filename.endswith('.json'):
+                response.headers['Cache-Control'] = 'no-cache'
+            elif Path(filename).suffix.lower() in ('.webp', '.png', '.ico', '.svg', '.jpg', '.mp3', '.woff', '.woff2', '.ttf', '.css', '.js'):
+                response.headers['Cache-Control'] = 'public, max-age=300'
+        return response
     # SQL image bytes remain authoritative. Known originals can use the same
     # offline browser copies; custom/replaced BLOBs never inherit stale artwork.
     app.extensions['browser_image_variants'] = {

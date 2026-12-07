@@ -125,7 +125,7 @@
   const vanishControl = room.querySelector('#preview-unobtainium');
   const vanishStatus = room.querySelector('#unobtainium-preview-status');
   const soundControl = room.querySelector('#auction-sound-toggle');
-  const vanishSound = vanishControl ? new Audio('/static/audio/unobtainium-vanish.wav') : null;
+  const vanishSound = vanishControl ? new Audio('/static/audio/unobtainium-vanish.mp3') : null;
   const dragonControl = room.querySelector('#preview-wish-dragon');
   const dragonStatus = room.querySelector('#wish-dragon-preview-status');
   const dragonArt = room.querySelector('.wish-dragon-art');
@@ -134,10 +134,10 @@
   const scatterLayer = room.querySelector('.wish-scatter-layer');
   const orbFlights = [];
   const dragonSounds = dragonControl ? Object.fromEntries([
-    ['charge', 'wish-charge.wav', .45, 1],
-    ['arrival', 'wish-arrival-rumble.wav', .45, 1],
-    ['puff', 'wish-juice-puff.wav', .35, 1],
-    ['scatter', 'wish-solar-scatter.wav', .45, 2.8 / 2.75]
+    ['charge', 'wish-charge.mp3', .45, 1],
+    ['arrival', 'wish-arrival-rumble.mp3', .45, 1],
+    ['puff', 'wish-juice-puff.mp3', .35, 1],
+    ['scatter', 'wish-solar-scatter.mp3', .45, 2.8 / 2.75]
   ].map(([cue, file, volume, speed]) => {
     const sound = new Audio(`/static/audio/${file}`);
     sound.preload = 'auto'; sound.volume = volume; sound.playbackRate = speed;
@@ -162,7 +162,7 @@
   let magicRun = 0;
   if (room.querySelector('#preview-wabbajack') && window.AudioContext) {
     magicContext = new AudioContext();
-    magicBuffers = Promise.all(['wabbajack-void-hiccup.wav', 'wabbajack-void-return.wav'].map(async file => {
+    magicBuffers = Promise.all(['wabbajack-void-hiccup.mp3', 'wabbajack-void-return.mp3'].map(async file => {
       const response = await fetch(`/static/audio/${file}`);
       if (!response.ok) throw new Error('Magic sound unavailable');
       return magicContext.decodeAudioData(await response.arrayBuffer());

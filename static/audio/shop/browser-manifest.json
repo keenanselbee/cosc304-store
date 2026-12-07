@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "bank": [
+    {
+      "id": "gruk-base",
+      "family": "gruk",
+      "label": "Gruk vowel \u00b7 Original",
+      "url": "/static/audio/shop/gruk-base.mp3",
+      "peak": 0.515289306640625,
+      "activeRms": 0.16036550187785256,
+      "seconds": 0.33675
+    },
+    {
+      "id": "gruk-short",
+      "family": "gruk",
+      "label": "Gruk vowel \u00b7 Quick",
+      "url": "/static/audio/shop/gruk-short.mp3",
+      "peak": 0.5235595079842253,
+      "activeRms": 0.1603655018778524,
+      "seconds": 0.147
+    },
+    {
+      "id": "gruk-soft",
+      "family": "gruk",
+      "label": "Gruk vowel \u00b7 Soft",
+      "url": "/static/audio/shop/gruk-soft.mp3",
+      "peak": 0.474028881090734,
+      "activeRms": 0.14121892868004043,
+      "seconds": 0.198625
+    },
+    {
+      "id": "gruk-low",
+      "family": "gruk",
+      "label": "Gruk vowel \u00b7 Low",
+      "url": "/static/audio/shop/gruk-low.mp3",
+      "peak": 0.5163130767711838,
+      "activeRms": 0.16036550187785273,
+      "seconds": 0.20804166666666668
+    },
+    {
+      "id": "gruk-lift",
+      "family": "gruk",
+      "label": "Gruk vowel \u00b7 Question lift",
+      "url": "/static/audio/shop/gruk-lift.mp3",
+      "peak": 0.5145258401315791,
+      "activeRms": 0.16036550187785267,
+      "seconds": 0.198625
+    },
+    {
+      "id": "gruk-long",
+      "family": "gruk",
+      "label": "Gruk vowel \u00b7 Drawn out",
+      "url": "/static/audio/shop/gruk-long.mp3",
+      "peak": 0.6198573746937499,
+      "activeRms": 0.15939282577788297,
+      "seconds": 0.28208333333333335
+    },
+    {
+      "id": "gruk-rough",
+      "family": "gruk",
+      "label": "Gruk vowel \u00b7 Firm",
+      "url": "/static/audio/shop/gruk-rough.mp3",
+      "peak": 0.4799527617929314,
+      "activeRms": 0.1608024517775372,
+      "seconds": 0.198625
+    },
+    {
+      "id": "gruk-fall",
+      "family": "gruk",
+      "label": "Gruk vowel \u00b7 Sentence ending",
+      "url": "/static/audio/shop/gruk-fall.mp3",
+      "peak": 0.5126469389325744,
+      "activeRms": 0.1603655018778525,
+      "seconds": 0.198625
+    },
+    {
+      "id": "elf-base",
+      "family": "elf",
+      "label": "Elf bark \u00b7 Original",
+      "url": "/static/audio/shop/elf-base.mp3",
+      "peak": 0.462646484375,
+      "activeRms": 0.14705724193126377,
+      "seconds": 0.392875
+    },
+    {
+      "id": "elf-short",
+      "family": "elf",
+      "label": "Elf bark \u00b7 Quick",
+      "url": "/static/audio/shop/elf-short.mp3",
+      "peak": 0.4676232968663655,
+      "activeRms": 0.14703480349067877,
+      "seconds": 0.18279166666666666
+    },
+    {
+      "id": "elf-soft",
+      "family": "elf",
+      "label": "Elf bark \u00b7 Soft",
+      "url": "/static/audio/shop/elf-soft.mp3",
+      "peak": 0.4284166344857893,
+      "activeRms": 0.12953291375470347,
+      "seconds": 0.24704166666666666
+    },
+    {
+      "id": "elf-low",
+      "family": "elf",
+      "label": "Elf bark \u00b7 Low",
+      "url": "/static/audio/shop/elf-low.mp3",
+      "peak": 0.4629203544480627,
+      "activeRms": 0.1470241931791662,
+      "seconds": 0.25875
+    },
+    {
+      "id": "elf-lift",
+      "family": "elf",
+      "label": "Elf bark \u00b7 Question lift",
+      "url": "/static/audio/shop/elf-lift.mp3",
+      "peak": 0.4626394955372424,
+      "activeRms": 0.14705724193126327,
+      "seconds": 0.24704166666666666
+    },
+    {
+      "id": "elf-long",
+      "family": "elf",
+      "label": "Elf bark \u00b7 Drawn out",
+      "url": "/static/audio/shop/elf-long.mp3",
+      "peak": 0.5755445494359275,
+      "activeRms": 0.14638420334757088,
+      "seconds": 0.35083333333333333
+    },
+    {
+      "id": "elf-rough",
+      "family": "elf",
+      "label": "Elf bark \u00b7 Firm",
+      "url": "/static/audio/shop/elf-rough.mp3",
+      "peak": 0.4422203803947382,
+      "activeRms": 0.14807300764283451,
+      "seconds": 0.24704166666666666
+    },
+    {
+      "id": "elf-fall",
+      "family": "elf",
+      "label": "Elf bark \u00b7 Sentence ending",
+      "url": "/static/audio/shop/elf-fall.mp3",
+      "peak": 0.4647859310373832,
+      "activeRms": 0.14704039670243998,
+      "seconds": 0.24704166666666666
+    }
+  ]
+}

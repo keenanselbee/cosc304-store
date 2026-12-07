@@ -9,6 +9,8 @@ __pycache__
 *.zip
 tmp/
 assets/audio/masters/
+# Browser audio uses derived MP3s; WAV sources stay in the checkout for editing.
+static/audio/**/*.wav
 .env*
 *.bak
 login_credentials.md

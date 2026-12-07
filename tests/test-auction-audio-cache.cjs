@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const {test} = require('node:test');
 const root = path.resolve(__dirname, '..');
 const plan = require('../static/js/auction-bid-plan.js');
-const manifest = require('../static/audio/auction/manifest.json');
+const manifest = require('../static/audio/auction/browser-manifest.json');
 
 test('authoritative preview and next-lot audio stay bounded without poll reloads', async () => {
   const roster = [], appearances = [];
@@ -41,7 +41,7 @@ test('authoritative preview and next-lot audio stay bounded without poll reloads
     matchMedia: () => ({matches: false}), localStorage: storage, sessionStorage: storage,
     setTimeout, clearTimeout, setInterval() {}, AbortController,
     fetch: async url => {
-      if (url.endsWith('/manifest.json')) return {ok: true, json: async () => manifest};
+      if (url.endsWith('/browser-manifest.json')) return {ok: true, json: async () => manifest};
       requests.set(url, (requests.get(url) || 0) + 1);
       return {ok: true, arrayBuffer: async () => new ArrayBuffer(0)};
     },
@@ -59,8 +59,11 @@ test('authoritative preview and next-lot audio stay bounded without poll reloads
   const slugs = ['ronni-the-witch', ...new Set(manifest.lines.map(l => l.item_slug).filter(s => s !== '*'))];
   audio.update({phase: 'gathering', roster, upcoming_item: {slug: 'affectionate-cube'}});
   await idle();
-  assert(requests.has('/static/audio/auction/affectionate-cube-introduction.wav'));
-  assert(!requests.has('/static/audio/auction/thundergrumble-introduction.wav'), 'Opening audio follows SQL, not a hardcoded sword');
+  assert(requests.has('/static/audio/auction/affectionate-cube-introduction.mp3'));
+  assert(!requests.has('/static/audio/auction/thundergrumble-introduction.mp3'), 'Opening audio follows SQL, not a hardcoded sword');
+  audio.prepareLot('astral-prism');
+  await idle();
+  assert(requests.has('/static/audio/auction/astral-prism-spell-book-unmake.mp3'), 'Next Prism prewarms both spell words');
   for (const slug of slugs) {
     const state = {phase: 'bidding', roster, round: {item: {slug}}};
     audio.update(state);
