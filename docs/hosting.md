@@ -1,9 +1,9 @@
 # Public classroom demo
 
 The live site is https://gruk.bid on the 4-vCPU/8-GB DigitalOcean Droplet.
-Verified December 7, 2026: schema **19**, application source `1b29484cb727357cd99707ad171e52bcdc47dcb8`,
-release `1b29484cb727357cd99707ad171e52bcdc47dcb8-f286cd70`,
-image `sha256:dab96fffac8aa4ec9280a20ace7d8c6c15c130fd050e9b963ad367a10e97d3b2`.
+Verified December 7, 2026: schema **19**, application source `59f5ff02e57cabf612231bc870688cb82e77429f`,
+release `59f5ff02e57cabf612231bc870688cb82e77429f-baa09bae`,
+image `sha256:87370300605b6ed8185e9ddf17e99dac64e5311cb9a1cbe576a76f29e2d4fa4c`.
 
 The first arrival starts the normal ten-item run: Thundergrumble, Cube,
 Unobtainium, Demon Fruit, Ronni, Seven Wish Orbs, Necronomicon, Wabbajack,
@@ -30,97 +30,103 @@ and [architecture](architecture.md) for implementation details.
 
 ## Current verification
 
-The deployed checkpoint passed **451 Python/SQL tests**, built-image packaging
+The deployed checkpoint passed **453 Python/SQL tests**, built-image packaging
 and disposable production activation/startup/HTTP checks. These include both
 35-session shared-IP scenarios, exact allowances, rollback, pooled-session
-isolation, native-memory growth and connection-admission failure/concurrency
-checks. Runtime JavaScript is unchanged from the preceding 69-test JavaScript
-pass. The optional probe's network-control extension passed its syntax check.
+isolation, native-memory growth, seat allocation and true capacity checks.
+The optional readiness observer passed its focused tests alongside the existing
+art/room checks: **14 JavaScript tests**. Runtime JavaScript is unchanged from
+the preceding release.
 
-Normal public DNS/HTTPS Chrome checks matched 15 deployed asset hashes, including
+Public DNS/HTTPS Chrome verification matched 15 deployed asset hashes, including
 the user's gold border and ten-item lineup preview. The Gruk header/balance,
 separate administrator controls and private `no-store` state passed with no
-JavaScript errors. The live mixed-load trial also recorded a real browser winner
-with its decoded deed visible **13.2 ms** after receiving the results response
-that makes the popup due, against the **500 ms** target. This includes local
-popup preparation but excludes settlement-to-poll delay.
+JavaScript errors. Deployment used the verified image, `--skip-backup`, no schema
+migration and no reset. Accounts, balances, awards and room settings were preserved.
+SQL, web, scheduler and renderer are healthy, with no pending activation.
 
-Deployment used the verified image, `--skip-backup`, no schema migration and no
-database reset. Existing accounts, balances, awards and room settings were kept.
-SQL, web, scheduler and renderer are healthy; the tunnel is running with no
-pending activation. No counter or connection errors, worker crashes or origin
-resets appeared in either completed live trial's server/tunnel logs.
+The first remote 100-customer attempt stopped during preparation with `room_full`.
+Read-only diagnostics found 100 assigned customer seats whose highest number was
+206. The allocator overlooked unused lower numbers once all assigned seats were
+live. The deployed fix allocates a free gap under the existing room lock, keeping
+active seats, identity and winnings intact. Tests retain the actual 200-customer
+limit, admin access, concurrent uniqueness and rollback. The stopped trial and
+its unpaired local observers are excluded from the capacity results below.
 
-### Connection-burst fix and optional API check
+### Optional one-minute public capacity checks
 
-**The one-minute 100-client API trial passed; the mixed cold-media trial did not.**
-These optional checks remain separate from normal release verification.
+**The 50-customer comparison passed; the valid 100-customer retry missed two
+targets.** Bulk traffic ran on the repository's GitHub-hosted runner, with two
+additional Chrome viewers on the local
+connection. The 50-customer trial used the preceding application image; the
+100-customer retry used the current seat-allocation fix. Each paired measurement
+lasted 60 seconds and started within two seconds across locations.
 
-Read-only Droplet diagnostics isolated slow cold SQL connection setup: 100
-simultaneous `SELECT 1` callers measured **4.64 seconds p95** for checkout, versus
-**50 ms** when reusing connections. Bounding setup in a separate process reduced
-cold checkout p95 to **0.60-0.84 seconds**. Production now admits four concurrent
-driver checkout/reset calls per web worker. The slot is released before queries
-run. The existing counter gate, exact SQL-backed allowances, three-second
-admission deadlines, session reset and transaction semantics remain unchanged.
+| Trial | Result | Generator state p95 | Local viewer state p95 | Room reveal, four browsers | Winner deed visible | Media requests |
+| --- | --- | --- | --- | --- | --- | --- |
+| 50 load + 2 local viewers | Pass | 146 ms | 250 ms | 5.8-6.3 s | 19.4 ms | 14,448, all 200 |
+| 100 load + 2 local viewers | Missed targets | 771 ms | 875 ms | 4.0-7.1 s | 18.9 ms | 24,794, all 200 |
 
-The public API comparison uses 100 pre-created customer accounts, independent
-HTTP/2 sessions, normal browser request pacing and a 60-second measurement through
-`gruk.bid`, with no real browsers or media downloads. Existing item ordering,
-NPC settings and host controls were preserved. These are separate live samples,
-not an isolated measurement of one variable.
+All **34/34 observed speech cues** were decoded at their cue. No missing customer
+figures, failed game-asset requests, browser JavaScript errors, unexpected auction
+HTTP errors or missed poll schedules were recorded. The CSP-blocked external Cloudflare Insights beacon
+is recorded separately; the site's CSP was not relaxed. Server/tunnel logs after
+deployment and during the final trial showed no counter/connection failures,
+worker crashes or origin resets.
 
-| Public API sample | State p95 | Presence p95 | Bid p95 | Unexpected HTTP errors |
-| --- | --- | --- | --- | --- |
-| Before connection bound | 463 ms | 3,065 ms | 2,740 ms | 50 counter-admission timeouts |
-| Deployed connection bound | 685 ms | 1,640 ms | 846 ms | 0 |
+The generator downloaded **0.79 GB** at 50 load customers and **1.22 GB** at 100.
+Initial requested asset sets finished at **9.3/11.3 seconds p95**, respectively;
+these sets include optional preloads and are not all required for the first frame.
+No media work remained after the bounded drain. Winner timing runs from receipt
+of the results response making the popup due until its decoded image is visible,
+against the 500 ms target; it excludes settlement-to-poll latency.
 
-The new trial accepted **14 of 73 bid attempts**; the rest were ordinary too-low
-or round-closed responses. No visits expired and no poll schedules were missed.
-After the first 15 seconds, state/presence/bid p95 were **590/1,040/662 ms**.
-Presence remains slower than bidding, but the previous opening-burst failures
-did not recur. The tiny cached-file control returned HIT throughout, with
-before/during/after median latency **27/22/21 ms**, during-load p95 **84 ms**
-and no control errors.
+The 100-customer retry failed its strict acceptance targets:
 
-### Cold-media result and remaining validation
+- Demon Fruit finished decoding **0.26-1.60 seconds after first table visibility**
+  across all four browsers. The three-second `prepareLotArt` fallback releases
+  the stage while decode is pending. Ronni was ready at reveal in all four.
+- Bid p95 was **2.14 seconds** across **11 attempts**, all in the opening
+  15 seconds. Three bids were accepted and eight correctly rejected as too low.
+  This misses the one-second target; it is not a steady-state bidding sample.
+  State/presence p95 improved from **1,395/3,056 ms** in the first 15 seconds to
+  **630/1,004 ms** afterward. There were no expired visits or missed polls.
 
-The separate 60-second public trial used **two fresh Chrome browsers and 98 HTTP
-asset/request clients**, with accounts prepared beforehand. Replayers mirrored
-the first observer's unique public asset requests, using six streams, 10 Mbps
-pacing per visitor and 80 ms request delay, through one development connection.
-This does not model 100 browser decoders or classroom Wi-Fi.
+Next, give the current table image explicit high fetch priority, promote any
+existing low-priority lookahead, and keep its reveal gated until decode with a
+bounded failure escape. Then measure opening-burst bidding separately from the
+winner test, which stops synthetic bidding after securing its browser winner.
+Do not call the 100-customer presentation fully verified yet.
 
-All **25,284 media requests returned 200**, with **99.6% CDN HIT** and no queued
-downloads remaining after the drain. Traffic totaled **1.26 GB**. No auction HTTP
-errors, expired visits, missed polls or browser JavaScript errors were recorded.
-Both observers displayed all customers. All **14/14 observed speech cues were
-decoded on time**, ambience started **4.29/4.45 seconds** after enablement, and
-the real winner deed was visible in **13.2 ms**. The observed items were the end
-of Unobtainium, Demon Fruit and Ronni, not the full demo sequence or queued Prism.
+The separate 100-client API trial provides broader bidding evidence:
+**73 attempts, 14 accepted**, no unexpected HTTP errors, and state/presence/bid
+p95 **685/1,640/846 ms**. That trial uses the same
+four-per-worker SQL checkout gate and unchanged bidding/counter code. It does not
+prove 100 simultaneous bidders. Bounding cold native SQL checkout previously
+removed 50 opening-burst counter-admission failures without changing allowances.
 
-The overall trial still failed:
+The earlier single-connection 100-client media trial congested the development
+path: cached-file median latency rose from 21 to 126 ms, state p95 reached 2.53 s,
+one room reveal took 12.9 s and one Demon Fruit download took 12.5 s. The separate
+generator comparisons remove local bulk traffic from the viewing link and provide
+stronger capacity evidence. Different rounds and CDN locations mean this is not
+an isolated measurement of one variable or a guarantee for classroom Wi-Fi.
 
-- Room reveal took **12.87/9.83 seconds**, exceeding the ten-second target in one browser.
-- State/presence p95 were **2,532/3,246 ms**. Only one bid was accepted/recorded
-  at **299 ms**, insufficient to establish mixed-load bid latency.
-- Demon Fruit failed the instrumented art-ready-at-reveal check in one observer;
-  Ronni was ready in both, and no broken images remained at collection.
-- Both browsers reported a CSP-blocked beacon request. Keep this separate from
-  game-asset failures when interpreting the raw failure list.
+The readiness observer now checks actual stage visibility, including loading and
+blackout ancestors, and retains late decode times without erasing deadline misses.
+A quiet two-browser baseline also passed Demon Fruit readiness in both browsers.
 
-Cached-file median latency rose from **21 ms** before load to **126 ms** during
-load, then returned to **20 ms**; during-load p95 was **237 ms**. The first
-requested asset sets completed at **72.1 seconds p95**, including time after the
-measured minute. This indicates contention on the shared test path and prevents
-attributing all mixed-load delay to the origin. It does not establish available
-bandwidth or prove the backend has no remaining bottlenecks.
+Each trial had **four real browsers**, with the remaining load customers replaying
+public asset requests and API traffic. Accounts were prepared before measurement;
+these are not simultaneous quick-registration tests. Observed ordinary transitions
+and Prism entrance do not establish a complete multi-minute demo or its full
+queued finale. The presentation laptop and classroom network remain manual checks.
+Keep these optional stress trials separate from normal release verification.
 
-Next, inspect the delayed Demon Fruit readiness and initial optional-media
-competition, and separate bulk load generation from the observer's connection
-before claiming a clean 100-person media pass. Simultaneous quick registration,
-the complete multi-minute demo sequence and the actual presentation laptop/
-classroom network remain separate checks. Avoid repeating unchanged long trials.
+Detailed remote evidence: [50-customer run](https://github.com/keenanselbee/cosc304-store/actions/runs/47783121420)
+and [100-customer retry](https://github.com/keenanselbee/cosc304-store/actions/runs/47787776694).
+See [architecture](architecture.md) for the manual workflow and paired-observer
+commands. Detailed local evidence is retained in the private project archive.
 
 Browser audio uses **210 MP3 copies totaling 4.50 MiB**, down from **25.17 MiB**
 of WAV transfers, with at most **1.75 ms** measured Chrome decode-duration drift.
@@ -135,18 +141,6 @@ Production retains two web workers, 64 threads and 512 connections each,
 Memory limits remain SQL **4,608 MiB**, web **768 MiB**, scheduler **256 MiB**,
 renderer **768 MiB** and tunnel **128 MiB**. No administrator priority, extra
 service or server upgrade was introduced.
-
-Local evidence: `tmp/checkout-release-verify.log`,
-`tmp/checkout-release-smoke-retry.log`, `tmp/checkout-release-deploy.log`,
-`tmp/checkout-release-status.log`, `tmp/checkout-final-health.log`,
-`tmp/checkout-public-host-result.json`, `tmp/counter-live-connection-timing.jsonl`,
-`tmp/counter-live-bounded-connections.jsonl`,
-`tmp/arrival-live-100-api-only-browser-paced-checkout-bound.json`,
-`tmp/arrival-live-100-browser-paced-checkout-bound.json`, and the
-`tmp/checkout-api-*.log` / `tmp/checkout-media-*.log` server/tunnel logs.
-The API baseline is `tmp/arrival-live-100-api-only-browser-paced-published-counter.json`.
-Temporary evidence is local; repository helpers reproduce the optional checks.
-Historical release details remain in Git.
 
 Local auction demos use the same production SQL topology with separate disposable
 data. The old in-memory rehearsal engine and simulation-only controls are retired;
