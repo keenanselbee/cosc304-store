@@ -2996,6 +2996,7 @@
     {
       "file": "static/images/hanging-sign-forged-iron.png",
       "reference": "assets/design/mockups/elf-ears-metal-sign/01-forged-iron-plate.png",
+      "reference_revision": "2f490bb: original mockup retained in Git and the verified private archive; retired from the current checkout",
       "tool": "OpenAI built-in image_gen",
       "prompt": "Use case: background-extraction. Edit the supplied approved solid forged-iron ELF EARS ONLY sign (option 1). Remove ONLY the dark wooden presentation background OUTSIDE the iron sign and BETWEEN/INSIDE the two hanging chains, replacing it with genuine transparent alpha. Preserve the entire blackened hammered iron plate, irregular bevelled rim, four bronze-brown domed rivets, gold raised serif letters exactly ELF EARS ONLY, purple ear with stylized red drips, chain attachment lugs, both chains, warm lighting, textures and original very wide proportions. Do not replace the metal face with wood. Keep the sign complete and uncropped, two chains extend from top image edge to plate, same composition and tight canvas as source. No checkerboard or solid fill background, no new shadow rectangle. Production transparent PNG website header asset. Faithful extraction, no redesign.",
       "validation": "2172x724 transparent PNG. Visually checked local header at 1366 and 1796 pixels, verified no navigation overlap or horizontal overflow and keyboard activation of shop link. User selected option 1. Local change only."
@@ -3028,6 +3029,7 @@
     {
       "file": "static/images/auction/ui/bidding-iron-frame.png",
       "reference": "assets/design/mockups/auction-bottom-bar/rusty-iron/02-full-iron-frame.png",
+      "reference_revision": "2f490bb: original mockup retained in Git and the verified private archive; retired from the current checkout",
       "source": "C:/Users/Keenan/.codex/generated_images/01a23287-168c-7292-bb1d-5b386fa69dd7/exec-dd362efe-13ec-4207-86bd-c38af1ac857d.png",
       "size_px": [
         2132,
