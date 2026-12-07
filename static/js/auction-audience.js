@@ -389,17 +389,23 @@
     syncBounceMotion();
   }
   let attendees = [], selected = '', visitor = '', winner = '', winningCue = '', celebration = null, layoutFrame = null;
+  const pendingPeople = new Map();
   let cursed = '';
   const curseAt = (result, time) => result?.spell && time >= result.settled_at + 250
     ? result.spell.origin_id || 'host' : '';
   const isCursed = (id, host = false) => Boolean(cursed && (cursed === id || cursed === 'host' && host));
   let losingBidders = new Set(), annoyedId = '', annoyedMotion = null, confusedId = '';
   const reactionFiles = ['loser-sad-v1', 'loser-teary-v1', 'loser-angry-v1', 'loser-furious-v1'];
-  // Decode during the round so result icons can appear with the winner glow.
-  for (const file of ['winner-mindblown-v1', 'winner-crown-v1', 'winner-curse-v1', ...reactionFiles]) {
-    const image = new Image(); image.fetchPriority = 'low'; image.src = `/static/images/auction/reactions/${file}.webp`;
-    image.decode().catch(() => {});
+  // These are result decorations. Leave the initial request slots to room art;
+  // actual decorations still request their own source immediately when needed.
+  function warmReactions() {
+    for (const file of ['winner-mindblown-v1', 'winner-crown-v1', 'winner-curse-v1', ...reactionFiles]) {
+      const image = new Image(); image.fetchPriority = 'low'; image.src = `/static/images/auction/reactions/${file}.webp`;
+      image.decode().catch(() => {});
+    }
   }
+  if (room.classList.contains('is-ready')) warmReactions();
+  else room.addEventListener('auction-room-ready', warmReactions, {once: true});
   function decorateName(label, id, text) {
     const decoration = JSON.stringify([id, text, winner, confusedId, annoyedId,
       losingBidders.has(id), winningCue, cursed]);
@@ -518,8 +524,10 @@
         && !sharedRoster?.some(person => person.id === selected && person.kind === 'admin')) selected = '';
     // Reuse decoded sprites when someone joins/leaves; never flash every image
     // back through its loading placeholder for a roster change.
-    const existingPeople = new Map([...audience.querySelectorAll('.audience-person')]
-      .map(element => [element.dataset.person, element]));
+    const activeIds = new Set(attendees.map(person => person.id));
+    for (const id of pendingPeople.keys()) if (!activeIds.has(id)) pendingPeople.delete(id);
+    const existingPeople = new Map([...pendingPeople,
+      ...Array.from(audience.querySelectorAll('.audience-person'), element => [element.dataset.person, element])]);
     audience.replaceChildren();
     // Leave headroom for the celebration jumps, tilted shoulders and winner glow.
     // The lower clip remains fixed at the bench edge.
@@ -536,6 +544,7 @@
     attendees.forEach(person => {
       const existing = existingPeople.get(person.id);
       const reuse = existing && existing.dataset.artFile === (person.characterAsset?.file || '');
+      if (!reuse) pendingPeople.delete(person.id);
       const element = reuse ? existing : document.createElement('div');
       element.className = `audience-person audience-person--${person.race}${reuse && existing.classList.contains('has-character-art') ? ' has-character-art' : ''}`;
       element.dataset.person = person.id;
@@ -544,11 +553,18 @@
       element.dataset.npc = person.npc;
       element.dataset.artFile = person.characterAsset?.file || '';
       element.style.cssText = `left:${person.seat.x / width * 100}%;width:${person.seat.size / width * 100}%;height:${person.seat.body / rowHeights[person.seat.row] * 100}%;bottom:${-benchOverlap / rowHeights[person.seat.row] * 100}%;--race-color:${races[person.race].color}`;
-      if (reuse) { rowElements[person.seat.row].append(element); return; }
+      if (reuse) {
+        if (!pendingPeople.has(person.id)) rowElements[person.seat.row].append(element);
+        return;
+      }
       const trait = document.createElement('i');
       trait.className = 'audience-trait';
       element.append(trait);
       const asset = person.characterAsset;
+      // The first crowd participates in the room's decode gate. Once revealing,
+      // keep newcomers off stage until ready, without holding existing bidders.
+      if (asset && room.classList.contains('is-ready')) pendingPeople.set(person.id, element);
+      else rowElements[person.seat.row].append(element);
       if (asset) {
         const art = document.createElement('img');
         art.className = 'audience-character-art';
@@ -570,15 +586,21 @@
           art.style.transformOrigin = `${(x + asset.bounds[2] / 2) / asset.width * 100}% 50%`;
           art.style.scale = person.mirror ? '-1 1' : '1 1';
         }
-        art.addEventListener('load', () => {
-          element.classList.add('has-character-art');
-        }, {once: true});
-        // Keep the seated placeholder if the optional artwork fails to load.
-        art.addEventListener('error', () => art.remove(), {once: true});
+        const settled = ready => {
+          if (ready) element.classList.add('has-character-art');
+          else art.remove(); // A real failure retains the existing seated fallback.
+          if (pendingPeople.get(person.id) !== element) return;
+          pendingPeople.delete(person.id);
+          const current = attendees.find(member => member.id === person.id);
+          if (!current || current.characterAsset?.file !== asset.file) return;
+          // A roster update may have rebuilt the row while this image decoded.
+          audience.children[current.seat.row]?.append(element);
+          scheduleLayout();
+        };
         art.src = `/static/images/auction/characters/${asset.file.replace(/\.png$/, '.webp')}`;
         element.append(art);
+        art.decode().then(() => settled(true), () => settled(false));
       }
-      rowElements[person.seat.row].append(element);
     });
     scheduleLayout();
     const previewStatus = document.querySelector('#auction-audience-preview-status');
@@ -611,7 +633,9 @@
         top: box.top - bounds.top - margin, bottom: box.bottom - bounds.top + 8});
     }
     const visible = [];
+    const mountedIds = new Set(Array.from(audience.querySelectorAll('.audience-person'), element => element.dataset.person));
     for (const person of attendees) {
+      if (!mountedIds.has(person.id)) continue;
       const x = offsetX + person.seat.headX * scale;
       const top = offsetY + person.seat.head * scale;
       const bottom = offsetY + person.seat.y * scale;

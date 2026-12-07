@@ -125,7 +125,9 @@
 #auction-bidders-list { padding-left: 22px; }
 .auction-room.is-result .room-scene, .auction-room.is-result .audience-labels { opacity: 0; animation: none; transition: opacity .35s; }
 .auction-room:is(.is-item-blackout, .is-awaiting-lot) :is(.room-scene, .audience-labels) { opacity: 0; animation: none; }
-.auction-room.is-item-loading .auction-stage { visibility: hidden; }
+.auction-room:is(.is-item-loading, .is-item-unavailable) .auction-stage { visibility: hidden; }
+.auction-art-status { display: none; position: absolute; left: 58%; top: 37%; max-width: 20%; margin: 0; padding: .3em .5em; color: #f4dfad; background: #20150de6; text-align: center; font-size: clamp(11px, 1cqw, 17px); }
+.auction-room.is-item-unavailable .auction-art-status { display: block; }
 /* Gate live dialogue on the room's fade, not a new animation on every bubble. */
 .auction-room[data-live=true] :is(#auction-speech, #auction-item-speech) { animation: none; }
 .auction-room[data-live=true]:not(.is-dialogue-ready) :is(#auction-speech, #auction-item-speech) { visibility: hidden !important; }

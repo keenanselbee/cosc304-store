@@ -9,9 +9,11 @@ assert(/^gruk-auction-check-[a-f0-9]{12}$/.test(fixture.project));
 assert.equal(path.dirname(manifest),path.resolve('tmp',fixture.project));
 assert(Number.isInteger(fixture.port)&&fixture.port>0);
 const settings=Object.fromEntries(fs.readFileSync(path.join(path.dirname(manifest),'.env.production'),'utf8').trim().split('\n').map(line=>{const i=line.indexOf('=');return [line.slice(0,i),line.slice(i+1)];}));
-const https=require('node:https'), http=require('node:http');
+const {browserCheckProxy}=require('./browser-check-proxy.cjs');
 const base='https://localhost:5443';
-const diagnostics={scope:'Local production stack through simulated private proxy headers; not live DNS/tunnel verification',checks:[],errors:[]};
+const diagnostics={scope:'Local production stack through simulated private proxy headers; not live DNS/tunnel verification',
+  project:fixture.project,image:fixture.image,checks:[],errors:[]};
+const reportFile=process.argv.includes('--arrival-only')?'tmp/auction-arrival-browser-result.json':process.argv.includes('--transitions-only')?'tmp/auction-transition-browser-result.json':'tmp/auction-renderer-browser-result.json';
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function json(page,route,data,expected=200) {
   const options=data ? {data,headers:{'X-CSRF-Token':await page.locator('#auction-live-config').evaluate(el=>JSON.parse(el.textContent).csrf)}} : {};
@@ -22,7 +24,9 @@ async function json(page,route,data,expected=200) {
 }
 async function action(page,name,fields={}) {
   const state=await json(page,'/auction/live/state');
-  return json(page,'/auction/live/action',{action:name,generation:state.generation,request_id:crypto.randomUUID(),...fields});
+  const finaleSeen=await page.evaluate(()=>window.auctionVisit?.finaleId??null);
+  return json(page,'/auction/live/action',{action:name,generation:state.generation,finale_seen:finaleSeen,
+    request_id:crypto.randomUUID(),...fields});
 }
 async function waitState(page,predicate) {
   let state;
@@ -50,18 +54,13 @@ async function entry(page) {
   execFileSync('docker',['exec',app,'openssl','req','-x509','-newkey','rsa:2048','-nodes','-keyout','/tmp/check-key.pem',
     '-out','/tmp/check-cert.pem','-days','1','-subj','/CN=localhost','-addext','subjectAltName=DNS:localhost'],{stdio:'pipe'});
   for(const file of ['check-key.pem','check-cert.pem']) fs.writeFileSync(path.join(root,file),execFileSync('docker',['exec',app,'cat','/tmp/'+file],{stdio:'pipe'}));
-  const proxy=https.createServer({key:fs.readFileSync(path.join(root,'check-key.pem')),cert:fs.readFileSync(path.join(root,'check-cert.pem'))},(request,response)=>{
-    // Match the local demo bridge; do not reuse sockets across deliberate restarts.
-    const upstream=http.request({hostname:'127.0.0.1',port:fixture.port,agent:false,path:request.url,method:request.method,
-      headers:{...request.headers,host:'localhost:5443','cf-connecting-ip':'192.0.2.55','x-forwarded-proto':'https'}},result=>{
-      response.writeHead(result.statusCode,result.headers);result.pipe(response);
-    });
-    upstream.on('error',()=>{response.writeHead(502);response.end();});request.pipe(upstream);
-  });
-  await new Promise(resolve=>proxy.listen(5443,'127.0.0.1',resolve));
-  const browser=await chromium.launch({channel:'msedge',headless:true});
+  const proxy=browserCheckProxy({credentials:{key:fs.readFileSync(path.join(root,'check-key.pem')),cert:fs.readFileSync(path.join(root,'check-cert.pem'))},
+    port:()=>fixture.port,headers:{host:'localhost:5443','cf-connecting-ip':'192.0.2.55','x-forwarded-proto':'https'}});
+  let browser;
   const scheduler=fixture.project+'-scheduler-1';
   try {
+    await new Promise((resolve,reject)=>{proxy.server.once('error',reject);proxy.server.listen(5443,'127.0.0.1',resolve);});
+    browser=await chromium.launch({channel:'msedge',headless:true});
     const pages=[];
     for(let index=0;index<3;index++) {
       const context=await browser.newContext({viewport:{width:1400,height:900},reducedMotion:index===1?'reduce':'no-preference',ignoreHTTPSErrors:true,
@@ -99,10 +98,26 @@ async function entry(page) {
     const renderer=fixture.project+'-renderer-1';
     await action(host,'pause'); await waitState(host,s=>s.phase==='waiting');
     let state=await json(host,'/auction/live/state');
-    diagnostics.audience=await require('./check-audience-browser.cjs')(host,state);
+    await require('./check-room-arrival-browser.cjs')(alice,diagnostics);
+    await require('./check-first-visitor-browser.cjs')(alice,diagnostics);
+    await require('./check-first-visitor-browser.cjs')(bob,diagnostics,{initialPhase:'sleeping',nextPhase:'waking'});
+    await require('./check-audience-arrival-browser.cjs')(alice,diagnostics);
+    await require('./check-audience-arrival-browser.cjs')(bob,diagnostics);
+    await require('./check-audience-arrival-browser.cjs')(alice,diagnostics,{depart:true});
+    await require('./check-audience-arrival-browser.cjs')(alice,diagnostics,{fail:true});
+    if(process.argv.includes('--arrival-only')){
+      diagnostics.assertionsPassed=true;return;
+    }
+    if(!process.argv.includes('--transitions-only')) {
+      diagnostics.audience=await require('./check-audience-browser.cjs')(host,state);
+      diagnostics.checks.push('25/50/75/100 preview crowds; unchanged polls retain names and idle animations',
+        'bid/name/winner/departure updates, resized labels and reduced-motion recovery');
+    }
     diagnostics.lot_transition=await require('./check-lot-transition-browser.cjs')(host);
-    diagnostics.checks.push('25/50/75/100 preview crowds; unchanged polls retain names and idle animations',
-      'bid/name/winner/departure updates, resized labels and reduced-motion recovery');
+    if(process.argv.includes('--transitions-only')) {
+      assert.deepEqual(diagnostics.errors,[]);
+      diagnostics.assertionsPassed=true;return;
+    }
     await action(host,'settings',{settings_revision:state.settings_revision,settings:{difficulty:'off',patron_enabled:false,
       gathering_seconds:3,intro_seconds:3,bid_seconds:10,bid_max_seconds:10,result_seconds:3}});
     execFileSync('docker',['stop',renderer],{encoding:'utf8'});
@@ -186,12 +201,26 @@ async function entry(page) {
       'Loot gallery shows persisted shared preview','administrator sample renders without creating an award',
       'normal and reduced-motion browsers have no JavaScript errors');
     diagnostics.cold_preparing_responses=preparing;
-    fs.writeFileSync('tmp/auction-renderer-browser-result.json',JSON.stringify(diagnostics,null,2));
-    console.log(JSON.stringify(diagnostics));
+    diagnostics.assertionsPassed=true;
+  } catch(error) {
+    diagnostics.assertionFailure=error.message;
+    throw error;
   } finally {
-    execFileSync('docker',['start',fixture.project+'-renderer-1',scheduler],{encoding:'utf8'});
-    await browser.close();
-    proxy.close();
-    for(const file of ['check-key.pem','check-cert.pem']) fs.unlinkSync(path.join(root,file));
+    const cleanupErrors=[];
+    // Each resource is attempted even if a different cleanup step fails.
+    try { await proxy.close(); } catch(error) { cleanupErrors.push(error.message); }
+    try { if(browser)await browser.close(); } catch(error) { cleanupErrors.push(error.message); }
+    try { execFileSync('docker',['start',fixture.project+'-renderer-1',scheduler],{encoding:'utf8',timeout:30000}); }
+    catch(error) { cleanupErrors.push('Restore disposable workers: '+error.message); }
+    for(const file of ['check-key.pem','check-cert.pem']) {
+      try { fs.unlinkSync(path.join(root,file)); } catch(error) { cleanupErrors.push(error.message); }
+    }
+    diagnostics.cleanupErrors=cleanupErrors;
+    diagnostics.cleanupComplete=!cleanupErrors.length;
+    if(cleanupErrors.length)throw Error('Browser cleanup failed: '+cleanupErrors.join('; '));
   }
-})().catch(error=>{console.error(error.stack);process.exitCode=1;});
+})().catch(error=>{diagnostics.errors.push(error.message);console.error(error.stack);process.exitCode=1;}).finally(()=>{
+  diagnostics.passed=Boolean(diagnostics.assertionsPassed&&diagnostics.cleanupComplete&&!diagnostics.errors.length);
+  fs.writeFileSync(reportFile,JSON.stringify(diagnostics,null,2));
+  console.log(JSON.stringify(diagnostics));
+});

@@ -27,13 +27,23 @@ function fixture() {
 test('a current cue promotes a queued URL ahead of optional work without exceeding four requests', async () => {
   const {api, loads} = fixture();
   for (let i = 0; i < 8; i++) api.load(prefix + i, 3);
-  assert.equal(loads.length, 4);
+  assert.equal(loads.length, 3,'Optional work reserves one current-cue lane');
   api.load(prefix + 7, 0);
+  assert.equal(loads[3].url, prefix + 7,'Current cue starts immediately in the reserved lane');
   loads[0].finish(); await flush();
-  assert.equal(loads[4].url, prefix + 7);
+  assert.equal(loads.length, 4,'Optional work keeps the spare lane free');
   for (const job of api.requests.values()) job.controller?.abort();
   api.queue.splice(0).forEach(job => job.resolve(null));
   await flush();
+});
+
+test('shared clips do not compete with the first unknown item; its introduction leads once known',async()=>{
+  const {api,loads}=fixture();
+  api.data.lines.push({id:'shared-line',item_slug:'*',url:prefix+'shared'},
+    {id:'sword-introduction',item_slug:'sword',url:prefix+'sword-intro'});
+  api.preload();assert.equal(loads.length,0);
+  api.setCurrent('sword');api.preload();assert.equal(loads[0].url,prefix+'sword-intro');
+  loads.forEach(job=>job.finish());await flush();
 });
 test('changing the next lot cancels obsolete preloads and retains all of the new dialogue', async () => {
   const {api, loads} = fixture();
@@ -45,7 +55,7 @@ test('changing the next lot cancels obsolete preloads and retains all of the new
   assert(api.requests.has(prefix+'ronni-ending'));
   api.setNext('book'); api.preload(); await flush();
   assert(loads.find(x=>x.url===prefix+'ronni-intro').aborted);
-  assert(loads.find(x=>x.url===prefix+'ronni-ending').aborted);
+  assert(!api.requests.has(prefix+'ronni-ending'),'Queued obsolete dialogue is removed before downloading');
   assert(!api.failures.has(prefix+'ronni-ending'), 'Cancellation must not poison a future cue retry');
   assert(!loads.find(x=>x.url===prefix+'current-spoken-line').aborted, 'A queued item change must preserve a currently requested cue');
   assert(api.requests.has(prefix+'book-ending'));

@@ -62,10 +62,12 @@
     if (!ctx || document.hidden || stopped || batchingLoads) return;
     queue.sort((a, b) => a.priority - b.priority);
     while (activeFetches < 4 && queue.length) {
+      // Keep one lane available for a newly current cue while optional clips warm.
+      if (queue[0].priority >= 2 && activeFetches >= 3) break;
       const job = queue.shift(); activeFetches++;
       const controller = new AbortController(); job.controller = controller;
       const timeout = setTimeout(() => controller.abort(), 10000);
-      fetch(job.url, {signal: controller.signal}).then(r => {
+      fetch(job.url, {signal: controller.signal, priority: job.priority <= 1 ? 'high' : 'low'}).then(r => {
         if (!r.ok) throw Error('Audio unavailable'); return r.arrayBuffer();
       }).then(bytes => ctx.decodeAudioData(bytes)).then(buffer => {
         buffers.set(job.url, buffer);
@@ -89,12 +91,15 @@
   function preload() {
     if (!data || !ctx || muted || document.hidden || stopped) return;
     const slug = current?.round?.item?.slug || current?.upcoming_item?.slug || '';
+    // Do not fill all fetch slots with shared lines before the first state arrives.
+    // Crowd beds may still start independently once a waiting state is known.
+    if (!slug) return;
     const wanted = new Map();
     const want = (url, priority) => { if (url) wanted.set(url, Math.min(priority, wanted.get(url) ?? Infinity)); };
     // An actual cue uses priority 0. Prepare entrance speech and the three
     // essential beds before the rest of the current lot (1), next lot (2),
     // then optional voices (3). All essential work shares four fetch slots.
-    data.lines.filter(l => l.id === slug + '-introduction').forEach(l => want(l.url, 1));
+    data.lines.filter(l => l.id === slug + '-introduction').forEach(l => want(l.url, .5));
     for (const clip of data.crowd.beds) if (clip.id.endsWith('-idle')) want(clip.url, 1);
     data.lines.filter(l => l.item_slug === slug || l.item_slug === '*').forEach(l => want(l.url, 1));
     want(bidUrl, 1);

@@ -7,7 +7,7 @@ from werkzeug.exceptions import HTTPException
 from gruk.security.auth import current_user, renew_session
 from gruk.security.names import validate_name
 from gruk.security.registration import RegistrationError, register_customer
-from gruk.security.guests import choices, register_guest
+from gruk.security.guests import choices, register_guest, GuestNameTaken
 from gruk.routes.validate_login import authenticate
 from gruk.database.auction import participant, join_event, showcase_items
 from gruk.security.limits import require_limit
@@ -133,6 +133,16 @@ def entry():
                                        field_error='Invalid username or password.'), 422
                 renew_session(row, preserve_entrance=True)
                 session['auction_csrf'] = secrets.token_urlsafe(32)
+            except GuestNameTaken as exc:
+                # Return browser-bound replacements in this already rate-limited
+                # response. The person must confirm a new name before signup.
+                try:
+                    fresh = choices()
+                except RegistrationError:
+                    fresh = []  # Keep manual rolling available if generation exhausts its bound.
+                return jsonify(stage='name', speech='Gruk needs a fresh name.',
+                               field_error='That name was just taken. Please confirm a fresh name.' if fresh else str(exc),
+                               code='quick_name_taken', choices=fresh, preferred_race=exc.race), 422
             except RegistrationError as exc:
                 if exc.prohibited:
                     return state_reply('rejected', 'Gruk will not have that name in his shop. Out.')

@@ -1,0 +1,185 @@
+{
+  "schema": 1,
+  "recordedUtc": "2026-12-07T21:20:11.334Z",
+  "image": "sha256:20835840f8ff566de2442b41b280f4712a5a397db031a06b315022ab65f22007",
+  "gitHead": "40a7d41ef7e380c4977e5a09a5e44fa3acac2609",
+  "workingTree": "Uncommitted candidate; image digest identifies the tested runtime",
+  "runtimeFingerprint": {
+    "sha256": "1dcdfb25b283191ec26d393b34b781123010a8f6d413612261da2d6e314078d1",
+    "files": 934,
+    "scope": "Tracked/unignored gruk, static, views, app.py, Dockerfile, requirements and root production YAML; no private environment"
+  },
+  "conditions": {
+    "browser": "Chrome, normal motion and audio, trusted clicks",
+    "browserVersion": "158.0.8127.108",
+    "network": "10 Mbps download / 5 Mbps upload / 80 ms latency per browser",
+    "cache": "Fresh browser context and empty coalescing local static proxy per trial; origin disk/SQL caches not flushed",
+    "visitors": "One human browser, ordinary NPCs, no synthetic customers or measured administrator requests",
+    "host": "Disposable production topology; four shared CPU cores, two web workers; not public CDN/tunnel or classroom Wi-Fi",
+    "choices": "Automated, with no human reading/decision delay",
+    "durationSeconds": 60,
+    "settings": {
+      "gathering_seconds": 10,
+      "intro_seconds": 5,
+      "bid_seconds": 20,
+      "bid_max_seconds": 40,
+      "bid_extension_seconds": 5,
+      "difficulty": "off",
+      "demo_mode": false,
+      "result_seconds": 6
+    }
+  },
+  "stages": {
+    "shopAndChoices": {
+      "count": 3,
+      "minMs": 3327.099853515625,
+      "medianMs": 3519.2998046875,
+      "maxMs": 3537.5
+    },
+    "signup": {
+      "count": 3,
+      "minMs": 473.10009765625,
+      "medianMs": 685.5,
+      "maxMs": 854.400146484375
+    },
+    "welcome": {
+      "count": 3,
+      "minMs": 10784.60009765625,
+      "medianMs": 10790.39990234375,
+      "maxMs": 10795.800048828125
+    },
+    "navigation": {
+      "count": 3,
+      "minMs": 224.099853515625,
+      "medianMs": 225.60009765625,
+      "maxMs": 235
+    },
+    "preparation": {
+      "count": 3,
+      "minMs": 2029.39990234375,
+      "medianMs": 2084.800048828125,
+      "maxMs": 3815.10009765625
+    },
+    "fade": {
+      "count": 3,
+      "minMs": 2159.5,
+      "medianMs": 2159.800048828125,
+      "maxMs": 2160.800048828125
+    },
+    "lateReadiness": {
+      "count": 3,
+      "minMs": 0.099853515625,
+      "medianMs": 0.10009765625,
+      "maxMs": 0.10009765625
+    },
+    "total": {
+      "count": 3,
+      "minMs": 19405.300048828125,
+      "medianMs": 19451.60009765625,
+      "maxMs": 21005.199951171875
+    }
+  },
+  "localOrigin": {
+    "scope": "Proxy-to-local-origin request to response headers, including origin queue/SQL work and local transport; not pure application CPU time",
+    "signup": {
+      "count": 3,
+      "minMs": 96.8208999999988,
+      "medianMs": 110.50849999999991,
+      "maxMs": 225.20859999999993
+    },
+    "shop": {
+      "count": 3,
+      "minMs": 8.074300000000221,
+      "medianMs": 8.597200000000157,
+      "maxMs": 11.789600000000064
+    },
+    "room": {
+      "count": 3,
+      "minMs": 21.454799999999523,
+      "medianMs": 21.556000000000495,
+      "maxMs": 66.7461000000003
+    },
+    "preflight": {
+      "count": 3,
+      "minMs": 20.556700000001,
+      "medianMs": 20.834899999998015,
+      "maxMs": 21.86739999999918
+    }
+  },
+  "samples": [
+    {
+      "file": "arrival-1-shared-cache-quick-arrival-only-browser-paced-single-baseline-1.json",
+      "startedUtc": "2026-12-07T21:15:46.310Z",
+      "originalPassed": false,
+      "firstAttemptAdmitted": 1,
+      "visualReady": false,
+      "deadlines": {
+        "dialogue": true,
+        "itemArt": true,
+        "winnerDeed": null,
+        "queuedPrism": null
+      },
+      "errors": [],
+      "browserErrors": [],
+      "unexpectedRequests": [],
+      "initialGaps": [
+        {
+          "key": "item",
+          "durationMs": 1019.900146484375
+        }
+      ]
+    },
+    {
+      "file": "arrival-1-shared-cache-quick-arrival-only-browser-paced-single-baseline-2.json",
+      "startedUtc": "2026-12-07T21:17:23.404Z",
+      "originalPassed": false,
+      "firstAttemptAdmitted": 1,
+      "visualReady": true,
+      "deadlines": {
+        "dialogue": true,
+        "itemArt": true,
+        "winnerDeed": null,
+        "queuedPrism": null
+      },
+      "errors": [],
+      "browserErrors": [],
+      "unexpectedRequests": [],
+      "initialGaps": []
+    },
+    {
+      "file": "arrival-1-shared-cache-quick-arrival-only-browser-paced-single-baseline-3.json",
+      "startedUtc": "2026-12-07T21:19:00.007Z",
+      "originalPassed": false,
+      "firstAttemptAdmitted": 1,
+      "visualReady": false,
+      "deadlines": {
+        "dialogue": true,
+        "itemArt": true,
+        "winnerDeed": null,
+        "queuedPrism": null
+      },
+      "errors": [],
+      "browserErrors": [],
+      "unexpectedRequests": [],
+      "initialGaps": [
+        {
+          "key": "item",
+          "durationMs": 1011.199951171875
+        }
+      ]
+    }
+  ],
+  "interpretation": [
+    "Measured timing reference, not a passing capacity or full-demo certificate.",
+    "Preserve legacy aggregate-target failures and every visual/request/admission failure.",
+    "Added stage time is not automatically server time; authored stages, network, decoding and controls have distinct causes.",
+    "Three samples provide a small observed range, not a p95 or performance guarantee."
+  ],
+  "reviewTriggers": [
+    "Entry questions, speech, shutter, footsteps, fade, initial-round sequencing or room settings",
+    "Authentication, hashing, SQL, rate limits, worker resources or dependencies",
+    "Asset files, manifests, preload/decode priorities, caching or delivery topology",
+    "Browser version, diagnostic code, pacing, cache conditions or observation definitions"
+  ],
+  "refresh": "Preserve this reference. Record three fresh solo samples with the intended image and matching conditions, review stage changes and failures, then explicitly replace the reference. Do not silently rebaseline a regression."
+}

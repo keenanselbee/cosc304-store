@@ -11,7 +11,7 @@ module.exports = async function checkLotTransition(page) {
     await page.route(pattern, handler); routes.push([pattern, handler]);
   }
   await sourceRoute('static/js/auction-live.js', 'application/javascript', text => text.replace(
-    '  function render(previous) {', '  window.lotTransitionTest = acceptState;\n  function render(previous) {'));
+    '  function render(previous) {', '  window.lotTransitionTest = acceptState;\n  window.clearLotArtTest = () => lotArtLoads.clear();\n  function render(previous) {'));
   for (const file of ['static/css/auction-live.css','static/css/auction-room.css']) await sourceRoute(file,'text/css');
   const result = [];
   try {
@@ -22,7 +22,7 @@ module.exports = async function checkLotTransition(page) {
     const base = await response.json();
     await page.waitForFunction(() => document.querySelector('#auction-room').classList.contains('is-ready'));
     assert.equal(await page.locator('#auction-stage .auction-item').count(), 0, 'Waiting must not invent a default sword');
-    for (const reducedMotion of ['no-preference', 'reduce']) {
+    for (const [reducedMotion,nextSlug] of [['no-preference','affectionate-cube'],['reduce','affectionate-cube'],['no-preference','devil-fruit']]) {
       await page.emulateMedia({reducedMotion});
       await page.evaluate(base => {
         window.transitionRevision = (window.transitionRevision || 1000000) + 100;
@@ -55,27 +55,33 @@ module.exports = async function checkLotTransition(page) {
       await page.waitForTimeout(1100); // A delayed next poll, not just one scheduler tick.
       assert(await page.evaluate(() => window.transitionFrames.every(frame => frame.opacity === 0)));
       assert.equal(await page.locator('#auction-stage .auction-item').count(),0);
-      await page.evaluate(() => {
+      await page.evaluate(nextSlug => {
         const decode = HTMLImageElement.prototype.decode;
+        const source = new URL(document.getElementById('auction-lot-' + nextSlug).dataset.itemImage, location.href).href;
         window.restoreDecode = () => {HTMLImageElement.prototype.decode = decode;};
         const held = new Promise(resolve => {window.releaseCube = resolve;});
         HTMLImageElement.prototype.decode = function() {
           const decoded = decode.call(this);
-          return this.src.includes('affectionate-cube') ? Promise.all([decoded,held]) : decoded;
+          return this.src === source ? Promise.all([decoded,held]) : decoded;
         };
-        window.sendLotState('introduction','affectionate-cube');
-      });
-      await page.waitForTimeout(350);
-      assert(await page.evaluate(() => window.transitionFrames.every(frame => frame.opacity === 0)), 'Slow mounted art must extend blackout');
+        // Each case represents a cold current image, including CSS sprite art.
+        // Earlier cases may otherwise have completed its optional lookahead.
+        window.clearLotArtTest();
+        window.sendLotState('introduction',nextSlug);
+      },nextSlug);
+      await page.waitForTimeout(3400);
+      const heldReveal = await page.evaluate(() => ({classes:document.querySelector('#auction-room').className,
+        visible:window.transitionFrames.filter(frame => frame.opacity > 0).slice(0,3)}));
+      assert.equal(heldReveal.visible.length,0, `Slow mounted art must extend blackout: ${nextSlug}/${reducedMotion} ${JSON.stringify(heldReveal)}`);
       await page.evaluate(() => {window.restoreDecode();window.releaseCube();});
       await page.waitForFunction(() => Number(getComputedStyle(document.querySelector('.room-scene')).opacity) === 1 &&
         window.transitionFrames.some(frame => frame.opacity > 0));
       const frames = await page.evaluate(() => {window.recordTransition=false;return window.transitionFrames;});
       assert(frames.some(frame => frame.opacity > 0));
-      assert(frames.every(frame => frame.opacity === 0 || frame.slug === 'affectionate-cube' && frame.ready),
+      assert(frames.every(frame => frame.opacity === 0 || frame.slug === nextSlug && frame.ready),
         'Every visible reveal frame must contain the decoded new lot');
-      result.push({reducedMotion, frames:frames.length, wrongVisibleFrames:0});
-      await page.screenshot({path:`tmp/lot-transition-${reducedMotion}.png`});
+      result.push({reducedMotion,nextSlug,frames:frames.length,wrongVisibleFrames:0});
+      await page.screenshot({path:`tmp/lot-transition-${nextSlug}-${reducedMotion}.png`});
       for (const override of [{paused:true}, {roster:base.roster.filter(person=>person.kind==='npc')},
         {settings:{...base.settings,auto_start:false}}]) {
         await page.evaluate(override => {

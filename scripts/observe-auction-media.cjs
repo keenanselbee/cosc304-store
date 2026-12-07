@@ -9,8 +9,13 @@ module.exports = function observeAuctionMedia() {
   let saved;
   try {saved=JSON.parse(sessionStorage.getItem('arrival-readiness'));} catch (_) {}
   const evidence = window.arrivalReadiness = saved || {voices: [], items: [], finale: null, cancelled:[], characterIds:[], winner: {due:null, opened:null, ready:null, award:null}};
+  evidence.artFallbacks ||= [];
   window.arrivalWinner=evidence.winner;window.arrivalVoices=evidence.voices;
-  window.addEventListener('pagehide', () => sessionStorage.setItem('arrival-readiness',JSON.stringify(evidence)));
+  window.addEventListener('pagehide', () => {
+    evidence.departure={finale:document.documentElement.classList.contains('is-finale-leaving')};
+    if (location.pathname === '/') evidence.shopDeparture={path:location.pathname,at:Date.now()};
+    sessionStorage.setItem('arrival-readiness',JSON.stringify(evidence));
+  });
   const nativeFetch = window.fetch;
   window.fetch = function (...args) {
     const signal = args[1]?.signal;
@@ -54,11 +59,15 @@ module.exports = function observeAuctionMedia() {
   const visible = node => node && !node.hidden && (node.getBoundingClientRect().width > 0 || getComputedStyle(node).display === 'contents') &&
     getComputedStyle(node).visibility !== 'hidden' && Number(getComputedStyle(node).opacity) > 0;
   const revealedItems = new WeakMap();
+  const fallbackItems = new WeakSet();
   function sample() {
     const room = document.querySelector('#auction-room');
     const people = [...document.querySelectorAll('.audience-person')].map(person=>person.dataset.person);
     if (people.length > evidence.characterIds.length) evidence.characterIds=people;
     const stage = document.querySelector('#auction-stage'), item = stage?.querySelector('.auction-item');
+    if (item && room.classList.contains('is-item-unavailable') && !fallbackItems.has(item)) {
+      fallbackItems.add(item); evidence.artFallbacks.push({slug:item.dataset.itemSlug,at:performance.now()});
+    }
     // Speech readiness can briefly remain set after replacing a lot. Measure
     // the actual visible table, including its loading and blackout ancestors.
     if (room?.classList.contains('is-ready') && item && visible(stage) && visible(item) &&
@@ -88,3 +97,26 @@ module.exports = function observeAuctionMedia() {
   }
   requestAnimationFrame(sample);
 };
+
+// Runner-only: a proven finale redirect cancels now-obsolete room requests.
+// Neither generic navigation nor timeout/network failures receive this exemption.
+module.exports.expectedFinaleAbort = (failure, observer) => Boolean(
+  observer.snapshot?.readiness?.finale && observer.snapshot.readiness.departure?.finale &&
+  Number.isFinite(observer.finaleNavigation_ms) &&
+  Math.abs(failure.at_ms-observer.finaleNavigation_ms)<=1000 &&
+  failure.aborted?.includes('ERR_ABORTED') &&
+  /^\/(auction\/live\/|static\/images\/auction\/)/.test(failure.url)
+);
+
+// Only the quick-account fixture's proven shop -> owned room navigation may
+// cancel obsolete shop media. Room assets and ordinary network errors still fail.
+module.exports.expectedShopAbort = (failure, observer) => Boolean(
+  observer.shopEntry?.actor && observer.roomActor === observer.shopEntry.actor &&
+  observer.snapshot?.readiness?.shopDeparture?.path === '/' &&
+  Number.isFinite(observer.auctionNavigation_ms) &&
+  Math.abs(observer.snapshot.readiness.shopDeparture.at-observer.auctionNavigationUtcMs)<=1000 &&
+  Math.abs(failure.at_ms-observer.auctionNavigation_ms)<=1000 &&
+  failure.documentPath === '/' && failure.origin === observer.shopEntry.origin &&
+  failure.aborted?.includes('ERR_ABORTED') &&
+  /^\/static\/(images\/products\/|audio\/shop\/)/.test(failure.url)
+);

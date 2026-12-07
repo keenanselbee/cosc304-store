@@ -42,6 +42,7 @@ or database versions for artwork, dialogue or display tuning.
 
 - Documentation-only changes: check accuracy, links and whitespace; application tests are unnecessary.
 - Visuals: inspect the browser, assets, keyboard access and relevant motion/audio fallbacks. Cosmetic entrance edits do not require classroom-load testing.
+- Arrival timing: review the [single-person baseline](docs/arrival-baseline.json) and [timing guidance](docs/hosting.md#single-person-arrival-reference) when changing entrance choreography, initial assets, admission, room sequencing or delivery/runtime configuration. Remeasure relevant stages with the isolated solo check; preserve prior evidence and review before replacing the reference. Keep classroom stress trials optional and separate from normal release verification.
 - Code: run relevant existing tests; structural refactors require the full suite. Packaging/startup changes also require built-image checks. Commands are in README.
 - Transactions/security: check relevant rollback, concurrency, authorization, CSRF and ownership behavior. Changes to server-side entrance identity, authentication isolation or request limits require the 35-browser shared-IP scenarios, preserving individual ownership through logout/reconnect and admin access after another browser's failed guesses.
 - Report completed checks and limitations. Entrance tests do not validate future bidding. Verify the actual domain/tunnel before claiming deployment tested; distinguish endpoint checks from normal DNS/browser access. Do not claim DDoS immunity.

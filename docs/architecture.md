@@ -181,6 +181,13 @@ leases and seat assignment retain the exclusive path. Financial writes still
 take the exclusive room lock. The web role can update only the `expiresAt`
 column directly; production startup checks this grant and rejects broader tab-ID
 update access. Apply runtime grants through the existing privileged setup step.
+
+The browser renders the complete state returned by a successful heartbeat. Its
+next routine GET waits until that accepted snapshot is one second old, avoiding
+a redundant read within the normal polling interval. Heartbeat scheduling and
+the 15-second lease are unchanged. Failed or rejected snapshots do not defer
+polls; reconnection and uncertain-bid confirmation bypass the freshness delay.
+No state is shared between accounts and no server check or limit is skipped.
 Evaluate this against the full mixed workload;
 API-only results do not establish media delivery or browser rendering capacity.
 The browser's HTTPS connection terminates at Cloudflare; these flags govern HTTP
@@ -1769,6 +1776,33 @@ stamp and both delivery paragraphs sit 40 template pixels higher beneath its art
 
 The live room waits for its first accepted state and current lot's table artwork
 before the initial reveal; the visible table follows SQL rather than a placeholder.
+Initial scenery, Gruk's entrance pair and the currently mounted audience images
+also finish decoding before the fade starts. Initial audience images receive high
+fetch priority; later arrivals do not restart the reveal. Once the room is ready,
+each new audience figure stays outside the displayed scene until its image decodes;
+its name is laid out only after the figure is mounted. Pending figures survive
+roster updates without duplicate requests, use the latest name/bid, and cannot
+reappear after departure or replacement. Existing figures remain available. A real
+image failure still exposes the existing seated fallback and name. The delayed
+arrival browser fixture covers normal/reduced motion, departure while loading,
+and failed artwork during the initial fade. The previous three-second
+fallback exposed a late background and seated placeholders. Eight seconds now
+shows a recovery message while loading continues, without exposing unfinished
+scenery. A failed background keeps the scene hidden with its existing error.
+For a customer's first arrival into an unpaused auto-start room, a no-item
+waiting/gathering/sleeping/waking snapshot does not release the initial reveal. Presence
+and the scheduler may need another state update before publishing the opening
+item. Paused rooms, disabled auto-start and administrator views still open empty;
+later transitions do not restart the initial fade. The room emits
+`auction-room-ready` once, when the first reveal starts. Optional result-reaction
+images and Gruk's spare poses warm after that event; requested poses/decorations
+still load on demand. Throw props use low fetch priority. This keeps optional
+early requests behind initial scenery and table art without reducing quality.
+After successful signup, one low-priority image load warms and decodes the unchanged
+public background during the welcome/shutter sequence. The header supplies its
+mapped browser URL. The existing access preflight uses HEAD to avoid downloading
+HTML that navigation would immediately cancel; normal navigation still fetches
+and authorizes fresh HTML.
 Joining during results waits for the next lot. An update during the first fade
 does not restart it. After results, the blackout also covers SQL's brief
 no-current-round waiting tick, until the next authoritative lot is mounted and
@@ -1780,13 +1814,19 @@ Thundergrumble for the default opening, or the host's selected item/queued Prism
 The preview changes on the next accepted state without restarting the room fade.
 The intermission hold transfers to the artwork gate before fading in.
 The room decodes each lot's table artwork before starting its reveal and
-preloads the next catalogue lot's table artwork at low priority, including
+preloads the effective next lot's table artwork at low priority, including
 Ronni's heads and the wish-orb sprite. After that artwork loads, optional images
 inside the next lot's template warm two at a time; hidden tabs or a changed lot
-stop further batches. This is a catalogue-order hint, not a promise about a later
-admin queue change. The final Prism does not wrap this lookahead to the opening lot.
-Optional effects and audio never gate reveal. Image waits have a three-second cap, but that cap cannot bypass the
-initial state wait. Stale image callbacks cannot reveal a newer lot. This affects
+stop further batches. Queue changes update this lookahead, but still wait for
+current table decoding before starting next-item art or audio. Superseded queue
+selections cannot start another batch after that wait. The final Prism does
+not wrap it to the opening lot. Current art receives high fetch priority, including
+an existing in-flight lookahead without a duplicate request. A failed lookahead
+gets a fresh attempt when its lot becomes current.
+Optional effects and audio never gate reveal. Current artwork has an eight-second
+bounded hold, then the room opens with a small preparing/unavailable message and
+the undecoded artwork hidden. Successful late decode replaces that message only
+for its own lot. This escape cannot bypass the initial state wait. Stale image callbacks cannot reveal a newer lot. This affects
 presentation only, leaving server phase deadlines unchanged, and also applies
 with reduced motion.
 `check-lot-transition-browser.cjs`, included in the SQL browser check, replays
@@ -1888,7 +1928,7 @@ sounds over 250ms late, and cancel on mute, reset,
 lot change, hidden tabs or navigation. Duplicate cues and reconnect state stay silent.
 Each live poll cues the newest accepted receipt, including a leader A -> B -> A
 change between polls; multiple bids within that poll produce one accent, not a backlog.
-Current-item and fallback lines preload through four concurrent requests, ten-second
+Current-item and fallback lines preload through up to four concurrent requests, ten-second
 request timeouts and a 96-buffer LRU cache. This accommodates all bidder profiles,
 Ronni's lines and shared cues without repeatedly evicting the current lot's audio
 on state polls. Essential failed URLs back off for one second; optional failures
@@ -1899,7 +1939,9 @@ table art is ready, all dialogue for the effective next lot joins the
 same bounded audio queue, following manual queues and demo jumps. Wabbajack's two magic clips prepare during its preceding
 or current lot. When Prism is next, its full speech/spell set, storm and dark
 art prepare before the finale. Actual cues promote queued audio ahead of
-preloads. Current speech and essential crowd beds precede the next lot, which
+preloads. Optional clips use at most three fetch slots, leaving a lane for a new
+current cue. Shared speech waits until the first item is known, and its introduction
+leads the preload queue. Current speech and essential crowd beds precede the next lot, which
 precedes optional bidder/reaction voices. Changed queues cancel obsolete audio
 and stop scheduling obsolete image batches. Round transitions stop playback while
 preserving still-needed downloads; mute, hidden tabs and teardown cancel them.
@@ -2172,10 +2214,31 @@ Quick customers use the same customer role and SQL ownership. Migration 19 adds
 `isGuest`, nullable `characterRace` and a unique nullable `guestKey`. Six signed,
 browser-bound character offers carry moderated first names and one of goblin,
 orc, troll, ogre, tiefling or dragonborn. They expire after four hours. Suggesting
-names creates no customers. Signup takes a short transaction lock on the hashed
+names creates no customers. Two random middle syllables enlarge the name pool;
+one bounded SQL lookup filters existing names from each offered set. Generation
+and occupied-name retries are bounded. A concurrent collision returns 422 with
+`quick_name_taken`, fresh signed offers and the previously selected race. The
+browser displays and selects that race's replacement name, focuses its Join
+button and requires explicit confirmation. It does not silently rename, submit
+again or claim the occupied account. This removes the extra roll request and
+reselection from recovery, without reserving names or creating customers while
+offering them. A second collision can use the same bounded response; ordinary
+entry/registration limits still apply to every confirmation. If bounded fresh
+generation fails, the original manual roll-again option remains available.
+Invalid, expired or another browser's tokens do not receive this recovery response.
+Signup checks its signed visit's existing guest and known name conflicts before
+opening the insert transaction. Each worker creates one random Argon2id
+placeholder at startup for new unclaimed customers' unused password field.
+Sharing that field does not establish a shared credential: password login excludes
+`isGuest=1`, while customer IDs and signed visits still own accounts and allowances.
+This removes per-arrival password hashing from Quick Character signup. Claiming
+atomically writes a fresh, individually salted Argon2id password before clearing
+`isGuest`; its parameters and hashing limits are unchanged. Existing rows need
+no update or migration.
+Signup takes a short transaction lock on the hashed
 visit nonce, so concurrent/retried submissions return the same customer; the
 existing event participation key continues to enforce one allowance. A random
-Argon2id password is unusable for guest login, which also explicitly excludes
+Argon2id placeholder is unusable for guest login, which explicitly excludes
 unclaimed customers. Registration/entry limits and CSRF checks remain in force.
 
 `/customer/keep` accepts only the currently authenticated customer's new password
@@ -2329,8 +2392,9 @@ shows seven NPCs plus the accepted customer using approved stylized sprites;
 the administrator appears as Gruk at the podium instead of taking a seat. Other
 browsers consume the same authoritative SQL room state. Fixed seat footprints
 preserve layout during artwork edits. Gruk and audience hooks animate accepted
-events; they never change balances. Scene loading waits for the visible
-cutouts and Gruk poses, with the existing three-second fallback.
+events; they never change balances. Initial scene loading waits for decoded
+scenery, entrance poses and audience artwork; slow loading shows a message after
+eight seconds instead of revealing partially loaded artwork.
 
 Local Flask development reloads edited templates without enabling the debugger,
 so replaced HTML effects do not remain cached alongside newer CSS. Production
@@ -2500,6 +2564,9 @@ verification. Run them only when investigating delivery capacity:
 node scripts/probe-auction-arrivals.cjs MANIFEST 50
 node scripts/probe-auction-arrivals.cjs MANIFEST 100 --shared-cache
 node scripts/probe-auction-arrivals.cjs MANIFEST 100 --api-only --quick-accounts --browser-pacing
+node scripts/probe-auction-arrivals.cjs MANIFEST 50 --shared-cache --browser-pacing --reuse-presence-state --quick-accounts --first-arrivals --ui-entry
+node scripts/probe-auction-arrivals.cjs MANIFEST 100 --shared-cache --quick-accounts --bidding-burst --browser-pacing
+node scripts/probe-auction-arrivals.cjs MANIFEST 100 --shared-cache --bidding-burst --browser-pacing
 node scripts/probe-auction-arrivals.cjs MANIFEST 100 --api-only --browser-pacing --npc-hard
 node scripts/probe-auction-arrivals.cjs MANIFEST 100 --shared-cache --browser-pacing --scenario=ronni
 node scripts/probe-auction-arrivals.cjs MANIFEST 100 --shared-cache --browser-pacing --scenario=book
@@ -2519,10 +2586,102 @@ visitor. They use the document's fixed finale acknowledgement for presence and
 bids, and validate seat admission before measuring. Missing customer figures and
 unexpected 409 responses fail the probe instead of being counted as normal bids.
 Media uses six streams and 10 Mbps/80 ms pacing per visitor. Normally accounts
-are prepared before measurement. `--api-only --quick-accounts` instead includes
-simultaneous shop/quick-account entrance flows in the measured minute, without
-media or real browsers. It reports name collisions rather than silently retrying
-them. `--api-only` isolates API work from media traffic. `--browser-pacing` waits
+are prepared before measurement. `--quick-accounts` instead includes simultaneous
+quick-account API entrance flows inside the measured minute. With media enabled,
+the observers download the shop concurrently, then receive their own newly created
+session and enter the auction; this does not replace testing the actual signup UI.
+`--api-only --quick-accounts` excludes media and real browsers. Both report name
+collisions rather than silently retrying them. Per-visitor polling starts as each
+visitor is admitted, rather than waiting for the slowest signup.
+Add `--first-arrivals` to `--quick-accounts` for a separate arrival trial with no
+bids or winner target. It retains the complete-admission, sub-second state,
+ten-second room reveal and image/audio deadline checks. Stage timings separate
+the shop, questions, signup and room request; they exclude human choices, welcome
+speech and the shutter animation. The simulator uses the count response's offers,
+matching the UI, and applies the browser's eight-second dynamic-request deadline.
+For local first arrivals, add `--ui-entry` to measure the two observers through
+the actual shop controls, signup, welcome speech, shutter and room navigation.
+The remaining HTTP customers synchronize signup with those browsers. Journey
+marks distinguish accepted signup, room navigation, decoded background, first
+visible scene and completed fade with all current audience artwork. Initial
+visible gaps remain failures even after the artwork arrives. `uiEntry.visualReady`
+requires both complete scenes and zero initial gaps; it does not override the
+existing ten-second aggregate reveal target or any API/media failure. The full
+authored welcome/shutter alone lasts about 10.8 seconds, so report that aggregate
+failure separately from room-load duration rather than calling the trial a pass.
+Optional `--ui-retry-once` lets a failed UI observer press the ordinary signup
+button once more to continue visual observation; the initial error remains a
+failure and `firstAttemptAdmitted` excludes recovered admissions. This is not an
+automatic production retry. The local shared-cache proxy forwards origin cache
+headers so cross-navigation browser caching can be measured.
+
+The single-person timing reference uses the same UI and browser pacing with
+exactly one visitor. Add `--single-baseline` and use count `1`; the administrator
+only prepares the disposable room before measurement. Old visitor presence must
+expire first. There are no synthetic clients, bids or administrator polls during
+the measured minute. The page still polls and renews presence normally. The
+local proxy records dynamic request-to-header time separately from browser
+navigation/fetch timing; neither is a pure CPU or SQL measurement.
+
+```powershell
+node scripts/probe-auction-arrivals.cjs MANIFEST 1 --single-baseline --shared-cache --browser-pacing --reuse-presence-state --quick-accounts --first-arrivals --ui-entry --tag=solo-1
+# Repeat sequentially with fresh contexts and distinct tags solo-2 and solo-3.
+node scripts/record-arrival-baseline.cjs tmp/proposed-arrival-baseline.json SOLO_REPORT_1.json SOLO_REPORT_2.json SOLO_REPORT_3.json
+node scripts/compare-arrival-timing.cjs docs/arrival-baseline.json LOAD_REPORT.json
+```
+
+The recorder refuses to overwrite a reference and retains all raw failures. Its
+stage totals partition the measured journey; missing stages remain missing rather
+than becoming zero. The comparator reports signed differences from the solo median
+and flags a changed runtime fingerprint/image for review. The fingerprint covers
+runtime source/assets and root production configuration, excluding private files;
+browser, operating system and delivery changes also require explicit review.
+The [reference](arrival-baseline.json) records conditions, sample ranges, known
+failures and refresh triggers. See [hosting](hosting.md#single-person-arrival-reference)
+for the user-facing interpretation. These are optional diagnostics, not added
+stress workloads in the normal release command.
+
+Synthetic state cannot regress its generation/revision or change account identity.
+Polling and presence recheck visit expiry after sleeping. Reset responses remain
+failures, with subsequent generation recovery recorded in `resetResponses`; they
+are never silently counted as successful heartbeats.
+For a sold Prism, the simulator also leaves at `finale_ends_at` using the latest
+server-clock sample, matching the browser's finale controller rather than waiting
+for a reset poll. `visitExits` records that deadline or completion-state exit.
+`--bidding-burst` sends groups of up to ten ordinary bids every two seconds across
+all eligible simulated customers, without a forced browser winner. It requires
+at least 30 attempts from ten distinct bidders and reports accepted/rejected
+timings plus the first 15 seconds separately. Those opening seconds need at least
+ten attempts and sub-second bid/state p95, so later fast requests cannot conceal
+an opening miss. Winner/deed timing remains a separate
+trial. The browser uses default autoplay policy and a trusted click, with no bypass.
+Use `--reuse-presence-state` with `--browser-pacing` to model the current browser's
+one-second heartbeat freshness rule. Omitting it retains the older independent
+poll loop as a comparison workload; the report records the choice and deferred
+poll count. Preparation heartbeats never suppress a fresh document's first poll.
+The optional local `--shared-cache --warm-static-from=REPORT.json` control primes
+recorded public static URLs from the exact same image before measurement. Both
+observers still start with cold browser caches. Newly requested assets can still
+miss, and JSON still goes to the origin. This is a local comparison, not a CDN
+configuration or release step.
+
+For focused profiling only, `scripts/auction_burst_timing.py` can be mounted on
+the disposable app's Python path and selected as `auction_burst_timing:app` in
+place of `app:app`. It refuses an image without the rehearsal identity file and
+is excluded from runtime images with the other scripts. Its duration-only
+`Server-Timing` headers report application handling, SQL checkout, driver calls,
+the room-lock batch, rate-limit handling and authentication. Entrance profiling
+also separates hashing-slot wait, actual hashing, guest creation and event join.
+Duration-only `signup-timing` log entries retain server completion after a client
+timeout; they contain no names, credentials, cookies, SQL text or parameters.
+Components overlap;
+SQL durations include waits and are not database CPU measurements. Application
+time ends at response headers and excludes Gunicorn queueing and body transfer.
+The probe records matching request/first-byte timings and cache-origin timings,
+without SQL text, parameters or credentials. Restore the ordinary startup command
+after profiling; never enable this wrapper on the public server.
+
+`--api-only` isolates API work from media traffic. `--browser-pacing` waits
 after each response and keeps one request outstanding per loop, matching browser
 poll/presence pacing; the default fixed-rate pressure mode allows two outstanding
 requests and records missed slots. Do not compare those workloads as equivalent.
@@ -2539,11 +2698,21 @@ dialogue at cues, decoded table art at reveal, and Prism dark-art/storm readines
 Table reveal checks inspect the actual stage visibility and blackout/loading
 ancestors, rather than using the speech-ready class alone. They retain each
 mounted lot's first visible readiness result and record when a late image finally
-decodes; a later success never erases a missed deadline. Failed requests include
+decodes; a later success never erases a missed deadline. Showing the bounded
+artwork placeholder is also a failed readiness target, even if it later recovers.
+Failed requests include
 their origin. Only CSP-blocked Cloudflare Insights telemetry is reported separately
 from game assets; no site CSP policy is weakened.
-Only explicit obsolete-preload or presentation-pause aborts are treated as
-intentional; timeout aborts remain failures. Browser winner checks require an
+Explicit obsolete-preload or presentation-pause aborts are treated as intentional.
+Finale navigation also permits aborted room requests only when the observer saw
+the finale, recorded its leaving state at pagehide, and reached the expected
+aftermath URL within one second of the abort. Other aborts and timeouts remain
+failures. The quick-account observer separately identifies obsolete shop product
+images and shop speech cancelled by entry: the originating request must belong to
+the shop, pagehide and room navigation must coincide within one second, and the
+room's account must match the newly admitted customer. These cancellations remain
+in the report with their evidence; room assets and HTTP/timeouts get no exemption.
+Browser winner checks require an
 accepted browser bid and an owned award. The 500 ms timer starts when the browser
 receives the results response that makes the popup due, ending when its decoded
 deed is visibly rendered. It includes local popup preparation, but does not measure
@@ -2559,6 +2728,41 @@ media burst can saturate the generator's link even with no other downloads.
 Separate API and media results, inspect cached-file latency and server evidence,
 and do not attribute an end-to-end slowdown to the backend without corroboration.
 Stable tiny-file latency does not prove enough capacity for the full media burst.
+
+Optional native-browser smoke checks use the same verified disposable manifest:
+
+```powershell
+node scripts/check-browser-compatibility.cjs MANIFEST --engines=chrome,firefox,webkit
+node scripts/auction-renderer-browser.cjs MANIFEST --arrival-only
+node scripts/auction-renderer-browser.cjs MANIFEST --transitions-only
+```
+
+Install the selected Playwright engines first. Chrome/Edge use installed browser
+channels; `GRUK_FIREFOX_EXECUTABLE` and `GRUK_WEBKIT_EXECUTABLE` optionally select
+local Playwright browser executables. The compatibility check uses real quick-account
+controls, deliberately exercises a recoverable name collision, unlocks audio with
+a trusted click, and checks keyboard preview navigation, identity and a 1280x620
+viewport. Engine availability and unsupported Web Audio are recorded explicitly.
+After verifying the disposable endpoint, its private administrator stages an
+ordinary room with current and next previews. The keyboard assertion requires
+multiple enabled slots and cannot depend on a preceding test leaving a lot active.
+Windows WebKit is not native macOS Safari certification. Results are in
+`tmp/browser-compatibility.json` with per-engine screenshots.
+The arrival check delays the background for five seconds and rejects any visible
+scene frame before background decoding. It also runs in the full browser fixture.
+It additionally isolates the first visitor's empty waiting state, then a gathering
+preview with delayed table art. Both states and the delayed request must occur;
+any visible room frame before the opening item decodes fails the check.
+The sleep-to-wake variant repeats that assertion with reduced motion.
+The transition-only check holds current image decoding for 3.4 seconds and checks
+every sampled reveal frame for Cube (normal/reduced motion) and Demon Fruit.
+It skips the broader audience/deed tests; it is not a replacement for those checks.
+The broader audience fixture holds state and presence delivery while supplying
+synthetic renderer results. It isolates the live clock and explicitly exercises
+the actual curse update at 249 and 250 ms after settlement, then restores it.
+The browser runner closes incoming and upstream proxy connections, follows the
+refreshed disposable port after restart, and records cleanup before reporting
+success. Assertion and cleanup failures remain in its report.
 
 For a separate generator connection, manually dispatch **Optional public arrival
 check** in GitHub Actions. It creates the same disposable live accounts and bids,

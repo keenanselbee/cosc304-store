@@ -1397,9 +1397,11 @@ Measure query count, latency, lock waits, errors and process/database load befor
 choosing final settings. Do not rely on even distribution across Gunicorn workers.
 The seven NPCs run on the server and add no browser polling traffic.
 
-Release acceptance requires the existing 35-browser shared-IP identity/limit tests
-plus 50- and 100-customer scenarios with production limits enabled. Use the agreed
-one-minute capacity checks, with separate complete enabled-lineup coverage, including:
+Identity or request-limit changes require the existing 35-browser shared-IP
+identity/limit tests. Capacity claims additionally need 50- and 100-customer
+scenarios with production limits enabled. Keep these optional one-minute capacity
+checks outside normal release verification, with separate complete enabled-lineup
+coverage. Relevant scenarios include:
 
 - Registration/login arrivals, simultaneous offers, last-second rejection, duplicate
   submissions, two tabs per selected customer and one noisy browser. Other customers
@@ -1416,7 +1418,7 @@ one-minute capacity checks, with separate complete enabled-lineup coverage, incl
   later arrivals receive none, and room reset never changes balances or winnings.
 - Customer and NPC wins, unsold and vanished results; private Loot/downloads; repeated copies;
   full lineup ending; sheep/dragon gags and deterministic juice progression.
-- The default one-minute release workload uses 50/100 bidders, the actual winner's
+- The optional one-minute capacity workload uses 50/100 bidders, the actual winner's
   preview, and three staggered visits to existing Loot with occasional PNG downloads.
   Keep the 35-gallery/144-cold-deed burst as an explicit optional stress diagnostic
   for renderer/cache/queue/resource changes or a measured performance problem.
@@ -1503,9 +1505,13 @@ has no shared bidding; SQL mode uses the authenticated auction API. Shared navig
 provides the return to Shop. There is no manual motion control; reduced motion
 disables animation/fading, and the visibility handler pauses hidden-tab effects.
 The initial HTML hides the room against black before scripts or characters load.
-Assets decode before the gradual 2.2-second reveal, with a three-second loading fallback; missing optional
-overlays are hidden and a failed background offers a recovery message. The scene
-also remains visible without JavaScript.
+Scenery, entrance poses and initial audience artwork decode before the gradual
+2.2-second reveal. Slow loading shows a message after eight seconds while the
+scene remains hidden; missing optional overlays are hidden and a failed background
+offers a recovery message. A customer's first auto-start arrival waits for the
+opening item through waiting or sleeping states; paused rooms may open empty.
+Signup warms the unchanged background during the welcome/shutter sequence.
+The scene also remains visible without JavaScript.
 
 Audience row clipping and Gruk's desk/book mask are implemented. Item overlays
 share the stage coordinates and stay above the purple table, behind the audience.

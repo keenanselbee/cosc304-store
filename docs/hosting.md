@@ -92,11 +92,11 @@ The 100-customer retry failed its strict acceptance targets:
   State/presence p95 improved from **1,395/3,056 ms** in the first 15 seconds to
   **630/1,004 ms** afterward. There were no expired visits or missed polls.
 
-Next, give the current table image explicit high fetch priority, promote any
-existing low-priority lookahead, and keep its reveal gated until decode with a
-bounded failure escape. Then measure opening-burst bidding separately from the
-winner test, which stops synthetic bidding after securing its browser winner.
-Do not call the 100-customer presentation fully verified yet.
+Local follow-up changes now promote current artwork, gate reveal on decoding
+with a bounded placeholder fallback, and reserve audio capacity for current cues.
+Opening-burst bidding is measured separately from the winner test. These changes
+and their local evidence below have not been deployed or verified through the
+public tunnel. Do not call the 100-customer presentation fully verified yet.
 
 The separate 100-client API trial provides broader bidding evidence:
 **73 attempts, 14 accepted**, no unexpected HTTP errors, and state/presence/bid
@@ -127,6 +127,407 @@ Detailed remote evidence: [50-customer run](https://github.com/keenanselbee/cosc
 and [100-customer retry](https://github.com/keenanselbee/cosc304-store/actions/runs/47787776694).
 See [architecture](architecture.md) for the manual workflow and paired-observer
 commands. Detailed local evidence is retained in the private project archive.
+
+### Single-person arrival reference
+
+The [recorded reference](arrival-baseline.json) preserves the earlier reference
+image `20835840f8ff` with one cold Chrome browser and no competing visitors or
+measured administrator requests. Three separate one-minute samples used the same
+10 Mbps download / 80 ms browser pacing as the local load trials. Browser and
+local-proxy caches started empty each time; origin disk/SQL caches were not flushed.
+Normal sound, motion, NPC artwork and opening timings were retained; NPC bidding
+was disabled as in the compared load trials. Choices were automated, so real
+human reading and decision time must be added.
+
+**The measured solo arrival is 19.4-21.0 seconds, median 19.5 seconds**, from
+starting shop navigation to a complete visible scene. About 13 seconds is authored
+welcome/transition and fade. Accepted signup to complete scene took 15.2-17.0 s.
+This is the reference for observed behavior, not approval of every existing delay.
+
+| Stage | Solo median | Extra time at 50 | Extra time at 100 |
+| --- | ---: | ---: | ---: |
+| Shop loading and automated choices | 3.52 s | +0.35 s | +1.24 s |
+| Signup, including any retries | 0.69 s | +1.49 s | +7.56 s |
+| Welcome, shutter and footsteps | 10.79 s | +0.00 s | +0.05 s |
+| Preflight and room navigation | 0.23 s | -0.01 s | +0.00 s |
+| Room state/artwork preparation before fade | 2.08 s | +1.19 s | +1.35 s |
+| Fade, configured for 2.2 s | 2.16 s observed | +0.04 s | +0.05 s |
+| Complete journey | 19.45 s | +3.08 s | +10.27 s |
+
+The load columns compare medians of the two rendering observers in each earlier
+same-image trial. At 100, both observers needed a signup retry; total admission
+was still only 96/100 on the first attempt and 98/100 after those retries. Stage
+medians need not sum exactly to the median total. Three solo samples are a small
+observed range, not a p95 estimate. Solo preparation ranged from 2.03 to 3.82 s,
+so its apparent load delta is not proof of a consistent regression.
+
+**Additional observed time is not automatically server serving time.** In the
+solo samples, signup's browser-visible wait was 0.47-0.85 s, while the matching
+local-origin request-to-header time was 0.10-0.23 s. The room HTML's local-origin
+time was 0.02-0.07 s. Browser pacing, transfer, scheduling and decoding contribute
+to the remaining wait. Older load reports lack these dynamic origin timings, so
+they cannot establish the exact backend share of their added time. Future local
+trials record both measurements. A slower welcome/fade suggests choreography or
+browser scheduling changes; signup/preparation increases warrant investigation.
+
+All three solo admissions succeeded with no unexpected request errors, and
+sampled dialogue/item-art deadlines passed. However, two samples flagged about
+1.01-1.02 s without ready current-item evidence during the initial fade. The
+focused candidate below fixes the empty-waiting-state reveal; these original
+failures remain in the reference and are not acceptable presentation time.
+All three reports also retain the old ten-second aggregate-target failure; that
+target does not describe the authored full entrance. Timing comparisons do not
+erase either class of failure, and this reference is not a full-demo pass.
+
+Review this reference after changes to entry speech/animation, first-round
+sequencing/settings, initial assets or decode priority, authentication/SQL,
+worker resources, caching/delivery, browser version or diagnostic definitions.
+Use the [solo recording and comparison commands](architecture.md) to create a new
+proposal, inspect changed stages and failures, and explicitly replace the reference
+after review. The comparison tool flags changed runtime contents or image; it
+never automatically makes a regression the new baseline. Stress tests remain
+outside normal release verification. Detailed raw evidence is SHA-256-verified
+under `Z:\backup\grukdemo\2026-12-07-single-person-baseline`.
+
+### Local candidate readiness, pending deployment
+
+The latest working-tree diagnostic image is
+`sha256:6da3edef7fbfe9e8241c1e9be846d3a59763752db1b47b9583e68973c2516af0`.
+It includes separate finale edits that are excluded from the arrival-readiness
+checkpoint. These timings describe that diagnostic image. Normal release
+verification builds the committed snapshot separately; its exact commit, image
+and SQL smoke-check status are recorded in `tmp/releases/COMMIT/release.json`.
+Local diagnostics use disposable SQL, four shared CPU cores, two real Chrome
+viewers and synthetic HTTP customers. The local asset proxy coalesces requests;
+it does not establish public CDN/tunnel behavior or classroom Wi-Fi capacity.
+Each load sample lasts one minute and remains outside normal release verification.
+
+The visual-readiness changes hold a customer's initial auto-start reveal through the
+empty waiting snapshot until the opening item is known and decoded. A trace on
+the reference image showed waiting at 0.84 s, presence confirmed at 1.65 s, and
+the opening item published at 2.86 s after room document creation. The fade had
+already started at 2.09 s; artwork appeared at 3.11 s. This was a real empty-table
+handoff, not simply a late measurement. A deterministic waiting-to-gathering test
+with delayed art recorded 304 incomplete-scene frames before the fix and zero
+after it. A follow-up solo trial exposed the same issue while a sleeping room
+woke, with a 0.66 s item gap. That failure is retained; the initial hold now also
+covers sleeping. Its reduced-motion regression recorded 496 incomplete frames
+on the intermediate image and zero on the final image. Paused rooms and
+administrator views still open empty.
+
+Optional reaction-image and spare-Gruk-pose warmups now wait until first reveal;
+throw props have low fetch priority. On-demand poses/decorations still load when
+needed. Initial scenery, audio and artwork quality are unchanged. That visual
+pass changed no authentication, admission, SQL or request-limit code. Existing
+uncommitted finale work was preserved in the built candidate.
+
+Three visual-candidate (`2b5a652b2322`) solo samples completed in
+**20.1-20.7 s, median 20.6 s**, with
+zero initial artwork gaps, no unexpected browser/request errors and all sampled
+speech/item-art deadlines met. They exercised both waiting and sleeping arrivals.
+Preparation before the fade was 2.76-2.78 s, followed by the unchanged 2.17 s
+observed fade. Compared with the original reference, median preparation increased
+by 0.69 s and total arrival by 1.17 s; the old reveal overlapped with missing item
+artwork in two samples. This is a reliability improvement, not evidence of faster
+arrival. All 20 optional reaction/spare-pose requests began at first reveal in
+each sample. Deferral changes ordering, not total asset bytes. The original
+reference is preserved; a separate candidate reference is retained for review.
+
+The current signup optimization removes repeated password hashing from
+**Quick Character** admission. Before the change, a one-minute 100-person profile
+admitted 93/100; seven requests hit the unchanged eight-second deadline. All 100
+server signups eventually completed, illustrating why retry ownership matters.
+Hash-slot wait was 6.42 s p95, actual hash work 0.35 s, and SQL calls 0.14 s.
+The workers received 78/22 signups. A separate 40-hash scheduling comparison did
+not improve throughput by reducing concurrency, so hashing limits are unchanged.
+
+Unclaimed customers already cannot authenticate by password. Each worker now
+generates one random, unusable Argon2id placeholder for that field; customer IDs,
+signed visits and SQL ownership remain individual. Claiming atomically replaces
+it with a fresh, individually salted password hash before enabling password
+login. Hash strength, rate limits, CSRF, timeouts, allowances and existing SQL
+records are unchanged, with no migration. The matching candidate profile admitted
+100/100 first attempt: HTTP signup p95 was **2.26 s**, maximum 2.52 s, with no
+per-signup hash work. Remaining rate-limit handling was 1.81 s p95 and remains
+enforced. Both browser journeys completed in 21.4/22.4 s with zero initial gaps.
+These capacity results apply to Quick Character. Password registration and
+account claiming still require individual Argon2 work; simultaneous bursts of
+those actions were not capacity-tested in this pass.
+
+With profiling removed, the separate 100-person sample again admitted **100/100
+first attempt**, with HTTP signup p95 **1.93 s**, maximum 2.22 s, no request errors
+and no missed schedules. Both browser signups took about 0.52-0.53 s. Complete
+scenes took 22.3/23.4 s, but this sample **failed visual readiness**: one newly
+arriving customer appeared as a seated placeholder for 77 ms at the start of
+the fade. A roster update arrived 81 ms after reveal started, adding that figure
+after the initial crowd had decoded. Background and current/next item artwork
+remained ready, and sampled speech deadlines passed. Preserve this failure;
+do not treat successful admission as a clean 100-person presentation pass.
+The ordinary-startup state p95 was 121/450 ms at 50/100 players. The slowest
+100-person state response was 2.09 s and presence response 3.65 s. These are
+arrival samples without bids, not new bidding or full-sequence verification.
+
+The audience-readiness candidate isolates that first-fade case with a genuinely
+delayed newcomer image (1.8 s). The preceding image showed **190 unfinished-figure
+frames and 189 early-name frames**. The candidate shows **zero of each**, with one
+room reveal, retained existing figures and the latest name/bid after loading.
+Newcomers now stay outside the displayed scene until their artwork decodes;
+initial crowd readiness still uses the original room gate. Normal/reduced motion
+and departure during loading pass. An intentional image failure still produces
+the explicit seated fallback and name, without exposing either before failure.
+This changes presentation only; admission, ownership, limits and asset quality
+are unchanged. The load observer and its visual acceptance criteria are unchanged.
+
+The audience-only candidate (`299923d60141`) had **zero initial artwork gaps** in
+its separate 100-person arrival sample, no
+missed schedules or sampled media deadlines, and complete browser journeys of
+**21.7/22.9 s**. However, it **failed admission at 99/100**: one HTTP customer's
+generated-name selection returned 422 because the name was taken before signup.
+There were no signup timeouts. HTTP signup p95 was 2.30 s, maximum 2.65 s;
+state p95 was 231 ms, maximum 1.95 s. The two browser signups took 0.34/1.36 s.
+The diagnostic records both the rejected response and that client's failed entry,
+not two failed customers. Its strict failure remains; this sample was not repeated.
+Names are checked when offered and again at insertion, so a simultaneous offer
+race can still reject the first submission. The current collision-recovery change
+returns fresh browser-bound choices in that same 422 response. It selects a fresh
+name for the chosen race and focuses Join, requiring one explicit confirmation.
+Recovery therefore takes **one action instead of roll/select/join**, with no extra
+suggestion request. No account is created or renamed without confirmation; the
+occupied account, identity keys, limits and database records remain protected.
+There is no migration or name-reservation service. A bounded-generation failure
+retains manual rolling. The name pool and first-attempt collision probability are
+unchanged, and the previous 99/100 result remains a failure.
+
+The forced two-browser SQL race reproduces the old missing recovery response,
+then verifies one winner, a still-unclaimed loser, signed replacement ownership,
+distinct recovered identity, retained race and unchanged winner allowance/balance.
+The focused security suite passed **55 tests**, including the required 35-browser
+shared-IP scenarios. A subsequent **11-test Quick Character run** also passed the
+added generation-exhaustion fallback and invalid-token assertions (56 distinct
+tests across both runs). Native Chrome and Firefox each used a real competing
+registration to take an offered name, then verified the actual 422, fresh choices,
+one keyboard confirmation, separate identities, unchanged rival balance, audio
+and clean cleanup. The fixture no longer fabricates the collision response.
+All 103 JavaScript tests and built-image packaging/audio checks passed. No large
+arrival burst was repeated for this recovery-only change; these focused checks
+do not establish 100-person capacity or eliminate first-attempt collisions.
+The isolated one-minute solo recheck completed in **20.3 s**, with no initial
+artwork gaps, request errors or sampled media deadline misses: shop/choices 3.46 s,
+signup 0.93 s, welcome/shutter 10.79 s, navigation 0.23 s, preparation 2.76 s and
+fade 2.16 s. Relative to the preceding audience candidate's solo, signup rose
+0.81 s while shop/choice time fell 1.22 s and total time fell 0.48 s. One sample
+does not establish a speed improvement or explain this variation. The matching
+signup request spent 109 ms in the measured local-origin interval; the remaining
+browser-visible wait is not evidence of 0.93 s of server processing. The original
+three-sample reference is unchanged; the raw report retains its legacy ten-second
+aggregate failure. Bidding, deed timing and queued Prism load trials were not
+repeated for this entrance-only change.
+
+The independent 50-person sample admitted **50/50**, with HTTP signup p95 1.40 s,
+maximum 1.56 s, state p95 130 ms and no request errors, missed schedules or initial
+artwork gaps. Browser journeys took **21.1/22.1 s**. The same-image solo recheck
+took **20.8 s**: shop/automated choices 4.69 s, signup 0.11 s, welcome/shutter
+10.81 s, navigation 0.23 s, room preparation 2.79 s and fade 2.18 s. It had no
+initial gaps or sampled media deadline misses. The 50/100 journey medians add
+0.78/1.49 s relative to that solo sample, including browser scheduling and decode
+time. Compared with the preceding signup solo, this solo total rose 0.81 s while
+room preparation fell about 0.10 s; most of the increase was in shop/choice time.
+These isolated samples do not establish a speed improvement or replace the saved
+three-sample reference. All full-UI reports still fail the retained legacy
+ten-second aggregate target; the 100-person sample additionally fails admission.
+
+One isolated solo recheck on the signup candidate completed in **20.0 s**, with
+0.50 s browser signup, 10.80 s welcome/shutter, 2.89 s room preparation and
+2.17 s fade. It had zero initial gaps or sampled media deadline misses. The
+50/100 browser-journey medians added 1.78/2.85 s relative to this sample; added
+time includes shop loading, scheduling and decoding, not just server work.
+This single comparison does not replace the three-sample original reference or
+the preceding visual candidate's separate proposed reference.
+
+**Prioritize first-arrival reliability and complete visual reveal.** The previous
+API-assisted arrival measurements excluded welcome speech and shutter animation.
+They admitted 50/50 and 100/100, with API entry p95 5.43/11.01 seconds and two room
+reveals per trial under ten seconds. They did not establish the actual first-time
+UI experience. The newer diagnostic drives both observers through the real shop
+controls and synchronizes all signup submissions. It measures signup, authored
+transition, room navigation, decoded artwork and completed scene separately.
+
+| Actual UI arrival sample | First-attempt admission | Complete scenes in the two browsers | Initial artwork gaps |
+| --- | --- | --- | --- |
+| 50, baseline | 50/50 | 25.3 / 25.8 s | Background up to 0.51 s late; initial audience up to 2.28 s late |
+| 100, baseline | 93/100 | Neither observer reached the room | Five HTTP and two UI signup timeouts |
+| 50, preceding candidate `20835840f8ff` | 50/50 | 22.1 / 23.0 s | Zero |
+| 100, preceding candidate `20835840f8ff`, corrected diagnostic | 96/100; 98 after the two UI retries | 29.6 / 29.8 s | Zero; admission still failed |
+| 50, focused candidate `2b5a652b2322` | 50/50 | 22.4 / 24.5 s | Zero |
+| 50, signup candidate `67a8522421bf`, ordinary startup | 50/50 | 21.6 / 22.0 s | Zero |
+| 100, signup candidate `67a8522421bf`, ordinary startup | 100/100 | 22.3 / 23.4 s | One arriving figure unavailable for 77 ms during the initial fade |
+| 50, audience candidate `299923d60141` | 50/50 | 21.1 / 22.1 s | Zero |
+| 100, audience candidate `299923d60141` | 99/100 | 21.7 / 22.9 s | Zero, but one generated-name collision failed admission |
+
+The focused 50-person sample used **Quick Character**, with synchronized signup
+submissions. Its median complete journey was 23.42 s, 2.80 s above the matching
+candidate's solo median. Browser signup took 2.47/3.82 s; matching local-origin
+request-to-header waits were 2.27/3.07 s. The 48 HTTP clients' signup requests had
+p95 3.70 s and maximum 3.85 s. Use these signup stages rather than the legacy
+`metrics.signup` field, which combines HTTP entrance and full browser-journey
+clocks. Room preparation took 3.27/3.82 s, median 0.76 s above solo. There were
+no unexpected request errors, missed schedules, expired visits or pending media;
+all 13,200 mirrored media requests returned 200, and all six observed speech
+cues and the sampled Thundergrumble/Cube artwork met their deadlines. Optional
+reaction/spare-pose warmups began at reveal in both browsers, and the lossless
+background was reused from the welcome preload. This one sample does not show
+a speed improvement over the preceding 50-person sample. The subsequent signup
+candidate's separate 50-person trial admitted 50/50, with HTTP signup p95 1.08 s
+and maximum 1.17 s. Browser signup took 0.57/0.84 s and both scenes completed
+without initial gaps, request errors or sampled media deadline misses. Its two
+journeys were 1.65 s faster on average than the preceding 50-person sample;
+these remain small samples, not latency guarantees.
+
+Times start with the measured cold arrival, include automated shop choices and
+exclude human decision time. The preceding candidate's room navigation to completed
+scene took 5.47-5.65 seconds at both sizes, including the 2.2-second fade. About
+10.8 seconds elapsed between accepted signup and room preflight for welcome
+speech and the shutter. Do not interpret all this time as network loading.
+The unchanged lossless background transferred once during the welcome, then both
+browsers reused it with zero transfer after navigation. No image/audio quality was
+reduced. The local proxy now forwards origin cache headers; because the baseline
+omitted those headers, these single-sample timings are not an isolated causal
+estimate of the optimization's speed benefit.
+
+The visual change replaces the three-second unconditional reveal with decoded
+background, initial crowd and current-item readiness. Slow loading gets a visible
+recovery message after eight seconds; later arrivals do not restart the initial
+gate. A deterministic five-second background delay exposed 186 incomplete-scene
+frames in the baseline and zero in the candidate. The accepted-signup path warms
+the background using a low-priority image. Its first link-prefetch version caused
+a duplicate download and was replaced. Entry preflight now uses HEAD, preserving
+its access/redirect checks while avoiding a cancelled HTML body before navigation.
+
+The corrected 100-person trial still hit the eight-second signup deadline: two
+HTTP clients and both browsers failed their first attempts; API signup p95 was
+7.76 s. Both browsers recovered through their ordinary retry, leaving 98 completed
+admissions. The preceding same-image trial admitted 97 on the first attempt and
+had API signup p95 7.86 s. Its browser retry exposed a diagnostic
+error that counted the old visible error again before the retry completed; its
+raw result remains failed and its completed-count field undercounts recovery.
+The diagnostic now records each request's rejection/success separately. An
+unexpected cancelled shop-frame image also remains recorded as a failure.
+Abandoned proxy requests caused a cleanup delay; the diagnostic now closes both
+sides, with cleanup completion logged explicitly.
+The corrected one-minute sample exited cleanly after collection and cleanup.
+
+All full-UI samples remain **overall failures** under the retained ten-second
+aggregate reveal target. The separate visual check passes only when both scenes
+complete with zero initial gaps; it cannot erase admission, request, audio or
+timing failures. The candidate's sampled item-art and dialogue deadlines passed.
+The tests use only two rendering browsers, so they do not prove that every
+student's device decodes or plays media on time.
+
+Other isolated local evidence remains useful but is not a complete demo pass.
+These bidding, winner and Prism samples preceded the visual-arrival changes and
+were not repeated in this focused pass:
+
+| Workload | 50 players | 100 players |
+| --- | --- | --- |
+| Opening-burst bids | 150 attempts / 48 bidders; bid p95 161 ms, opening p95 116 ms | Latest ordinary-startup sample: 153 attempts / 98 bidders; whole-minute bid p95 629 ms, opening bid/state p95 262/506 ms |
+| Separate book winner | Decoded deed visible 28.6 ms after results receipt | 51 ms |
+| Queued and sold Prism | 18/18 speech cues ready; decoded dark sprites, storm playback and aftermath reached | Same sampled deadlines passed; zero reset errors |
+
+One earlier 100-player opening failed at bid/state p95 1,065/1,121 ms. A cold
+repeat passed without changing the image, and prewarming did not consistently
+improve state latency. The candidate reuses successful heartbeat state for one
+second before the next routine poll, reducing measured state GETs by 10.5%.
+This is demonstrated request reduction, not a proven latency improvement. Failed
+heartbeats, reconnection and uncertain bids still trigger timely state recovery;
+the slowest state response in the final bidding sample was 2.80 seconds.
+
+Earlier admission improvements expand/filter the generated-name pool and avoid
+rehashing known collisions or successful retries. Names remain display values;
+identity, ownership, Argon2id, allowances, database data and request limits are
+preserved. No server authentication, database or limit changes were made in the
+visual-arrival pass. The preceding 75 focused Python/SQL checks, including the
+35-browser shared-IP scenarios, ownership, CSRF, rollback and administrator access
+after another browser's failed guesses, remain applicable.
+
+The signup change passed **54 focused Python/SQL tests**, including shared-IP
+Quick Character claiming, individual registration/reconnect, shared-account
+isolation, CSRF, rollback, limits and administrator access after failed guesses.
+A new test supplies a known placeholder plaintext and verifies that it cannot
+authenticate either guest, merge their identities or affect the other customer's
+password when one claims their account. The test database was removed afterward.
+
+The preceding visual candidate passed **103 JavaScript tests**, including
+baseline-comparison and first-visitor checks, disposable startup and built-image
+packaging/audio checks. Its full browser fixture passed failed-first-
+poll recovery, crowd updates, delayed background and normal/reduced-motion round
+transitions with zero wrong-art frames, worker restart recovery, private deed
+authorization and immutable winner charging, then exited with clean cleanup.
+This is a regression fixture, not a complete multi-minute demo-sequence pass.
+The audience-readiness candidate also passed all **103 JavaScript tests**, the
+full browser regression (including the new delayed-arrival cases), built-image
+packaging/audio checks and clean cleanup. The first full run failed the old
+returning-member assertion, which assumed two animation frames were sufficient.
+It now waits at most five seconds for the returning figure's decoded artwork and
+still requires its identity, self label and other existing audience behavior.
+The initial delay fixture also failed because its URL matcher missed nested
+character directories; its corrected matcher requires exactly one delayed request.
+Both diagnostic failures are preserved alongside the reproduced runtime failure.
+Native Firefox also passed actual Quick Character entry, deliberate collision
+recovery, trusted-click audio, keyboard previews and identity checks on this image,
+then exited cleanly. Chrome supplied the separate load/solo observations. These
+checks do not establish playback across 50 or 100 real classroom devices.
+The signup candidate passed built-image packaging/audio checks and ordinary
+disposable startup. Native Chrome and Firefox passed actual signup, collision
+recovery, trusted-click audio, laptop viewport, keyboard previews and account
+identity. An initial Chrome host-setup state request failed without recording
+its HTTP status; its cause remains unconfirmed. Firefox passed, but that runner
+lingered after its results were written and was stopped after preserving them.
+The fixture now reports failing setup statuses, uses the existing proxy cleanup
+helper to close both request sides, and separates its one-second host API loop
+from live-page polling. Customer flows and assertions remain unchanged. The
+Chrome diagnostic retry passed and exited cleanly; the original failure remains.
+Both engines then passed with the corrected host setup and clean proxy shutdown.
+An earlier image's initial keyboard check failed because its preceding fixture left the room
+paused without a current item; that failed result is retained. The compatibility
+fixture now stages the disposable room explicitly and still requires multiple
+enabled previews. Chrome supplied the full-UI load observations; the broader
+regression fixture used Edge. Earlier checks decoded all 210 unchanged MP3s in
+Chrome and Firefox. Native macOS Safari and classroom-device playback remain
+unvalidated; the Windows WebKit test build exposes no Web Audio.
+
+The HTTP simulator follows browser generation/revision and sold-Prism visit
+expiry. Unexpected reset responses remain failures. The audience fixture isolates
+synthetic results from live updates and checks the 249/250 ms curse boundary.
+Browser cleanup closes proxy requests and restores disposable workers. Earlier
+failures, including stale-generation responses and fixture races, remain archived.
+
+The preceding visual pass's raw reports, failed intermediate candidates, proposed
+solo reference and reviewable source snapshots are SHA-256-verified under
+`Z:\backup\grukdemo\2026-12-07-first-item-readiness`. Earlier visual reports remain
+under `2026-12-07-visual-arrival`; the preceding admission and bidding
+evidence is retained under `2026-12-07-arrival-readiness-followup` and
+`2026-12-07-opening-burst` in the same private archive.
+Signup profiles, the scheduling control, the failed 100-person visual sample,
+browser setup/cleanup failures, final checks and a patch isolating this pass from
+the previous uncommitted work are SHA-256-verified under
+`Z:\backup\grukdemo\2026-12-07-quick-signup-queue`.
+Audience-readiness reports, diagnostic failures, comparisons and the patch against
+that signup snapshot are SHA-256-verified under
+`Z:\backup\grukdemo\2026-12-07-audience-arrival-readiness`.
+The forced collision failure, security/browser checks, solo comparison and a patch
+against that snapshot are SHA-256-verified under
+`Z:\backup\grukdemo\2026-12-07-collision-recovery`.
+
+**50 players have stronger local arrival evidence. The latest 100-person sample
+has clean observed artwork, but 99/100 admission because of a generated-name
+collision; it is not a clean capacity pass.** Public delivery is unchanged and this candidate has not been
+deployed. The release path is committed-image verification, separately authorized deployment without
+migration/reset, then public two-account cold-browser smoke checks. Hold the room
+while students arrive for a controlled 50-player rehearsal. Concurrent-name
+recovery now has focused SQL/browser evidence; obtain
+separately authorized public delivery evidence before any public capacity claim.
+Public CDN/tunnel delivery, laptop/classroom conditions and a complete multi-minute
+demo sequence remain separate checks. No merge, push or deployment is included.
 
 Browser audio uses **210 MP3 copies totaling 4.50 MiB**, down from **25.17 MiB**
 of WAV transfers, with at most **1.75 ms** measured Chrome decode-duration drift.

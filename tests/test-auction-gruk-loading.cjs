@@ -2,7 +2,7 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), vm = require('node:vm');
 function fixture() {
-  const requests = [], elements = [];
+  const requests = [], elements = [], events = new Map();
   class Element {
     style = {setProperty(){}}; dataset = {}; classList = {add(){},remove(){}};
     append() {} after() {} replaceChildren(...children) { this.children = children; }
@@ -14,7 +14,8 @@ function fixture() {
     decode() { return new Promise((resolve,reject) => requests.push({image:this,resolve,reject})); }
   }
   const scene = new Element(); scene.querySelector = () => new Element();
-  const room = {dataset:{live:'true'}, querySelector:selector=>selector==='.room-scene'?scene:null, dispatchEvent(){}};
+  const room = {dataset:{live:'true'},classList:{contains:()=>false},addEventListener:(name,fn)=>events.set(name,fn),
+    querySelector:selector=>selector==='.room-scene'?scene:null, dispatchEvent(){}};
   const window = {};
   vm.runInNewContext(fs.readFileSync('static/js/auction-gruk.js','utf8'), {
     window, Image, document:{hidden:false,timeline:{currentTime:0},querySelector:()=>room,addEventListener(){},
@@ -22,9 +23,9 @@ function fixture() {
     matchMedia:()=>({matches:true,addEventListener(){}}),
     CustomEvent:class {}, setTimeout:()=>1, clearTimeout(){},
   });
-  return {api:window.auctionGruk, requests, elements, flush:()=>new Promise(setImmediate)};
+  return {api:window.auctionGruk, requests, elements, reveal:()=>events.get('auction-room-ready')(),flush:()=>new Promise(setImmediate)};
 }
-test('only two entrance poses gate readiness; background poses load in pairs', async () => {
+test('only two entrance poses gate readiness; background poses wait for reveal then load in pairs', async () => {
   const f=fixture();
   assert.equal(f.requests.length,2);
   assert(f.requests.every(r=>r.image.fetchPriority==='high'));
@@ -33,6 +34,8 @@ test('only two entrance poses gate readiness; background poses load in pairs', a
   let ready=false; f.api.ready.then(()=>ready=true);
   f.requests[0].resolve(); await f.flush(); assert(!ready);
   f.requests[1].resolve(); await f.flush(); assert(ready);
+  assert.equal(f.requests.length,2,'Optional poses must not compete with initial scenery or the lot');
+  f.reveal();await f.flush();
   assert.equal(f.requests.length,4);
   assert(f.requests.slice(2).every(r=>r.image.fetchPriority==='low'));
   f.requests[2].resolve(); await f.flush(); assert.equal(f.requests.length,4);

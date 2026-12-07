@@ -249,6 +249,7 @@
   loaded.then(() => {
     ready = true;
     if (images.size) idle();
-    warmPoses();
+    if (room.classList.contains('is-ready')) warmPoses();
+    else room.addEventListener('auction-room-ready', warmPoses, {once: true});
   });
 })();

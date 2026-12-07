@@ -10,7 +10,7 @@
   const quickChoices = document.querySelector('#quick-choices');
   const quickJoin = document.querySelector('#quick-join');
   let selectedChoice = null;
-  function showChoices(offers) {
+  function showChoices(offers, preferredRace = '') {
     selectedChoice = null;
     quickChoices.replaceChildren();
     for (const offer of offers || []) {
@@ -20,14 +20,16 @@
       const text = document.createElement('span'), name = document.createElement('strong'), race = document.createElement('small');
       name.textContent = offer.name; race.textContent = offer.race;
       text.append(name, race); button.append(portrait, text);
-      button.addEventListener('click', () => {
+      const select = () => {
         selectedChoice = offer;
         quickChoices.querySelectorAll('button').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
         quickJoin.textContent = `Join as ${offer.name}`; quickJoin.disabled = false;
-      });
+      };
+      button.addEventListener('click', select);
       quickChoices.append(button);
+      if (offer.race === preferredRace) select();
     }
-    quickJoin.textContent = 'Choose a character'; quickJoin.disabled = true;
+    if (!selectedChoice) { quickJoin.textContent = 'Choose a character'; quickJoin.disabled = true; }
   }
   quickJoin.addEventListener('click', () => { if (selectedChoice) choose('name', null, 'guest'); });
   document.querySelector('#quick-roll').addEventListener('click', () => choose('suggest'));
@@ -47,6 +49,14 @@
   const bubble = document.querySelector('.speech-bubble');
   const frame = document.querySelector('.store-frame');
   const nav = document.querySelector('[data-gruk-auction]');
+  let backgroundWarmup = null;
+  function prepareRoomBackground() {
+    const source = nav.dataset.auctionBackground;
+    if (!source || backgroundWarmup) return;
+    backgroundWarmup = new Image(); backgroundWarmup.fetchPriority = 'low';
+    backgroundWarmup.src = source;
+    backgroundWarmup.decode().catch(() => {});
+  }
   const transition = document.querySelector('#auction-transition');
   const transitionError = document.querySelector('#transition-error');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -128,6 +138,7 @@
     if (pending || terminal || entryScheduled) return;
     prepareAudio(); // Unlock sound within the click, before the server request or reading pause.
     setBusy(true);
+    let freshCharacter = false;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 8000);
     try {
@@ -139,10 +150,14 @@
       const data = await response.json();
       if (data.csrf) dialog.dataset.csrf = data.csrf;
       if (response.status === 422 && data.field_error) {
+        if (accountType === 'guest' && data.code === 'quick_name_taken' && data.choices?.length) {
+          showChoices(data.choices, data.preferred_race);
+          freshCharacter = Boolean(selectedChoice);
+        }
         say(data.speech);
         nameError.textContent = data.field_error;
         nameError.hidden = false;
-        input.setAttribute('aria-invalid', 'true');
+        if (accountType !== 'guest') input.setAttribute('aria-invalid', 'true');
         positionNameDialog();
         return;
       }
@@ -154,6 +169,7 @@
         openNameDialog();
         say(data.speech);
       } else if (data.stage === 'accepted') {
+        prepareRoomBackground();
         password.value = '';
         if (dialog.open) dialog.close();
         say(data.speech);
@@ -178,7 +194,7 @@
     } finally {
       clearTimeout(timeout);
       setBusy(false);
-      if (dialog.open) input.focus({preventScroll: true});
+      if (dialog.open) (freshCharacter ? quickJoin : input).focus({preventScroll: true});
       else if (!terminal && nav.dataset.unlocked !== 'true') {
         document.querySelector('[data-dialogue-step]:not([hidden]) button')?.focus({preventScroll: true});
       }
@@ -230,7 +246,7 @@
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 8000);
     try {
-      const response = await fetch(nav.dataset.auctionUrl, {cache: 'no-store', signal: controller.signal});
+      const response = await fetch(nav.dataset.auctionUrl, {method: 'HEAD', cache: 'no-store', signal: controller.signal});
       if (!response.ok || response.redirected) throw new Error('Entry unavailable');
       window.location.assign(nav.dataset.auctionUrl);
     } catch (_) {

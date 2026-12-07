@@ -158,6 +158,7 @@
       <span class="audience-name auction-host-name">Gruk</span>
       {% endif %}
       <div id="auction-stage" class="auction-stage">{% if not auction_live %}{{ lot_art(auction_item) }}{% endif %}</div>
+      <p id="auction-art-status" class="auction-art-status" role="status">Preparing item artwork…</p>
       {% for depth in ['near', 'far'] %}
       <div class="lantern-layer lantern-layer--{{ depth }}">
         {% for side in ['left', 'right'] %}

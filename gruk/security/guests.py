@@ -9,6 +9,12 @@ from gruk.security.passwords import hash_password
 from gruk.security.registration import RegistrationError
 from gruk.security.names import validate_name
 
+# Unclaimed customers are excluded from password login. This random Argon2id
+# placeholder is shared only as an unusable field value, never as identity or a
+# credential. Generate it once per worker instead of hashing for every arrival.
+# Claiming atomically replaces it with a fresh hash and clears isGuest.
+_UNCLAIMED_PASSWORD_HASH = hash_password(secrets.token_urlsafe(40))
+
 RACES = ('goblin', 'orc', 'troll', 'ogre', 'tiefling', 'dragonborn')
 STARTS = {
     'goblin': ('Nib', 'Sk', 'Sn', 'Gib', 'Zik', 'Grib', 'Tik', 'Nob'),
@@ -19,6 +25,27 @@ STARTS = {
     'dragonborn': ('Var', 'Karr', 'Drax', 'Vark', 'Kor', 'Rhaz', 'Zar', 'Skar'),
 }
 ENDS = ('', 'a', 'ak', 'og', 'uk', 'ix', 'esh', 'arn', 'okk', 'ik', 'az', 'un', 'eth', 'ra', 'ash', 'or')
+MIDDLES = ('ba', 'da', 'ga', 'ka', 'la', 'ma', 'na', 'ra',
+           'ri', 'ro', 'sha', 'ta', 'va', 'za', 'zu', 'lo')
+
+
+class GuestNameTaken(RegistrationError):
+    """A valid browser-owned offer lost a race for its public display name."""
+    def __init__(self, race):
+        super().__init__('That name was just taken. Roll new names and choose again.')
+        self.race = race
+
+
+def generated_name(race, names):
+    # Two short syllables spread simultaneous offers over a much larger pool.
+    # Public names remain cosmetic; the signed visit and customerId own signup.
+    for _ in range(64):
+        name = (secrets.choice(STARTS[race]) + secrets.choice(MIDDLES)
+                + secrets.choice(MIDDLES) + secrets.choice(ENDS))
+        _, error, prohibited = validate_name(name)
+        if not error and not prohibited and name.casefold() not in names:
+            return name
+    raise RegistrationError('Unable to offer fresh names. Please try again.')
 
 
 def signer():
@@ -27,17 +54,27 @@ def signer():
 
 def choices():
     nonce = session.setdefault('quick_signup', secrets.token_urlsafe(32))
-    names = set()
-    offers = []
-    for race in RACES:
-        while True:
-            name = secrets.choice(STARTS[race]) + secrets.choice(ENDS) + secrets.choice(('', '', 'a', 'i', 'o'))
-            _, error, prohibited = validate_name(name)
-            if len(name) >= 3 and not error and not prohibited and name.casefold() not in names and name.casefold() not in {'gruk', 'grog', 'morg', 'nix', 'durn', 'zug', 'thrak', 'vesh', 'karr'}:
+    names = {'gruk', 'grog', 'morg', 'nix', 'durn', 'zug', 'thrak', 'vesh', 'karr'}
+    candidates = {}
+    for _ in range(4):
+        for race in RACES:
+            if race not in candidates:
+                name = generated_name(race, names)
                 names.add(name.casefold())
-                break
-        offers.append(dict(name=name, race=race, token=signer().dumps(dict(nonce=nonce, name=name, race=race))))
-    return offers
+                candidates[race] = name
+        connection = get_connection()
+        try:
+            taken = {row[0].casefold() for row in connection.cursor().execute(
+                'SELECT userid FROM customer WHERE userid IN (?,?,?,?,?,?)',
+                *[candidates[race] for race in RACES]).fetchall()}
+        finally:
+            connection.close()
+        candidates = {race: name for race, name in candidates.items() if name.casefold() not in taken}
+        if len(candidates) == len(RACES):
+            return [dict(name=candidates[race], race=race,
+                         token=signer().dumps(dict(nonce=nonce, name=candidates[race], race=race)))
+                    for race in RACES]
+    raise RegistrationError('Unable to offer fresh names. Please try again.')
 
 
 def register_guest(token):
@@ -48,8 +85,19 @@ def register_guest(token):
     except (BadSignature, ValueError, TypeError, KeyError):
         raise RegistrationError('Choose a fresh character and try again.') from None
     key = sha256(offer['nonce'].encode()).hexdigest()
-    # Unusable random password; only claiming can establish a known password.
-    hashed = hash_password(secrets.token_urlsafe(40))
+    # A timed-out successful signup can retry without another insert transaction.
+    # Name conflicts also fail early. Neither read grants identity
+    # by name; the transaction below remains the authority for concurrent inserts.
+    connection = get_connection()
+    try:
+        row = connection.cursor().execute('''SELECT customerId,userid,password,isActive,authVersion
+            FROM customer WHERE guestKey=? AND isGuest=1 AND isActive=1''', key).fetchone()
+        if row is not None:
+            return row
+        if connection.cursor().execute('SELECT customerId FROM customer WHERE userid=?', offer['name']).fetchone():
+            raise GuestNameTaken(offer['race'])
+    finally:
+        connection.close()
     connection = get_connection()
     try:
         cursor = connection.cursor()
@@ -64,12 +112,12 @@ def register_guest(token):
             row = cursor.execute('''INSERT INTO customer
                 (userid,password,isAdmin,isActive,authVersion,isGuest,characterRace,guestKey)
                 OUTPUT INSERTED.customerId,INSERTED.userid,INSERTED.password,INSERTED.isActive,INSERTED.authVersion
-                VALUES (?,?,0,1,1,1,?,?)''', offer['name'], hashed, offer['race'], key).fetchone()
+                VALUES (?,?,0,1,1,1,?,?)''', offer['name'], _UNCLAIMED_PASSWORD_HASH, offer['race'], key).fetchone()
         connection.commit()
         return row
     except IntegrityError:
         connection.rollback()
-        raise RegistrationError('That name was just taken. Roll new names and choose again.') from None
+        raise GuestNameTaken(offer['race']) from None
     except Exception:
         connection.rollback()
         raise

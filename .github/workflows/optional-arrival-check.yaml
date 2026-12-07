@@ -11,6 +11,11 @@ on:
         type: choice
         options: ['50', '100']
         default: '50'
+      workload:
+        description: 'Separate winner timing from bidding contention or first-time arrivals'
+        type: choice
+        options: ['winner', 'bidding', 'first-arrivals', 'quick-bidding']
+        default: 'winner'
       start_at:
         description: 'UTC start within 15 minutes, allowing setup; pair with local --observe-only'
         required: true
@@ -44,7 +49,17 @@ jobs:
           CUSTOMERS: ${{ inputs.customers }}
           START_AT: ${{ inputs.start_at }}
           TAG: ${{ inputs.tag }}
-        run: node scripts/probe-auction-arrivals.cjs --live-gruk-bid "$CUSTOMERS" --browser-pacing --network-control "--start-at=$START_AT" "--tag=$TAG"
+          WORKLOAD: ${{ inputs.workload }}
+        run: |
+          options=()
+          case "$WORKLOAD" in
+            winner) ;;
+            bidding) options+=(--bidding-burst) ;;
+            first-arrivals) options+=(--quick-accounts --first-arrivals) ;;
+            quick-bidding) options+=(--bidding-burst --quick-accounts) ;;
+            *) exit 2 ;;
+          esac
+          node scripts/probe-auction-arrivals.cjs --live-gruk-bid "$CUSTOMERS" --browser-pacing --network-control "--start-at=$START_AT" "--tag=$TAG" "${options[@]}"
       - name: Keep timings and screenshots even when a target fails
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

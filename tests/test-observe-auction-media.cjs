@@ -50,3 +50,36 @@ test('blackout is not a reveal and a repeated lot gets a fresh sample',async()=>
   f.classes.delete('is-item-blackout');f.frame();f.replace();f.frame();
   assert.equal(f.evidence.items.length,2);
 });
+
+test('a bounded artwork placeholder is recorded even when late artwork later succeeds',async()=>{
+  const f=fixture();f.classes.add('is-item-unavailable');f.stage.visibility='hidden';
+  f.frame();f.frame();assert.equal(f.evidence.artFallbacks.length,1);assert.equal(f.evidence.items.length,0);
+  f.image.complete=true;f.image.naturalWidth=100;await f.image.decode();
+  f.classes.delete('is-item-unavailable');f.stage.visibility='visible';f.frame();
+  assert.equal(f.evidence.items[0].ready,true);assert.equal(f.evidence.artFallbacks.length,1);
+});
+
+test('only room aborts at a proven finale exit are intentional',()=>{
+  const observer={finaleNavigation_ms:5000,snapshot:{readiness:{finale:{spritesDecoded:true},departure:{finale:true}}}};
+  const failure={url:'/auction/live/state',at_ms:4950,aborted:'net::ERR_ABORTED'};
+  assert(observe.expectedFinaleAbort(failure,observer));
+  assert(!observe.expectedFinaleAbort({...failure,at_ms:2000},observer));
+  assert(!observe.expectedFinaleAbort({...failure,aborted:'net::ERR_TIMED_OUT'},observer));
+  assert(!observe.expectedFinaleAbort({...failure,url:'/customer'},observer));
+  assert(!observe.expectedFinaleAbort(failure,{...observer,snapshot:{readiness:{finale:{}}}}));
+  assert(!observe.expectedFinaleAbort(failure,{...observer,finaleNavigation_ms:undefined}));
+});
+
+test('shop media cancellation requires documented departure, owned entry and matching request origin',()=>{
+  const observer={shopEntry:{actor:'customer:1',origin:'https://localhost:5443'},roomActor:'customer:1',auctionNavigation_ms:5000,
+    auctionNavigationUtcMs:10000,snapshot:{readiness:{shopDeparture:{path:'/',at:9990}}}};
+  const failure={url:'/static/images/products/lantern.webp',origin:'https://localhost:5443',documentPath:'/',at_ms:4950,aborted:'net::ERR_ABORTED'};
+  assert(observe.expectedShopAbort(failure,observer));
+  for(const change of [{at_ms:2000},{aborted:'net::ERR_TIMED_OUT'},{documentPath:'/auction'},
+    {url:'/static/images/auction/room.webp'},{origin:'https://unrelated.example'},{url:'/auction/entry'}]){
+    assert(!observe.expectedShopAbort({...failure,...change},observer));
+  }
+  assert(!observe.expectedShopAbort(failure,{...observer,shopEntry:null}));
+  assert(!observe.expectedShopAbort(failure,{...observer,roomActor:'customer:2'}));
+  assert(!observe.expectedShopAbort(failure,{...observer,snapshot:{readiness:{}}}));
+});

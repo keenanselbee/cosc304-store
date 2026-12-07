@@ -8,6 +8,7 @@
   let state, lastReceived = 0, clockOffset = 0, pollTimer, heartbeatTimer;
   let polling = false, stopped = false, failures = 0, retryAt = 0, pendingBid = null;
   let presencePending = false;
+  let lastPresenceState = 0;
   let currentLot = '', resultShown = '', rosterSignature = '', settingsLoaded = false;
   let connected = false, cueTimers = [], sound, pendingAdmin = null;
   let bidNotice = '', bidNoticeUntil = 0;
@@ -681,18 +682,26 @@
     }
     return true;
   }
+  function loadLotImage(source, priority) {
+    let entry = lotArtLoads.get(source);
+    // A failed lookahead must not poison the current lot's only attempt.
+    if (entry?.failed && priority === 'high') { lotArtLoads.delete(source); entry = null; }
+    if (!entry) {
+      const image = new Image(); image.fetchPriority = priority; image.src = source;
+      entry = {image, failed: false};
+      entry.ready = image.decode().then(() => true, () => { entry.failed = true; return false; });
+      lotArtLoads.set(source, entry);
+    } else if (priority === 'high') {
+      entry.image.fetchPriority = 'high';
+    }
+    return entry.ready;
+  }
   function preloadLotArt(template, priority = 'auto') {
-    if (!template) return Promise.resolve();
+    if (!template) return Promise.resolve(true);
     // Only table artwork: do not fetch every item's effect/audio assets at once.
     const sources = [template.dataset.itemImage,
       ...Array.from(template.content.querySelectorAll('.auction-item-head'), image => image.getAttribute('src'))].filter(Boolean);
-    return Promise.allSettled(sources.map(source => {
-      if (!lotArtLoads.has(source)) {
-        const image = new Image(); image.fetchPriority = priority; image.src = source;
-        lotArtLoads.set(source, image.decode().catch(() => {}));
-      }
-      return lotArtLoads.get(source);
-    }));
+    return Promise.all(sources.map(source => loadLotImage(source, priority))).then(results => results.every(Boolean));
   }
   let upcomingArtRun = 0;
   async function warmLotEffects(template, run, upcoming = upcomingArtRun) {
@@ -702,38 +711,49 @@
     // round or hidden tab stops scheduling the rest; current art gates reveal.
     for (let i = 0; i < sources.length; i += 2) {
       if (run !== lotArtRun || upcoming !== upcomingArtRun || document.hidden) return;
-      await Promise.allSettled(sources.slice(i, i + 2).map(source => {
-        if (!lotArtLoads.has(source)) {
-          const image = new Image(); image.fetchPriority = 'low'; image.src = source;
-          lotArtLoads.set(source, image.decode().catch(() => {}));
-        }
-        return lotArtLoads.get(source);
-      }));
+      await Promise.all(sources.slice(i, i + 2).map(source => loadLotImage(source, 'low')));
     }
   }
   function prepareLotArt(template) {
     const run = ++lotArtRun;
+    room.classList.remove('is-item-unavailable');
     window.auctionRoom?.holdLot();
     // Extend an existing results blackout, but never interrupt a room that is
     // already fading in or visible just because another state response arrives.
     if (room.classList.contains('is-result') || room.classList.contains('is-awaiting-lot')) room.classList.add('is-item-blackout');
     room.classList.add('is-item-loading');
-    const reveal = () => {
+    const reveal = (ready, message = 'Preparing item artwork…') => {
       if (run !== lotArtRun) return;
       room.classList.remove('is-item-loading', 'is-item-blackout');
+      if (ready) room.classList.remove('is-item-unavailable');
+      else {
+        room.classList.add('is-item-unavailable');
+        const status = $('#auction-art-status');
+        if (status) status.textContent = message;
+      }
       window.auctionAudience?.layout();
       window.auctionRoom?.lotReady();
     };
-    // Keep a failed/slow asset from stranding the room or changing server timing.
-    const timeout = setTimeout(reveal, 3000);
-    const current = preloadLotArt(template);
-    const mounted = Array.from($('#auction-stage').querySelectorAll('.auction-item-art, .auction-item-head'), image => image.decode());
-    Promise.allSettled([current, ...mounted]).then(() => { clearTimeout(timeout); reveal(); });
-    current.then(() => prepareUpcomingArt(template, run));
+    // A slow image gets a bounded hold, then an honest placeholder rather than
+    // exposing an undecoded item. Bidding/server deadlines remain authoritative.
+    const timeout = setTimeout(() => reveal(false), 8000);
+    const current = preloadLotArt(template, 'high');
+    const mounted = Array.from($('#auction-stage').querySelectorAll('.auction-item-art, .auction-item-head'), image => {
+      image.fetchPriority = 'high';
+      return image.decode().then(() => true, () => false);
+    });
+    Promise.all([current, ...mounted]).then(results => {
+      clearTimeout(timeout); reveal(results.every(Boolean), 'Item artwork unavailable.');
+    });
+    current.then(ready => { if (ready) prepareUpcomingArt(template, run); });
   }
   async function prepareUpcomingArt(template, run) {
     const upcoming = ++upcomingArtRun;
     if (run !== lotArtRun || document.hidden || template?.id === 'auction-lot-astral-prism') return;
+    // Queue changes can arrive while the current item is still decoding. Keep
+    // their lookahead behind the same current-art gate as ordinary transitions.
+    if (!await preloadLotArt(template, 'high') || run !== lotArtRun ||
+        upcoming !== upcomingArtRun || document.hidden) return;
     const templates = Array.from(document.querySelectorAll('template[id^="auction-lot-"]'));
     // The final Prism ends the run; do not warm the opening lot during its finale.
     const nextSlug = state.effective_next_slug ?? state.next_item_slug;
@@ -850,6 +870,11 @@
     room.classList.toggle('is-result', state.phase === 'results' && !finale);
     // prepareLotArt transfers this hold to is-item-blackout before it is removed.
     room.classList.toggle('is-awaiting-lot', Boolean(awaitingLot));
+    // A first visitor can receive waiting before their presence starts gathering.
+    // Do not fade in an empty table during that handoff. A paused/host room still
+    // opens normally, and the room gate ignores this after its first reveal.
+    window.auctionRoom?.waitForInitialLot(!config.is_admin && !item && !state.paused &&
+      state.settings.auto_start && ['waiting', 'gathering', 'sleeping', 'waking'].includes(state.phase));
     window.auctionRoom?.phaseChanged();
     if (state.phase === 'results' && result && !finale) showResult(result);
     else if ($('#auction-result').open && !$('#auction-result').lootAward) $('#auction-result').close();
@@ -963,6 +988,13 @@
     clearTimeout(pollTimer);
     if (stopped || document.hidden || polling) return;
     if (Date.now() < retryAt) { pollTimer = setTimeout(poll, retryAt - Date.now()); return; }
+    // A successful heartbeat already delivered and rendered a complete state.
+    // Keep the ordinary one-second freshness cadence without immediately reading
+    // the same room again. Never delay reconnection or an uncertain bid retry.
+    const freshnessWait = 1000 - (Date.now() - lastPresenceState);
+    if (connected && !failures && !pendingBid?.uncertain && freshnessWait > 0) {
+      pollTimer = setTimeout(poll, freshnessWait); return;
+    }
     polling = true;
     try {
       acceptState(await request(config.state_url));
@@ -985,7 +1017,10 @@
     }
     if (visible && Date.now() < retryAt) { heartbeatTimer = setTimeout(() => presence(true), retryAt - Date.now()); return; }
     if (visible) presencePending = true;
-    try { const next = await request(config.presence_url, {tab_id: tabId, visible, generation: state.generation, finale_seen: window.auctionVisit?.finaleId ?? null}, keepalive); if (visible) acceptState(next.state || next); }
+    try {
+      const next = await request(config.presence_url, {tab_id: tabId, visible, generation: state.generation, finale_seen: window.auctionVisit?.finaleId ?? null}, keepalive);
+      if (visible && acceptState(next.state || next)) lastPresenceState = Date.now();
+    }
     catch (_) { /* Lease expiry covers lost departure notifications. */ }
     finally { if (visible) presencePending = false; }
     if (visible && !stopped && !document.hidden) heartbeatTimer = setTimeout(() => presence(true), 5000);

@@ -14,7 +14,7 @@
   scene.insertBefore(floorClutter, scene.querySelector('.room-audience'));
   const art = new Map();
   for (const prop of ['boot', 'tomato', 'cabbage', 'parchment', 'mug', 'tomato-stain']) {
-    const image = new Image(); image.src = `/static/images/auction/throws/${prop}-v1.webp`;
+    const image = new Image(); image.fetchPriority = 'low'; image.src = `/static/images/auction/throws/${prop}-v1.webp`;
     image.decode().catch(() => {}); art.set(prop, image);
   }
   let run = 0, timers = [], motions = [];
