@@ -1199,17 +1199,20 @@ during this countdown or paused waiting, only with no current round. A valid ite
 selection clears an early-Prism override without resetting the countdown. Once a
 round exists its saved item remains authoritative; previews cannot open bidding.
 
-The read-only lineup strip is shared by customers and administrators. The host's
-collapsible controls are a separate panel 2px below it. A gold silhouette glow
-marks the displayed lot; softer ivory marks the next lot, including a host queue
-or pending demo jump. Gathering
+The read-only three-item preview is shared by customers and administrators,
+centred immediately above the bidding bar. A raised gold tile marks the current
+lot, with the previous catalogue item dimmed on the left and softer ivory for
+the next lot on the right, including a host queue or pending demo jump. The
+host's collapsible controls stay separate at the top left. Gathering
 already displays the selected lot, so its queue is not mistaken for a repeat.
-The final Prism has no next marker. Names and status are available on hover,
-keyboard focus and tap, without an extra caption row.
+The first and final slots show Start and End rather than wrapping. Small labels
+identify Previous, Current and Next (or Queued next); full names are available on
+hover, keyboard focus and tap. A deliberate repeat can occupy both current and
+next slots.
 `auction-lineup.js` combines the existing page's SQL-ordered catalogue positions
 with `lineup_position`, `upcoming_item` and existing queue/demo fields from state.
 This adds no database query or polling request. The ten icons share one 31 KB
-WebP atlas built by `scripts/build-lineup-icons.py`; unchanged current/next pairs
+WebP atlas built by `scripts/build-lineup-icons.py`; unchanged preview selections
 perform no DOM writes. The strip has no continuous animation or full-size image
 loads. A page reload picks up catalogue imports, as with the existing lot templates.
 

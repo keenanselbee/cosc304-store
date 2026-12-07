@@ -26,15 +26,6 @@
 </dialog>
 {% endif %}
 <div class="auction-overview">
-  <div class="auction-lineup" id="auction-lineup" role="group" aria-label="Auction lineup">
-    {% set icon_slugs = ['thundergrumble', 'affectionate-cube', 'unobtainium', 'devil-fruit', 'ronni-the-witch', 'seven-wish-orbs', 'necronomicon', 'wabbajack', 'holy-grail', 'astral-prism'] %}
-    {% for item in auction_items if item.slug in icon_slugs %}
-    <button type="button" class="auction-lineup-item" data-slug="{{ item.slug }}" data-position="{{ item.position }}" data-name="{{ item.name }}" aria-label="{{ item.name }}" aria-describedby="auction-lineup-tip-{{ loop.index }}">
-      <span class="auction-lineup-icon" style="--icon-position: {{ icon_slugs.index(item.slug) * 100 / 9 }}%" aria-hidden="true"></span>
-      <span class="auction-lineup-tip" id="auction-lineup-tip-{{ loop.index }}" role="tooltip">{{ item.name }}</span>
-    </button>
-    {% endfor %}
-  </div>
 {% if auction_admin %}
 <details class="auction-live-admin" id="auction-controls">
   <summary>Auction controls</summary>

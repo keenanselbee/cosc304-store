@@ -199,6 +199,7 @@
     <p class="room-load-error" role="status" hidden>The room artwork could not load. Reload the page or return to the shop.</p>
   </section>
   <section class="auction-hud" aria-label="Auction controls">
+    {% if auction_live %}{% include "auction-lineup.html" %}{% endif %}
     <div class="hud-item-group">
       <small>{{ 'Live auction' if auction_live else auction_item.kind ~ ' on display' if auction_item else 'On the block' }}</small>
       <strong>{{ 'Connecting to auction...' if auction_live else auction_item.name if auction_item else 'Awaiting auction' }}</strong>

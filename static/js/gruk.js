@@ -78,14 +78,15 @@
     document.removeEventListener('keydown', greetingKey, true);
   }
   function greet(event) {
-    if (greeted || greetingTimer !== null || document.hidden) return;
+    if (greeted || greetingTimer !== null || document.hidden || entryBusy()) return;
     // Navigation/search should not begin a greeting on the page being left.
     const target = event?.target;
     if (target instanceof Element && target.closest('a[href], .shop-filters') &&
         !target.closest('#talk-to-gruk')) return;
     greetingTimer = setTimeout(() => {
       greetingTimer = null;
-      if (greeted || document.hidden) return;
+      // Entry may start during this delay. Never greet over the shutter/footsteps.
+      if (greeted || document.hidden || entryBusy()) return;
       reveal();
       // Protect the actual opening, excluding its half-second startup delay.
       greetingUntil = Date.now() + Math.max(5000, (window.shopVoice?.duration(initialQuote) || 0) + 1000);
@@ -103,6 +104,7 @@
     quote.querySelectorAll('.quote-letter').forEach(letter => letter.style.visibility = 'visible');
   }
   function nextQuote() {
+    if (entryBusy()) return;
     holdingReply = false;
     if (!pool.length) {
       pool = [...quotes];
@@ -115,7 +117,7 @@
     show(pool.shift());
   }
   function schedule() {
-    if (greeted && !conversationOpen && !reducedMotion.matches && !document.hidden) {
+    if (greeted && !conversationOpen && !reducedMotion.matches && !document.hidden && !entryBusy()) {
       bubble.classList.remove('paused');
       timer = setTimeout(nextQuote, 10000);
     }
@@ -175,7 +177,7 @@
     }
   }
   function pitch(card) {
-    if (!greeted || Date.now() < greetingUntil || window.shopVoice?.snapshot().speaking ||
+    if (entryBusy() || !greeted || Date.now() < greetingUntil || window.shopVoice?.snapshot().speaking ||
         conversationOpen || holdingReply || typing || reducedMotion.matches || document.hidden || Date.now() < nextPitchAt) return;
     const text = card.dataset.grukPitch || pitches[card.dataset.productId];
     if (!text || text === current) return;

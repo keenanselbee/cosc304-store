@@ -29,19 +29,34 @@ test('gathering shows the selected item now, then advances or follows a pending 
   assert.equal(resolve({...gathering, demo_jump_pending: true, next_item_slug: 'ronni-the-witch'}, items).next, 'ronni-the-witch');
   assert.equal(resolve(state('holy-grail', {demo_jump_pending: true}), items).next, 'astral-prism');
 });
-test('identical polls do not mutate DOM or rebuild icons; labels identify both current and next', () => {
+test('three slots handle queued repeats and boundaries without mutations on identical polls', () => {
   let mutations = 0;
-  const nodes = items.map(item => ({dataset: {...item, name: item.slug},
+  const nodes = ['previous', 'current', 'next'].map(slot => ({dataset: {slot},
     classList: {toggle() {mutations++;}}, setAttribute() {mutations++;}, removeAttribute() {mutations++;},
-    tip: {}, querySelector() {return this.tip;}}));
-  const update = mount({querySelectorAll: () => nodes, addEventListener() {}});
+    tip: {}, label: {}, icon: {style: {setProperty() {mutations++;}}},
+    querySelector(selector) {return selector === '[role=tooltip]' ? this.tip
+      : selector === '.auction-lineup-label' ? this.label : this.icon;}}));
+  const update = mount({querySelectorAll: () => nodes, addEventListener() {},
+    querySelector: () => ({textContent: JSON.stringify(items.map((item, icon) => ({...item, icon, name: item.slug})))})});
   update(state('ronni-the-witch'));
   const first = mutations;
   for (let i = 0; i < 100; i++) update(state('ronni-the-witch', {server_time: i, roster: []}));
   assert.equal(mutations, first);
-  assert.match(nodes[4].tip.textContent, /Current item/);
-  assert.match(nodes[5].tip.textContent, /Up next/);
+  assert.equal(nodes[0].dataset.slug, 'devil-fruit');
+  assert.equal(nodes[1].tip.textContent, 'Current: ronni-the-witch');
+  assert.equal(nodes[2].tip.textContent, 'Next: seven-wish-orbs');
   update(state('ronni-the-witch', {next_item_slug: 'astral-prism'}));
-  assert.match(nodes[9].tip.textContent, /Up next/);
-  assert.doesNotMatch(nodes[5].tip.textContent, /Up next/);
+  assert.equal(nodes[2].tip.textContent, 'Queued next: astral-prism');
+  update(state('ronni-the-witch', {next_item_slug: 'ronni-the-witch'}));
+  assert.equal(nodes[1].dataset.slug, nodes[2].dataset.slug);
+  assert.equal(nodes[2].label.textContent, 'Queued next');
+  update(state('thundergrumble'));
+  assert.equal(nodes[0].disabled, true);
+  assert.equal(nodes[0].icon.hidden, true);
+  assert.equal(nodes[0].label.textContent, 'Start');
+  update(state('astral-prism'));
+  assert.equal(nodes[0].dataset.slug, 'holy-grail');
+  assert.equal(nodes[2].disabled, true);
+  assert.equal(nodes[2].icon.hidden, true);
+  assert.equal(nodes[2].label.textContent, 'End');
 });
