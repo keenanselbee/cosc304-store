@@ -213,7 +213,7 @@ Do not use `docker compose down -v` unless you intend to delete the local databa
 
 ```powershell
 node scripts/rehearse-auction-production.cjs check MANIFEST
-node --test tests/test-auction-bid-plan.cjs tests/test-auction-audio-cache.cjs
+node --test tests/test-auction-bid-plan.cjs tests/test-auction-audio-cache.cjs tests/test-auction-crowd-loading.cjs
 node --test tests/test-auction-recovery.cjs tests/test-loot-notice.cjs
 node --test tests/test-auction-throws.cjs
 node --test tests/test-auction-finale-art.cjs
@@ -234,6 +234,12 @@ After editing source artwork, regenerate the browser copies with
 Rebuild the Prism finale's dark character copies with
 `python scripts/build-finale-character-art.py`; originals and transparency stay intact.
 Rebuild the selected storm effect with `python scripts/render-prism-audio.py`.
+After editing WAV audio or its manifests, run
+`python scripts/optimize-browser-audio.py --ffmpeg PATH_TO_FFMPEG` (libmp3lame required),
+then `node scripts/check-browser-audio.cjs` to verify Chrome decoding/timing.
+This creates MP3 browser copies directly from the preserved WAV sources using
+LAME VBR quality 2. Do not recompress existing MP3s. WAV sources and design
+mockups are excluded from the deployment image.
 See [browser artwork](docs/architecture.md#browser-artwork-and-audience-updates)
 for the lossless background rule and source preservation.
 

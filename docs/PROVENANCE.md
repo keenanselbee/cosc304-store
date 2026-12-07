@@ -181,7 +181,13 @@ no downloaded recording or additional audio asset is used.
 | Paired brazier flare | Fire Flame Rush | [ZenoWaves](https://pixabay.com/sound-effects/film-special-effects-fire-flame-rush-628045/) | [Pixabay Content License](https://pixabay.com/service/license-summary/) |
 | Confirmed unclaimed result, before popup | UI Drop Success | [SoundShelfStudio](https://pixabay.com/sound-effects/film-special-effects-ui-drop-success-521938/) | [Pixabay Content License](https://pixabay.com/service/license-summary/) |
 
-**Rehearsal voices and crowd:** selected rendered performances from Delay Orc,
+**Browser audio delivery:** WAV performances and effects are exported directly to
+MP3 using FFmpeg/libmp3lame VBR quality 2, matching Context Suite's MP3 preset.
+The WAV sources and existing source credits remain intact; existing MP3s are not
+re-encoded. [The export script](../scripts/optimize-browser-audio.py) records source
+and output hashes and durations in `static/browser-audio.json`.
+
+**Auction voices and crowd:** selected rendered performances from Delay Orc,
 using the approved Gruk bank, Ronni feminine-v2 spectral bank, Necronomicon Unbound
 legion, indignant sheep and deeper Elder dragon. Codex completed five Ronni lines
 from the approved bank and assembled Gruk's caption-matched expressive gibberish;

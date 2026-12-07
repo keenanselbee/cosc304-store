@@ -288,7 +288,9 @@ publishes a 3.2-second spell lead-in after the three-second sale, followed by th
 existing 15-second destruction. Under the settlement lock, one parameterized query
 finds the latest settled Necronomicon round in this event/generation. A sold book
 uses its present customer or NPC owner; unsold, skipped, absent-owner and previous-run
-cases possess Gruk. Both origins use the approved Necronomicon Command voice;
+cases possess Thrak (`npc:2`, fixed by the NPC schema). His bidding eligibility
+and balance do not remove him from the audience. An actual present buyer,
+including Gruk, still takes priority. All origins use the approved Necronomicon Command voice;
 Gruk's ordinary reactions keep his own voice. The result freezes `spell` (origin ID, caster name, voice and word times),
 `collapse_at` and `finale_ends_at`. No schema or ownership changes are needed.
 The browser arms the spell clock from the sale snapshot, before `post_sale_at`,
@@ -418,7 +420,9 @@ early head script covers first paint, decodes `shop-aftermath.webp` with a bound
 four-second wait, then reveals the damaged unlit room and two aligned 768px Gruk
 poses. `shop-aftermath.js` owns this local epilogue: subtle breathing, an exhausted
 rest pose and a cheerful speaking face switch instantly on the same continuously
-breathing wrapper. The original title stays hidden;
+breathing wrapper. Both images decode before a swap and retain their own opacity
+layers; a slow decode keeps the current face rather than showing an empty frame.
+The original title stays hidden;
 the default shop counter keeps its artwork, size and shadow in front of Gruk.
 Normal shop Gruk and the aftermath pose share a 5.6-second CSS breathing cycle.
 Independent scale preserves normal Gruk's responsive framing and keeps the body
@@ -433,7 +437,10 @@ then the separate no-cursed-books punchline. A one-use, cue-matched session hand
 from the result, including late visits; textContent and the local shop voice handle
 it without HTML interpolation or a new audio service. The existing
 `shop-shutter.js` then supplies the same 1.915-second descent, landing shake and
-recording, followed by the notice. Page exit stops voice and invalidates callbacks.
+recording, followed by the notice. The unchanged "Somewhere else. Not today."
+caption uses a deliberate tired delivery from the existing voice bank, with lower,
+softer notes and pauses between its four words. Farewell timing uses that same
+voice plan's duration. Page exit stops voice and invalidates callbacks.
 The shared controller respects mute, primes audio on the first shop interaction
 and attempts to restore this tab's audio unlock. Closure allows up to one second
 for decoding and audio-context resume, then schedules the unchanged animation
@@ -557,6 +564,9 @@ the resting artwork, keeping the outline fixed. A transparent sixteen-frame blac
 smoke atlas curls behind the cover at 2.4s per loop. A second mirrored use of the
 same atlas softly favours the right side at 0.3 opacity, with a 3.1s loop and -1.2s
 phase offset. Explicit layer ordering keeps both cover and mouth above the smoke.
+Halfway through the closing tomb threat's recording, Gruk holds the existing
+`duck-a` frightened pose above the desk. Clearing or replacing the line releases
+the pose; cancelled speech never triggers a late reaction.
 It shares the book's hover/tilt, pauses with
 the room and shows a dim static frame for reduced motion. Each reply starts a three-second
 speaking burst; reduced motion holds a static speaking expression and hidden
@@ -1765,7 +1775,8 @@ Audience and host nameplates use 15% larger type, padding and width limits
 (13.8px standard type, 12.65px goblins). Layout measures their actual dimensions
 for collision avoidance rather than enlarging them with a transform.
 The nameplate also follows his entrance and sale duck/peek/return, using the
-same animation start time and scene-scaled displacement. Cancelling a pose or
+same animation start time and scene-scaled displacement while preserving its
+horizontal centre and bottom anchor. Cancelling a pose or
 enabling reduced motion restores the nameplate to its resting position.
 While his head is lowered behind the desktop, the nameplate stays hidden; it
 reappears at the clearance point during his rise, without fading over the desk.
@@ -1775,9 +1786,19 @@ reduced-motion behavior.
 
 ### Auction voices and crowd
 
-The live SQL auction loads `auction-audio.js` after the audience renderer. Its
-[manifest](../static/audio/auction/manifest.json) maps 51 exact caption lines to
-rendered WAV performances: 36 Gruk, eight Ronni, five Necronomicon and two sheep.
+The live SQL auction loads `auction-audio.js` after the audience renderer. The
+[authored manifest](../static/audio/auction/manifest.json) retains caption timing
+and WAV source references. Its generated `browser-manifest.json` has identical
+metadata and points to MP3 playback copies. Shop speech uses the same arrangement.
+Run `python scripts/optimize-browser-audio.py --ffmpeg PATH` after any WAV or
+manifest edit. It uses libmp3lame VBR quality 2, the Context Suite preset, directly
+from WAV once. It preserves sources, records hashes in `static/browser-audio.json`,
+and checks decoded timing within 5 ms. Existing MP3 notifications are unchanged.
+The current 210 exports total 4.50 MiB versus 25.17 MiB of WAV sources. All 210
+also decode in Chrome with at most 1.75 ms duration drift. WAV sources stay in the
+checkout for editing and source validation, but are excluded from the runtime image.
+Compression reduces transfer bytes; decoded Web Audio memory is essentially unchanged.
+
 Gruk uses the approved lower bank with six intentions at 60%. Ronni uses feminine-v2
 spectral; three original performances are unchanged and five have been completed
 from that bank for review. Book and sheep recordings are unchanged. The approved
@@ -1838,8 +1859,8 @@ intentional cancellation is not treated as a failed asset.
 Before a round, the authoritative upcoming item selects its lines. Once current
 table art is ready, only the next catalogue lot's introduction and pitch join the
 same bounded audio queue. Wabbajack's two magic clips prepare during its preceding
-or current lot, and the Prism storm decodes during its lot instead of waiting for
-the finale. These decodes require unlocked, unmuted audio and a visible page;
+or current lot. When Prism is next, its full speech/spell set, storm and dark
+art prepare before the finale. Current-item audio remains first in the shared queue. These decodes require unlocked, unmuted audio and a visible page;
 preparation never starts playback or changes SQL timing.
 A live line fetched more than 700ms late is skipped. Duplicated or restored cues
 never replay speech. New lots, fades, reset, hidden tabs, stale connections, identity
@@ -1882,8 +1903,13 @@ complete line; the authored special-item sequences keep their existing budgets.
 
 Crowd assignment follows the visible roster's creature, seating position and depth.
 A stable fictional voice selection uses about 20% feminine voices without inferring
-anything about a user's identity. Sixty-two clips load with four workers; decoded
-crowd audio is about 39 MiB. The mixer limits foreground voices to four, with three
+anything about a user's identity. Three idle beds load first so the room can start
+without all 62 clips. One optional request at a time warms celebration beds and
+voices, yielding while the main speech/effect queue is busy or audio is not permitted.
+A failed optional clip gets one later retry without cancelling other requests.
+An online event or a later mixer restart retries still-missing clips.
+Unready voices are skipped; a missing celebration bed uses its ready idle bed.
+Decoded crowd audio is still about 39 MiB once all clips are loaded. The mixer limits foreground voices to four, with three
 steady ambience beds and up to three retiring beds during a crossfade (ten sources
 maximum). Logarithmic density and a compressor bound growth at large attendance.
 Default volume is 65%; normal crowd ducks to 35% during speech. Sale uproar is the
@@ -2251,9 +2277,9 @@ text and controls remain HTML.
 The auction audience and Gruk scripts are independent presentation layers. The room
 shows seven NPCs plus the accepted customer using approved stylized sprites;
 the administrator appears as Gruk at the podium instead of taking a seat. Other
-browsers are not synchronized yet. Fixed seat footprints preserve layout during
-artwork edits. Gruk and audience hooks animate accepted events once bidding is
-implemented; they never change balances. Scene loading waits for the visible
+browsers consume the same authoritative SQL room state. Fixed seat footprints
+preserve layout during artwork edits. Gruk and audience hooks animate accepted
+events; they never change balances. Scene loading waits for the visible
 cutouts and Gruk poses, with the existing three-second fallback.
 
 Local Flask development reloads edited templates without enabling the debugger,
@@ -2262,7 +2288,10 @@ keeps normal template caching; deploy matching templates and browser assets toge
 Local CSS and JavaScript URLs include a content hash, so changed files receive new
 URLs without disabling browser or CDN caching. Production hashes once per worker
 at startup; development refreshes the hash after a file edit. Images and audio
-retain their existing URLs and caching behavior.
+retain their existing URLs. Successful public static media/code responses use
+`public, max-age=300`; manifests revalidate. Private HTML, SQL state and owned
+deeds retain their route-specific policies. Verify CDN response headers after a
+release; local origin checks alone do not prove an edge-cache hit.
 
 Serve only runtime files from `static/`. Keep design sources and audio masters
 outside it. Record image prompts and source relationships in the lab asset logs;
@@ -2406,6 +2435,42 @@ Thundergrumble, queued Prism, a fresh joining tab, switching both tabs to the
 Cube without changing the ten-second deadline, closed bidding before the round,
 and the next intermission without a stale sword. It uses the same disposable
 SQL harness and records `tmp/gathering-browser-result.json`.
+
+Add `--media` for a cold browser media check with 100 visual characters and
+simulated 10 Mbps/80 ms networking. It records room reveal, crowd ambience startup,
+asset bytes, errors and public origin cache headers in `tmp/media-cold-browser.json`.
+This is one browser, not 100 simultaneous media downloads. Use
+`node scripts/check-browser-audio.cjs` to decode every generated MP3 in Chrome and
+verify channels and duration before a release.
+
+Cold-arrival stress diagnostics are optional and are not called by release
+verification. Run them only when investigating delivery capacity:
+
+```powershell
+node scripts/probe-auction-arrivals.cjs MANIFEST 50
+node scripts/probe-auction-arrivals.cjs MANIFEST 100 --shared-cache
+node scripts/check-public-media-cache.cjs
+# Explicitly authorized live stress test only: creates customers and places bids.
+node scripts/probe-auction-arrivals.cjs --live-gruk-bid 50
+node scripts/probe-auction-arrivals.cjs --live-gruk-bid 100
+```
+
+Each arrival sample lasts one minute, with two real Chrome observers and the
+remaining clients replaying public asset URLs, polling and sending presence.
+Media uses six streams and 10 Mbps/80 ms pacing per visitor. Accounts are prepared
+before measurement, so this does not test simultaneous registration. Evidence
+includes API latency, CDN headers, missing assets, audio observations and room
+readiness in `tmp/arrival-*.json`. Browser winners also record deed popup timing
+when a win occurs naturally during the sample. Live runs use normal DNS/HTTPS,
+make no admin setting changes and never reset data. Generated test accounts and
+their fictional bids/awards remain in SQL. The two browsers and all HTTP clients
+share the development machine's Internet connection, not classroom Wi-Fi.
+
+Local mode verifies the generated disposable identity before writes and uses
+shortened timings to include a second round. Its optional shared-cache proxy is
+only a diagnostic comparison, not evidence that Cloudflare is configured correctly.
+Start with 50 live clients and inspect results before escalating to 100. Keep these
+stress trials separate from the mandatory normal winner-popup release check.
 
 Add `--art` to that command for a short artwork diagnostic instead of the finale:
 it measures cold-cache shop/auction image bytes, room readiness and a ten-second

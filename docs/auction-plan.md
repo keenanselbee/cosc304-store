@@ -17,7 +17,7 @@ Gruk behind the desk. Artwork and seats accommodate 100 guests; local capacity r
 Ten SQL-backed collectibles have artwork, effects and Gruk dialogue, with separate
 Ronni/Necronomicon speech and administrator previews for the dragon, disappearance
 and sheep gags. Thundergrumble is the default first lot and showcase display; live
-waiting has an empty table until SQL assigns a lot. SQL mode implements the ten-item auction, NPCs,
+gathering shows the SQL-selected upcoming lot immediately. SQL mode implements the ten-item auction, NPCs,
 patron recovery, durable presentation, saved winnings and host controls. Production
 integration includes the scheduler and queued deed renderer, now live at `gruk.bid`.
 The normal local Compose setup remains a separate development database.
@@ -64,7 +64,7 @@ hosted database. Verification scope is recorded under [current evidence](#curren
   settlement. Sold results charge the winner; unsold and vanished results do not.
 - Saved personal awards and ownership-checked artwork/deeds in Loot, plus basic host
   pause/resume, bidding/timing settings, next-item selection and room reset.
-  Selection requires a paused waiting room. Resets queue behind an open lot and
+  Queue next item works during any ordinary round and takes effect after its result; gathering selection remains immediate. Resets queue behind an open lot and
   its result, preserving money, wins and manual pause. Customer restrictions block
   future bids without cancelling a previously accepted leading offer.
 - Persisted empty-room grace/sleep deadlines, a shared three-second wake,
@@ -1088,7 +1088,7 @@ Other customers see the result but cannot access his owned artwork or deed.
 Room resets and reconnects never refund the price or refill his allowance.
 Retain duplicate-request, rollback and ownership checks for administrator bids.
 
-## Planned multiplayer and database behavior
+## Multiplayer and database behavior
 
 - Run **one lot at a time**, with **20 seconds initially, a five-second response interval and a 40-second hard cap**. Real classmates are the primary bidders. Reuse the seven NPCs' current item-interest caps, Karr response rules and crowd scaling below. Schedule each opportunity once for the shared room, never independently in each browser. Keep low-interest items accessible to guests starting with 40 ears; higher-interest items deliberately attract stronger offers.
 - The random answer-dependent allocation is the actual spendable starting balance, not a separate decorative stash: **Dozens 40-60**, **Hundreds 200-400**, **Lost count 400-1000**, inclusive. There is no additional fixed 100-ear budget. Its lifetime is the SQL auction event: registration, login and reconnect never refill it. Future normal wins deduct from it; new lots do not reset it.
@@ -1098,7 +1098,7 @@ Retain duplicate-request, rollback and ownership checks for administrator bids.
 - Auction collectibles belong to a separate catalogue and are not shipped from shop inventory. Each appearance is a new round; settle it exactly once by applying its server-owned settlement behavior and saving bidder, final offer, actual charge and outcome together. Normal sales charge the winner and grant ownership; Unobtainium records a vanished outcome without charging or granting ownership. Repeated items can produce separate wins. Keep ordinary shop stock and shipment transactions unchanged.
 - Keep bid and balance history so results can be explained and checked. Duplicate requests, late bids, refreshes and reconnects must not create duplicate bids, charges or orders.
 - Start with automatic browser updates approximately every second; adopt server-pushed updates if justified by testing. Presentation timing must not determine the winner.
-- Local SQL supports administrator pause/resume, next-item selection, bidding/timing settings, restrictions, queued room reset and audited balance grants/resets. Item selection requires a paused waiting room; reset drains an open lot and its result. Preserve authorization, CSRF protection and event history as remaining controls are added. Personal dialogue reset remains separate and never changes SQL balances or settled results.
+- Local SQL supports administrator pause/resume, next-item selection, bidding/timing settings, restrictions, queued room reset and audited balance grants/resets. Queue next item applies after the current result, or immediately during gathering; reset drains an open lot and its result. Preserve authorization, CSRF protection and event history as remaining controls are added. Personal dialogue reset remains separate and never changes SQL balances or settled results.
 - Real payments and multiple simultaneous auctions are outside the initial scope.
 
 ### Round rules for SQL completion
@@ -1616,199 +1616,105 @@ listening review are not reasons to hand unfinished implementation back to the u
 
 ### Current verification evidence
 
-The deployed application source is `6401435cedf260e68318ff8c62cac0caa56913bb`, schema 19.
-Its exact image passed **398 Python tests**, **36 JavaScript tests**, packaging
-and production activation/startup/HTTP checks, including the catalogue import.
-Coverage includes shared-network identity/limits, settlement/concurrency, immutable
-ownership, deed designs, finale queueing, unsold fallback, session closure and
-stale-visit rejection. The approved ten-lot run ends with Astral Prism.
-No migration or database reset was needed.
+[Hosting](hosting.md) is the authoritative record of the deployed source/image,
+public checks and recovery procedure. Keep release identifiers there rather than
+copying stale commit IDs and test counts into this plan. Historical measurements
+and retired implementations remain in Git.
 
-The deployed optimization retains original PNGs and
-supplies 121 browser copies totaling 26.8 MB instead of 202.9 MB. The original lit
-auction background remains pixel-identical at 1672×941. Textures and sprite sheets
-retain their dimensions; audience sprites fit 768px, Gruk poses 512px and icons
-256px. The 45 matching dark character sprites total 1.93 MB. The separate dark
-room and unlit lantern total 145 KB and load only for the Prism round.
-Gruk's two entrance poses gate readiness; the rest warm in low-priority pairs.
-Crowd layout is retained across unchanged polls; animation uses bounded transforms
-rather than per-frame layout.
+The local media pass exports 210 MP3 browser copies totaling **4.50 MiB**, replacing
+**25.17 MiB** of browser WAV transfers. All decode in Chrome with at most **1.75 ms**
+duration drift. Editing WAVs remain in the checkout, outside the deployment image.
+The lossless auction background, original artwork and deed PNG downloads are unchanged.
+Normal pages already serve optimized browser artwork; the large original PNGs
+support regeneration, catalogue imports and deed rendering.
 
-The built image passed six static/artwork checks and 36 JavaScript checks. Local
-cold-cache artwork bodies fell from 19.7 to 6.5 MB for the shop and from 34.1 to
-6.7 MB for the auction. With 100 visual characters, the decoded RGBA estimate for
-26 unique crowd sprites fell from 163.5 to 61.3 MB. The ten-second headless sample
-had p95 10.1 ms frame intervals and none above 50 ms. Shop and crowd screenshots
-were inspected at 1400×900 and a 1280×720 viewport with 150% display scaling;
-no broken images or obvious quality loss appeared. This is local graphics evidence,
-not a new SQL capacity trial or a presentation-laptop guarantee.
+Crowd ambience starts with its three idle beds; optional voices load afterward.
+In a cold local Chrome check with simulated **10 Mbps / 80 ms** networking and
+100 visible characters, the room revealed in **5.62 seconds**, idle sound started
+**2.03 seconds after enabling audio**, and all 62 crowd clips loaded within the
+following ten seconds. No missing assets, WAV requests or JavaScript errors occurred.
+Only the small favicon used PNG. This paused-room media check uses seven actual
+NPC voices and 100 visual figures; it is not 100 simultaneous browser downloads.
+Evidence: `tmp/media-cold-browser.json` and `tmp/browser-audio-decoded.json`.
 
-The optimized local production browser finale passed with 100 preview audience characters:
-plates open and collapse into the sphere, the displayed name changes while the
-deed stays Astral Prism, lights extinguish, Gruk hides and the audience exits.
-Late arrival, reduced motion, reloading during evacuation and one-visit shop
-closure/restoration passed with no JavaScript errors. The desktop sample had
-1561 frame intervals, p95 10.1 ms and 6 intervals above 50 ms; this is a local
-diagnostic with screenshots and a second tab, not a laptop FPS guarantee.
+The 438-test regression suite, five focused asset/cache tests and 58 JavaScript
+checks passed. Packaging excludes source WAVs while retaining every browser MP3.
+The complete local Prism finale passed with 100 visual characters, including
+late arrival, reduced motion, continuous ending audio and aftermath/re-entry.
 
-The preceding **100-customer, 60-second** local capacity check passed on the four-CPU
-production topology: state p95 59.9 ms, no missed polls or heartbeats, unavailable
-states, failed scheduler ticks or missing update observations. The real winner's
-WebP was ready 1.87 seconds before popup opening (**0 ms observed wait**). Three
-staggered Loot galleries and PNG exports also passed. This short sample includes
-one completed sale, not the complete rotation or public classroom network.
+The **100-customer, 60-second** capacity retry on the otherwise quiet machine
+passed: state p95 **124 ms**, bid p95 **34.8 ms**, no API errors or missed polls,
+and the winner WebP ready at popup opening (**0 ms wait**). Evidence is under
+`tmp/auction-capacity-media-quiet-*`. The earlier run during bulk archive I/O
+failed with four request-counter lock timeouts and 28 missed polls; its evidence
+remains under `tmp/auction-capacity-media-*`. Keep heavy archive/build work separate
+from measurements. These two short samples do not prove public classroom capacity.
 
-Actual public DNS/HTTPS and Chrome verified the new controls/assets, private Gruk
-login, damaged-shop reveal and full shop. SQL confirmed the approved settings,
-ten enabled lots ending in Prism, the revised dialogue and disabled BFG.
-Continuous finale audio, mute/resume and delayed aftermath artwork also passed
-locally. The full finale was deliberately exercised only locally.
-See [hosting](hosting.md) for the live image/release and evidence paths. Capacity
-evidence is under `tmp/auction-capacity-prism-*`; browser finale results are in
-`tmp/prism-browser-result.json`. Presentation-laptop and classroom checks remain.
+Optional 60-second cold-arrival diagnostics expose a separate media-delivery limit.
+These use two real Chrome observers and 48 or 98 HTTP clients replaying the
+observer's public assets with six streams, 10 Mbps pacing and 80 ms request delay.
+Accounts are prepared beforehand; these do not test simultaneous registration.
+At 50 customers, state/bid p95 were **1.04/1.46 seconds**, with no API errors or
+missed polls; the browsers revealed the room in about **7.5 seconds**. At 100,
+state/bid p95 rose to **6.85/10.09 seconds**, with **23 API 503 responses**, 2,673
+skipped polling slots and roughly **20-second** reveals. Some speech missed its
+playback window. The uncached 100-person arrival target is not verified.
+Evidence: `tmp/arrival-50.json` and `tmp/arrival-100.json`.
 
-Earlier verification of `025e5872a154d6b7e13dd3b914ee2d8bfc80e560` established
-broken-release rejection, compatible-image recovery, explicit rollback and backup
-restoration with matching table digests. Those optional recovery drills were not
-repeated for this update. Its **14 local HTTPS browser cases** covered
-real competing bids and one winner charge, pending images across
-worker restarts, ownership isolation, keyboard/text fallback, reconnect, Loot
-and reduced motion. The PNG regression forces five busy replies before a successful
-download. There were no JavaScript errors. The 512-pixel previews were visually
-inspected in the actual Loot gallery; all nine full-size PNG designs preserve
-their original pixels and metadata.
+A local shared-static-cache comparison reduced state/bid p95 to **262/438 ms**
+and browser reveal to **5.1/6.1 seconds**, but recorded **1,056 connection failures**
+to the diagnostic asset proxy. This is directional evidence, not a passing result
+or proof of Cloudflare behavior. Evidence: `tmp/arrival-100-shared-cache.json`.
+Public reads still found the existing WAV uncached and the candidate MP3 absent;
+verify deployed assets and actual CDN hits before making a live capacity claim.
+Keep these stress probes optional, outside the normal release gate. They do not
+replace presentation-device or classroom-network checks.
 
-The optimized renderer compiles public stationery during the image build and
-uses three bounded reusable children. Private ownership stays in SQL, image
-publication is atomic, and duplicate requests share one job. Cold history is
-seeded after presence setup so account setup cannot quietly warm the gallery.
-Previews and PNG requests allow six bounded attempts; full-page images allow
-four. The existing rate limits, cancellation and ownership checks remain active.
-See [architecture](architecture.md#dynamic-ownership-deeds) for implementation.
+The next Prism lot prewarms its full speech/spell bank, storm and dark art.
+The focused browser checks cover both spell words, dialogue/mouth timing,
+sheep voices, paired fire sounds, shutter timing, mute and reduced motion.
+Local public-static origin headers use a five-minute cache lifetime; manifests
+revalidate. Public CDN cache hits require verification after deployment.
 
-The **normal 100-customer, 60-second release profile passed** on that earlier image
-(`025e5872a154d6b7e13dd3b914ee2d8bfc80e560`); it was not repeated for this update:
-state/bid p95 **88/54 ms**, maximum accepted-update delay **1,006 ms**, preview
-preparation p95 **2.30 seconds**, PNG preparation p95 **1.25 seconds**, and successful
-preview-response p95 **78 ms**. Three customers opened existing Loot at 15-second
-intervals and downloaded one PNG each; the actual human winner's preview also
-returned successfully. There were no missed polls/heartbeats, missing accepted
-updates, ordinary API errors or image failures. All services remained healthy
-without OOM kills or restarts. Mean CPU was **26.9%** of the four-CPU budget;
-scheduler tick p95 was **59 ms**. Across all 125 observer snapshots, p95 maximum
-lock wait was **5 ms**; the positive-wait-only tail reached 834 ms, which is a
-different conditional population and not a per-transaction latency distribution.
-Evidence is under `tmp/auction-capacity-normal-*`; the generated fixture was removed.
-The current public two-customer checks do not establish 100-user public capacity.
+**Mandatory release performance check: winner popup readiness.** Use the normal
+approximately one-minute, 100-customer profile with one real browser winner.
+The new award's WebP must be decoded at popup opening, or visible in **under
+500 ms** afterward. Do not prefetch that award through the HTTP probe. Record
+popup opening, image readiness and queue/HTTP timings separately. A missing
+popup/image, browser error or delay of 500 ms or more fails the check. One observed
+win is a sample, not a p95 claim. Preserve the six-second result interval and
+settlement correctness rather than extending it to hide a delay.
 
-**Mandatory release performance check: winner popup readiness.** The
-2.30-second figure above combines gallery and winner preview preparation; it is
-not popup-open-to-image-visible latency. The server queues a new award's preview
-at settlement, and the browser currently preloads it one second before the results
-phase, during the preceding celebration. The default normal release workload now
-uses 99 simulated customers and one real winning browser to verify that head start.
+The default workload includes staggered Loot use and PNG downloads. The optional
+35-gallery/144-deed burst remains a diagnostic, not a routine release gate. Earlier
+stress results approached the ten-second preview and fifteen-second PNG budgets;
+normal winner readiness takes priority. Do not repeat long trials without a
+specific unresolved stability question. See the current commands and limits in
+[architecture](architecture.md#local-verification-commands).
 
-Use one focused, approximately one-minute check with 100 active customer sessions
-and a real browser as the winning customer. Measure whether the WebP is decoded
-and visible when the popup opens; otherwise require **less than 500 ms from popup
-opening to image visibility** for each observed win. Use a newly settled award,
-and let the winning browser perform its own preload rather than fetching that
-award first through the HTTP probe. Record the popup-open and image-visible
-timestamps and readiness at opening separately from queue, HTTP and PNG timings.
-A single observed win is a sample, not a p95 claim. A missing popup/image, browser
-error or delay of 500 ms or more fails the release check. If it misses, prioritize preview preparation/preloading over optional
-gallery stress tuning. Preserve the six-second results interval and settlement
-correctness; do not hide a delay by extending the intermission.
+The full regression suite covers shared-IP identity/limits, concurrent bids and
+settlement, stale-worker fencing, queue bounds, ownership, rollback, migrations
+and native ODBC memory. Previously verified watchdog recovery fences stale bids
+and resumes without duplicate charges; a watchdog cannot repair a host outage.
+Recovery drills are needed when their implementation changes, not for every media edit.
 
-The one-minute check passed on the verified image: **0 ms observed wait** at popup
-opening, with the WebP already decoded **1.79 seconds earlier**. A normal-motion
-Edge browser won through the actual bid controls; the HTTP helper did not fetch
-that award first. The screenshot confirms the full deed was visible. Polling,
-accepted-update and ordinary-request checks also passed. Timing is sampled at
-browser animation frames, not an exact physical display timestamp. Evidence is
-`tmp/auction-capacity-winner-gruk-auction-check-ff1b1243b2ff.json` and its `.png`,
-plus `tmp/auction-capacity-popup-browser-*`. This verifies one local sample;
-repeat the winner flow through the public site after deployment.
-
-The final runtime change extends the bounded PNG retry window. The user approved
-**one-minute** final checks at 50 and 100 customers; longer repeated trials are
-not required for this fix. Each includes 35 simultaneous galleries, 144 cold
-saved deeds, duplicate exports, a noisy downloader and a warm reopen at 45 seconds.
-
-| One-minute check | 50 customers | 100 customers | Target |
-| --- | ---: | ---: | ---: |
-| State response p95 | 43 ms | 545 ms | <1,000 ms |
-| Bid response p95 | 407 ms | 40 ms | <1,000 ms |
-| Maximum accepted-update delay | 1,039 ms | 1,638 ms | <=2,000 ms |
-| Cold preview p95, including gallery queue | 7.46 s | 9.99 s | <10 s |
-| PNG p95, including preparation | 8.69 s | 13.46 s | <15 s |
-| Successful preview response p95, cold and warm | 294 ms | 653 ms | <1,000 ms |
-| Average combined CPU / four-CPU budget | 24.2% | 51.0% | <85% |
-| Scheduler tick p95 | 35 ms | 226 ms | <500 ms |
-
-Both runs delivered all 140 normal previews and 35 normal PNGs, followed by all
-140 warm preview requests. No polls, heartbeats, accepted updates, ordinary API
-requests or normal image requests failed. Services stayed healthy without OOM
-kills or restarts. The queue drained; final SQL contained only ready jobs.
-At 100 customers, the oldest observed outstanding job was 9.54 seconds.
-
-The 100-customer probe originally exited nonzero solely because it required the
-deliberately noisy downloader to receive a PNG after spending its minute's rate
-allowance. Expected 429s on that lane are not an ordinary-customer failure. The
-probe now requires all 35 normal downloads; saved raw results were reevaluated
-without another trial. Original logs remain intact alongside
-`tmp/auction-capacity-png-final-evaluation.json` and the service/SQL summaries.
-
-**Optional stress findings:** these recorded runs used the deliberately heavy
-35-gallery workload, not the current normal release profile. The user has removed
-that burst from the default release gate while retaining it as a diagnostic.
-The 100-customer cold-preview p95 has almost no
-margin below ten seconds. Sampled maximum SQL lock wait across all 125 snapshots
-had p95 **291 ms**, above the plan's **250-ms** target; restricting the population
-to snapshots with a wait gives 687 ms. No lock timeout or transaction error
-occurred. These are sampled waits, not exact per-transaction distributions.
-Retain these findings without treating stress-only timing misses as blockers for
-the normal class demo. Normal traffic must still meet its response/image targets
-and have no ordinary errors, lost updates, stalled rounds or duplicate charges.
-Do not repeat long trials without a specific unresolved stability question.
-
-The full suite includes both 35-browser shared-IP identity/limit scenarios,
-concurrent bids and settlement, stale-worker fencing, queue bounds, all ten items,
-NPC outcomes, patron credits, ownership, rollback and migration preservation.
-Growing from 30 to 300 saved grants creates 30,000 audit rows while customer
-polling stays at three driver calls/111 returned rows and administrator polling
-at five calls/249 rows. This is bounded adjustment-history evidence, not every
-possible history-growth case. Native ODBC memory regressions remain in the suite.
-
-The unchanged backend's watchdog was verified on predecessor image
-`sha256:77718d5c001a71207b14efba1358a8b896a7cbb166f6b6ca241f3ccd78c4e307`.
-Freezing the actual scheduler child with SIGSTOP triggered automatic Docker
-recovery in **41.7 seconds**, including health-check observation. Bids were blocked
-while health was stale; the saved five-ear bid produced one award and one charge.
-A 15-second SQL pause recovered without another charge, and manual pause remained
-set. The final image changes only the browser's PNG retry bound; it has also passed
-the complete release/recovery rehearsal. A watchdog does not repair invalid
-financial data or a host outage.
-
-Capacity services share local CPUs 0-3 and the production memory ceilings. A
-64-MiB read-only telemetry helper uses part of the absent tunnel reservation.
-One-minute checks cover the burst and warm reopen, not long-duration stability
-or a complete ten-item cycle. Local CPU limits cannot reproduce DigitalOcean
-shared-CPU contention or classroom network latency. Public DNS/tunnel acceptance
-and actual presentation-laptop graphics remain separate checks. The user will
-test their laptop later; Lab 10 submission preparation remains their later task.
-The local fallback needs Docker with four logical CPUs/8 GB and Node; availability
-on the presentation machine has not been established.
+Local capacity services share four CPUs and production memory ceilings. These
+checks cannot reproduce DigitalOcean shared-CPU contention or classroom Wi-Fi.
+The presentation laptop/browser check remains the user's next manual validation.
+A Docker-based fallback requires a capable presentation device; that availability
+is not established. Lab 10 submission preparation remains the user's later task.
 
 ### Remaining engineering work
 
 | Order | Work | Completion evidence |
 | --- | --- | --- |
-| 1 | User's later presentation-device and graphics pass | Verify the actual laptop, classroom network and usable fallback; prepare Lab 10 submission separately. The live release and public functional checks are complete. |
+| 1 | Publish the media pass after review | Check representative speech/effects by ear, commit the verified changes, and verify public media cache headers after an authorized release. Local tests do not establish CDN cache hits. |
+| 2 | User's presentation-device and graphics pass | Verify the actual laptop, classroom network and usable fallback; prepare Lab 10 submission separately. |
 
 Reusable helpers live in `scripts/`. The local demo and release preparation use
-production SQL mode with restricted workers. Use the verified image above for
-review and release; documentation/test-tool changes need no runtime rebuild.
+production SQL mode with restricted workers. Use the exact image in each check's
+manifest for local review and [hosting](hosting.md) for the deployed release.
+Documentation/test-tool changes alone need no runtime rebuild.
 
 Keep Flask, explicit SQL and short transactions. Do not reopen completed feature
 design or add infrastructure without a demonstrated need. The four-CPU/8-GB host
