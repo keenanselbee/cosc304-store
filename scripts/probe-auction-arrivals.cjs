@@ -12,7 +12,7 @@ const apiOnly=process.argv.includes('--api-only');
 const quickAccounts=process.argv.includes('--quick-accounts');
 const browserPacing=process.argv.includes('--browser-pacing');
 const networkControl=process.argv.includes('--network-control');
-assert(!networkControl||(live&&apiOnly),'The small network control accompanies live API-only trials');
+assert(!networkControl||live,'The small network control requires a live public trial');
 const tag=process.argv.find(value=>value.startsWith('--tag='))?.slice(6)||'';
 assert(!tag||/^[a-z0-9-]{1,40}$/.test(tag),'Use a short lowercase result tag');
 const npcHard=process.argv.includes('--npc-hard');
@@ -331,7 +331,7 @@ async function openBrowsers(people){
     registration:quickAccounts?'Simultaneous first-time quick-account entrance included in the measurement window':'Accounts and entrance prepared before measurement; this tests auction arrivals, not simultaneous registration',
     metrics:Object.fromEntries(Object.entries(times).map(([key,value])=>[key,summary(value)])),accepted_bids:accepted,business_rejections:business,expiredVisits:clients.filter(c=>c.expired).length,missedSchedules:missed,errors,
     windows:Object.fromEntries(Object.entries(windows).map(([window,metrics])=>[window,Object.fromEntries(Object.entries(metrics).map(([key,value])=>[key,summary(value)]))])),
-    networkControl:networkControl?{scope:'Tiny cached public favicon over a separate HTTP/2 session before, during and after API load; latency comparison only, not a bandwidth or origin test',
+    networkControl:networkControl?{scope:'Tiny cached public favicon over a separate HTTP/2 session before, during and after load; latency comparison only, not a bandwidth or origin test',
       samples:networkSamples,phases:Object.fromEntries(['before','during','after'].map(phase=>{const samples=networkSamples.filter(s=>s.phase===phase);return [phase,{...summary(samples.filter(s=>s.status===200&&!s.error).map(s=>s.ms)),cacheHits:samples.filter(s=>s.cache==='HIT').length,errors:samples.filter(s=>s.error||s.status!==200).length}];}))}:null,
     trace,media:{requests:downloads.length,bytes:downloads.reduce((n,d)=>n+d.bytes,0),statusCounts:downloads.reduce((r,d)=>(r[d.status]=(r[d.status]||0)+1,r),{}),cacheStatuses:downloads.reduce((r,d)=>(r[d.cacheStatus||'none']=(r[d.cacheStatus||'none']||0)+1,r),{}),
       firstRequestedSetAssets:firstSet.length,firstRequestedSetCompleteMs:summary(firstReady.filter(v=>v!==null)),incompleteInitialClients:firstReady.filter(v=>v===null).length,

@@ -150,6 +150,17 @@ tables, session context, SET options, rollback, database selection and committed
 data. Test-only `EXECUTE AS` fixtures must `REVERT` before closing; production
 connects directly using restricted runtime credentials.
 
+Driver checkout and session reset admit four concurrent calls per process, with
+a three-second admission deadline. The slot is released before the caller runs
+queries, so this does not cap open connections or serialize transactions. Cold
+TLS/login bursts otherwise delay both polling and the SQL counter's separate
+admission slots. Connection or reset failure releases the slot; failed reset also
+closes the handle. Pool reuse, account isolation and transaction semantics remain
+unchanged. Tests cover bounded setup, independent checked-out handles and failure
+cleanup. Read-only Droplet diagnostics measured 100 simultaneous cold checkouts
+at 4.64 seconds p95 without the bound, versus 0.60-0.84 seconds with four/eight
+setup slots in a separate process. See hosting for the full application result.
+
 Production uses two web workers with 64 threads each, capped at 512 connections
 per worker. Production uses a 120-second origin keepalive, longer than
 the tunnel's default 90-second idle reuse window. See the [Gunicorn keepalive guidance](https://gunicorn.org/reference/settings/#keepalive)
@@ -2512,7 +2523,7 @@ them. `--api-only` isolates API work from media traffic. `--browser-pacing` wait
 after each response and keeps one request outstanding per loop, matching browser
 poll/presence pacing; the default fixed-rate pressure mode allows two outstanding
 requests and records missed slots. Do not compare those workloads as equivalent.
-For a live API-only comparison, `--network-control` samples a small public favicon
+For a live API or media comparison, `--network-control` samples a small public favicon
 over a separate HTTP/2 connection five times before and after load, and about once
 per second during the same measured minute. It records cache status, first-byte
 time, complete response time and errors separately from auction requests. Compare
