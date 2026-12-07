@@ -1621,7 +1621,7 @@ public checks and recovery procedure. Keep release identifiers there rather than
 copying stale commit IDs and test counts into this plan. Historical measurements
 and retired implementations remain in Git.
 
-The local media pass exports 210 MP3 browser copies totaling **4.50 MiB**, replacing
+The deployed media pass exports 210 MP3 browser copies totaling **4.50 MiB**, replacing
 **25.17 MiB** of browser WAV transfers. All decode in Chrome with at most **1.75 ms**
 duration drift. Editing WAVs remain in the checkout, outside the deployment image.
 The lossless auction background, original artwork and deed PNG downloads are unchanged.
@@ -1637,8 +1637,8 @@ Only the small favicon used PNG. This paused-room media check uses seven actual
 NPC voices and 100 visual figures; it is not 100 simultaneous browser downloads.
 Evidence: `tmp/media-cold-browser.json` and `tmp/browser-audio-decoded.json`.
 
-The 438-test regression suite, five focused asset/cache tests and 58 JavaScript
-checks passed. Packaging excludes source WAVs while retaining every browser MP3.
+The current release passed 443 Python/SQL tests and 60 JavaScript checks,
+plus focused browser checks. Packaging excludes source WAVs while retaining every browser MP3.
 The complete local Prism finale passed with 100 visual characters, including
 late arrival, reduced motion, continuous ending audio and aftermath/re-entry.
 
@@ -1661,20 +1661,32 @@ skipped polling slots and roughly **20-second** reveals. Some speech missed its
 playback window. The uncached 100-person arrival target is not verified.
 Evidence: `tmp/arrival-50.json` and `tmp/arrival-100.json`.
 
-A local shared-static-cache comparison reduced state/bid p95 to **262/438 ms**
-and browser reveal to **5.1/6.1 seconds**, but recorded **1,056 connection failures**
-to the diagnostic asset proxy. This is directional evidence, not a passing result
-or proof of Cloudflare behavior. Evidence: `tmp/arrival-100-shared-cache.json`.
-Public reads still found the existing WAV uncached and the candidate MP3 absent;
-verify deployed assets and actual CDN hits before making a live capacity claim.
+Public verification now confirms the MP3 deployment and real Cloudflare cache
+hits for images and audio. The former local proxy comparison had connection
+failures and is not capacity evidence. Public static responses advertise four
+hours of caching; manifests revalidate and private state remains uncached.
+
+The optional live arrival results are recorded in [hosting](hosting.md#current-verification).
+Neither cold-arrival profile passed every strict target: at 50 customers bid p95
+was 1.16 seconds and initial ambience took 5.5-5.9 seconds; at 100 customers
+state/bid p95 reached 3.46/3.08 seconds, nine presence requests returned HTTP 502,
+and one Chrome observer waited 28 seconds for ambience. All customers appeared
+and all media requests succeeded. Tunnel logs recorded origin connection resets;
+the app remained running and services were healthy after the trial. A focused
+connection/arrival-work investigation remains before claiming 100-person readiness.
+These use real public DNS/HTTPS and HTTP/2, two fresh Chrome observers and the
+remaining HTTP clients. They validate admission, accepted bids and visible customer
+figures. Earlier probe runs with missing finale acknowledgement are invalid for
+bid capacity; the fixed probe uses the page's acknowledgement for both presence
+and actions. Live investigation also found and corrected retained offline seats
+blocking admission or consuming the visual room. SQL rollback/concurrency and
+a 100-present/200-departed browser regression cover those fixes.
 Keep these stress probes optional, outside the normal release gate. They do not
 replace presentation-device or classroom-network checks.
 
 The next Prism lot prewarms its full speech/spell bank, storm and dark art.
-The focused browser checks cover both spell words, dialogue/mouth timing,
-sheep voices, paired fire sounds, shutter timing, mute and reduced motion.
-Local public-static origin headers use a five-minute cache lifetime; manifests
-revalidate. Public CDN cache hits require verification after deployment.
+Focused browser checks cover both spell words, dialogue/mouth timing, sheep
+voices, paired fire sounds, shutter timing, mute and reduced motion.
 
 **Mandatory release performance check: winner popup readiness.** Use the normal
 approximately one-minute, 100-customer profile with one real browser winner.
@@ -1708,8 +1720,9 @@ is not established. Lab 10 submission preparation remains the user's later task.
 
 | Order | Work | Completion evidence |
 | --- | --- | --- |
-| 1 | Publish the media pass after review | Check representative speech/effects by ear, commit the verified changes, and verify public media cache headers after an authorized release. Local tests do not establish CDN cache hits. |
-| 2 | User's presentation-device and graphics pass | Verify the actual laptop, classroom network and usable fallback; prepare Lab 10 submission separately. |
+| 1 | Public cold-arrival reliability | Investigate tunnel/origin connection resets and arrival-time latency, then run one focused optional 60-second retry after a justified change. The current 100-person cold burst did not pass. |
+| 2 | Presentation-device and network check | Verify representative speech/effects, a full audience and the Prism finale on the actual laptop and classroom connection. Public caching is verified; device and classroom-network capacity are separate. |
+| 3 | User's final preparation | Confirm the usable presentation fallback and prepare Lab 10 submission separately. |
 
 Reusable helpers live in `scripts/`. The local demo and release preparation use
 production SQL mode with restricted workers. Use the exact image in each check's

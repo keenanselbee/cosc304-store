@@ -186,7 +186,9 @@ async function openBrowsers(people){
       await page.screenshot({path:path.join(root,`tmp/arrival-${label}-browser-${person.index}.png`)});
     };
     person.win=async()=>{
-      if(person.submitted||person.state?.phase!=='bidding'||!record.reveal_ms)return;
+      // Chrome owns its current round state. Its pre-navigation HTTP snapshot
+      // can still say gathering; the actual button decides whether bidding is open.
+      if(person.submitted||!record.reveal_ms)return;
       person.submitted=await page.evaluate(()=>{
         const plus=document.querySelector('.hud-bid-step[data-bid-step="5"]'),bid=document.querySelector('.hud-bid');
         if(!plus||!bid||bid.disabled)return false;

@@ -1,150 +1,105 @@
 # Public classroom demo
 
 The live site is https://gruk.bid on the 4-vCPU/8-GB DigitalOcean Droplet.
-Verified December 6, 2026: schema **19**, application source `92d2aec5279743e8925be194e7e00f52454903f2`,
-release `92d2aec5279743e8925be194e7e00f52454903f2-301aa00c`, image `sha256:54dd218d1161127343d98aa97ec951dff7892538d70357df4072b1e9b8a31272`.
+Verified December 7, 2026: schema **19**, application source `10987c2cfbf087cffb650d6f27091826cd316e5f`,
+release `10987c2cfbf087cffb650d6f27091826cd316e5f-78494d46`,
+image `sha256:969601978db4944d6658a8c40bc5e305fcb5aa71025bf369cd8d1f87ea019ec7`.
 
-The first arrival starts the normal ten-item run, with Thundergrumble shown during
-the ten-second gathering countdown and Astral Prism last. Big Friendly Greeting
-Device remains disabled. **Class demo mode** is off by default and can be enabled
-during any item: even the item already displayed during gathering keeps its turn
-and original timing. The shared order is Thundergrumble, Cube, Unobtainium,
-Demon Fruit, Ronni, Seven Wish Orbs, Necronomicon, Wabbajack, Holy Grail and Prism.
-Demo mode skips forward to Ronni after an earlier round; at Ronni or later it
-continues without repeats. Disabling cancels a pending jump without rewinding.
-Demo bidding uses 15 seconds initially, five-second replies and a 30-second maximum.
-Queue Prism during Wabbajack or Grail according to presentation time. After Prism,
-sold or unsold, demo mode switches off and saved normal timing/order return.
-Accounts, balances, Loot and host pauses remain intact.
-**Queue next item** is directly visible in Auction controls; **Gift to yourself**
-is in an expandable section. Queueing works during ordinary rounds without changing the current bids
-or deadline. **Next: [item]** confirms the choice; it takes priority over automatic
-ordering, then continues from that item's position in the shared order.
-During gathering it also updates the preview immediately. Prism keeps its dedicated
-queue control and cannot be interrupted once underway.
-Canceling a queued Prism restores the previous ordinary item choice.
+The first arrival starts the normal ten-item run: Thundergrumble, Cube,
+Unobtainium, Demon Fruit, Ronni, Seven Wish Orbs, Necronomicon, Wabbajack,
+Holy Grail and Astral Prism. Thundergrumble is visible during the ten-second
+gathering countdown. Big Friendly Greeting Device remains disabled.
 
-Prism plates open at staggered distances with snaking scarlet sprite tendrils, clear of Gruk
-and the braziers. Scarlet seam glow and electricity keep the small shell readable. Generated wind ribbons curve and accelerate into the animated
-black mass. The sold line is now "Sold! No refunds." with separate warning and panic beats.
-Gruk holds his shocked pose through the combined departure line before hiding. The normal
-3.2-second book spell and 15-second destruction, continuous storm audio with the Reality ripper ending, mute/reduced-motion behavior and shared
-shutter animation remain. The aftermath reveals exhausted, breathing Gruk in the damaged unlit shop. He
-forces a cheerful farewell, offers a few replies, then closes the existing shutter. Its note says shopping is suspended following **the event**.
-The parchment retains search/categories and Talk to Gruk until closure and shows 15 damaged
-stock cards with SQL prices and disabled red **Not for sale** buttons. Extra Loot
-copy and damage captions are removed. Filters stay on this one-visit page. Their optimized
-WebPs total 2,712,552 bytes and load only for aftermath visits; source PNGs remain
-under `assets/design/shop-aftermath-stock/`. Refresh restores the ordinary shop;
-deliberately re-enter the auction to start another run.
-The five VFX atlases plus seam overlay use 16.25 MiB decoded, with fixed effect counts.
-Gruk's two aftermath poses total 289,786 bytes, including the user's updated
-speaking pose preserved byte for byte; the curse rune is 8,928 bytes.
+**Class demo mode** is off by default. Enabling it preserves the current item
+and its deadline, then skips forward to Ronni if necessary. At Ronni or later,
+it continues without repeats. Demo bidding starts at 15 seconds, with five-second
+replies and a 30-second maximum. **Queue next item** is visible directly in
+Auction controls and confirms **Next: [item]**; **Gift to yourself** is expandable.
+Queueing preserves the current round and then continues from the chosen item's
+position. During gathering, selection updates the preview immediately.
+Queue Prism during Wabbajack or Grail according to presentation time.
 
-Broad popup frames retain their gold texture with supersampled rounded edges and seamless mirrored strips; small controls retain their original component borders.
-Audience arrivals spread across depth with featured-armour preference, selected race
-priority and late filling of seats that obscure prominent NPCs. Preview extras use
-the same order. The Necronomicon ends with its approved final threat; Gruk's juice
-reaction begins "Ahhh, refreshing."
-Thundergrumble sits farther left on its deed. Spectator result popups say **Sold for:**.
-Gruk never displays losing-bid reaction emojis. Ordinary wins retain the crown;
-the possessed Necronomicon owner (or fallback Gruk) receives scarlet lighting and
-the curse rune just after settlement, before BREAK. The Prism winner keeps gold
-and a crown unless also possessed.
-The possession command always uses the Necronomicon's approved emphatic voice,
-including when it possesses Gruk. Gruk uses his normal bubble silhouette with the
-book's red palette; an audience caster gets a bubble anchored beside their head.
-The curse rune stays centered during its pulse. Dark character copies preserve
-their silhouettes and alpha while lifting highlights for clearer contrast.
-The aftermath keeps the unchanged shop counter in front of the approved seated Gruk framing.
-Both normal and aftermath Gruk breathe gently; aftermath pose changes are instant.
-The menu stays visible during replies. Four answers, leaving or 45 seconds idle
-close the shutter; speech and hidden tabs suspend the timer. "What happened?"
-keeps the paperwork joke before naming the actual caster and explaining the book,
-then gives the no-cursed-books punchline its own speech beat.
-The viewer's own nameplate uses a warm ivory frame; Bid hover/focus highlights
-their seat without changing character scale. The balance caption names its owner
-as plain text, with no separate badge or find-seat action. The private administrator
-shows as Gruk in the header and balance caption without renaming its login. Its
-nameplate stays centered during Bid hover; the balance amount and ear sit 3 px farther right.
+After Prism, sold or unsold, demo mode turns off and saved normal timing returns.
+Accounts, balances, Loot and host pauses remain intact. The possessed caster is
+the present Necronomicon owner, or **Thrak** when no eligible owner is present.
+The Prism winner keeps its crown unless also possessed. The aftermath shows
+exhausted Gruk in the damaged shop; four answers, leaving or 45 seconds idle
+close the shutter, with speech and hidden tabs pausing that timer. Refresh restores
+the ordinary shop. See the [auction plan](auction-plan.md) for presentation behavior
+and [architecture](architecture.md) for implementation details.
 
-The sale-flare glow now reaches full transparency at every paint-box edge,
-removing the horizontal bottom cutoff while preserving the flame atlas masks.
-Forty-one smaller browser copies save 56% (15.25 MB to 6.72 MB), while original
-art and the lossless auction background stay intact. Matching SQL product images
-can use those prebuilt WebPs. Current artwork gates the fade; nearby item art/audio
-warms in bounded queues, including revised demo order.
+## Current verification
 
-The committed image passed **438 Python tests**, **57 JavaScript checks**,
-packaging and disposable SQL production activation/startup/HTTP checks. The local
-100-character finale passed, including BREAK / UNMAKE, the curse rune, the held
-shocked pose, automatic demo-off, late/reloaded/stale visits, muted/reduced motion
-and shutter recovery. Browser checks
-confirmed all damaged artwork, five-column desktop and single-column mobile cards,
-SQL prices, disabled purchase buttons, combined search/category filtering, no
-damaged-image requests on normal visits, and refresh recovery. The aftermath
-conversation replaces stock while open, keeps the menu through replies and farewell,
-and returns to stock after the existing shutter closes. Browser-clock checks cover
-the paperwork joke before the named explanation and separate shop-rules punchline,
-all four answers and the 45-second
-idle deadline paused while hidden. Audience checks at
-25, 50, 75 and 100 characters confirmed staggered seating and stable unchanged updates.
-The 100-figure preview includes seven NPCs and leaves the 18 inner stage-overflow
-seats empty, filling the lower audience banks instead. This is a visual check,
-not a new 100-customer capacity trial. Queue checks preserve the current deadline
-and accepted bids, apply the selected next item and continue the active sequence.
-The gathering check confirmed that demo mode queues without replacing the displayed
-item or countdown, including an earlier item queued from a later position. Explicit
-item and finale selections still work. The late destruction surge uses twenty wind
-ribbons and seventy-two darker scraps, all retired before blackout. Peak-flare
-inspection confirmed transparent glow edges, versus 40% opacity at the old bottom edge.
-Public Chrome through normal `gruk.bid` DNS and HTTPS confirmed the deployed
-changed JavaScript/CSS assets, public sound credits, the capitalized Gruk header
-and named balance. The shop Tools reset control initializes without the
-auction-only queue form. Queue next item is visible in the main controls;
-Gift to yourself expands by keyboard. No find-seat badge is present.
-No live bids were placed by this release check.
+The committed image passed **443 Python/SQL tests**, packaging and disposable
+production activation/startup/HTTP checks. **60 JavaScript tests** and focused
+browser checks passed. Those checks cover five-column desktop Loot, mobile layout,
+Gruk's anchored nameplate, the book-closing scared pose, the tired farewell,
+decoded aftermath pose changes, dialogue flow and audio fallbacks.
 
-The current sound component check covered all six word-timed book lines, both
-Sheep Gruk recordings, complete BREAK / UNMAKE playback despite a delayed first
-word, and skipping expired spell audio. Shutter checks covered cold decoding,
-slow audio-context resume, blocked/missing audio, mute, tab restoration and
-reduced motion. The unchanged 1.915-second descent and recording start together
-after at most one second of readiness waiting. No pose URL versioning was added;
-the approved aftermath artwork is unchanged. Other checks covered two
-simultaneous distinct fire recordings on opposite sides, duplicate suppression,
-mute cancellation and reduced motion. The fire pair is preloaded and uses the
-existing slam cue, with gains raised by about 6 dB. A rising stereo howl is mixed
-into the existing storm file without extra browser sources or speech ducking.
-Public credits include biww and ZenoWaves. All 45 dark sprites
-retain exact alpha and dimensions with a slightly stronger baked contrast curve.
-The 100-character finale recorded a 10.1 ms frame-gap p95 on this loaded development
-machine; that is not a presentation-laptop benchmark.
+Live testing exposed two accumulated-seat problems, now corrected. The server
+reuses an offline seat when its saved allocation is full, under the existing room
+transaction. The browser releases departed visual reservations while retaining
+present customers' places. Regression checks cover competing arrivals, rollback,
+preserved winnings and 100 visible customers despite 200 departed participants.
+The public protocol check confirmed a fresh customer could join and place a bid.
 
-The previous **100-customer, 60-second** local capacity baseline passed with no missed polls/heartbeats,
-unavailable states or missing accepted-bid observations. State p95 was **401.2 ms**
-and bid p95 **33.3 ms**; state latency was higher than the earlier local sample.
-The real browser winner's deed decoded **1.70 seconds before opening**, with
-**0 ms observed popup wait**. Three staggered Loot visitors and PNG downloads passed.
-This is a short local sample, not classroom-network or presentation-laptop capacity
-validation. Six-second intermissions remain; the extreme gallery burst is optional.
+Browser audio now uses **210 MP3 copies totaling 4.50 MiB**, down from **25.17 MiB**
+of WAV transfers. All decoded in Chrome with at most **1.75 ms** duration drift.
+Editing sources are retained outside the deployment image. The lossless auction
+background and full-resolution deed PNG downloads remain unchanged. Essential
+crowd beds load first; nearby item art/audio and the Prism bank warm in bounded
+queues. The user's updated gold border is deployed and matched byte for byte.
 
-Chrome checked normal public DNS/HTTPS, exact current asset bytes, sound credits
-and the named balance at 1400x900 and 390x844, with no JavaScript errors. The earlier two-customer live check
-covered competing bids, one winner charge, private Loot/WebP/PNG, reconnect and
-password claiming, with **0 ms** public winner-popup image wait. Capacity and customer
-purchase trials were not repeated for this presentation release.
+Normal public DNS/HTTPS Chrome checks verified deployed asset hashes, the Gruk
+header/balance and queue controls with no JavaScript errors. Public image and MP3
+requests returned Cloudflare **HIT** with `public, max-age=14400`; manifests
+revalidate and private auction state remains `no-store`. Public WAV requests
+return 404 because editing sources are excluded from the image.
+
+Optional **60-second public cold-arrival trials** produced these results:
+
+| Customers | State p95 | Bid p95 | Browser room reveal | Initial ambience wait | Result |
+| --- | --- | --- | --- | --- | --- |
+| 50 | 948 ms | 1,158 ms | 7.3-7.6 s | 5.5-5.9 s | Missed strict latency/audio targets; 3 skipped poll slots |
+| 100 | 3,457 ms | 3,076 ms | 9.1-12.4 s | 4.2-28.0 s | Failed; 9 presence gateway errors and 1,255 skipped poll slots |
+
+Both trials admitted and displayed every customer, plus seven NPCs. All **11,184**
+and **23,814** media requests succeeded, respectively, with over 99% recorded
+Cloudflare cache hits. Eight and nine HTTP bids were accepted. The 50-person run
+had no unexpected HTTP or browser JavaScript errors. The 100-person gateway responses were
+HTTP 502; tunnel logs show origin connection resets/broken pipes on presence
+requests. The app log showed no worker crash, and services were healthy afterward.
+The cause of those origin resets still needs a focused follow-up; do not claim
+the 100-person cold-arrival target has passed or assume a RAM upgrade fixes it.
+
+These trials used two fresh Chrome observers and 48/98 HTTP clients replaying
+their public asset requests, with six streams, 10 Mbps pacing per visitor and
+80 ms request delay, through one development connection. Accounts were prepared
+before measurement. They are not 100 real browsers or classroom Wi-Fi validation,
+and ran during different ordinary items. No observer won an award in these two
+samples, so they provide **no new live winner-popup latency measurement**.
+They remain separate from the normal release gate. The user will check the laptop.
+
+The prior quiet local **100-customer, 60-second** normal workload passed with
+state p95 **124 ms**, bid p95 **34.8 ms**, no API errors or missed polls and a
+winner WebP ready when its popup opened (**0 ms wait**). The new asset-arrival
+diagnostic exercises a different load and must not be substituted for that result.
+The six-second results interval and normal winner readiness gate remain unchanged.
 
 Deployment used `--skip-backup` without schema migration or database reset.
-SQL, web, scheduler and renderer are healthy; the tunnel is running with no pending
-activation. Limits remain SQL **4,608 MiB**, web **768 MiB**, scheduler **256 MiB**,
-renderer **768 MiB** and tunnel **128 MiB**.
+SQL, web, scheduler and renderer are healthy; the tunnel is running, with no
+pending activation. Limits remain SQL **4,608 MiB**, web **768 MiB**, scheduler
+**256 MiB**, renderer **768 MiB** and tunnel **128 MiB**. No administrator priority
+or server upgrade was introduced.
 
-Current evidence: `tmp/feedback-release-verify-final.log`,
-`tmp/audio-readiness-js.log`, `tmp/feedback-finale.log`,
-`tmp/feedback-deploy.log`, `tmp/feedback-postdeploy-status.json` and
-`tmp/feedback-public-result.json`. The retained capacity baseline is
-`tmp/demo-capacity.log`; live customer evidence is `tmp/release-demo-live-browser-ready.json`.
+Evidence: `tmp/present-seat-release-verify.log`, `tmp/present-seat-deploy.log`,
+`tmp/media-public-result.json`, `tmp/public-media-cache.json`,
+`tmp/live-probe-protocol-final.log`, `tmp/media-release-js*.log`, and
+`tmp/auction-capacity-media-quiet-*`. Live arrival evidence is
+`tmp/arrival-live-50.json`, `tmp/arrival-live-100.json`, their `*-final.log`
+and `*-final-server.jsonl` files, `tmp/live-arrivals-tunnel-log.txt` and
+`tmp/present-seat-poststress-status.json`. Temporary evidence is local; committed
+helpers reproduce the checks. Historic release details remain in Git.
 
 Local auction demos use the same production SQL topology with separate disposable
 data. The old in-memory rehearsal engine and simulation-only controls are retired;
