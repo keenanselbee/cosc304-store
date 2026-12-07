@@ -51,6 +51,7 @@ module.exports = async function checkAudience(page, state) {
   };
   await page.route('**/auction/live/state', hold);
   try {
+    await require('./check-audience-presence-browser.cjs')(page, state);
     await page.evaluate(async state => {
       const settle = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       const crowd = window.auctionAudience;

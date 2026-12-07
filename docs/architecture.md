@@ -2481,6 +2481,12 @@ numbers have been allocated, a new arrival can reclaim an offline customer's
 seat under the existing exclusive room transaction. A live presence lease protects
 its seat. Reassignment clears only the old seat number, preserving identity,
 balances and awards; failure to admit the new tab rolls both assignments back.
+
+The browser reserves visual places only for present customers. It retains each
+visible customer's placement while others arrive or leave, and releases departed
+places for reuse. The existing spaced, race-aware appearance order still chooses
+new places. A fresh browser can have a different visual seating history; SQL
+identity, ownership and bidding never depend on these presentation positions.
 The limit therefore bounds simultaneous occupancy rather than historical signups.
 
 Add `--art` to that command for a short artwork diagnostic instead of the finale:

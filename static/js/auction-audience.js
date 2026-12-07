@@ -232,9 +232,11 @@
   // re-sort by row: that defeats the spacing and armor preference above.
   const liveGuests = orderGuestSeats(guestSeats, 1.65, 'default').map(seat => guestsBySeat.get(seat.id));
   let liveSeatSeed = '', liveSeatOrder = liveGuests;
+  const customerSeats = new Map();
   function shuffleLiveSeats(seed) {
     if (seed === liveSeatSeed) return false;
     liveSeatSeed = seed;
+    customerSeats.clear();
     liveSeatOrder = seed ? orderGuestSeats(guestSeats, 1.65, seed).map(seat => guestsBySeat.get(seat.id)) : liveGuests;
     return true;
   }
@@ -434,10 +436,17 @@
   const previewEnds = ['an', 'eth', 'ok', 'in', 'ash', 'or', 'ul', 'ek', 'ar', 'oth', 'en'];
 
   function customerAppearances(roster) {
-    const available = [...liveSeatOrder], assigned = new Map();
-    // Reserve absent customers too. Monotonic SQL seat numbers keep everyone's
-    // assignment stable across arrivals, departures and separate browsers.
-    for (const person of [...roster].filter(p => p.kind === 'customer').sort((a, b) => a.seat - b.seat)) {
+    const present = roster.filter(p => p.kind === 'customer' && p.present);
+    const identities = new Set(present.map(p => p.id));
+    // Historical participation must not exhaust the visible room. Retain each
+    // present customer's place in this browser, releasing it when they leave.
+    // SQL identity, bids and ownership remain independent of this visual seat.
+    for (const id of customerSeats.keys()) if (!identities.has(id)) customerSeats.delete(id);
+    const occupied = new Set([...customerSeats.values()].map(p => p.seat.id));
+    const available = liveSeatOrder.filter(p => !occupied.has(p.seat.id));
+    const assigned = customerSeats;
+    for (const person of present.sort((a, b) => a.seat - b.seat)) {
+      if (assigned.has(person.id)) continue;
       const safeRemain = available.some(p => !stageOverflow(p.seat));
       const eligible = p => !safeRemain || !stageOverflow(p.seat);
       let index = person.race ? available.findIndex(p => eligible(p) && p.race === person.race) : available.findIndex(eligible);
