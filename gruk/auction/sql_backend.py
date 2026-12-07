@@ -245,7 +245,19 @@ def update_presence(actor, data, session_id):
             seat = -1 if user['isAdmin'] else cursor.execute('''SELECT COALESCE(MAX(seat)+1,7)
                 FROM auction_participant WHERE eventId=? AND seat>=7''', event).fetchone()[0]
             if seat > 206:
-                raise AuctionError('room_full', 'All customer seats are assigned.')
+                # Saved seats outlive browser visits. At the limit, reclaim one
+                # offline seat under the same room lock instead of making 200
+                # historical visitors permanently fill an otherwise empty room.
+                retired = cursor.execute('''SELECT TOP (1) p.customerId,p.seat
+                    FROM auction_participant p WHERE p.eventId=? AND p.seat>=7
+                    AND NOT EXISTS (SELECT 1 FROM auction_presence v
+                        WHERE v.eventId=p.eventId AND v.customerId=p.customerId AND v.expiresAt>?)
+                    ORDER BY p.seat''', event, now).fetchone()
+                if retired is None:
+                    raise AuctionError('room_full', 'All customer seats are occupied.')
+                seat = retired[1]
+                cursor.execute('UPDATE auction_participant SET seat=NULL WHERE eventId=? AND customerId=?',
+                               event, retired[0])
             cursor.execute('UPDATE auction_participant SET seat=? WHERE eventId=? AND customerId=?', seat, event, customer)
         # The same room lock, identity checks and rollback apply. Send the small
         # heartbeat writes together so the room is not held across six round trips.

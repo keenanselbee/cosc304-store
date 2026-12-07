@@ -2457,6 +2457,10 @@ node scripts/probe-auction-arrivals.cjs --live-gruk-bid 100
 
 Each arrival sample lasts one minute, with two real Chrome observers and the
 remaining clients replaying public asset URLs, polling and sending presence.
+Live HTTP clients multiplex these requests over one HTTP/2 TLS session per
+visitor. They use the document's fixed finale acknowledgement for presence and
+bids, and validate seat admission before measuring. Missing customer figures and
+unexpected 409 responses fail the probe instead of being counted as normal bids.
 Media uses six streams and 10 Mbps/80 ms pacing per visitor. Accounts are prepared
 before measurement, so this does not test simultaneous registration. Evidence
 includes API latency, CDN headers, missing assets, audio observations and room
@@ -2471,6 +2475,13 @@ shortened timings to include a second round. Its optional shared-cache proxy is
 only a diagnostic comparison, not evidence that Cloudflare is configured correctly.
 Start with 50 live clients and inspect results before escalating to 100. Keep these
 stress trials separate from the mandatory normal winner-popup release check.
+
+Customer seat assignments are retained for reconnects. When all 200 saved seat
+numbers have been allocated, a new arrival can reclaim an offline customer's
+seat under the existing exclusive room transaction. A live presence lease protects
+its seat. Reassignment clears only the old seat number, preserving identity,
+balances and awards; failure to admit the new tab rolls both assignments back.
+The limit therefore bounds simultaneous occupancy rather than historical signups.
 
 Add `--art` to that command for a short artwork diagnostic instead of the finale:
 it measures cold-cache shop/auction image bytes, room readiness and a ten-second

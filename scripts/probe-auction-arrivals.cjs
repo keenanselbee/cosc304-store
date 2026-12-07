@@ -2,6 +2,7 @@
 // Live mode creates customers and bids on gruk.bid without admin changes.
 // Two real browsers plus HTTP clients replaying their actual public asset URLs.
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),https=require('node:https');
+const http2=require('node:http2');
 const crypto=require('node:crypto'),assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process');
 const {performance,monitorEventLoopDelay}=require('node:perf_hooks');
@@ -20,7 +21,7 @@ const run=crypto.randomBytes(4).toString('hex'),rate=1250000,seconds=60;
 const times={state:[],presence:[],bid:[]},errors=[],business={},trace=[],clients=[],observers=[];
 const windows={first15s:{state:[],presence:[],bid:[]},after15s:{state:[],presence:[],bid:[]}};
 function track(kind,ms){times[kind].push(ms);windows[performance.now()-started<15000?'first15s':'after15s'][kind].push(ms);}
-let started=0,measuring=false,missed=0,accepted=0,proxy,browser,stop=false;
+let started=0,startedUtc,measuring=false,missed=0,accepted=0,proxy,browser,stop=false;
 const cache=new Map(),cacheStats={originRequests:0,hits:0};
 async function cachedBytes(url){
   const cacheable=/\.(webp|png|ico|svg|jpg|mp3|woff|woff2|ttf|css|js)$/.test(new URL(url,'http://localhost').pathname);
@@ -46,16 +47,27 @@ const percentile=(values,p)=>values.length?[...values].sort((a,b)=>a-b)[Math.min
 const summary=values=>({count:values.length,p50_ms:percentile(values,.5),p95_ms:percentile(values,.95),max_ms:percentile(values,1)});
 class Client {
   constructor(index){this.index=index;this.cookies=new Map();this.tab=crypto.randomUUID();this.agent=new transport.Agent({keepAlive:true,maxSockets:4,maxFreeSockets:2,timeout:1500});this.mediaAgent=new transport.Agent({keepAlive:true,maxSockets:6,maxFreeSockets:2,timeout:1500});this.queue=[];this.active=0;this.downloads=[];this.bandwidthAt=0;}
+  send(options,onResponse){
+    if(!live)return http.request(options,onResponse);
+    // Match a browser's public connection: multiplex API and asset streams over
+    // one TLS session per visitor, rather than opening ten HTTP/1.1 connections.
+    if(!this.h2||this.h2.closed||this.h2.destroyed){
+      this.h2=http2.connect('https://gruk.bid');this.h2.on('error',()=>{});
+    }
+    const stream=this.h2.request({...options.headers,':method':options.method||'GET',':path':options.path});
+    stream.on('response',headers=>{stream.statusCode=headers[':status'];stream.headers=headers;onResponse(stream);});
+    return stream;
+  }
   request(route,data,form=false,csrf=this.csrf){
     const start=performance.now(),body=data===undefined?null:Buffer.from(form?new URLSearchParams(data).toString():JSON.stringify(data));
     return new Promise((resolve,reject)=>{
-      const req=transport.request({...endpoint,path:route,method:body?'POST':'GET',agent:this.agent,
+      const req=this.send({...endpoint,path:route,method:body?'POST':'GET',agent:this.agent,
         headers:{...headers,Cookie:[...this.cookies].map(([k,v])=>`${k}=${v}`).join('; '),...(body?{'Content-Type':form?'application/x-www-form-urlencoded':'application/json','Content-Length':body.length,'X-CSRF-Token':csrf||''}:{})}},res=>{
         for(const cookie of res.headers['set-cookie']||[]){const pair=cookie.split(';')[0],i=pair.indexOf('=');this.cookies.set(pair.slice(0,i),pair.slice(i+1));}
         const chunks=[];res.on('data',chunk=>chunks.push(chunk));res.on('error',reject);res.on('end',()=>{
           const text=Buffer.concat(chunks).toString();let json;try{json=JSON.parse(text);}catch{}
           const ms=performance.now()-start;
-          if(measuring&&res.statusCode>=400){const reason=`${res.statusCode}:${json?.code||route}`;if(res.statusCode===409)business[reason]=(business[reason]||0)+1;else errors.push({client:this.index,route,reason,message:json?.error});}
+          if(measuring&&res.statusCode>=400){const reason=`${res.statusCode}:${json?.code||route}`;if(res.statusCode===409&&['too_low','round_closed','stale_round','already_leading','insufficient_funds'].includes(json?.code))business[reason]=(business[reason]||0)+1;else errors.push({client:this.index,route,reason,message:json?.error});}
           resolve({status:res.statusCode,text,json,ms,location:res.headers.location});
         });
       });req.on('error',reject);req.setTimeout(20000,()=>req.destroy(Error('HTTP timeout')));req.end(body);
@@ -68,12 +80,12 @@ class Client {
     assert([302,303].includes(login.status)&&login.location==='/','Fixture login failed');
     page=await this.request('/');const token=page.text.match(/id="auction-name-dialog"[^>]*data-csrf="([^"]+)"/)[1];
     for(const entry of [{action:'start'},{action:'elf',answer:'no'},{action:'count',answer:'hundreds'}]){const res=await this.request('/auction/entry',entry,false,token);assert.equal(res.status,200);if(res.json.stage==='accepted')break;}
-    page=await this.request('/auction');this.csrf=JSON.parse(page.text.match(/id="auction-live-config"[^>]*>([\s\S]*?)<\/script>/)[1]).csrf;
+    page=await this.request('/auction');const config=JSON.parse(page.text.match(/id="auction-live-config"[^>]*>([\s\S]*?)<\/script>/)[1]);this.csrf=config.csrf;this.visit=config.visit;
     await this.poll();
   }
-  async poll(){const res=await this.request('/auction/live/state');if(measuring)track('state',res.ms);if(res.status===200)this.state=res.json;}
-  async presence(){const res=await this.request('/auction/live/presence',{tab_id:this.tab,visible:true,generation:this.state.generation,finale_seen:this.state.completed_finale?.cue_id});if(measuring)track('presence',res.ms);if(res.status===200)this.state=res.json.state;}
-  async action(action,fields={}){const res=await this.request('/auction/live/action',{action,generation:this.state.generation,request_id:crypto.randomUUID(),...fields});if(res.json?.state)this.state=res.json.state;return res;}
+  async poll(){const res=await this.request('/auction/live/state');if(measuring)track('state',res.ms);if(res.status===200){this.state=res.json;this.expired=Boolean(this.state.completed_finale&&this.state.completed_finale.cue_id!==this.visit?.finale_id);}}
+  async presence(){const res=await this.request('/auction/live/presence',{tab_id:this.tab,visible:true,generation:this.state.generation,finale_seen:this.visit?.finale_id??null});if(measuring)track('presence',res.ms);if(res.status===200)this.state=res.json.state;return res;}
+  async action(action,fields={}){const res=await this.request('/auction/live/action',{action,generation:this.state.generation,finale_seen:this.visit?.finale_id??null,request_id:crypto.randomUUID(),...fields});if(res.json?.state)this.state=res.json.state;return res;}
   enqueue(asset){this.queue.push(asset);this.drain();}
   drain(){while(!stop&&this.active<6&&this.queue.length){const asset=this.queue.shift();this.active++;this.download(asset).catch(error=>errors.push({client:this.index,asset:asset.url,error:error.message})).finally(()=>{this.active--;this.drain();});}}
   async download(asset){
@@ -93,14 +105,14 @@ class Client {
       let bytes=0,done=false;
       let cacheStatus;
       const finish=(error,status)=>{if(done)return;done=true;if(error){reject(error);return;}this.downloads.push({url:asset.url,bytes,status,cacheStatus,ready_ms:performance.now()-started,latency_ms:performance.now()-begin});if(status!==200)errors.push({client:this.index,asset:asset.url,status});resolve();};
-      const req=transport.get({...endpoint,path:asset.url,headers,agent:this.mediaAgent},res=>{
+      const req=this.send({...endpoint,path:asset.url,headers,agent:this.mediaAgent},res=>{
         cacheStatus=res.headers['cf-cache-status'];
         res.on('data',chunk=>{bytes+=chunk.length;res.pause();this.bandwidthAt=Math.max(performance.now(),this.bandwidthAt)+chunk.length/rate*1000;setTimeout(()=>res.resume(),Math.max(0,this.bandwidthAt-performance.now()));});
         res.on('end',()=>finish(null,res.statusCode));res.on('error',error=>finish(error));
-      });req.setTimeout(25000,()=>req.destroy(Error('Media timeout')));req.on('error',error=>finish(error));
+      });req.setTimeout(25000,()=>req.destroy(Error('Media timeout')));req.on('error',error=>finish(error));req.end();
     });
   }
-  close(){this.agent.destroy();this.mediaAgent.destroy();}
+  close(){this.agent.destroy();this.mediaAgent.destroy();this.h2?.destroy();}
 }
 async function openBrowsers(people){
   let base='https://gruk.bid';
@@ -168,7 +180,7 @@ async function openBrowsers(people){
     };
     person.collect=async()=>{
       record.snapshot=await page.evaluate(()=>({hidden:document.hidden,audio:window.auctionAudio?.snapshot(),voices:window.arrivalVoices,winner:window.arrivalWinner,
-        visibleCharacters:document.querySelectorAll('.audience-person').length,
+        visibleCharacters:document.querySelectorAll('.audience-person').length,characterIds:[...document.querySelectorAll('.audience-person')].map(el=>el.dataset.person),
         broken:[...document.querySelectorAll('#auction-room img')].filter(img=>img.currentSrc&&!img.hidden&&(!img.complete||!img.naturalWidth)).map(img=>img.currentSrc),
         resources:performance.getEntriesByType('resource').filter(r=>new URL(r.name).pathname.startsWith('/static/')).map(r=>({url:new URL(r.name).pathname,bytes:r.encodedBodySize,duration:r.duration}))}));
       await page.screenshot({path:path.join(root,`tmp/arrival-${label}-browser-${person.index}.png`)});
@@ -189,32 +201,32 @@ async function openBrowsers(people){
   if(host){await host.prepare(true);await host.action('pause');
     const until=Date.now()+120000;while(host.state.phase!=='waiting'&&Date.now()<until){await sleep(500);await host.poll();}assert.equal(host.state.phase,'waiting');}
   const people=[];console.log(`Preparing ${count} distinct customers without downloading their browser assets.`);
-  for(let offset=0;offset<count;offset+=4)await Promise.all(Array.from({length:Math.min(4,count-offset)},async(_,i)=>{const person=new Client(offset+i);await person.prepare();people.push(person);clients.push(person);}));
+  for(let offset=0;offset<count;offset+=4)await Promise.all(Array.from({length:Math.min(4,count-offset)},async(_,i)=>{const person=new Client(offset+i);await person.prepare();people.push(person);clients.push(person);if(offset===0){const joined=await person.presence();assert.equal(joined.status,200,'Initial seat admission failed: '+joined.json?.code);}}));
   people.sort((a,b)=>a.index-b.index);const real=people.slice(-2);real.forEach(person=>person.browser=true);if(host)host.browser=true;
   const configured=live?null:{gathering_seconds:3,intro_seconds:3,bid_seconds:15,bid_max_seconds:20,bid_extension_seconds:5,difficulty:'off'};
   if(host){await host.poll();assert.equal((await host.action('settings',{settings_revision:host.state.settings_revision,settings:configured})).status,200);
     assert.equal((await host.action('select_item',{slug:'thundergrumble'})).status,200);}
   await openBrowsers(real);
-  for(let i=0;i<people.length;i+=8)await Promise.all(people.slice(i,i+8).map(person=>person.presence()));
+  for(let i=0;i<people.length;i+=8)await Promise.all(people.slice(i,i+8).map(async person=>{const joined=await person.presence();assert.equal(joined.status,200,'Seat admission failed: '+joined.json?.code);}));
   const loopDelay=monitorEventLoopDelay({resolution:20});loopDelay.enable();
-  started=performance.now();measuring=true;const end=started+seconds*1000;
+  started=performance.now();startedUtc=new Date().toISOString();measuring=true;const end=started+seconds*1000;
   const observe=real.map(person=>person.observe());
   if(host)assert.equal((await host.action('resume')).status,200);
   console.log(`Measuring ${count} simultaneous cold arrivals for ${seconds}s, including two Chrome observers.`);
   const safe=async fn=>{try{await fn();}catch(error){errors.push({error:error.message});}};
   async function periodic(client,period,index,method){
     let next=started+(index%count)/count*1000;const pending=new Set();
-    while(next<end){await sleep(next-performance.now());if(pending.size>=2)missed++;else{const task=safe(()=>client[method]()).finally(()=>pending.delete(task));pending.add(task);}next+=period;}
+    while(next<end&&!client.expired){await sleep(next-performance.now());if(pending.size>=2)missed++;else{const task=safe(()=>client[method]()).finally(()=>pending.delete(task));pending.add(task);}next+=period;}
     await Promise.all(pending);
   }
   let queued=false,bidIndex=0;
   const bids=(async()=>{while(performance.now()<end-5000){await sleep(2000);if(host)await host.poll();
-    if(live&&performance.now()-started>10000)await safe(()=>real[0].win());
+    if(live&&accepted>0&&performance.now()-started>10000)await safe(()=>real[0].win());
     if(host&&host.state.phase!=='bidding')continue;
     if(host&&!queued){assert.equal((await host.action('queue_finale')).status,200);queued=true;}
     const candidates=people.filter(person=>!person.browser).slice(bidIndex%40,bidIndex%40+5);bidIndex+=5;
     await Promise.all(candidates.map(person=>safe(async()=>{
-      const lot=person.state.round;if(person.state.phase!=='bidding'||!lot)return;
+      const lot=person.state.round;if(person.expired||person.state.phase!=='bidding'||!lot)return;
       const amount=(lot.amount||0)+person.state.settings.increment;if(amount>person.state.me.balance||lot.leader?.id===person.state.me.id)return;
       const result=await person.action('bid',{round_id:lot.id,amount});track('bid',result.ms);if(result.status===200)accepted++;
     })));
@@ -222,26 +234,27 @@ async function openBrowsers(people){
   await Promise.all([...clients.filter(c=>!c.browser||c===host).flatMap((client,i)=>[periodic(client,1000,i,'poll'),periodic(client,5000,i,'presence')]),...observe,bids]);
   measuring=false;const measurementEnd=performance.now();
   await Promise.all(real.map(person=>person.collect()));
+  for(const observer of observers)observer.missingCustomers=people.filter(p=>!observer.snapshot.characterIds.includes(p.state.me.id)).map(p=>p.index);
   const drainDeadline=performance.now()+15000;while(clients.some(c=>c.active||c.queue.length)&&performance.now()<drainDeadline)await sleep(100);
   const downloads=clients.filter(c=>!c.browser).flatMap(c=>c.downloads);
   const firstSet=trace.filter(asset=>asset.requested_ms<=Math.max(...observers.map(o=>o.reveal_ms||0))).map(asset=>asset.url);
   const firstReady=clients.filter(c=>!c.browser).map(client=>{const matching=client.downloads.filter(asset=>firstSet.includes(asset.url));return matching.length===firstSet.length?Math.max(...matching.map(asset=>asset.ready_ms)):null;});
   const report={scope:live?'Public gruk.bid DNS/HTTPS/CDN, two fresh Chrome browsers and HTTP asset/polling clients from one development connection; not 100 real browsers or classroom Wi-Fi':'Local production origin, two cold Chrome browsers and remaining independent HTTP asset/polling clients; no CDN or classroom Wi-Fi simulation',
-    run,project:fixture?.project,image:fixture?.image,customers:count,realBrowsers:2,seconds,measured_ms:measurementEnd-started,
+    run,startedUtc,transport:live?'One HTTP/2 TLS session per HTTP visitor':'HTTP/1.1 to disposable origin',project:fixture?.project,image:fixture?.image,customers:count,realBrowsers:2,seconds,measured_ms:measurementEnd-started,
     sharedStaticCache:sharedCache?{scope:'Local public-asset proxy with request coalescing; not verified Cloudflare behavior',...cacheStats}:null,
     settings:configured,assets:'Unique public static requests from the first real observer, mirrored once per HTTP visitor; six streams and aggregate 10 Mbps pacing per visitor, 80ms delay per request',
     registration:'Accounts and entrance prepared before measurement; this tests auction arrivals, not simultaneous registration',
-    metrics:Object.fromEntries(Object.entries(times).map(([key,value])=>[key,summary(value)])),accepted_bids:accepted,business_rejections:business,missedSchedules:missed,errors,
+    metrics:Object.fromEntries(Object.entries(times).map(([key,value])=>[key,summary(value)])),accepted_bids:accepted,business_rejections:business,expiredVisits:clients.filter(c=>c.expired).length,missedSchedules:missed,errors,
     windows:Object.fromEntries(Object.entries(windows).map(([window,metrics])=>[window,Object.fromEntries(Object.entries(metrics).map(([key,value])=>[key,summary(value)]))])),
     trace,media:{requests:downloads.length,bytes:downloads.reduce((n,d)=>n+d.bytes,0),statusCounts:downloads.reduce((r,d)=>(r[d.status]=(r[d.status]||0)+1,r),{}),cacheStatuses:downloads.reduce((r,d)=>(r[d.cacheStatus||'none']=(r[d.cacheStatus||'none']||0)+1,r),{}),
       firstRequestedSetAssets:firstSet.length,firstRequestedSetCompleteMs:summary(firstReady.filter(v=>v!==null)),incompleteInitialClients:firstReady.filter(v=>v===null).length,
       pending:clients.reduce((n,c)=>n+c.queue.length+c.active,0),latency:summary(downloads.map(d=>d.latency_ms)),drain_ms:performance.now()-measurementEnd},
     observers,generator:{eventLoopP95Ms:loopDelay.percentile(95)/1e6,eventLoopMaxMs:loopDelay.max/1e6,rssBytes:process.memoryUsage().rss},
-    passed:!errors.length&&!missed&&times.state.length>0&&percentile(times.state,.95)<1000&&percentile(times.bid,.95)<1000&&accepted>0&&observers.every(o=>!o.errors.length&&!o.failed.length&&!o.snapshot.broken.length&&o.reveal_ms<10000&&o.audioReady_ms-o.audioEnabled_ms<5000)&&!clients.some(c=>c.active||c.queue.length)};
+    passed:!errors.length&&!missed&&times.state.length>0&&percentile(times.state,.95)<1000&&percentile(times.bid,.95)<1000&&accepted>0&&observers.every(o=>!o.errors.length&&!o.failed.length&&!o.missingCustomers.length&&!o.snapshot.broken.length&&o.reveal_ms<10000&&o.audioReady_ms-o.audioEnabled_ms<5000)&&!clients.some(c=>c.active||c.queue.length)};
   loopDelay.disable();fs.writeFileSync(path.join(root,`tmp/arrival-${label}.json`),JSON.stringify(report,null,2));
-  console.log(JSON.stringify({passed:report.passed,metrics:report.metrics,errors:errors.length,missedSchedules:missed,media:report.media,observers:observers.map(o=>({index:o.index,reveal_ms:o.reveal_ms,audioWait_ms:o.audioReady_ms-o.audioEnabled_ms,errors:o.errors,winner:o.snapshot.winner})),evidence:`tmp/arrival-${label}.json`},null,2));
+  console.log(JSON.stringify({passed:report.passed,metrics:report.metrics,accepted_bids:accepted,business_rejections:business,expiredVisits:report.expiredVisits,errors:errors.length,missedSchedules:missed,media:report.media,observers:observers.map(o=>({index:o.index,reveal_ms:o.reveal_ms,audioWait_ms:o.audioReady_ms-o.audioEnabled_ms,errors:o.errors,winner:o.snapshot.winner})),evidence:`tmp/arrival-${label}.json`},null,2));
   if(!report.passed)process.exitCode=1;
 })().catch(error=>{console.error(error);process.exitCode=1;}).finally(async()=>{
-  stop=true;if(live)await Promise.allSettled(clients.filter(c=>c.state).map(c=>c.request('/auction/live/presence',{tab_id:c.tab,visible:false,generation:c.state.generation})));
+  stop=true;if(live)await Promise.allSettled(clients.filter(c=>c.state).map(c=>c.request('/auction/live/presence',{tab_id:c.tab,visible:false,generation:c.state.generation,finale_seen:c.visit?.finale_id??null})));
   for(const client of clients)client.close();if(browser)await browser.close();if(proxy){proxy.closeAllConnections();await new Promise(resolve=>proxy.close(resolve));}
 });
