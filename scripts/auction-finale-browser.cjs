@@ -5,6 +5,7 @@ const {execFileSync}=require('node:child_process');
 const crypto=require('node:crypto');
 const manifest=path.resolve(process.argv[2]);
 const artOnly=process.argv.includes('--art');
+const mediaOnly=process.argv.includes('--media');
 const gatheringOnly=process.argv.includes('--gathering');
 const audienceOnly=process.argv.includes('--audience');
 const demoMode=process.argv.includes('--demo');
@@ -100,6 +101,7 @@ async function waitState(page,predicate) {
     }
     if (queueOnly) diagnostics.queue=await require('./check-item-queue-browser.cjs')(page,{action,json,waitState});
     else if (audienceOnly) diagnostics.audience=await require('../scripts/check-audience-browser.cjs')(page,await json(page,'/auction/live/state'));
+    else if (mediaOnly) diagnostics.media=await require('./check-browser-media.cjs')(page);
     else if (artOnly) diagnostics.art=await require('../scripts/check-browser-art.cjs')(page);
     else if (gatheringOnly) diagnostics.gathering=await require('../scripts/check-gathering-browser.cjs')(page,{action,json,waitState});
     else diagnostics.finale=await require('../scripts/check-finale-browser.cjs')(page,{action,json,waitState});
@@ -111,7 +113,7 @@ async function waitState(page,predicate) {
       diagnostics.demo={enabledByControl:true,timingOverride:true,normalRestoredAfterFinale:true};
     }
     assert.deepEqual(diagnostics.errors,[]);
-    fs.writeFileSync(audienceOnly ? 'tmp/audience-browser-result.json' : artOnly ? 'tmp/art-browser-result.json' : gatheringOnly ? 'tmp/gathering-browser-result.json' : 'tmp/prism-browser-result.json',JSON.stringify(diagnostics,null,2));
+    fs.writeFileSync(mediaOnly ? 'tmp/media-browser-result.json' : audienceOnly ? 'tmp/audience-browser-result.json' : artOnly ? 'tmp/art-browser-result.json' : gatheringOnly ? 'tmp/gathering-browser-result.json' : 'tmp/prism-browser-result.json',JSON.stringify(diagnostics,null,2));
     console.log(JSON.stringify(diagnostics,null,2));
   } finally {
     await browser.close();proxy.close();

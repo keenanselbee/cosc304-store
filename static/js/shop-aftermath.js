@@ -23,6 +23,7 @@
     ['I will leave you to it.', null],
   ];
   let actor, prepared, busy = false, closed = false, answers = 0, idle, generation = 0;
+  const poseReady = {}, decodedPoses = new Set();
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   function lockMenu(locked) {
     for (const button of menu.querySelectorAll('button')) button.disabled = locked || button.dataset.answered === 'true';
@@ -39,12 +40,18 @@
   }
   async function say(text, intent = 'casual', grin = true) {
     const token = generation;
-    actor.classList.toggle('is-speaking', grin);
+    const pose = grin ? 'speaking' : 'resting';
+    // Cached bytes need not be decoded or painted. Keep the current face until
+    // the replacement is ready; slow/missing art must not stall the conversation.
+    if (!decodedPoses.has(pose)) await Promise.race([poseReady[pose], wait(500)]);
+    if (token !== generation) return false;
+    if (decodedPoses.has(pose)) actor.classList.toggle('is-speaking', grin);
     bubble.classList.add('has-interacted'); quote.textContent = text;
     announcement.textContent = text; window.shopVoice?.speak(text, intent);
-    await wait(Math.max(2400, 650 + text.split(/\s+/).length * 260, (window.shopVoice?.duration(text) || 0) + 400));
+    await wait(Math.max(2400, 650 + text.split(/\s+/).length * 260, (window.shopVoice?.duration(text, intent) || 0) + 400));
     if (token !== generation) return false;
-    actor.classList.remove('is-speaking'); await wait(550);
+    if (decodedPoses.has('resting')) actor.classList.remove('is-speaking');
+    await wait(550);
     return token === generation;
   }
   async function close() {
@@ -52,7 +59,7 @@
     const focusNotice = !menu.hidden || document.activeElement === talk;
     busy = true; clearTimeout(idle); lockMenu(true); talk.disabled = true;
     if (!await say('Gruk looks forward to serving you again.', 'pleased')) return;
-    if (!await say('Somewhere else. Not today.', 'dismissive', false)) return;
+    if (!await say('Somewhere else. Not today.', 'tired', false)) return;
     bubble.classList.remove('has-interacted'); await window.shopShutter.close();
     closed = true; busy = false; setMenu(false); root.classList.add('is-renovations-closed');
     actor.classList.add('is-finished'); talk.hidden = true;
@@ -75,12 +82,13 @@
   function prepare() {
     if (prepared) return prepared;
     actor = document.createElement('div'); actor.className = 'aftermath-gruk';
-    const images = ['resting', 'speaking'].map(pose => {
+    for (const pose of ['resting', 'speaking']) {
       const image = new Image(); image.className = `aftermath-gruk-${pose}`;
       image.alt = pose === 'resting' ? 'Gruk, exhausted and soot-covered, slumped against the shop wall' : '';
-      image.src = `/static/images/gruk-aftermath-${pose}.webp`; image.decoding = 'async';
-      actor.append(image); return image;
-    });
+      image.decoding = 'sync'; image.src = `/static/images/gruk-aftermath-${pose}.webp`;
+      poseReady[pose] = image.decode().then(() => { decodedPoses.add(pose); }, () => null);
+      actor.append(image);
+    }
     scene.append(actor); menu.replaceChildren();
     document.querySelector('.shop-filters').after(menu);
     const heading = document.createElement('h2'); heading.className = 'sr-only'; heading.textContent = 'Ask Gruk about the event'; menu.append(heading);
@@ -105,7 +113,7 @@
       if (!document.hidden) { if (answers >= 4 && !busy) close(); else armIdle(); }
     });
     window.addEventListener('pagehide', () => {generation++; clearTimeout(idle); window.shopVoice?.stop();});
-    prepared = Promise.race([Promise.all(images.map(image => image.decode().catch(() => null))), wait(4000)]);
+    prepared = Promise.race([Promise.all(Object.values(poseReady)), wait(4000)]);
     return prepared;
   }
   async function start() {

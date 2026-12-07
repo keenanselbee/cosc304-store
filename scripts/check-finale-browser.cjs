@@ -98,13 +98,17 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   });
   assert.equal(sale.result.item.deed.title, 'Astral Prism');
   assert.equal(sale.result.finale_ends_at - sale.result.post_sale_at, 18200);
-  await page.waitForFunction(() => document.querySelector('.auction-host-name')?.classList.contains('is-cursed'));
+  assert.equal(sale.result.spell.origin_id, 'npc:2');
+  assert.equal(sale.result.spell.caster_name, 'Thrak');
+  await page.waitForFunction(() => document.querySelector('.audience-name[data-person="npc:2"]')?.classList.contains('is-cursed'));
   assert.deepEqual(await page.evaluate(()=>window.finaleSpellVoices), [], 'Curse styling precedes BREAK, not the next state poll after it');
   await page.waitForFunction(() => document.querySelector('#auction-curse-speech')?.dataset.word === 'unmake');
   assert.equal(await page.locator('#auction-curse-speech p').innerText(), 'BREAK.\nUNMAKE.');
   assert.deepEqual(await page.evaluate(()=>window.finaleSpellVoices),['Necronomicon','Necronomicon']);
-  assert.equal(await page.locator('#auction-curse-speech').getAttribute('data-caster'),'gruk');
-  assert(await page.locator('.auction-host-name .audience-reaction--curse').isVisible());
+  assert.equal(await page.locator('#auction-curse-speech').getAttribute('data-caster'),'audience');
+  assert.equal(await page.locator('#auction-curse-speech').getAttribute('data-origin'),'npc:2');
+  assert(await page.locator('.audience-name[data-person="npc:2"] .audience-reaction--curse').isVisible());
+  assert(!(await page.locator('.auction-host-name').evaluate(el=>el.classList.contains('is-cursed'))));
   await page.screenshot({path:'tmp/prism-curse-spell.png'});
   await page.waitForFunction(() => document.querySelector('.hud-item-group strong')?.textContent === 'Sphere of Annihilation', null, {timeout: 20000});
   await page.waitForFunction(() => window.auctionFinale.snapshot().elapsed >= 2800);
@@ -118,12 +122,17 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   await reduced.waitForFunction(() => document.querySelector('.hud-item-group strong')?.textContent === 'Sphere of Annihilation');
   assert.equal(await reduced.locator('.finale-escapee').count(), 0);
   assert.equal(await reduced.locator('.finale-debris-piece,.finale-wind-streak,.sphere-infall').count(), 0);
+  await page.bringToFront();
   await page.screenshot({path: 'tmp/prism-opening.png'});
-  assert(await page.locator('.audience-labels .audience-name:not(.is-winner)').evaluateAll(labels=>labels.every(el=>getComputedStyle(el).visibility==='hidden')));
+  assert(await page.locator('.audience-labels .audience-name:not(.is-winner):not(.is-cursed)').evaluateAll(labels=>labels.every(el=>getComputedStyle(el).visibility==='hidden')));
+  assert(await page.locator('.audience-name[data-person="npc:2"].is-cursed').isVisible());
   await page.waitForFunction(() => document.querySelector('#auction-room').classList.contains('is-finale-dark'));
   await page.waitForFunction(() => [...document.querySelectorAll('.audience-character-art,.gruk-pose,.finale-escapee img')]
     .every(img => img.hasAttribute('data-finale-dark-art') && img.complete && img.naturalWidth > 0 && getComputedStyle(img).filter === 'none'));
-  assert.equal(await page.locator('.brazier-fire').first().evaluate(el => getComputedStyle(el).opacity), '0');
+  // Tab changes can rebuild the sought scene between separate assertions.
+  // Observe the actual visible extinguished state, not just a prewarmed image.
+  await page.waitForFunction(() => !document.hidden && document.querySelector('#auction-room').classList.contains('is-finale-dark') &&
+    [...document.querySelectorAll('.brazier-fire')].every(el => getComputedStyle(el).opacity === '0'), null, {timeout: 1500});
   assert.equal(await page.locator('.finale-unlit-lantern').count(), 4);
   assert.equal(await page.locator('.sphere-stars').count(), 0);
   assert((await page.locator('.sphere-vortex img').getAttribute('src')).includes('annihilation-mass-sheet.webp'));

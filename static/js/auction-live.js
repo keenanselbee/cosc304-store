@@ -109,8 +109,8 @@
   function playSound(file) {
     if (muted || document.hidden || reduced.matches) return;
     sound = new Audio(`/static/audio/${file}`);
-    sound.volume = file === 'wish-juice-puff.wav' ? .35 : .45;
-    if (file === 'wish-solar-scatter.wav') sound.playbackRate = 2.8 / 2.75;
+    sound.volume = file === 'wish-juice-puff.mp3' ? .35 : .45;
+    if (file === 'wish-solar-scatter.mp3') sound.playbackRate = 2.8 / 2.75;
     activeSounds.add(sound);
     sound.addEventListener('ended', event => activeSounds.delete(event.currentTarget), {once: true});
     sound.play().catch(() => {});
@@ -120,7 +120,7 @@
         !window.auctionAudio?.snapshot?.().unlocked) return;
     if (!magicContext) {
       magicContext = window.auctionAudio?.context() || new AudioContext();
-      magicBuffers = Promise.all(['wabbajack-void-hiccup.wav', 'wabbajack-void-return.wav'].map(async file => {
+      magicBuffers = Promise.all(['wabbajack-void-hiccup.mp3', 'wabbajack-void-return.mp3'].map(async file => {
         const response = await fetch(`/static/audio/${file}`);
         if (!response.ok) throw new Error('Magic sound unavailable');
         return magicContext.decodeAudioData(await response.arrayBuffer());
@@ -195,6 +195,7 @@
     emitCue(id, 'crowd_surprise');
   }
   function clearSpeech() {
+    if (dialogue?.scaresGruk) window.auctionGruk?.play('waiting');
     window.auctionMouth?.stop();
     window.auctionAudio?.stopVoice();
     $('#auction-speech')?.setAttribute('hidden', '');
@@ -212,6 +213,7 @@
   function speak(line, {id = line, item = false, index = 0, priority = 3, force = true, spell = null, speaker = null, voiceWindow = null} = {}) {
     if (!line || document.hidden || room.classList.contains('is-result')) return false;
     if (spokenLines.has(id) || (!force && dialogue && now() < dialogue.until && priority <= dialogue.priority)) return false;
+    if (dialogue?.scaresGruk) window.auctionGruk?.play('waiting');
     spokenLines.add(id);
     const duration = readingTime(line);
     dialogue = {id, priority, until: now() + duration};
@@ -233,6 +235,15 @@
       text: line, speaker: speaker || (item ? state.round.item.speaker || 'Gruk' : 'Gruk'), duration_ms: duration,
       voice_window_ms: voiceWindow,
     });
+    if (item && state.round?.item.slug === 'necronomicon' && soldLines(state.round.item).some(entry => entry.text === line)) {
+      const closingSpeech = dialogue;
+      const voiceSeconds = window.auctionAudio?.timing(line)?.seconds;
+      schedule((voiceSeconds ? voiceSeconds * 1000 : duration) / 2, () => {
+        if (dialogue !== closingSpeech || document.hidden || now() >= dialogue.until) return;
+        dialogue.scaresGruk = true;
+        window.auctionGruk?.play('scared-hold');
+      });
+    }
     return true;
   }
   function planItemSpeech() {
@@ -389,7 +400,7 @@
       if (result.finale_ends_at) return; // The absolute server-timed finale owns its item sequence.
       if (result.outcome === 'vanished') {
         $('.auction-item')?.classList.add('is-vanished');
-        playSound('unobtainium-vanish.wav');
+        playSound('unobtainium-vanish.mp3');
         // The ore becomes invisible 600ms into its effect. Keep the apparent
         // winner until that beat, then let the reaction follow the disappearance.
         schedule(600, () => {
@@ -477,7 +488,7 @@
       room.classList.add('has-wish-juice', 'has-sipped-juice', 'is-wish-scattered');
       speak(lines.map(line => line.text).join(' ')); return;
     }
-    bubble.style.visibility = 'hidden'; room.classList.add('is-wish-charged'); playSound('wish-charge.wav');
+    bubble.style.visibility = 'hidden'; room.classList.add('is-wish-charged'); playSound('wish-charge.mp3');
     schedule(1000, () => room.classList.add('is-wish-pulse'));
     schedule(2000, () => {
       room.classList.add('is-wish-dragon'); window.auctionGruk?.play('shocked'); window.auctionAudio?.effect('elderArrival');
@@ -489,9 +500,9 @@
     });
     schedule(6000, () => {
       bubble.style.visibility = 'hidden'; room.classList.remove('is-wish-dragon', 'is-wish-pulse');
-      room.classList.add('is-wish-dissolving', 'has-wish-juice', 'is-wish-juice-puff', 'is-wish-released'); playSound('wish-juice-puff.wav');
+      room.classList.add('is-wish-dissolving', 'has-wish-juice', 'is-wish-juice-puff', 'is-wish-released'); playSound('wish-juice-puff.mp3');
     });
-    schedule(6500, () => { scatterOrbs(); playSound('wish-solar-scatter.wav'); });
+    schedule(6500, () => { scatterOrbs(); playSound('wish-solar-scatter.mp3'); });
     schedule(7000, () => window.auctionGruk?.play('juice-reach'));
     schedule(7450, () => { room.classList.add('is-holding-juice'); window.auctionGruk?.play('juice-drink'); });
     schedule(8900, () => { room.classList.remove('is-wish-dissolving', 'is-wish-juice-puff'); window.auctionGruk?.play('juice-reach'); });

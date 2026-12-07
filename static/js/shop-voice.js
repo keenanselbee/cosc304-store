@@ -12,7 +12,7 @@
       return json ? await response.json() : await response.arrayBuffer();
     } finally { clearTimeout(timer); }
   }
-  const ready = fetchFile('/static/audio/shop/manifest.json', true).then(async data => {
+  const ready = fetchFile('/static/audio/shop/browser-manifest.json', true).then(async data => {
     bank = data.bank;
     const queue = [...bank];
     await Promise.all(Array.from({length: 4}, async () => {
@@ -44,6 +44,29 @@
     finally { soundState(); }
   }
   function plan(text, intent = 'casual') {
+    if (intent === 'tired' && text === 'Somewhere else. Not today.' && bank.length) {
+      // A weary farewell using the approved voice bank, with deliberate pauses
+      // between Somewhere / else / Not / today. Captions stay unchanged.
+      const byId = new Map(bank.map(clip => [clip.id, clip]));
+      const words = text.split(' '), events = [], wordEvents = [];
+      const phrases = [
+        {clips: ['long', 'soft'], rate: .85, gain: .80, pause: .60},
+        {clips: ['low'], rate: .82, gain: .74, pause: .80},
+        {clips: ['soft'], rate: .80, gain: .70, pause: .55},
+        {clips: ['long', 'fall'], rate: .80, gain: .66, pause: .25},
+      ];
+      let time = .08;
+      phrases.forEach((phrase, index) => {
+        wordEvents.push({at: time, index, word: words[index]});
+        phrase.clips.forEach(suffix => {
+          const id = `gruk-${suffix}`, duration = byId.get(id).seconds / phrase.rate;
+          events.push({at: time, id, gain: phrase.gain, playbackRate: phrase.rate, duration, wordIndex: index});
+          time += duration + .035;
+        });
+        time += phrase.pause;
+      });
+      return {text, intent, events, wordEvents, duration: time};
+    }
     return window.GrukSpeech && bank.length ? window.GrukSpeech.plan(text, bank,
       {intent, intensity: .6, seed: 17, pace: 1}) : null;
   }
@@ -88,7 +111,7 @@
     muted = value; stop(); if (!muted && ctx) prime(); soundState();
   }
   window.shopVoice = {speak, stop, plan, setMuted, unlock: prime,
-    duration: text => (plan(text)?.duration || 0) * 1000,
+    duration: (text, intent) => (plan(text, intent)?.duration || 0) * 1000,
     snapshot: () => ({unlocked, running: unlocked && ctx?.state === 'running', muted, speaking: Boolean(active), samples: bytes.size})};
   // Capture runs before click handlers request their first line.
   document.addEventListener('pointerdown', prime, {capture: true, passive: true});

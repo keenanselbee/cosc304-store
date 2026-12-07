@@ -81,6 +81,8 @@ const root=path.resolve(__dirname,'..');
   await page.evaluate(()=>{document.querySelector('#auction-room').dispatchEvent(new CustomEvent('auction-cue',{detail:{id:'muted-fire',type:'sale_impact',duration_ms:2450}}));});
   assert.equal(await page.evaluate(()=>played.length),2);
   await page.emulateMedia({reducedMotion:'reduce'});
+  // Let the matchMedia change event cancel the previous mouth animation first.
+  await page.waitForTimeout(50);
   await page.evaluate(line=>auctionMouth.speak(line),lines[0]);
   const frames=await page.locator('.necronomicon-mouth').evaluate(e=>e.getAnimations()[0].effect.getKeyframes());assert(frames.every(f=>f.opacity==='1'));
   await page.evaluate(()=>auctionMouth.stop());

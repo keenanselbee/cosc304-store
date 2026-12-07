@@ -258,7 +258,7 @@ td { font-size: 18px; }
 .auction-win-price { font-size: .9em; }
 .auction-win-deed { flex: none; padding: 8px 14px; border: 1px solid currentColor; border-radius: 4px; text-decoration: none; font-weight: bold; }
 .auction-win-deed:hover { background: #a8793c22; }
-.auction-deed-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 20px; max-width: 1120px; margin: 20px 0 32px; }
+.auction-deed-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 20px; max-width: 1400px; margin: 20px 0 32px; }
 .auction-deed-card { position: relative; }
 .auction-deed-gallery a { position: relative; display: block; aspect-ratio: 2 / 3; border-radius: 3px; background: #d9a65722; box-shadow: 0 3px 12px #28160d33; }
 .auction-deed-gallery a:hover { outline: 2px solid #99722e; outline-offset: 4px; }
@@ -371,7 +371,7 @@ footer a { color: #f0d6a5; margin-left: 15px; } footer a:hover { color: white; }
 
 /* The ruined shop stays visible for a short, local farewell conversation. */
 .aftermath-gruk { position: absolute; right: 1%; bottom: -22%; height: 120%; aspect-ratio: 768 / 702; z-index: 1; transform-origin: 55% 95%; animation: shop-gruk-breathe 5.6s ease-in-out infinite; }
-.aftermath-gruk img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.aftermath-gruk img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: none; will-change: opacity; }
 .aftermath-gruk-speaking { opacity: 0; }
 .aftermath-gruk.is-speaking .aftermath-gruk-speaking { opacity: 1; }
 .aftermath-gruk.is-speaking .aftermath-gruk-resting { opacity: 0; }

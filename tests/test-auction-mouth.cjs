@@ -28,3 +28,32 @@ test('Muted caption fallback is bounded and reduced motion holds one static pose
   const f=fixture(true);f.api.speak({text:'Do not fold the corners.'});const m=f.motions.at(-1);
   assert(m.options.duration>1000);assert(m.frames.every(frame=>frame.opacity===1));m.onfinish();assert(!f.classes.has('is-speaking'));
 });
+
+function closingReaction() {
+  const source=fs.readFileSync('static/js/auction-live.js','utf8'),scheduled=[],poses=[];
+  const closing=lines.find(line=>line.id==='book-sold');
+  const element={setAttribute(){},classList:{contains:()=>false,remove(){}}};
+  const context={dialogue:null,spokenLines:new Set(),document:{hidden:false},room:element,
+    state:{generation:1,round:{id:1,item:{slug:'necronomicon',speaker:'Necronomicon'}}},
+    now:()=>0,readingTime:()=>6000,soldLines:()=>[{text:closing.text}],
+    $:()=>element,showItemSpeech(){},showGrukSpeech(){},emitCue(){},
+    schedule:(ms,fn)=>scheduled.push({ms,fn}),window:{auctionGruk:{play:pose=>poses.push(pose)},auctionAudio:{timing:()=>closing,stopVoice(){}}},
+  };
+  vm.createContext(context);
+  vm.runInContext(source.slice(source.indexOf('  function clearSpeech()'),source.indexOf('  function readingTime('))+
+    source.slice(source.indexOf('  function speak('),source.indexOf('  function planItemSpeech()')),context);
+  return {context,scheduled,poses,closing};
+}
+test('Gruk holds the frightened pose halfway through the actual tomb recording and releases it with the line',()=>{
+  const f=closingReaction();f.context.speak(f.closing.text,{id:'sold',item:true});
+  assert.equal(f.scheduled.length,1);assert.equal(f.scheduled[0].ms,f.closing.seconds*500);
+  assert.deepEqual(f.poses,[]);f.scheduled[0].fn();assert.deepEqual(f.poses,['scared-hold']);
+  f.context.clearSpeech();assert.deepEqual(f.poses,['scared-hold','waiting']);
+});
+test('Replacing or clearing the book closing line prevents a late frightened reaction',()=>{
+  for(const replacement of [false,true]){
+    const f=closingReaction();f.context.speak(f.closing.text,{id:'sold',item:true});
+    if(replacement)f.context.speak('Another line.',{id:'next'});else f.context.clearSpeech();
+    f.scheduled[0].fn();assert.deepEqual(f.poses,[]);
+  }
+});

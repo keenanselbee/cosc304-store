@@ -161,7 +161,7 @@
         });
       }
       const positions = tracked.map(({y, ...frame}) => ({...frame, ...(element === motion
-        ? {transform: `translateY(${y}%)`} : {translate: `0 ${height * y / 100}px`})}));
+        ? {transform: `translateY(${y}%)`} : {translate: `-50% calc(-100% + ${height * y / 100}px)`})}));
       const animation = element.animate(positions, {duration, easing: 'ease-in-out', fill: 'forwards'});
       animation.startTime = start;
     }
@@ -196,6 +196,8 @@
       if (action === 'shocked') later(2600, idle);
       return;
     }
+    // Existing frightened cutout, held above the desk without the hiding motion.
+    if (action === 'scared-hold') { show('duck-a'); return; }
     if (action === 'presenting' || action === 'final-call') {
       show(variant(action));
       if (action === 'presenting') later(2400, idle);

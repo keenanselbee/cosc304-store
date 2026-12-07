@@ -36,17 +36,23 @@ class FinaleTests(SqlAuctionCase):
         self.sql('DELETE FROM auction_presence WHERE eventId=?', self.event)
         self.assertEqual(backend.settle_round(result['round_id'], 'spell-retry')['spell'], result['spell'])
 
-    def test_absent_book_owner_falls_back_to_gruk(self):
+    def test_absent_book_owner_falls_back_to_thrak(self):
         spell = self.book_then_prism(self.alice, absent=True)['spell']
-        self.assertIsNone(spell['origin_id'])
+        self.assertEqual(spell['origin_id'], 'npc:2')
         self.assertEqual(spell['speaker'], 'Necronomicon')
-        self.assertEqual(spell['caster_name'], 'Gruk')
+        self.assertEqual(spell['caster_name'], 'Thrak')
 
-    def test_unsold_book_falls_back_to_gruk(self):
-        self.assertIsNone(self.book_then_prism()['spell']['origin_id'])
+    def test_unsold_book_falls_back_to_thrak_even_when_he_cannot_bid(self):
+        self.sql('UPDATE auction_npc_participant SET isEligible=0,balance=0 WHERE eventId=? AND npcId=2', self.event)
+        result = self.book_then_prism()
+        self.assertEqual(result['spell']['origin_id'], 'npc:2')
+        self.assertEqual(result['spell']['caster_name'], 'Thrak')
+        thrak = next(person for person in backend.get_room_state(self.bob)['roster'] if person['id'] == 'npc:2')
+        self.assertTrue(thrak['present'])
+        self.assertEqual(backend.settle_round(result['round_id'], 'fallback-retry')['spell'], result['spell'])
 
     def test_previous_runs_book_does_not_cast(self):
-        self.assertIsNone(self.book_then_prism(self.alice, old_run=True)['spell']['origin_id'])
+        self.assertEqual(self.book_then_prism(self.alice, old_run=True)['spell']['origin_id'], 'npc:2')
 
     def test_npc_book_owner_keeps_the_books_voice(self):
         spell = self.book_then_prism('npc')['spell']
@@ -86,7 +92,8 @@ class FinaleTests(SqlAuctionCase):
         self.assertEqual(result['finale_ends_at'] - result['post_sale_at'], 18200)
         self.assertEqual(result['finale_ends_at'] - result['collapse_at'], 15000)
         self.assertEqual(result['spell']['speaker'], 'Necronomicon')
-        self.assertIsNone(result['spell']['origin_id'])
+        self.assertEqual(result['spell']['origin_id'], 'npc:2')
+        self.assertEqual(result['spell']['caster_name'], 'Thrak')
         self.assertEqual(result['item']['name'], 'Astral Prism')
         self.assertEqual(result['item']['deed']['title'], 'Astral Prism')
         self.assertEqual(result['charge'], 5)

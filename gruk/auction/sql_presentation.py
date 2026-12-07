@@ -167,7 +167,9 @@ def result(cursor, room, lot, outcome, online):
         owner = previous.get('winner_id') if previous.get('outcome') == 'sold' else None
         if owner and owner.startswith('customer:') and owner not in present:
             owner = None
-        outcome['spell'] = dict(origin_id=owner, caster_name=previous.get('winner_name') if owner else 'Gruk', speaker='Necronomicon',
+        # Thrak is the permanent NPC with schema-fixed ID 2. Eligibility only
+        # controls bidding; he remains in the audience even when unable to bid.
+        outcome['spell'] = dict(origin_id=owner or 'npc:2', caster_name=previous.get('winner_name') if owner else 'Thrak', speaker='Necronomicon',
                                 break_at=outcome['post_sale_at'] + 200,
                                 unmake_at=outcome['post_sale_at'] + 1600)
         outcome['collapse_at'] = outcome['post_sale_at'] + 3200
