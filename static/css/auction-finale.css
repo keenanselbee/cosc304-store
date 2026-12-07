@@ -1,10 +1,10 @@
-/* A single bounded finale: reusable art, composited transforms, no particles loop. */
+/* A bounded finale: reusable art, composited transforms and one small tendril canvas. */
 .auction-item[data-item-slug="astral-prism"] { height: calc(var(--item-height) * .4); top: calc(32.3% - var(--item-height) * .4); }
 .astral-prism { --prism-energy-tint: brightness(.7) sepia(1) saturate(8) hue-rotate(320deg); position: absolute; left: 50%; height: 100%; aspect-ratio: 1; transform: translateX(-50%); translate: 0 0; transition: translate 1.3s cubic-bezier(.25,.6,.3,1); }
 .astral-prism > .auction-item-art { position: relative; width: 100%; height: 100%; object-fit: contain; }
 .prism-sheet { position: absolute; inset: 0; overflow: hidden; contain: layout paint; pointer-events: none; }
 .prism-sheet > img { position: absolute; left: 0; top: 0; width: 400%; height: 400%; max-width: none; }
-.prism-electricity, .prism-electricity-cloud, .prism-tether { filter: var(--prism-energy-tint); }
+.prism-electricity, .prism-electricity-cloud, .prism-tendrils { filter: var(--prism-energy-tint); }
 .prism-electricity { position: absolute; inset: 0; pointer-events: none; z-index: 3; opacity: 1; }
 .prism-electricity img { width: 100%; height: 100%; object-fit: contain; animation: prism-seam-pulse 2.2s ease-in-out infinite; }
 @keyframes prism-seam-pulse { 0%,100% { opacity: .8; } 45% { opacity: 1; } 65% { opacity: .9; } }
@@ -43,8 +43,7 @@
 .prism-fragments, .annihilation-sphere { position: absolute; inset: 0; pointer-events: none; }
 .prism-fragments { opacity: 0; }
 .prism-fragment { position: absolute; z-index: 2; width: 46%; height: 46%; left: 27%; top: 27%; background: url('/static/images/auction/items/prism-fragments-sheet.webp') var(--fragment-x) var(--fragment-y)/400% 400% no-repeat; }
-.prism-tether { position: absolute; left: 50%; top: calc(50% - 23px); height: 46px; transform-origin: 0 50%; opacity: 0; }
-.prism-tether .prism-sheet { left: -8.14%; right: -8.14%; }
+.prism-tendrils { position: absolute; left: -150%; top: -150%; width: 400%; height: 400%; pointer-events: none; }
 /* The shell is 40% size; the released sphere keeps its original full scale. */
 .annihilation-sphere { inset: -75%; opacity: 0; z-index: 2; }
 .sphere-vortex { inset: 0; }

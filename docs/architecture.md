@@ -397,8 +397,14 @@ is 16.25 MiB decoded RGBA; sources and prompts are under `assets/design/prism-vf
 The sphere's changing silhouette and internal turbulence replace the rigid CSS
 disc and spinning ring. Finite stepped transform animations seek the server clock.
 The eight plates open to authored unequal distances clear of Gruk and the braziers,
-with scarlet tethers behind them, then tremble and tumble inward at 4.6 seconds under the existing
-450-ms pale flash. The final contraction and accelerating surge retain the same
+with scarlet tethers behind them, then spiral inward at 4.6 seconds under the existing
+450-ms pale flash. A single small canvas bends the existing energy atlas along eight
+independently phased curves. Each plate and its tether share a server-time position,
+so both ends remain attached while the strands tighten and the plates are swallowed.
+Drawing is capped at 30 fps, uses no per-frame layout reads, ends at 4.65 seconds,
+and stops on cleanup, hidden tabs or reduced motion. Its backing store is at most
+480 by 480 pixels; no new artwork downloads are needed. The energy atlas is resolved
+by filename rather than a numeric index. The final contraction and accelerating surge retain the same
 15-second deadline. Hidden/reduced-motion fallbacks remain static and readable.
 
 Four lanterns lean toward the sphere; both flames bend before lights-out. One
@@ -407,7 +413,7 @@ dust ribbons follow staggered, curved, accelerating paths; seventy-two textured 
 props use precomputed transform/opacity paths, independent of audience size. The
 props are cloned and their originals hidden only locally; wall stains stay fixed,
 and cleanup restores visibility. SQL still owns clutter lifetime. There is no
-particle loop, animated blur or runtime image processing. Extra ribbons and scraps
+particle simulation or animated blur. Extra ribbons and scraps
 arrive late to sustain the devouring surge; scraps are darkened and desaturated
 to match the room. Ordinary nameplates hide at destruction entry. The winner and
 possessed labels retain their separate gold/crown and scarlet/rune treatments until evacuation.

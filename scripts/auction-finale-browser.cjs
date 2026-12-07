@@ -16,7 +16,7 @@ assert(/^gruk-auction-check-[a-f0-9]{12}$/.test(fixture.project));
 assert.equal(path.dirname(manifest),path.resolve('tmp',fixture.project));
 assert(Number.isInteger(fixture.port)&&fixture.port>0);
 const settings=Object.fromEntries(fs.readFileSync(path.join(path.dirname(manifest),'.env.production'),'utf8').trim().split('\n').map(line=>{const i=line.indexOf('=');return [line.slice(0,i),line.slice(i+1)];}));
-const https=require('node:https'), http=require('node:http');
+const {browserCheckProxy}=require('./browser-check-proxy.cjs');
 const base='https://localhost:5443';
 const diagnostics={scope:'Local production stack through simulated private proxy headers; not live DNS/tunnel verification',checks:[],errors:[]};
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -55,18 +55,13 @@ async function waitState(page,predicate) {
   execFileSync('docker',['exec',app,'openssl','req','-x509','-newkey','rsa:2048','-nodes','-keyout','/tmp/check-key.pem',
     '-out','/tmp/check-cert.pem','-days','1','-subj','/CN=localhost','-addext','subjectAltName=DNS:localhost'],{stdio:'pipe'});
   for(const file of ['check-key.pem','check-cert.pem']) fs.writeFileSync(path.join(root,file),execFileSync('docker',['exec',app,'cat','/tmp/'+file],{stdio:'pipe'}));
-  const proxy=https.createServer({key:fs.readFileSync(path.join(root,'check-key.pem')),cert:fs.readFileSync(path.join(root,'check-cert.pem'))},(request,response)=>{
-    // Match the local demo bridge; do not reuse sockets across deliberate restarts.
-    const upstream=http.request({hostname:'127.0.0.1',port:fixture.port,agent:false,path:request.url,method:request.method,
-      headers:{...request.headers,host:'localhost:5443','cf-connecting-ip':'192.0.2.55','x-forwarded-proto':'https'}},result=>{
-      response.writeHead(result.statusCode,result.headers);result.pipe(response);
-    });
-    upstream.on('error',()=>{response.writeHead(502);response.end();});request.pipe(upstream);
-  });
-  await new Promise(resolve=>proxy.listen(5443,'127.0.0.1',resolve));
-  const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL || 'chrome',headless:true});
+  const proxy=browserCheckProxy({credentials:{key:fs.readFileSync(path.join(root,'check-key.pem')),cert:fs.readFileSync(path.join(root,'check-cert.pem'))},
+    port:()=>fixture.port,headers:{host:'localhost:5443','cf-connecting-ip':'192.0.2.55','x-forwarded-proto':'https'}});
+  let browser;
   const scheduler=fixture.project+'-scheduler-1';
   try {
+    await new Promise((resolve,reject)=>{proxy.server.once('error',reject);proxy.server.listen(5443,'127.0.0.1',resolve);});
+    browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL || 'chrome',headless:true});
     const context=await browser.newContext({viewport:{width:1400,height:900},ignoreHTTPSErrors:true});
     const page=await context.newPage();
     page.on('pageerror',error=>diagnostics.errors.push(error.message));
@@ -116,7 +111,11 @@ async function waitState(page,predicate) {
     fs.writeFileSync(mediaOnly ? 'tmp/media-browser-result.json' : audienceOnly ? 'tmp/audience-browser-result.json' : artOnly ? 'tmp/art-browser-result.json' : gatheringOnly ? 'tmp/gathering-browser-result.json' : 'tmp/prism-browser-result.json',JSON.stringify(diagnostics,null,2));
     console.log(JSON.stringify(diagnostics,null,2));
   } finally {
-    await browser.close();proxy.close();
-    for(const file of ['check-key.pem','check-cert.pem'])fs.unlinkSync(path.join(root,file));
+    try { await proxy.close(); }
+    finally {
+      try { await browser?.close(); }
+      finally { for(const file of ['check-key.pem','check-cert.pem'])fs.unlinkSync(path.join(root,file)); }
+    }
+    console.log('Finale browser cleanup complete.');
   }
 })().catch(error=>{console.error(error);process.exitCode=1});

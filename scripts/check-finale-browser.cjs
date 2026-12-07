@@ -9,8 +9,10 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   await action(page, 'resume');
   const bidding = await waitState(page, s => s.phase === 'bidding');
   assert.equal(bidding.round.item.slug, 'astral-prism');
-  if (await page.locator('#auction-live-sound').getAttribute('aria-pressed') === 'true') await page.locator('#auction-live-sound').click();
-  await page.locator('#auction-room').click({position: {x: 50, y: 50}});
+  // Use the actual sound control; fixed room coordinates can hit host controls.
+  const wasMuted = await page.locator('#auction-live-sound').getAttribute('aria-pressed') === 'true';
+  await page.locator('#auction-live-sound').click();
+  if (!wasMuted) await page.locator('#auction-live-sound').click();
   await page.waitForFunction(() => window.auctionAudio.snapshot().running);
   await page.evaluate(() => {
     window.finaleSoundSamples = []; window.finaleLines = []; window.finaleSpellVoices = [];
@@ -112,7 +114,7 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   await page.screenshot({path:'tmp/prism-curse-spell.png'});
   await page.waitForFunction(() => document.querySelector('.hud-item-group strong')?.textContent === 'Sphere of Annihilation', null, {timeout: 20000});
   await page.waitForFunction(() => window.auctionFinale.snapshot().elapsed >= 2800);
-  assert.equal(await page.locator('.prism-tether').count(), 8);
+  assert.equal(await page.locator('.prism-tendrils').count(), 1);
   await page.screenshot({path:'tmp/prism-plates-tethers.png'});
   // A second tab joins an already-running finale with reduced motion enabled.
   const reducedContext = await page.context().browser().newContext({storageState: await page.context().storageState(),

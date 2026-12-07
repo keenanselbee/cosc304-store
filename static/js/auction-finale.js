@@ -8,6 +8,7 @@
     ...['annihilation-mass-sheet', 'annihilation-ribbons-sheet', 'prism-seam-glow', 'prism-electricity-sheet', 'prism-fragments-sheet', 'prism-tethers-sheet'].map(name => `/static/images/auction/items/${name}.webp`),
     '/static/images/gruk-aftermath-resting.webp', '/static/images/gruk-aftermath-speaking.webp'];
   let art;
+  let tendrilFrame = null;
   let active = null, timer, animations = [], nodes = [], lastStage = -1;
   let latest, options, muted = false, windSource, windGain, soundBytes, soundBuffer, decoding, leaving = false;
   const done = new Set();
@@ -95,12 +96,17 @@
     if (leaving) return;
     window.auctionFinaleArt?.setDark(false);
     clearTimeout(timer); stopWind(); animations.forEach(a => a.cancel()); animations = [];
+    if (tendrilFrame !== null) cancelAnimationFrame(tendrilFrame);
+    tendrilFrame = null;
     nodes.forEach(n => n.remove()); nodes = []; lastStage = -1;
     room.classList.remove('is-finale', 'is-finale-dark', 'is-finale-hiding', 'is-finale-evacuating', 'has-finale-room-art', 'is-spell-breaking', 'is-spell-unmaking');
     document.querySelector('#auction-curse-speech')?.setAttribute('hidden', '');
     room.querySelectorAll('.room-lantern').forEach(node => node.classList.remove('has-finale-lantern-art'));
     room.querySelectorAll('.is-finale-consumed').forEach(node => node.classList.remove('is-finale-consumed'));
     for (const node of room.querySelectorAll('.astral-prism > .auction-item-art,.prism-fragments,.annihilation-sphere')) node.style.removeProperty('opacity');
+    for (const node of room.querySelectorAll('.prism-fragment')) {
+      node.style.removeProperty('transform'); node.style.removeProperty('opacity');
+    }
     if (active) window.auctionGruk?.play('waiting');
     active = null;
   }
@@ -241,6 +247,71 @@
         {transform: `translate(${dx}px,${dy}px) rotate(310deg) scale(0)`, opacity: 0}], duration, elapsed, delay), clone);
     });
   }
+  // One coordinate system drives the metal and the attached energy endpoints.
+  // All distances are normalized to the shell's original 60px presentation size.
+  function plateMotion(index, elapsed) {
+    const spread = [[-21,-75],[24,-63],[54,-27],[47,10],[11,30],[-29,22],[-56,-7],[-60,-49]];
+    const clamp = value => Math.max(0, Math.min(1, value));
+    const smooth = value => { value = clamp(value); return value * value * (3 - 2 * value); };
+    const [x,y] = spread[index], order = [0,4,1,5,2,6,3,7][index];
+    const open = smooth((elapsed - 1305) / (1245 + index % 3 * 270));
+    const progress = clamp((elapsed - 4140 - order * 17) / 360), pull = progress ** 3;
+    const angle = Math.atan2(y,x) + pull * 1.65;
+    const distance = Math.hypot(x,y) * (.12 + .88 * open) * (1 - pull);
+    return {x: Math.cos(angle) * distance + Math.sin(elapsed / 560 + index) * 1.4 * open * (1-pull),
+      y: Math.sin(angle) * distance + Math.cos(elapsed / 670 + index) * 1.2 * open * (1-pull),
+      scale: (.8 + .15 * open) * (1-pull), rotation: (index % 2 ? 18 : -18) * open + pull * 170,
+      alpha: smooth((elapsed-1305)/180) * (1-smooth((progress-.8)/.2)), open, pull};
+  }
+  function tendrilPoint(index, plate, u, elapsed) {
+    const time = elapsed / 1000, length = Math.hypot(plate.x,plate.y) || 1;
+    const envelope = Math.sin(Math.PI*u), tight = 1 - Math.max(0,Math.min(1,(elapsed-3800)/700))*.7;
+    const bend = ((Math.sin(u*9-time*3.5+index*1.7)*7 + Math.sin(u*15+time*1.7+index)*2.4)*tight
+      + 5*Math.sin(time*.8+index)) * envelope * plate.open;
+    return {x:plate.x*(1-u)-plate.y/length*bend, y:plate.y*(1-u)+plate.x/length*bend};
+  }
+  function openingTendrils(prism, fragments, elapsed) {
+    if (elapsed >= 4650) return;
+    const canvas = add('canvas','prism-tendrils',fragments), context = canvas.getContext('2d');
+    if (!context) { canvas.remove(); return; }
+    const unit = prism.getBoundingClientRect().width, scale = Math.min(2,Math.max(1,unit/60*(window.devicePixelRatio||1)));
+    canvas.width = canvas.height = Math.ceil(240*scale);
+    context.setTransform(canvas.width/240,0,0,canvas.height/240,canvas.width/2,canvas.height/2);
+    const plates = [...fragments.querySelectorAll('.prism-fragment')];
+    let energy = null, last = -Infinity;
+    // Resolve by filename: the former numeric index selected the metal atlas.
+    const source = paths.findIndex(path => path.endsWith('/prism-tethers-sheet.webp'));
+    art[source].then(image => { if (canvas.isConnected) energy = image; });
+    function draw(now) {
+      tendrilFrame = null;
+      if (!canvas.isConnected || document.hidden || reduced.matches || !active) return;
+      const elapsed = Math.max(0,options.now()-(active.collapse_at??active.post_sale_at));
+      if (now-last >= 1000/30 || elapsed >= 4650) {
+        last = now; context.clearRect(-120,-120,240,240);
+        for (const [i,node] of plates.entries()) {
+          const p = plateMotion(i,elapsed);
+          node.style.transform = `translate(${p.x*unit/60}px,${p.y*unit/60}px) rotate(${p.rotation}deg) scale(${p.scale})`;
+          node.style.opacity = String(p.alpha);
+          if (!energy || p.alpha <= .01) continue;
+          const frame = (Math.floor(elapsed/62.5)+i*2)%16, cell = energy.width/4;
+          context.globalAlpha = p.alpha*.93;
+          // Reuse narrow slices of the generated sprite along the moving curve.
+          // 8 strands x 28 slices, only until the plates disappear at 4.65s.
+          for (let j=0;j<28;j++) {
+            const u=j/28,a=tendrilPoint(i,p,u,elapsed),b=tendrilPoint(i,p,(j+1)/28,elapsed);
+            const width=(6.4+Math.sin(u*Math.PI)*3)*(1-p.pull*.45);
+            context.save(); context.translate(a.x,a.y); context.rotate(Math.atan2(b.y-a.y,b.x-a.x));
+            context.drawImage(energy,(frame%4+(9+u*108)/128)*cell,Math.floor(frame/4)*cell,
+              (108/28+1)/128*cell,cell,-.2,-width/2,Math.hypot(b.x-a.x,b.y-a.y)+.6,width);
+            context.restore();
+          }
+        }
+      }
+      if (elapsed < 4650) tendrilFrame = requestAnimationFrame(draw);
+      else canvas.remove();
+    }
+    draw(0);
+  }
   function build(elapsed) {
     const floater = room.querySelector('.auction-item-float');
     const hover = floater ? getComputedStyle(floater).transform : 'none';
@@ -262,29 +333,7 @@
     animate(flash, [{opacity: 0}, {opacity: .88, offset: .12}, {opacity: 0}], 450, elapsed, 4550);
     animate(original, [{opacity: 1}, {opacity: 1, offset: .073}, {opacity: 0, offset: .087}, {opacity: 0}], 15000, elapsed);
     animate(fragments, [{opacity: 0}, {opacity: 1, offset: .073}, {opacity: 1, offset: .3}, {opacity: 0, offset: .31}, {opacity: 0}], 15000, elapsed);
-    // Authored table-local positions keep the plates and tethers between Gruk
-    // and the right brazier. Read once; no frame-by-frame layout or physics.
-    const spread = [[-.35,-1.25],[.4,-1.05],[.9,-.45],[.78,.16],[.18,.5],[-.48,.36],[-.93,-.12],[-1,-.82]];
-    const unit = prism.getBoundingClientRect().width;
-    for (const [i, fragment] of [...fragments.querySelectorAll('.prism-fragment')].entries()) {
-      const [u,v] = spread[i], x = u*unit, y = v*unit;
-      const open = .17 + (i%3)*.018, pull = .296 + [0,4,1,5,2,6,3,7][i]*.0018;
-      const turns = i%2 ? 18 : -18;
-      animate(fragment, [{transform: `translate(${x*.12}px,${y*.12}px) scale(.8)`}, {transform: `translate(${x*.12}px,${y*.12}px) scale(.8)`, offset: .087, easing: 'ease-out'},
-        {transform: `translate(${x}px,${y}px) rotate(${turns}deg) scale(.95)`, offset: open},
-        {transform: `translate(${x*1.025}px,${y*.98}px) rotate(${turns+3}deg) scale(.95)`, offset: .25},
-        {transform: `translate(${x}px,${y}px) rotate(${turns-2}deg) scale(.95)`, offset: .277},
-        {transform: `translate(${x*1.04}px,${y*1.04}px) rotate(${turns+4}deg) scale(.95)`, offset: .287, easing: 'cubic-bezier(.7,0,1,1)'},
-        {transform: `translate(0,0) rotate(${150+i*20}deg) scale(0)`, offset: pull}, {transform: 'scale(0)'}], 15000, elapsed);
-      const tether = add('span', 'prism-tether', fragments), clip = add('span', 'prism-sheet', tether), image = add('img', '', clip);
-      image.src = paths[7]; image.alt = '';
-      const angle = Math.atan2(y,x)*180/Math.PI;
-      Object.assign(tether.style, {width:`${Math.hypot(x,y)}px`, rotate:`${angle}deg`});
-      sheet(image, elapsed + i*67, 800, 0, 6);
-      animate(tether, [{opacity:0,transform:'scaleX(.12)'}, {opacity:0,transform:'scaleX(.12)',offset:.087},
-        {opacity:.65,transform:'scaleX(1)',offset:open}, {opacity:.8,transform:'scaleX(1.025)',offset:.25},
-        {opacity:1,transform:'scaleX(1.04)',offset:.287}, {opacity:0,transform:'scaleX(0)',offset:pull}, {opacity:0}],15000,elapsed);
-    }
+    openingTendrils(prism,fragments,elapsed);
     animate(sphere, [{opacity: 0, transform: 'scale(.05)'}, {opacity: .2, transform: 'scale(.12)', offset: .08},
       {opacity: 1, transform: 'scale(.5)', offset: .2}, {transform: 'scale(.56)', offset: .277},
       {transform: 'scale(.24)', offset: .307}, {transform: 'scale(1.12)', offset: .32},
