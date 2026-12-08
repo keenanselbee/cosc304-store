@@ -1,9 +1,9 @@
 # Public classroom demo
 
 The live site is https://gruk.bid on the 4-vCPU/8-GB DigitalOcean Droplet.
-Verified December 8, 2026: schema **19**, application source `2aab13ca476eee38726dff558bfed972e6ef7034`,
-release `2aab13ca476eee38726dff558bfed972e6ef7034-444e631a`,
-image `sha256:39ccd947e1f6a6acc4acde22396ce75b0048c59ef30f187bac5696e6279f5e98`.
+Verified December 8, 2026: schema **19**, application source `5cc5949d38a5a1dda437972a0f2aab4de7d511c0`,
+release `5cc5949d38a5a1dda437972a0f2aab4de7d511c0-ae83cd9e`,
+image `sha256:2ef09d1f8f55f4fcc5b550e81daaa2980d987f9e28349e53c9e9bcb341511912`.
 
 The first arrival starts the normal ten-item run: Thundergrumble, Cube,
 Unobtainium, Demon Fruit, Ronni, Seven Wish Orbs, Necronomicon, Wabbajack,
@@ -30,36 +30,41 @@ and [architecture](architecture.md) for implementation details.
 
 ## Current verification
 
-The deployed checkpoint passed **465 Python/SQL tests**, **105 JavaScript tests**,
+The deployed checkpoint passed **467 Python/SQL tests**, **105 JavaScript tests**,
 built-image packaging, audio-manifest checks and disposable SQL production
 activation/startup/HTTP checks. The refreshed lean submission also builds, and
 every packaged runtime file matches the verified release image.
 
-Normal public DNS/HTTPS Chrome verification matched all **four changed public
-asset hashes**. During gathering, jumping directly from Thundergrumble to Astral
-Prism shows Thundergrumble as Previous before either round starts; reloading
-preserves it. Cancellation and a room reset also behaved correctly. The aftermath
-option reads "I'll leave you to it." and closes the shutter. The departure caption
-and its word cues use "EVERY ORC FOR THEMSELF!". No browser JavaScript errors
-occurred in these checks.
+Normal public DNS/HTTPS Chrome verification matched the changed stylesheet's
+hash and the approved category ordering. The auction header measured **90px at
+1280 x 600** and **142px at 1800 x 1250**, with no horizontal overflow or reserved
+scrollbar gap. Local browser previews covered 21 combinations of shop, auction
+and Loot across laptop/desktop viewport and display-scaling scenarios. The larger
+desktop header retained its original proportions. SQL regression tests cover an
+unfinished introduction sleeping or pausing without duplicating Previous/Current.
 
-The public two-customer check passed Quick Character entry, competing bids of
-5 and 10 ears, duplicate-request retry without another bid, one winner charge,
-unchanged loser balance, the winner popup, owned PNG access, cross-account denial,
-reconnect and the decoded deed in Loot. The check retained its two demo accounts
-and one test award. Normal room settings were restored, with no customers present
-and the room waiting at the first item.
+The public customer checks passed Quick Character entry, competing bids,
+duplicate-request retry, one winner charge with the loser balance unchanged,
+the visible winner popup, owned PNG access, cross-account denial and a decoded
+full deed after reconnect. Across diagnostic retries, six disposable customers
+and two test awards were retained. Room settings were not changed.
+No browser JavaScript errors occurred. The first navigation timed out; subsequent
+normal DNS/HTTPS entry worked. The diagnostic needed corrections for the current
+finale token, extra polling that hit per-browser limits, the expected cold-PNG
+retry response and data-URL image detection. Saved-session follow-up passed
+without application changes. These retries are not capacity evidence.
 
 Deployment used the verified image, `--skip-backup`, no schema migration and no
-database reset. Existing customer/order/bid/award counts and the customer-balance
-checksum matched exactly before and after activation, before the public sale
-check. SQL, web, scheduler and renderer are healthy, the tunnel is running, and
-no activation is pending.
+database reset. SQL, web, scheduler and renderer are healthy, the tunnel is
+running, and no activation is pending. The lean submission's own README and
+environment were preserved while its updated files were hash-checked.
 
-Earlier shared-framing verification covered **142 Chrome/Firefox layout
-comparisons** and eight navigation checks. Those layout trials were not repeated
-for this history/copy update. The current functional checks do not establish
-capacity, a full Prism sequence or performance on the physical presentation laptop.
+The isolated local solo entrance measured 20.27 seconds, within the existing
+19.4-21.0-second reference range, with no failed game assets or late observed
+speech cues. Its legacy ten-second overall reveal assertion still failed because
+it includes the authored entrance; the reference was not replaced. The current
+functional checks do not establish capacity, a full Prism sequence or performance
+on the physical presentation laptop. No classroom stress trial was repeated.
 
 The first remote 100-customer attempt stopped during preparation with `room_full`.
 Read-only diagnostics found 100 assigned customer seats whose highest number was
