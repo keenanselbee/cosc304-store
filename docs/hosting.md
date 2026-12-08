@@ -1,9 +1,9 @@
 # Public classroom demo
 
 The live site is https://gruk.bid on the 4-vCPU/8-GB DigitalOcean Droplet.
-Verified December 7, 2026: schema **19**, application source `59f5ff02e57cabf612231bc870688cb82e77429f`,
-release `59f5ff02e57cabf612231bc870688cb82e77429f-baa09bae`,
-image `sha256:87370300605b6ed8185e9ddf17e99dac64e5311cb9a1cbe576a76f29e2d4fa4c`.
+Verified December 8, 2026: schema **19**, application source `e7acada00dce78cee16ae4da6f9bc4e70300346a`,
+release `e7acada00dce78cee16ae4da6f9bc4e70300346a-3d401d68`,
+image `sha256:cd9a64f30f67951be7aab08974ebc4102054c5170d672c49ae960b99e7b9cfe7`.
 
 The first arrival starts the normal ten-item run: Thundergrumble, Cube,
 Unobtainium, Demon Fruit, Ronni, Seven Wish Orbs, Necronomicon, Wabbajack,
@@ -30,20 +30,30 @@ and [architecture](architecture.md) for implementation details.
 
 ## Current verification
 
-The deployed checkpoint passed **453 Python/SQL tests**, built-image packaging
-and disposable production activation/startup/HTTP checks. These include both
-35-session shared-IP scenarios, exact allowances, rollback, pooled-session
-isolation, native-memory growth, seat allocation and true capacity checks.
-The optional readiness observer passed its focused tests alongside the existing
-art/room checks: **14 JavaScript tests**. Runtime JavaScript is unchanged from
-the preceding release.
+The deployed checkpoint passed **459 Python/SQL tests**, **103 JavaScript tests**,
+built-image packaging and disposable production activation/startup/HTTP checks.
+These include the required 35-session shared-IP scenarios, Quick Character
+collision recovery, exact allowances, rollback, pooled-session isolation,
+native-memory growth, seat allocation and true capacity checks.
 
-Public DNS/HTTPS Chrome verification matched 15 deployed asset hashes, including
-the user's gold border and ten-item lineup preview. The Gruk header/balance,
-separate administrator controls and private `no-store` state passed with no
-JavaScript errors. Deployment used the verified image, `--skip-backup`, no schema
-migration and no reset. Accounts, balances, awards and room settings were preserved.
-SQL, web, scheduler and renderer are healthy, with no pending activation.
+Shared page framing passed **142 Chrome/Firefox layout comparisons**
+and eight additional navigation checks. Compact laptop pages omit the upper beam
+and its reserved space while retaining the full menu height. Shop/aftermath bubbles
+leave Gruk's face and title lettering clear. The established 1820x1268 and 1920x1080
+desktop geometry is unchanged; physical laptop/display checks remain separate.
+
+Normal public DNS/HTTPS Chrome verification matched all **14 changed CSS/JavaScript
+asset hashes**. The compact framing, private Gruk controls and `no-store` state
+passed. Two fresh Quick Characters entered and placed competing bids. The winner
+was charged once, the loser balance stayed unchanged, and the decoded winner deed
+appeared **19.5 ms** after the results response made it due. Private Loot, full deed
+and PNG access, cross-account denial, reconnect, password claim and sign-in all
+passed with no JavaScript errors. These are functional smoke checks, not a new
+capacity trial or complete demo-sequence pass.
+
+Deployment used the verified image, `--skip-backup`, no schema migration and no
+reset. Existing database records and room settings were retained. SQL, web,
+scheduler and renderer are healthy, the tunnel is running, and no activation is pending.
 
 The first remote 100-customer attempt stopped during preparation with `room_full`.
 Read-only diagnostics found 100 assigned customer seats whose highest number was
@@ -92,11 +102,12 @@ The 100-customer retry failed its strict acceptance targets:
   State/presence p95 improved from **1,395/3,056 ms** in the first 15 seconds to
   **630/1,004 ms** afterward. There were no expired visits or missed polls.
 
-Local follow-up changes now promote current artwork, gate reveal on decoding
-with a bounded placeholder fallback, and reserve audio capacity for current cues.
+The current release promotes current artwork, gates reveal on decoding
+with a bounded placeholder fallback, and reserves audio capacity for current cues.
 Opening-burst bidding is measured separately from the winner test. These changes
-and their local evidence below have not been deployed or verified through the
-public tunnel. Do not call the 100-customer presentation fully verified yet.
+have passed the public two-account functional checks above; the 50/100-customer
+public capacity trials have not been repeated for this release. Do not call the
+100-customer presentation fully verified yet.
 
 The separate 100-client API trial provides broader bidding evidence:
 **73 attempts, 14 accepted**, no unexpected HTTP errors, and state/presence/bid
@@ -520,14 +531,14 @@ against that snapshot are SHA-256-verified under
 
 **50 players have stronger local arrival evidence. The latest 100-person sample
 has clean observed artwork, but 99/100 admission because of a generated-name
-collision; it is not a clean capacity pass.** Public delivery is unchanged and this candidate has not been
-deployed. The release path is committed-image verification, separately authorized deployment without
-migration/reset, then public two-account cold-browser smoke checks. Hold the room
+collision; it is not a clean capacity pass.** The candidate is now deployed after
+committed-image verification and public two-account browser smoke checks, without
+migration or reset. Public capacity has not been remeasured. Hold the room
 while students arrive for a controlled 50-player rehearsal. Concurrent-name
 recovery now has focused SQL/browser evidence; obtain
 separately authorized public delivery evidence before any public capacity claim.
-Public CDN/tunnel delivery, laptop/classroom conditions and a complete multi-minute
-demo sequence remain separate checks. No merge, push or deployment is included.
+Public CDN/tunnel delivery under load, laptop/classroom conditions and a complete multi-minute
+demo sequence remain separate checks.
 
 Browser audio uses **210 MP3 copies totaling 4.50 MiB**, down from **25.17 MiB**
 of WAV transfers, with at most **1.75 ms** measured Chrome decode-duration drift.
