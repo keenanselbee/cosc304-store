@@ -1,9 +1,9 @@
 # Public classroom demo
 
 The live site is https://gruk.bid on the 4-vCPU/8-GB DigitalOcean Droplet.
-Verified December 8, 2026: schema **19**, application source `ca1065234b64e62ed2235b31be5f311a35f0c3e8`,
-release `ca1065234b64e62ed2235b31be5f311a35f0c3e8-88355b6d`,
-image `sha256:8e87872ef31c22fff02a219ea78375a31a9abcf4d9de162c1ab8f321ad100253`.
+Verified December 8, 2026: schema **19**, application source `2aab13ca476eee38726dff558bfed972e6ef7034`,
+release `2aab13ca476eee38726dff558bfed972e6ef7034-444e631a`,
+image `sha256:39ccd947e1f6a6acc4acde22396ce75b0048c59ef30f187bac5696e6279f5e98`.
 
 The first arrival starts the normal ten-item run: Thundergrumble, Cube,
 Unobtainium, Demon Fruit, Ronni, Seven Wish Orbs, Necronomicon, Wabbajack,
@@ -30,42 +30,36 @@ and [architecture](architecture.md) for implementation details.
 
 ## Current verification
 
-The deployed checkpoint passed **459 Python/SQL tests**, **103 JavaScript tests**,
-built-image packaging and disposable production activation/startup/HTTP checks.
-These include the required 35-session shared-IP scenarios, Quick Character
-collision recovery, exact allowances, rollback, pooled-session isolation,
-native-memory growth, seat allocation and true capacity checks.
+The deployed checkpoint passed **465 Python/SQL tests**, **105 JavaScript tests**,
+built-image packaging, audio-manifest checks and disposable SQL production
+activation/startup/HTTP checks. The refreshed lean submission also builds, and
+every packaged runtime file matches the verified release image.
 
-Shared page framing passed **142 Chrome/Firefox layout comparisons**
-and eight additional navigation checks. Compact laptop pages omit the upper beam
-and its reserved space while retaining the full menu height. Shop/aftermath bubbles
-leave Gruk's face and title lettering clear. The established 1820x1268 and 1920x1080
-desktop geometry is unchanged; physical laptop/display checks remain separate.
+Normal public DNS/HTTPS Chrome verification matched all **four changed public
+asset hashes**. During gathering, jumping directly from Thundergrumble to Astral
+Prism shows Thundergrumble as Previous before either round starts; reloading
+preserves it. Cancellation and a room reset also behaved correctly. The aftermath
+option reads "I'll leave you to it." and closes the shutter. The departure caption
+and its word cues use "EVERY ORC FOR THEMSELF!". No browser JavaScript errors
+occurred in these checks.
 
-The current presentation changes passed local Chrome/Firefox focus, lineup-edge
-and aftermath checks, including reduced motion, mute, blocked storage and missing
-voice. The final lineup ends flush at Current without an End tile. Skip receives
-its visible keyboard outline only when selected. Four vocal sounds match the
-four-word farewell, preserving its roughly 4.2-second tired delivery.
-
-Normal public DNS/HTTPS Chrome verification matched all **five changed CSS/JavaScript
-asset hashes**. Private Gruk controls, `no-store` state and the actual Skip keyboard
-flow passed. The aftermath began revealing at **2.03 seconds** from navigation;
-the farewell played once for **4.15 seconds**. No JavaScript errors occurred.
-The two-second minimum overlaps document/artwork loading, as the separate local
-delayed-load checks confirmed. These checks do not establish a full Prism sequence.
-
-The preceding checkpoint's public two-customer smoke check passed Quick Character
-entry, competing bids, one winner charge, unchanged loser balance, private
-Loot/deed/PNG access, cross-account denial, reconnect, password claim and sign-in.
-Its decoded winner deed appeared **19.5 ms** after the results response made it due.
-That production-data-mutating check was not repeated for this release, at the
-user's request. Neither checkpoint's functional smoke checks establish capacity
-or a complete demo-sequence pass.
+The public two-customer check passed Quick Character entry, competing bids of
+5 and 10 ears, duplicate-request retry without another bid, one winner charge,
+unchanged loser balance, the winner popup, owned PNG access, cross-account denial,
+reconnect and the decoded deed in Loot. The check retained its two demo accounts
+and one test award. Normal room settings were restored, with no customers present
+and the room waiting at the first item.
 
 Deployment used the verified image, `--skip-backup`, no schema migration and no
-reset. Existing database records and room settings were retained. SQL, web,
-scheduler and renderer are healthy, the tunnel is running, and no activation is pending.
+database reset. Existing customer/order/bid/award counts and the customer-balance
+checksum matched exactly before and after activation, before the public sale
+check. SQL, web, scheduler and renderer are healthy, the tunnel is running, and
+no activation is pending.
+
+Earlier shared-framing verification covered **142 Chrome/Firefox layout
+comparisons** and eight navigation checks. Those layout trials were not repeated
+for this history/copy update. The current functional checks do not establish
+capacity, a full Prism sequence or performance on the physical presentation laptop.
 
 The first remote 100-customer attempt stopped during preparation with `room_full`.
 Read-only diagnostics found 100 assigned customer seats whose highest number was
