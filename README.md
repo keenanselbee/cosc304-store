@@ -102,25 +102,25 @@ The live site runs five Docker services on one DigitalOcean server:
 
 ```text
 DigitalOcean server
-|
-|-- app container
-|   `-- Gunicorn manager process
-|       |-- Web worker process 1: up to 64 request threads
-|       `-- Web worker process 2: up to 64 request threads
-|
-|-- scheduler container
-|   |-- Supervisor process
-|   `-- Auction scheduler worker process
-|
-|-- renderer container
-|   |-- Deed-rendering coordinator process
-|   `-- Up to 3 image-rendering child processes
-|
-|-- sqlserver container
-|   `-- SQL Server database engine
-|
-`-- tunnel container
-    `-- Cloudflare Tunnel process
+│
+├── app container
+│   └── Gunicorn manager process
+│       ├── Web worker process 1: up to 64 request threads
+│       └── Web worker process 2: up to 64 request threads
+│
+├── scheduler container
+│   ├── Supervisor process
+│   └── Auction scheduler worker process
+│
+├── renderer container
+│   ├── Deed-rendering coordinator process
+│   └── Up to 3 image-rendering child processes
+│
+├── sqlserver container
+│   └── SQL Server database engine
+│
+└── tunnel container
+    └── Cloudflare Tunnel process
 ```
 
 Gunicorn runs Flask and handles browser requests. The scheduler advances the
