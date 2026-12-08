@@ -18,7 +18,7 @@ messages. Keenan and Mathijs directed the project and reviewed the resulting wor
 Keenan implemented SQL queries and helpers in the initial partial auction backend
 and directed its scope and coding style. Codex assisted with database setup,
 migrations, catalogue validation, and completion and revision of auction functions.
-Keenan reviewed the more complex AI-generated SQL.
+Keenan and Mathijs reviewed and edited the more complex AI-generated SQL.
 
 OpenAI's built-in image generation tool created and revised mockups and artwork
 from the agreed fantasy theme and selected references. Keenan selected references,
