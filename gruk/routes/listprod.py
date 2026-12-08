@@ -9,6 +9,15 @@ from gruk.shop_aftermath import AFTERMATH_STOCK
 
 bp = Blueprint("listprod", __name__)
 
+# Presentation order only. SQL identities, prices and stock stay unchanged.
+_DISPLAY_ORDER = {product_id: rank for rank, product_id in enumerate(
+    (1, 2, 3, 4, 13, 15, 5, 6, 7, 22, 8, 14, 25, 18, 24))}
+
+
+def _display_order(product):
+    return (SELLABLE_CATEGORIES.index(product.categoryName),
+            _DISPLAY_ORDER.get(product.productId, len(_DISPLAY_ORDER)), product.productId)
+
 
 @bp.get("/listprod")
 def list_products():
@@ -39,13 +48,13 @@ def list_products():
             sql += " AND c.categoryName = ?"
             parameters.append(category)
         cursor.execute(sql + " ORDER BY p.productId", parameters)
-        products = cursor.fetchall()
+        products = sorted(cursor.fetchall(), key=_display_order)
         # The closed-shop filters stay on this document. Use authoritative SQL
         # prices, including all stock when the ordinary page has a search filter.
         all_products = products
         if name.strip() or category:
             cursor.execute(catalogue_sql + " ORDER BY p.productId", list(SELLABLE_CATEGORIES))
-            all_products = cursor.fetchall()
+            all_products = sorted(cursor.fetchall(), key=_display_order)
         damaged = {item['id']: item for item in AFTERMATH_STOCK}
         aftermath_products = [dict(damaged[p.productId], name=p.productName,
             category=p.categoryName, price=p.productPrice) for p in all_products if p.productId in damaged]

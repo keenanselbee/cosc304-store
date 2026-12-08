@@ -10,6 +10,9 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { scrollbar-gutter: stable; }
+/* The viewport-fitted auction has no scrolling page to reserve a gutter for.
+   Allow a real scrollbar normally if an unusually short window needs one. */
+html:has(body.auction-view) { scrollbar-gutter: auto; }
 body { margin: 0; color: var(--ink); background: #3f2213 url('/static/images/wood-background.webp') center top/650px repeat; font: 18px/1.5 Georgia, 'Times New Roman', serif; }
 a { color: var(--green); text-underline-offset: 4px; }
 a:hover { color: #6d380e; }
@@ -353,16 +356,23 @@ footer a { color: #f0d6a5; margin-left: 15px; } footer a:hover { color: white; }
    and height have spare room. 0px is compact; 200px restores desktop sizing.
    This avoids the old one-pixel jumps at 900px wide and 800px high. */
 @media (min-width: 900px) {
-  body { --layout-growth: clamp(0px, min(calc(100vw - 1400px), calc(100dvh - 800px)), 200px); --frame-rail-height: clamp(0px, calc((var(--layout-growth) - 100px) * .32), 32px); }
-  /* Keep the main menu substantial on every page; reclaim decoration first.
+  body { --layout-growth: clamp(0px, min(calc(100vw - 1400px), calc(100dvh - 800px)), 200px); --frame-rail-height: clamp(0px, calc((var(--layout-growth) - 100px) * .32), 32px); --frame-post-overlap: max(0px, calc((32px - var(--frame-rail-height)) * 1.5)); }
+  /* Share the same responsive menu across all framed pages.
      The panel border must follow the beam or it leaves an empty wooden strip. */
   .inner-frame > .top-rail { height: var(--frame-rail-height); }
-  .content-panel { border-top-width: var(--frame-rail-height); }
-  body .store-frame .site-header { flex-direction: row; gap: clamp(16px, 2vw, 32px); min-height: 142px; padding-bottom: 8px; }
-  body .store-frame .header-links { width: auto; padding-right: 12px; }
-  body .store-frame nav { flex-wrap: nowrap; justify-content: space-between; }
+  /* Hide the transparent ends of the posts beneath the header when the
+     crossbeam disappears. Extend artwork only, without moving page content. */
+  .content-panel { border-top-width: var(--frame-rail-height); background-position: center, left -13px top calc(-1 * var(--frame-post-overlap)), right -13px top calc(-1 * var(--frame-post-overlap)), center; background-size: 800px, 60px calc(100% + var(--frame-post-overlap)), 60px calc(100% + var(--frame-post-overlap)), 650px; }
+  .shop-page::before, .shop-page::after { top: calc(-28px - var(--frame-post-overlap)); }
+  body .auction-panel::before, body .auction-panel::after { top: calc(-1 * var(--frame-post-overlap)); }
+  body .store-frame .site-header { flex-direction: row; gap: clamp(16px, 2vw, 32px); min-height: clamp(90px, calc(90px + (100dvh - 900px) * .52), 142px); padding-bottom: 8px; }
+  body .store-frame .header-links { width: auto; min-width: max-content; padding-right: 12px; }
+  body .store-frame nav { flex-wrap: nowrap; justify-content: space-between; gap: 18px; }
   body .store-frame .signed-in { text-align: right; }
-  body .store-frame .wood-sign { width: auto; flex-basis: min(calc(clamp(300px, 32vw, 460px) + var(--layout-growth) * 1.3), clamp(420px, 42vw, 720px)); height: calc(80px + var(--layout-growth) * .23); transform: translateY(calc(12px + var(--layout-growth) * .09)); }
+  /* Give the sign its intended size first. Navigation spreads through the
+     remaining width; only a genuine width shortage can shrink the sign.
+     Its artwork hangs below the beam without reserving that overhang as space. */
+  body .store-frame .wood-sign { width: auto; min-width: 300px; flex-shrink: 1; flex-basis: min(calc(clamp(300px, 32vw, 460px) + var(--layout-growth) * 1.3), clamp(420px, 42vw, 720px)); height: calc(80px + var(--layout-growth) * .23); transform: translateY(calc(24px + var(--layout-growth) * .03)); }
   body .store-frame .wood-sign::before { inset: calc(-16px - var(--layout-growth) * .07) 0 0; background-size: 100% calc(126px + var(--layout-growth) * .35); }
   .shop-view .shop-scene { --shop-scene-height: min(calc(clamp(340px, 31vw, 470px) + 30px), clamp(220px, calc(100dvh - 400px), calc(300px + var(--layout-growth)))); --shop-title-width: min(43%, calc(clamp(35%, calc(60% - 220px), 40%) + var(--layout-growth) * .3)); height: var(--shop-scene-height); }
   .shop-view .shop-title { top: calc(50% - 20px - var(--layout-growth) * .075); padding: calc(14px + var(--layout-growth) * .05) calc(20px + var(--layout-growth) * .03); width: var(--shop-title-width); }
@@ -380,6 +390,14 @@ footer a { color: #f0d6a5; margin-left: 15px; } footer a:hover { color: white; }
   .shop-view.is-conversing .dialogue-options { gap: calc(2px + var(--layout-growth) * .04); }
   .shop-view.is-conversing .dialogue-option { padding: calc(5px + var(--layout-growth) * .01) calc(28px + var(--layout-growth) * .02); font-size: min(clamp(22px, 2.2vw, 32px), calc(20px + var(--layout-growth) * .06)); }
   .shop-view.is-conversing .dialogue-return { margin-top: calc(2px + var(--layout-growth) * .05); padding: calc(5px + var(--layout-growth) * .015) 14px; }
+}
+/* A narrow window gets a separate navigation row instead of a tiny sign or
+   squeezed links. This also applies to the auction's shared header. */
+@media (min-width: 900px) and (max-width: 999.98px) {
+  body .store-frame .site-header { flex-direction: column; gap: 0; padding-bottom: 24px; }
+  body .store-frame .wood-sign { flex: none; width: 360px; transform: none; }
+  body .store-frame .header-links { flex: none; width: 100%; padding-right: 0; }
+  body .store-frame nav { justify-content: space-between; gap: 18px; }
 }
 /* Keep the original percentage rounding once desktop growth is complete. */
 @media (min-width: 1600px) and (min-height: 1000px) {

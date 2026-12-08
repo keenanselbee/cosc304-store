@@ -63,9 +63,11 @@ Fresh admission then starts the normal lineup with saved balances and winnings.
 The public `previous_item_slug` comes from the last displayed item saved in the
 room presentation snapshot, including a gathering preview replaced before its
 auction starts. Queuing a future item does not change Previous until that item
-becomes current. Repeats count as another round; reloads retain the history, and
-room resets clear it. Older rooms begin tracking from their current display
-instead of guessing a catalogue predecessor. State polls remain read-only.
+becomes current. Repeats count as another round once bidding has begun. Restarting
+an unfinished introduction after sleep or pause retains the prior display history;
+reloads retain that history, and room resets clear it. Older rooms begin tracking
+from their current display instead of guessing a catalogue predecessor. State
+polls remain read-only.
 
 `scripts/optimize-browser-images.py` creates checked-in quality-90 WebP
 copies of active shop/auction art, textures, lights, effects and characters.
@@ -2430,16 +2432,27 @@ space below the shared header and above the bidding bar by scaling proportionall
 to fill the frame, with excess foreground cropped. Its layers share percentage
 coordinates. The auction uses the available dynamic viewport height; the bidding
 bar's iron border closes its lower edge, without an extra bottom timber rail or
-page gutter. This preserves room space on short or display-scaled laptop windows
+page gutter. Only scrolling pages reserve a stable scrollbar gutter; the auction
+uses the full viewport width, while still allowing real overflow on unusually
+short windows. This preserves room space on short or display-scaled laptop windows
 without reducing text or control sizes. Desktop/laptop rules apply from 900 CSS
 pixels wide. A shared, bounded `--layout-growth` value stays compact until both
 width exceeds 1400px and usable height exceeds 800px, then restores the original
 desktop dimensions gradually, completing at 1600px wide and 1000px high. Sign sizing,
 shop framing and live controls share this value rather than switching whole
-layouts at adjacent viewport sizes. Every page shares the normal 142px menu height;
-compact framed pages omit the decorative upper beam first. The content panel's
+layouts at adjacent viewport sizes. All framed pages share a compact header
+below 1000 CSS pixels of viewport height, with a 90px minimum while retaining
+navigation text sizes. The sign keeps its intended size and hangs below the beam;
+links spread across the remaining width with at least 18px gaps. Only a real
+width shortage shrinks the sign, with a 300px minimum. A larger sign can increase
+the header above 90px. The full desktop proportions remain unchanged. Between 900 and 999px
+wide, the navigation moves below the sign instead of squeezing links. Below 900
+CSS pixels wide, existing mobile navigation layouts apply.
+Compact framed pages also omit the decorative upper beam. The content panel's
 top border and the auction panel's top padding follow the same `--frame-rail-height`
-allowance, leaving no empty strip when the beam disappears. Shop and aftermath
+allowance, leaving no empty strip when the beam disappears. As the beam shrinks,
+the side timber artwork extends upward by up to 48px beneath the header to hide
+its transparent ends; content positions and header height do not change. Shop and aftermath
 have no separate upper beam. The shared beam grows from zero to 32px only as both
 width increases from 1500 to 1600px and usable height
 increases from 900 to 1000px, using the smaller available allowance.

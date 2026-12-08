@@ -14,8 +14,16 @@ def refresh(cursor, room):
 
 def discard_unstarted(cursor, room):
     # Preserve history and never retire an accepted bid or an unsettled open lot.
-    cursor.execute('''UPDATE auction_round SET isCurrent=0
-        WHERE eventId=? AND isCurrent=1 AND bidStartedAt IS NULL''', room['eventId'])
+    discarded = {row[0] for row in cursor.execute('''UPDATE auction_round SET isCurrent=0
+        OUTPUT DELETED.roundId
+        WHERE eventId=? AND isCurrent=1 AND bidStartedAt IS NULL''', room['eventId']).fetchall()}
+    state = sql_presentation.room_state(room)
+    current = state.get('lineup_current', {})
+    if discarded and current.get('round_id') in discarded:
+        # This introduction never reached bidding. Its wake/resume is still the
+        # same displayed item, not a second completed turn through the lineup.
+        current['round_id'] = None
+        sql_presentation.save_room(cursor, room, state)
 
 
 def reset(cursor, room, now, online):

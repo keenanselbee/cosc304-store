@@ -86,6 +86,40 @@ class ItemQueueTests(SqlAuctionCase):
         jumped = self.queue('astral-prism')['state']
         self.assertEqual(jumped['previous_item_slug'], 'thundergrumble')
 
+    def test_unstarted_grail_sleep_wake_preserves_previous_for_returning_viewers(self):
+        self.gathering()
+        self.queue('holy-grail')
+        self.expire_phase(); backend.tick()
+        initial = backend.get_room_state(self.alice)
+        self.assertEqual(initial['phase'], 'introduction')
+        self.assertEqual(initial['previous_item_slug'], 'thundergrumble')
+        self.empty_room(); self.expire_grace(); backend.tick()
+        self.assertEqual(backend.get_room_state(self.alice)['phase'], 'sleeping')
+        self.presence(self.alice); backend.tick()
+        self.assertEqual(backend.get_room_state(self.alice)['phase'], 'waking')
+        self.expire_phase(); backend.tick()
+        for actor in (self.alice, self.bob, self.admin):
+            resumed = backend.get_room_state(actor)
+            self.assertEqual(resumed['phase'], 'introduction')
+            self.assertNotEqual(resumed['round']['id'], initial['round']['id'])
+            self.assertEqual(resumed['round']['item']['slug'], 'holy-grail')
+            self.assertEqual(resumed['previous_item_slug'], 'thundergrumble')
+        self.expire_phase(); backend.tick()
+        self.assertEqual(backend.get_room_state(self.alice)['previous_item_slug'], 'thundergrumble')
+        self.queue('holy-grail')
+        self.assertEqual(self.advance()['previous_item_slug'], 'holy-grail')
+
+    def test_unstarted_same_item_pause_resume_does_not_advance_history(self):
+        self.gathering()
+        self.queue('holy-grail')
+        self.expire_phase(); backend.tick()
+        backend.perform_action(self.admin, self.payload('pause'))
+        backend.perform_action(self.admin, self.payload('resume'))
+        self.expire_phase(); backend.tick()
+        resumed = backend.get_room_state(self.alice)
+        self.assertEqual(resumed['round']['item']['slug'], 'holy-grail')
+        self.assertEqual(resumed['previous_item_slug'], 'thundergrumble')
+
     def test_failed_display_change_rolls_back_history_with_the_action(self):
         self.gathering()
         before = self.snapshot()

@@ -6,6 +6,13 @@ The shop identity, catalogue, product subtext and speech-bubble pool below are i
 
 ## Shop Identity
 
+The shop grid follows the filter order: Weapons, Armour, Potions, Adventuring
+Gear, then Magic & Curios. Within Armour, the order is shield, helmet, chainmail,
+mittens, then boots. Potions run red potion, blue thinking juice, loud snoring,
+then bottled bad idea. Lockpicks precede the lantern; the crystal ball precedes
+the compass. The grid stays continuous across categories. Search and category
+filters preserve this display order, and aftermath stock uses the same order.
+
 | Element | Copy |
 |---|---|
 | Shop name | Gruk's Glorious Gear |
