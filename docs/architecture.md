@@ -459,6 +459,13 @@ Normal shop Gruk and the aftermath pose share a 5.6-second CSS breathing cycle.
 Independent scale preserves normal Gruk's responsive framing and keeps the body
 and foreground hands synchronized. The closed shutter pauses normal breathing;
 reduced motion disables both versions.
+In desktop/laptop windows, each shop speech bubble follows its portrait's displayed
+scale. Compact title widths and a 220px minimum normal-shop scene keep the plaque
+above the counter. The normal and seated poses use separate offsets, with up to
+32px of extra leftward clearance around Gruk's face in compact layouts. The bubble
+may overlap blank parchment at its right edge while leaving title and tagline
+lettering clear. The shared tail overlaps the oval proportionally
+so its join stays filled when the bubble changes size.
 After the opening, four questions and an exit appear automatically. The menu stays
 visible during replies and farewell; answered questions remain dimmed and disabled.
 Four answers, explicit exit or 45 seconds idle trigger the farewell. Speech and
@@ -1218,7 +1225,9 @@ lot, with the previous catalogue item dimmed on the left and softer ivory for
 the next lot on the right, including a host queue or pending demo jump. The
 host's collapsible controls stay separate at the top left. Gathering
 already displays the selected lot, so its queue is not mistaken for a repeat.
-The first and final slots show Start and End rather than wrapping. Small labels
+The empty previous slot is hidden at the start, keeping the current item centred
+while showing only current and next. The final next slot shows End rather than
+wrapping. Small labels
 identify Previous, Current and Next (or Queued next); full names are available on
 hover, keyboard focus and tap. A deliberate repeat can occupy both current and
 next slots.
@@ -2288,8 +2297,8 @@ Only its trailing unlocked-padlock SVG pulses (100–115%); reduced motion disab
 the pulse, and hover/focus pauses it. The existing entrance controller owns the protected
 elf/count/signup steps; ordinary conversation adds no API calls or saved state.
 My Account and Loot use the same guest reminder above their headings; claiming
-the account removes it. Short desktop windows (at most 800 CSS pixels high) use
-compact shop/auction headers. Conversation hides shop filters and reduces scene
+the account removes it. Desktop/laptop windows share the normal menu height and
+responsive sign sizing across all pages. Conversation hides shop filters and reduces scene
 height and menu spacing; the auction keeps its stage visible with compact bidding
 controls. Signup remains bounded by the viewport and scrollable when necessary.
 
@@ -2388,10 +2397,27 @@ feedback. Support keyboard controls, visible focus, reduced motion and hidden-ta
 pausing. Audio failure must not block navigation. The auction scene fits the
 space below the shared header and above the bidding bar by scaling proportionally
 to fill the frame, with excess foreground cropped. Its layers share percentage
-coordinates. Inner page frames sit directly beneath the header, with the hanging sign
-painted above their top rail. The bidding bar's decorative iron border uses a
-transparent nine-slice image so the riveted corners retain their proportions;
-text and controls remain HTML.
+coordinates. The auction uses the available dynamic viewport height; the bidding
+bar's iron border closes its lower edge, without an extra bottom timber rail or
+page gutter. This preserves room space on short or display-scaled laptop windows
+without reducing text or control sizes. Desktop/laptop rules apply from 900 CSS
+pixels wide. A shared, bounded `--layout-growth` value stays compact until both
+width exceeds 1400px and usable height exceeds 800px, then restores the original
+desktop dimensions gradually, completing at 1600px wide and 1000px high. Sign sizing,
+shop framing and live controls share this value rather than switching whole
+layouts at adjacent viewport sizes. Every page shares the normal 142px menu height;
+compact framed pages omit the decorative upper beam first. The content panel's
+top border and the auction panel's top padding follow the same `--frame-rail-height`
+allowance, leaving no empty strip when the beam disappears. Shop and aftermath
+have no separate upper beam. The shared beam grows from zero to 32px only as both
+width increases from 1500 to 1600px and usable height
+increases from 900 to 1000px, using the smaller available allowance.
+Bid targets remain at least 48px high, with 44px increment controls; narrow laptop
+windows reserve extra padding so wrapped
+item names clear the iron frame. Inner page frames sit directly beneath the
+header, with the hanging sign painted above their top rail. The bidding bar's
+decorative iron border uses a transparent nine-slice image so the riveted corners
+retain their proportions; text and controls remain HTML.
 
 The auction audience and Gruk scripts are independent presentation layers. The room
 shows seven NPCs plus the accepted customer using approved stylized sprites;

@@ -1,7 +1,14 @@
 .auction-view .store-frame { height: 100vh; height: 100dvh; min-height: 480px; display: flex; flex-direction: column; }
 .auction-view .site-header { flex-shrink: 0; }
-.inner-frame--auction { flex: 1; min-height: 0; display: flex; }
-.auction-panel { flex: 1; min-width: 0; margin: 0 -30px; padding: 32px; background: #080503; position: relative; display: flex; flex-direction: column; }
+/* The bidding bar's iron frame closes the auction at the viewport edge.
+   Do not reserve a second timber rail and page gutter beneath it. */
+.inner-frame--auction { flex: 1; min-height: 0; display: flex; padding-bottom: 0; }
+.inner-frame--auction > .bottom-rail { display: none; }
+.auction-panel { flex: 1; min-width: 0; margin: 0 -30px; padding: 32px 32px 0; background: #080503; position: relative; display: flex; flex-direction: column; }
+/* Share the site's beam allowance without leaving padding after it disappears. */
+@media (min-width: 900px) {
+  .auction-panel { padding-top: var(--frame-rail-height); }
+}
 .auction-panel::before, .auction-panel::after { content: ''; position: absolute; top: 0; bottom: 0; width: 32px; pointer-events: none; background: url('/static/images/timber-post.webp') center/184% 100% no-repeat; }
 .auction-panel::before { left: 0; }
 .auction-panel::after { right: 0; }

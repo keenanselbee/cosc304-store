@@ -62,7 +62,8 @@ nav a[aria-current=page]::after { content: ''; position: absolute; height: 3px; 
   .welcome-gruk { transform: scaleX(1.26); }
 }
 .speech-bubble { position: absolute; z-index: 2; left: 40%; top: 8px; width: 23%; height: 160px; padding: 20px 0; display: flex; align-items: center; justify-content: center; background: #fae9c7 url('/static/images/parchment-background.webp') center/400px; border-radius: 50%; box-shadow: 0 3px 8px #2c110b33; text-align: center; }
-.speech-bubble::after { content: ''; position: absolute; left: calc(100% - 30px); top: 58%; width: 52px; height: 36px; background: #fae9c7 url('/static/images/parchment-background.webp') center/400px; clip-path: polygon(0 0, 100% 100%, 0 78%); }
+/* Overlap the oval in both axes so the tail stays joined at every bubble size. */
+.speech-bubble::after { content: ''; position: absolute; left: 85%; top: 55%; width: 20%; height: 32%; background: #fae9c7 url('/static/images/parchment-background.webp') center/400px; clip-path: polygon(0 0, 100% 100%, 0 78%); }
 #gruk-quote { width: 72%; position: relative; z-index: 1; font-weight: bold; font-style: italic; font-size: clamp(18px, 1.6vw, 25px); line-height: 1.2; margin: 0; }
 .quote-word { display: inline-block; white-space: nowrap; }
 .quote-letter { display: inline-block; animation: letter-jitter 650ms steps(2, end) infinite; animation-delay: var(--delay); }
@@ -347,25 +348,41 @@ footer a { color: #f0d6a5; margin-left: 15px; } footer a:hover { color: white; }
   .product-art { height: 240px; }
   .category-button { font-size: 15px; }
 }
-/* Display scaling reduces the available CSS viewport. Spend short-window space
-   on readable conversation controls, rather than the decorative sign and hero. */
-@media (min-width: 901px) and (max-height: 800px) {
-  :is(.shop-view, .auction-view) .site-header { min-height: 96px; padding-bottom: 8px; }
-  :is(.shop-view, .auction-view) .wood-sign { flex-basis: clamp(300px, 32vw, 460px); height: 80px; transform: translateY(12px); }
-  :is(.shop-view, .auction-view) .wood-sign::before { inset: -16px 0 0; background-size: 100% 126px; }
-  .shop-view .shop-scene { height: clamp(180px, calc(100dvh - 400px), 300px); }
-  .shop-view .shop-title { top: calc(50% - 12px); padding: 14px 20px; width: 40%; }
-  .shop-view .shop-title h1 { font-size: clamp(30px, 3.2vw, 48px); margin-bottom: 12px; letter-spacing: -1px; }
-  .shop-view .tagline { font-size: 15px; padding: 6px; }
-  .shop-view .welcome-gruk { height: calc(100% - 12px); bottom: 24px; }
-  .shop-view .counter { height: 42px; }
-  .shop-view .speech-bubble { left: 43%; width: 28%; height: 118px; padding: 12px 0; }
-  .shop-view #gruk-quote { font-size: 18px; }
-  .shop-view.is-conversing .shop-stock { padding-top: 8px; padding-bottom: 8px; }
-  .shop-view.is-conversing .gruk-dialogue { padding: 8px; gap: 4px; }
-  .shop-view.is-conversing .dialogue-options { gap: 2px; }
-  .shop-view.is-conversing .dialogue-option { padding: 5px 28px; font-size: 20px; }
-  .shop-view.is-conversing .dialogue-return { margin-top: 2px; padding: 5px 14px; }
+/* Desktop/laptop windows: grow from the compact layout only when BOTH width
+   and height have spare room. 0px is compact; 200px restores desktop sizing.
+   This avoids the old one-pixel jumps at 900px wide and 800px high. */
+@media (min-width: 900px) {
+  body { --layout-growth: clamp(0px, min(calc(100vw - 1400px), calc(100dvh - 800px)), 200px); --frame-rail-height: clamp(0px, calc((var(--layout-growth) - 100px) * .32), 32px); }
+  /* Keep the main menu substantial on every page; reclaim decoration first.
+     The panel border must follow the beam or it leaves an empty wooden strip. */
+  .inner-frame > .top-rail { height: var(--frame-rail-height); }
+  .content-panel { border-top-width: var(--frame-rail-height); }
+  body .store-frame .site-header { flex-direction: row; gap: clamp(16px, 2vw, 32px); min-height: 142px; padding-bottom: 8px; }
+  body .store-frame .header-links { width: auto; padding-right: 12px; }
+  body .store-frame nav { flex-wrap: nowrap; justify-content: space-between; }
+  body .store-frame .signed-in { text-align: right; }
+  body .store-frame .wood-sign { width: auto; flex-basis: min(calc(clamp(300px, 32vw, 460px) + var(--layout-growth) * 1.3), clamp(420px, 42vw, 720px)); height: calc(80px + var(--layout-growth) * .23); transform: translateY(calc(12px + var(--layout-growth) * .09)); }
+  body .store-frame .wood-sign::before { inset: calc(-16px - var(--layout-growth) * .07) 0 0; background-size: 100% calc(126px + var(--layout-growth) * .35); }
+  .shop-view .shop-scene { --shop-scene-height: min(calc(clamp(340px, 31vw, 470px) + 30px), clamp(220px, calc(100dvh - 400px), calc(300px + var(--layout-growth)))); --shop-title-width: min(43%, calc(clamp(35%, calc(60% - 220px), 40%) + var(--layout-growth) * .3)); height: var(--shop-scene-height); }
+  .shop-view .shop-title { top: calc(50% - 20px - var(--layout-growth) * .075); padding: calc(14px + var(--layout-growth) * .05) calc(20px + var(--layout-growth) * .03); width: var(--shop-title-width); }
+  .shop-view .shop-title h1 { font-size: min(clamp(42px, 5vw, 76px), calc(clamp(30px, 3.2vw, 48px) + var(--layout-growth) * .2)); margin-bottom: calc(12px + var(--layout-growth) * .05); letter-spacing: calc(-1px - var(--layout-growth) * .005); }
+  .shop-view .tagline { font-size: min(clamp(14px, 1.5vw, 22px), calc(15px + var(--layout-growth) * .035)); padding: calc(6px + var(--layout-growth) * .01) calc(6px + var(--layout-growth) * .02); }
+  .shop-view .welcome-gruk { height: min(calc(100% - 12px), clamp(343.4px, 31.31vw, 474.7px)); bottom: calc(24px + var(--layout-growth) * .06); }
+  .shop-view .counter { height: calc(42px + var(--layout-growth) * .14); }
+  /* Leave room around Gruk's face. A little overlap with blank parchment is
+     intentional; the offset fades out at the original desktop dimensions. */
+  .shop-view .speech-bubble { --bubble-face-clearance: calc(32px - var(--layout-growth) * .16); left: calc(max(40%, calc(var(--shop-title-width) + 40px - var(--layout-growth) * .46), calc(74% - var(--shop-scene-height) - 40px - var(--layout-growth) * .5)) - var(--bubble-face-clearance)); right: auto; width: max(23%, calc(28% - var(--layout-growth) * .45)); height: calc(118px + var(--layout-growth) * .21); padding: calc(12px + var(--layout-growth) * .04) 0; }
+  :root:not(.is-renovations) .shop-view .speech-bubble::after { top: min(55%, calc(20% + var(--layout-growth) * .28)); height: min(32%, calc(24% + var(--layout-growth) * .064)); }
+  .shop-view #gruk-quote { font-size: min(clamp(18px, 1.6vw, 25px), calc(18px + var(--layout-growth) * .035)); }
+  .shop-view.is-conversing .shop-stock { padding-top: calc(8px + var(--layout-growth) * .085); padding-bottom: calc(8px + var(--layout-growth) * .11); }
+  .shop-view.is-conversing .gruk-dialogue { padding: calc(8px + var(--layout-growth) * .06) calc(8px + var(--layout-growth) * .02) calc(8px + var(--layout-growth) * .11); gap: calc(4px + var(--layout-growth) * .04); }
+  .shop-view.is-conversing .dialogue-options { gap: calc(2px + var(--layout-growth) * .04); }
+  .shop-view.is-conversing .dialogue-option { padding: calc(5px + var(--layout-growth) * .01) calc(28px + var(--layout-growth) * .02); font-size: min(clamp(22px, 2.2vw, 32px), calc(20px + var(--layout-growth) * .06)); }
+  .shop-view.is-conversing .dialogue-return { margin-top: calc(2px + var(--layout-growth) * .05); padding: calc(5px + var(--layout-growth) * .015) 14px; }
+}
+/* Keep the original percentage rounding once desktop growth is complete. */
+@media (min-width: 1600px) and (min-height: 1000px) {
+  :root:not(.is-renovations) .shop-view .speech-bubble::after { top: 55%; height: 32%; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
@@ -380,7 +397,6 @@ footer a { color: #f0d6a5; margin-left: 15px; } footer a:hover { color: white; }
    Body and foreground hands share the same cycle and bottom anchor. */
 @keyframes shop-gruk-breathe { 50% { scale: 1.003 1.009; } }
 .is-renovations .shop-scene .speech-bubble { left: 33%; top: 3%; width: 32%; height: auto; min-height: 160px; padding: 20px 0; box-sizing: border-box; }
-.is-renovations .shop-scene .speech-bubble::after { left: calc(100% - 40px); width: 70px; }
 .is-renovations .speech-bubble p { font-size: clamp(16px,1.65vw,24px); line-height: 1.25; }
 .is-renovations .shop-scene { min-height: 290px; }
 .is-renovations #gruk-dialogue { margin-bottom: 20px; }
@@ -388,6 +404,11 @@ footer a { color: #f0d6a5; margin-left: 15px; } footer a:hover { color: white; }
 .is-aftermath-conversing .shop-filters { display: none; }
 .is-renovations #gruk-dialogue .dialogue-option { font-size: clamp(20px,2.2vw,30px); }
 .is-renovations #gruk-dialogue .dialogue-option:disabled { opacity: .5; }
+@media (min-width: 900px) {
+  .is-renovations .shop-scene { --shop-scene-height: min(500px, clamp(290px, calc(100dvh - 400px), calc(300px + var(--layout-growth)))); }
+  /* The seated aftermath pose has a different mouth position and scale. */
+  .is-renovations .shop-scene .speech-bubble { left: calc(max(33%, calc(67% - var(--shop-scene-height) * .65 - 48px - var(--layout-growth) * 1.6)) - var(--bubble-face-clearance)); right: auto; }
+}
 @media (max-width: 650px) {
   .is-renovations .shop-scene { height: 390px; }
   .aftermath-gruk { right: -12%; bottom: -15%; height: 90%; }
