@@ -51,9 +51,11 @@
 .auction-overview { position: absolute; z-index: 12; top: 40px; left: 40px; width: 410px; max-width: calc(100% - 80px); pointer-events: none; }
 .auction-lineup { position: absolute; z-index: 2; bottom: calc(100% - 4px); left: 50%; transform: translateX(-50%); display: grid; grid-template-columns: 71px 86px 71px; grid-template-rows: 60px; align-items: end; width: 230px; height: 62px; box-sizing: border-box; padding: 0; background: #1c120bf5; border: 1px solid #a58552; border-radius: 5px; pointer-events: auto; }
 .auction-lineup .auction-lineup-item { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; height: 60px; margin: 0; padding: 0; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #caba9b; box-shadow: none; cursor: help; touch-action: manipulation; }
-/* Omit the empty start slot, sharing Current's left border and keeping it centred. */
+/* Omit empty end slots, sharing Current's outer border and keeping it centred. */
 .auction-lineup:has(.is-previous:disabled) { grid-template-columns: 86px 71px; width: 158px; border-left: 0; transform: translateX(-43px); }
-.auction-lineup .is-previous:disabled { display: none; }
+.auction-lineup:has(.is-next:disabled) { grid-template-columns: 71px 86px; width: 158px; border-right: 0; transform: translateX(-115px); }
+.auction-lineup:has(.is-previous:disabled):has(.is-next:disabled) { grid-template-columns: 86px; width: 86px; transform: translateX(-43px); }
+.auction-lineup :is(.is-previous, .is-next):disabled { display: none; }
 /* Share the strip's bottom edge instead of stacking two one-pixel borders. */
 .auction-lineup .is-current { height: 70px; margin-bottom: -1px; background: linear-gradient(#624019, #2d1c0b); border-color: #b98a3b; border-radius: 5px; box-shadow: 0 -2px 10px #0007; color: #ffcf57; }
 .auction-lineup .auction-lineup-item:disabled { opacity: 1; cursor: default; }

@@ -271,7 +271,8 @@
     document.querySelector('#transition-caption').textContent = 'The shutter settles…';
     transition.hidden = false;
     requestAnimationFrame(() => transition.classList.add('is-visible'));
-    document.querySelector('#skip-auction-transition').focus();
+    // Start at the transition region; Tab selects Skip with its keyboard outline.
+    transition.focus({preventScroll: true});
     if (reducedMotion.matches) {
       await wait(soundTail * 1000);
       if (id === transitionId) navigateToAuction();

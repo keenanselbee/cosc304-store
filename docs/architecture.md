@@ -446,7 +446,9 @@ independent of reduced-motion preference. The existing voice importer prepares
 caption-matched opening/panic lines separately.
 
 Normal completion and stale visits share a full-viewport black handoff before
-navigation; cleanup never exposes the lit room during that handoff. The shop's
+navigation; cleanup never exposes the lit room during that handoff. The aftermath
+reveal waits until at least two seconds from navigation start, with document and
+artwork loading counted toward that quiet beat rather than followed by it. The shop's
 early head script covers first paint, decodes `shop-aftermath.webp` with a bounded
 four-second wait, then reveals the damaged unlit room and two aligned 768px Gruk
 poses. `shop-aftermath.js` owns this local epilogue: subtle breathing, an exhausted
@@ -476,9 +478,10 @@ from the result, including late visits; textContent and the local shop voice han
 it without HTML interpolation or a new audio service. The existing
 `shop-shutter.js` then supplies the same 1.915-second descent, landing shake and
 recording, followed by the notice. The unchanged "Somewhere else. Not today."
-caption uses a deliberate tired delivery from the existing voice bank, with lower,
-softer notes and pauses between its four words. Farewell timing uses that same
-voice plan's duration. Page exit stops voice and invalidates callbacks.
+caption uses exactly one sound per word from the existing voice bank. Lower,
+softer held notes and a longer sentence break retain its roughly 4.2-second tired
+delivery. Farewell timing uses that same voice plan's duration. Page exit stops
+voice and invalidates callbacks.
 The shared controller respects mute, primes audio on the first shop interaction
 and attempts to restore this tab's audio unlock. Closure allows up to one second
 for decoding and audio-context resume, then schedules the unchanged animation
@@ -1226,8 +1229,9 @@ the next lot on the right, including a host queue or pending demo jump. The
 host's collapsible controls stay separate at the top left. Gathering
 already displays the selected lot, so its queue is not mistaken for a repeat.
 The empty previous slot is hidden at the start, keeping the current item centred
-while showing only current and next. The final next slot shows End rather than
-wrapping. Small labels
+while showing only current and next. The empty next slot is also hidden at the
+end, showing previous and current without wrapping or shifting the current tile.
+Small labels
 identify Previous, Current and Next (or Queued next); full names are available on
 hover, keyboard focus and tap. A deliberate repeat can occupy both current and
 next slots.

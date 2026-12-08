@@ -11,6 +11,8 @@
     const cover = document.createElement('style');
     cover.textContent = 'html.is-renovations-loading::after,html.is-finale-leaving::after{content:"";position:fixed;inset:0;background:#000;z-index:20000;pointer-events:auto}';
     document.head.append(cover);
+    // Count loading toward the quiet beat, rather than adding a delay after it.
+    const quietBeat = new Promise(resolve => setTimeout(resolve, Math.max(0, 2000 - performance.now())));
     const artwork = new Image(); artwork.fetchPriority = 'high';
     artwork.src = '/static/images/shop-aftermath.webp';
     const ready = Promise.race([artwork.decode().catch(() => null), new Promise(resolve => setTimeout(resolve, 4000))]);
@@ -59,7 +61,7 @@
       link?.setAttribute('aria-disabled', 'true'); link?.setAttribute('aria-label', 'Auction closed for renovations');
       link?.removeAttribute('href');
       document.querySelector('#shop-shutter')?.setAttribute('aria-hidden', 'false');
-      await Promise.all([ready, window.shopAftermath?.prepare()]);
+      await Promise.all([quietBeat, ready, window.shopAftermath?.prepare()]);
       const root = document.documentElement;
       // Establish open shutter + blackout styles before starting the reveal.
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));

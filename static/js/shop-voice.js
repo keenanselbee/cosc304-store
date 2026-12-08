@@ -45,25 +45,22 @@
   }
   function plan(text, intent = 'casual') {
     if (intent === 'tired' && text === 'Somewhere else. Not today.' && bank.length) {
-      // A weary farewell using the approved voice bank, with deliberate pauses
-      // between Somewhere / else / Not / today. Captions stay unchanged.
+      // One weary vocal sound per word. Preserve the slow farewell through
+      // held notes and pauses, especially between the two sentences.
       const byId = new Map(bank.map(clip => [clip.id, clip]));
       const words = text.split(' '), events = [], wordEvents = [];
       const phrases = [
-        {clips: ['long', 'soft'], rate: .85, gain: .80, pause: .60},
-        {clips: ['low'], rate: .82, gain: .74, pause: .80},
-        {clips: ['soft'], rate: .80, gain: .70, pause: .55},
-        {clips: ['long', 'fall'], rate: .80, gain: .66, pause: .25},
+        {clip: 'long', rate: .80, gain: .80, pause: .65},
+        {clip: 'low', rate: .82, gain: .74, pause: 1.30},
+        {clip: 'soft', rate: .80, gain: .70, pause: .65},
+        {clip: 'long', rate: .78, gain: .66, pause: .25},
       ];
       let time = .08;
       phrases.forEach((phrase, index) => {
         wordEvents.push({at: time, index, word: words[index]});
-        phrase.clips.forEach(suffix => {
-          const id = `gruk-${suffix}`, duration = byId.get(id).seconds / phrase.rate;
-          events.push({at: time, id, gain: phrase.gain, playbackRate: phrase.rate, duration, wordIndex: index});
-          time += duration + .035;
-        });
-        time += phrase.pause;
+        const id = `gruk-${phrase.clip}`, duration = byId.get(id).seconds / phrase.rate;
+        events.push({at: time, id, gain: phrase.gain, playbackRate: phrase.rate, duration, wordIndex: index});
+        time += duration + phrase.pause;
       });
       return {text, intent, events, wordEvents, duration: time};
     }
