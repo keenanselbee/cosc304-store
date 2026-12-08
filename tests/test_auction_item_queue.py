@@ -224,6 +224,77 @@ class ItemQueueTests(SqlAuctionCase):
 
     def test_invalid_or_disabled_item_does_not_replace_queue(self):
         self.open_round(); self.queue('necronomicon')
-        for slug in ['missing-item', 'big-friendly-greeting-device', "'; DROP TABLE auction_room;--"]:
+        self.sql('''UPDATE q SET isEnabled=0 FROM auction_event_item q JOIN auction_item i ON i.itemId=q.itemId
+            WHERE q.eventId=? AND i.slug='holy-grail' ''', self.event)
+        for slug in ['missing-item', 'holy-grail', "'; DROP TABLE auction_room;--"]:
             self.assert_error('invalid_item', self.queue, slug)
         self.assertEqual(backend.get_room_state(self.admin)['admin']['next_item']['slug'], 'necronomicon')
+
+    def test_manual_bfg_sale_restarts_normal_lineup_without_resetting_ownership(self):
+        self.open_round('holy-grail')
+        self.mode(True)
+        before = backend.get_room_state(self.admin)
+        self.queue('big-friendly-greeting-device')
+        self.assertEqual(backend.get_room_state(self.admin)['round'], before['round'])
+        bfg = self.advance()
+        self.assertEqual(bfg['round']['item']['slug'], 'big-friendly-greeting-device')
+        self.assertTrue(bfg['settings']['demo_mode'])
+        self.expire_phase(); backend.tick()
+        self.bid(self.alice, 5, bfg['round']['id'])
+        restarted = self.advance()
+        self.assertEqual(restarted['round']['item']['slug'], 'thundergrumble')
+        self.assertEqual(restarted['previous_item_slug'], 'big-friendly-greeting-device')
+        self.assertFalse(restarted['settings']['demo_mode'])
+        self.assertEqual(restarted['generation'], before['generation'])
+        self.assertEqual(restarted['settings_revision'], before['settings_revision'] + 1)
+        self.assertEqual(backend.get_room_state(self.alice)['me']['balance'], 95)
+        self.assertEqual(backend.get_winnings(self.alice)[0]['item']['slug'], 'big-friendly-greeting-device')
+        self.assertEqual(restarted['round']['settings']['bid_seconds'], before['settings']['bid_seconds'])
+
+    def test_manual_bfg_unsold_restarts_and_explicit_queue_still_wins(self):
+        self.gathering(); self.queue('big-friendly-greeting-device')
+        self.expire_phase(); backend.tick(); self.expire_phase(); backend.tick()
+        self.assertEqual(self.advance()['round']['item']['slug'], 'thundergrumble')
+        self.queue('big-friendly-greeting-device'); self.advance()
+        self.queue('holy-grail')
+        self.assertEqual(self.advance()['round']['item']['slug'], 'holy-grail')
+        self.assertEqual(backend.get_room_state(self.alice)['me']['balance'], 100)
+        self.assertEqual(backend.get_winnings(self.alice), [])
+
+    def test_manual_bfg_intro_survives_pause_and_sleep_without_becoming_automatic(self):
+        self.gathering(); self.queue('big-friendly-greeting-device')
+        self.expire_phase(); backend.tick()
+        backend.perform_action(self.admin, self.payload('pause'))
+        backend.perform_action(self.admin, self.payload('resume'))
+        self.expire_phase(); backend.tick()
+        self.assertEqual(backend.get_room_state(self.alice)['round']['item']['slug'], 'big-friendly-greeting-device')
+        self.empty_room(); self.expire_grace(); backend.tick()
+        self.presence(self.alice); backend.tick(); self.expire_phase(); backend.tick()
+        resumed = backend.get_room_state(self.alice)
+        self.assertEqual(resumed['round']['item']['slug'], 'big-friendly-greeting-device')
+        self.assertEqual(resumed['previous_item_slug'], 'thundergrumble')
+        with backend.transaction() as (cursor, room, _):
+            room['lineupPosition'] = resumed['round']['item']['position']
+            self.assertIsNone(backend.catalogue_item(cursor, room))
+
+    def test_bfg_cannot_be_queued_after_prism_starts(self):
+        self.open_round('astral-prism')
+        before = self.snapshot()
+        self.assert_error('round_busy', self.queue, 'big-friendly-greeting-device')
+        self.assertEqual(self.snapshot(), before)
+
+    def test_bfg_restart_failure_rolls_back_mode_and_position(self):
+        self.gathering(); self.queue('big-friendly-greeting-device'); self.mode(True)
+        self.expire_phase(); backend.tick(); self.expire_phase(); backend.tick()
+        self.close_bidding(); backend.tick(); self.expire_phase(); backend.tick()
+        self.assertEqual(backend.get_room_state(self.alice)['phase'], 'results')
+        self.expire_phase()
+        before = self.snapshot()
+        with patch.object(backend.sql_presentation, 'save_room', side_effect=RuntimeError('restart failure')):
+            with self.assertRaisesRegex(RuntimeError, 'restart failure'):
+                backend.tick()
+        self.assertEqual(self.snapshot(), before)
+        backend.tick()
+        restarted = backend.get_room_state(self.alice)
+        self.assertEqual(restarted['lineup_position'], 1)
+        self.assertFalse(restarted['settings']['demo_mode'])

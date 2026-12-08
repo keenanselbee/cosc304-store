@@ -8,7 +8,10 @@ image `sha256:2ef09d1f8f55f4fcc5b550e81daaa2980d987f9e28349e53c9e9bcb341511912`.
 The first arrival starts the normal ten-item run: Thundergrumble, Cube,
 Unobtainium, Demon Fruit, Ronni, Seven Wish Orbs, Necronomicon, Wabbajack,
 Holy Grail and Astral Prism. Thundergrumble is visible during the ten-second
-gathering countdown. Big Friendly Greeting Device remains disabled.
+gathering countdown. Big Friendly Greeting Device is excluded from automatic
+ordering but available through the host queue. Its round returns to Thundergrumble
+and turns demo mode off while preserving accounts, presence, balances and Loot.
+Prism advertises BFG as Next but still ends the session normally.
 
 **Class demo mode** is off by default. Enabling it preserves the current item
 and its deadline, then skips forward to Ronni if necessary. At Ronni or later,

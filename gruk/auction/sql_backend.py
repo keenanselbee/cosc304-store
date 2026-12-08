@@ -496,7 +496,7 @@ def admin_action(cursor, room, user, action, data, receipt, now):
         if not isinstance(data.get('slug'), str) or len(data['slug']) > 64:
             raise AuctionError('invalid_item', 'Choose an enabled auction item.', 422)
         item = one(cursor, '''SELECT q.position FROM auction_event_item q JOIN auction_item i ON i.itemId=q.itemId
-            WHERE q.eventId=? AND q.isEnabled=1 AND i.slug=?
+            WHERE q.eventId=? AND (q.isEnabled=1 OR i.slug='big-friendly-greeting-device') AND i.slug=?
             ''', event, data['slug'])
         if not item:
             raise AuctionError('invalid_item', 'Choose an enabled auction item.', 422)
@@ -536,7 +536,8 @@ def catalogue_item(cursor, room, slug=None, *, preview=False):
         i.salesPitch AS sales_pitch,i.presentation,i.speakerName AS speaker,{position} AS position,
         i.deedContent,i.npcInterest AS npc_interest,i.unsoldComment AS unsold_comment
         FROM auction_event_item q JOIN auction_item i ON i.itemId=q.itemId
-        WHERE q.eventId=? AND (q.isEnabled=1 OR (i.slug='astral-prism' AND ?='astral-prism'))
+        WHERE q.eventId=? AND ((q.isEnabled=1 AND i.slug<>'big-friendly-greeting-device')
+            OR (i.slug IN ('astral-prism','big-friendly-greeting-device') AND i.slug=?))
         AND (? IS NULL OR i.slug=?) AND (? IS NOT NULL OR ({position})>=?)
         ORDER BY position''', room['eventId'], slug, slug, slug, slug, room['lineupPosition'])
     if not item:
@@ -713,10 +714,17 @@ def advance(cursor, room, now):
             else:
                 presentation = sql_presentation.room_state(room)
                 jump = presentation.pop('demo_start_pending', False)
-                if jump:
+                restart = json.loads(lot['itemSnapshot'])['slug'] == 'big-friendly-greeting-device'
+                if restart:
+                    presentation.pop('demo_preview', None)
+                    if room['rules'].get('demo_mode'):
+                        room['rules'] = dict(room['rules'], demo_mode=False)
+                        cursor.execute('UPDATE auction_room SET settings=?,settingsRevision=settingsRevision+1 WHERE eventId=?',
+                                       encode(room['rules']), room['eventId'])
+                if jump or restart:
                     sql_presentation.save_room(cursor, room, presentation)
-                position = room['lineupPosition'] + 1
-                if jump and not presentation.get('next_item') and not presentation.get('finale_queued'):
+                position = 1 if restart else room['lineupPosition'] + 1
+                if jump and not restart and not presentation.get('next_item') and not presentation.get('finale_queued'):
                     position = max(position, demo.start_position(cursor, room['eventId']))
                 cursor.execute('''UPDATE auction_room SET phase='waiting',deadline=NULL,
                     lineupPosition=? WHERE eventId=?''', position, room['eventId'])

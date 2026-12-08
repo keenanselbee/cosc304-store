@@ -23,6 +23,9 @@ def discard_unstarted(cursor, room):
         # This introduction never reached bidding. Its wake/resume is still the
         # same displayed item, not a second completed turn through the lineup.
         current['round_id'] = None
+        if current.get('slug') == 'big-friendly-greeting-device':
+            # A manual-only lot cannot be rediscovered by automatic ordering.
+            state.setdefault('next_item', current['slug'])
         sql_presentation.save_room(cursor, room, state)
 
 

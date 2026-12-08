@@ -474,8 +474,12 @@ Keep critical text literal and readable; Gruk's jokes and later speech supplemen
 
 ## Item presentation and catalogue
 
-**Final item:** Astral Prism ends the ten-item run. Big Friendly Greeting Device is
-temporarily disabled, with its artwork and saved deeds retained. Gruk's queue
+**Final item:** Astral Prism ends the ten-item run and turns demo mode off.
+Big Friendly Greeting Device is advertised as Next but never follows the finale.
+It is available only by manual queue before Prism starts. After a sold or unsold
+BFG round, demo mode turns off and the normal lineup restarts at Thundergrumble,
+preserving accounts, balances, presence and Loot. A newer explicit queue overrides
+that default restart. Gruk's queue
 control brings the finale forward to the next lot; cancellation removes only that
 early queue. NPC interest is High, one tier below the Grail. Only a sale
 starts a 3.2-second BREAK / UNMAKE spell, then the existing 15-second transformation.
@@ -642,8 +646,9 @@ The administrator preview and both modes use this same SQL lineup order:
 | 9 | The Holy Grail | Calm golden glow before the final lot |
 | 10 | Astral Prism | Sphere of Annihilation finale; ends the run |
 
-Big Friendly Greeting Device is temporarily disabled. These are active lot numbers;
-disabled catalogue entries keep their SQL identities and saved ownership records.
+Big Friendly Greeting Device is manual-only, outside these automatic lot numbers.
+Its catalogue flag stays disabled; explicit host selection is allowed without
+changing SQL identities or saved ownership records.
 
 The optional **Class demo mode** jumps forward to Ronni after the current round
 if it is earlier in this order. At Ronni or later it continues without repeating

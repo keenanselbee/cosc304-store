@@ -60,6 +60,15 @@ transaction that retires the round, whether sold or unsold. Restarting a process
 does not lose the mode, and rollback cannot clear it without completing the finale.
 Fresh admission then starts the normal lineup with saved balances and winnings.
 
+Big Friendly Greeting Device remains outside automatic ordering, but is available
+through the existing host item queue. It finishes the current round before its
+own normal sale. After its result window, one room transaction turns demo mode
+off and returns the position to Thundergrumble, preserving presence, generation,
+balances, awards and display history. An explicit newer queue still takes
+precedence. Pausing or sleeping during its introduction retains the manual choice
+for resumption. Prism still ends the session and refuses item queueing once its
+round has started; the advertised BFG successor never changes that behavior.
+
 The public `previous_item_slug` comes from the last displayed item saved in the
 room presentation snapshot, including a gathering preview replaced before its
 auction starts. Queuing a future item does not change Previous until that item
@@ -1240,14 +1249,22 @@ already displays the selected lot, so its queue is not mistaken for a repeat.
 The empty previous slot is hidden at the start, keeping the current item centred
 while showing only current and next. The empty next slot is also hidden at the
 end, showing previous and current without wrapping or shifting the current tile.
+Prism instead advertises Big Friendly Greeting Device as Next, a deliberately
+unreachable successor during the finale. If BFG is manually queued earlier, its
+Next slot shows Thundergrumble unless the host explicitly queues something else.
 Small labels
 identify Previous, Current and Next (or Queued next); full names are available on
 hover, keyboard focus and tap. A deliberate repeat can occupy both current and
 next slots.
 `auction-lineup.js` combines the existing page's SQL-ordered catalogue positions
 with `lineup_position`, `upcoming_item` and existing queue/demo fields from state.
-This adds no database query or polling request. The ten icons share one 31 KB
-WebP atlas built by `scripts/build-lineup-icons.py`; unchanged preview selections
+This adds no database query or polling request. The eleven icons share one 89,316-byte
+lossless WebP atlas built by `scripts/build-lineup-icons.py`. The original ten
+decoded icon cells are copied exactly; the approved whole-device BFG crop uses
+the original PNG. The builder checks pixel equality and updates the stylesheet's
+image content version so a cached ten-cell sheet cannot appear with eleven-cell
+coordinates. Prism's existing preload guard prevents loading BFG art/audio merely
+because it is advertised. Unchanged preview selections
 perform no DOM writes. The strip has no continuous animation or full-size image
 loads. A page reload picks up catalogue imports, as with the existing lot templates.
 

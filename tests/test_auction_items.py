@@ -22,6 +22,7 @@ class AuctionItemTests(DatabaseTest):
             self.assertEqual(interest, item['npc_interest'])
             self.assertEqual(comment, item.get('unsold_comment'))
         previews = {item['slug']: item for item in showcase_items(include_manual=True)}
+        self.assertIn('big-friendly-greeting-device', previews)
         for item in load_catalogue():
             if not item.get('enabled', True):
                 continue

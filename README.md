@@ -54,6 +54,8 @@ clearing cookies. No email or address is required to register.
 
 Gruk can pause/resume the auction, queue an item and enable **Class demo mode**
 for a shorter presentation. The ten-item lineup ends with Astral Prism.
+Manually queueing Big Friendly Greeting Device instead returns to Thundergrumble
+after its round and turns demo mode off, keeping balances and Loot.
 See the [auction controls and rotation](docs/auction-plan.md#approved-rotation-and-administrator-preview-order)
 for presentation timing and finale details.
 

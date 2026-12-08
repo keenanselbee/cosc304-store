@@ -1,8 +1,8 @@
 <div class="auction-lineup" id="auction-lineup" role="group" aria-label="Previous, current and next auction items">
-  {% set icon_slugs = ['thundergrumble', 'affectionate-cube', 'unobtainium', 'devil-fruit', 'ronni-the-witch', 'seven-wish-orbs', 'necronomicon', 'wabbajack', 'holy-grail', 'astral-prism'] %}
+  {% set icon_slugs = ['thundergrumble', 'affectionate-cube', 'unobtainium', 'devil-fruit', 'ronni-the-witch', 'seven-wish-orbs', 'necronomicon', 'wabbajack', 'holy-grail', 'astral-prism', 'big-friendly-greeting-device'] %}
   {% set catalogue = namespace(items=[]) %}
   {% for item in auction_items if item.slug in icon_slugs %}
-    {% set catalogue.items = catalogue.items + [dict(slug=item.slug, position=item.position, name=item.name, icon=icon_slugs.index(item.slug))] %}
+    {% set catalogue.items = catalogue.items + [dict(slug=item.slug, position=item.position, name=item.name, icon=icon_slugs.index(item.slug), manual_only=item.slug == 'big-friendly-greeting-device')] %}
   {% endfor %}
   <script type="application/json" class="auction-lineup-catalogue">{{ catalogue.items|tojson }}</script>
   {% for role, label in [('previous', 'Previous'), ('current', 'Current'), ('next', 'Next')] %}

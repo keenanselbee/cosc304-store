@@ -2,8 +2,8 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {resolve, mount} = require('../static/js/auction-lineup.js');
 const items = ['thundergrumble', 'affectionate-cube', 'unobtainium', 'devil-fruit',
-  'ronni-the-witch', 'seven-wish-orbs', 'necronomicon', 'wabbajack', 'holy-grail', 'astral-prism']
-  .map((slug, index) => ({slug, position: index + 1}));
+  'ronni-the-witch', 'seven-wish-orbs', 'necronomicon', 'wabbajack', 'holy-grail', 'astral-prism', 'big-friendly-greeting-device']
+  .map((slug, index) => ({slug, position: index + 1, manual_only: slug === 'big-friendly-greeting-device'}));
 const state = (slug, extra = {}) => ({lineup_position: items.find(x => x.slug === slug)?.position || 1,
   round: slug ? {item: {slug}} : null, ...extra});
 
@@ -21,7 +21,14 @@ test('manual queues, repeats, finale override and cancellation preserve the curr
   assert.deepEqual(resolve(state('ronni-the-witch', {next_item_slug: 'ronni-the-witch'}), items),
     {current: 'ronni-the-witch', next: 'ronni-the-witch'});
   assert.equal(resolve(state('ronni-the-witch'), items).next, 'seven-wish-orbs');
-  assert.equal(resolve(state('astral-prism', {next_item_slug: 'ronni-the-witch'}), items).next, '');
+  assert.equal(resolve(state('astral-prism', {next_item_slug: 'ronni-the-witch'}), items).next, 'big-friendly-greeting-device');
+});
+test('BFG is only advertised after Prism or explicitly queued, then previews the normal restart', () => {
+  assert.equal(resolve(state('holy-grail'), items).next, 'astral-prism');
+  assert.equal(resolve(state(null, {lineup_position: 11}), items).next, '');
+  assert.equal(resolve(state('ronni-the-witch', {next_item_slug: 'big-friendly-greeting-device'}), items).next, 'big-friendly-greeting-device');
+  assert.equal(resolve(state('big-friendly-greeting-device', {demo_jump_pending: true}), items).next, 'thundergrumble');
+  assert.equal(resolve(state('big-friendly-greeting-device', {next_item_slug: 'holy-grail'}), items).next, 'holy-grail');
 });
 test('gathering shows the selected item now, then advances or follows a pending demo jump', () => {
   const gathering = state(null, {upcoming_item: {slug: 'affectionate-cube'}, next_item_slug: 'affectionate-cube'});
@@ -62,9 +69,10 @@ test('three slots handle queued repeats and boundaries without mutations on iden
   assert.equal(nodes[0].label.textContent, 'Start');
   update(state('astral-prism'));
   assert.equal(nodes[0].disabled, true);
-  assert.equal(nodes[2].disabled, true);
-  assert.equal(nodes[2].icon.hidden, true);
-  assert.equal(nodes[2].label.textContent, 'End');
+  assert.equal(nodes[2].disabled, false);
+  assert.equal(nodes[2].icon.hidden, false);
+  assert.equal(nodes[2].label.textContent, 'Next');
+  assert.equal(nodes[2].dataset.slug, 'big-friendly-greeting-device');
 });
 test('immediate preview jumps and reloads use shared history, never catalogue neighbours', () => {
   const {update, nodes} = rail();
