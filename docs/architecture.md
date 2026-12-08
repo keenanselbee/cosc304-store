@@ -2118,6 +2118,26 @@ Presentation review is separate from SQL rollback, cross-process scheduling,
 restart durability and classroom capacity. See the
 [current verification record](auction-plan.md#current-verification-evidence).
 
+## Shop and showcase development
+
+For shop work without the full SQL auction, use the local development services:
+
+```powershell
+docker compose up -d --build
+```
+
+Open **http://localhost** after startup. Initial setup creates the sample store;
+restarting preserves its data. Use the [README](../README.md#local-demo) for the
+complete SQL auction demo.
+
+```powershell
+docker compose stop        # Stop services
+docker compose up -d       # Restart services
+docker compose logs -f app # Inspect startup or application errors
+```
+
+Do not use `docker compose down -v` unless you intend to delete the local database.
+
 ## Local database maintenance
 
 To apply a changed private Gruk password without resetting store data, update
