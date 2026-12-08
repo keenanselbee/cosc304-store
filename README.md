@@ -96,6 +96,45 @@ The Python suite creates and removes its own test database, preserving saved dem
 data. See [verification commands](docs/architecture.md#local-verification-commands)
 for browser, recovery and performance checks.
 
+## Production services
+
+The live site runs five Docker services on one DigitalOcean server:
+
+```text
+DigitalOcean server
+|
+|-- app container
+|   `-- Gunicorn manager process
+|       |-- Web worker process 1: up to 64 request threads
+|       `-- Web worker process 2: up to 64 request threads
+|
+|-- scheduler container
+|   |-- Supervisor process
+|   `-- Auction scheduler worker process
+|
+|-- renderer container
+|   |-- Deed-rendering coordinator process
+|   `-- Up to 3 image-rendering child processes
+|
+|-- sqlserver container
+|   `-- SQL Server database engine
+|
+`-- tunnel container
+    `-- Cloudflare Tunnel process
+```
+
+Gunicorn runs Flask and handles browser requests. The scheduler advances the
+shared auction, with a supervisor that restarts its worker after a stall or
+failure. The separate renderer creates deed images without occupying web request
+threads. SQL Server stores the shared records; the tunnel provides public access
+to the website while the database stays on a private network.
+
+All services share the server's CPU and memory. Threads handle concurrent
+requests, not one permanent connection per player. The setup service runs only
+when needed for database setup and migrations. The local SQL demo uses the same
+core services with a local HTTPS preview instead of the public tunnel.
+See [architecture](docs/architecture.md) for implementation details.
+
 ## Code and guides
 
 - `gruk/`: Python routes, SQL, authentication and auction logic; `app.py` starts Flask.
