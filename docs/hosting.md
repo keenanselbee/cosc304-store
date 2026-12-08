@@ -1,9 +1,9 @@
 # Public classroom demo
 
 The live site is https://gruk.bid on the 4-vCPU/8-GB DigitalOcean Droplet.
-Verified December 8, 2026: schema **19**, application source `5cc5949d38a5a1dda437972a0f2aab4de7d511c0`,
-release `5cc5949d38a5a1dda437972a0f2aab4de7d511c0-ae83cd9e`,
-image `sha256:2ef09d1f8f55f4fcc5b550e81daaa2980d987f9e28349e53c9e9bcb341511912`.
+Verified December 8, 2026: schema **19**, application source `791fddea49f3d65ce4c2f0bf672977daf9e26c52`,
+release `791fddea49f3d65ce4c2f0bf672977daf9e26c52-0f61aabe`,
+image `sha256:233e132f9e8bcee89e9b7e1c82d4301d51dd89e4f169da8327121072008afdc9`.
 
 The first arrival starts the normal ten-item run: Thundergrumble, Cube,
 Unobtainium, Demon Fruit, Ronni, Seven Wish Orbs, Necronomicon, Wabbajack,
@@ -33,20 +33,29 @@ and [architecture](architecture.md) for implementation details.
 
 ## Current verification
 
-The deployed checkpoint passed **467 Python/SQL tests**, **105 JavaScript tests**,
+The deployed checkpoint passed **472 Python/SQL tests**, **106 JavaScript tests**,
 built-image packaging, audio-manifest checks and disposable SQL production
 activation/startup/HTTP checks. The refreshed lean submission also builds, and
 every packaged runtime file matches the verified release image.
 
-Normal public DNS/HTTPS Chrome verification matched the changed stylesheet's
-hash and the approved category ordering. The auction header measured **90px at
+Normal public DNS/HTTPS Chrome verification confirmed the authenticated host's
+BFG queue option, manual-only preview metadata and exact CSS, JavaScript and
+versioned atlas hashes, with no browser JavaScript errors. Local browser checks
+queued BFG, completed its round, observed Thundergrumble next with demo mode off,
+then confirmed Prism advertises BFG and the icon's keyboard tooltip works.
+SQL tests cover sold/unsold BFG, pause/sleep, explicit queue precedence,
+Prism's queue guard and transactional rollback. The expanded lossless atlas is
+89,316 bytes; the original ten decoded icons remain pixel-identical.
+These checks added no live bids, awards or room-setting changes.
+
+Retained layout verification matched the approved category ordering. The auction header measured **90px at
 1280 x 600** and **142px at 1800 x 1250**, with no horizontal overflow or reserved
 scrollbar gap. Local browser previews covered 21 combinations of shop, auction
 and Loot across laptop/desktop viewport and display-scaling scenarios. The larger
 desktop header retained its original proportions. SQL regression tests cover an
 unfinished introduction sleeping or pausing without duplicating Previous/Current.
 
-The public customer checks passed Quick Character entry, competing bids,
+The preceding public customer checks passed Quick Character entry, competing bids,
 duplicate-request retry, one winner charge with the loser balance unchanged,
 the visible winner popup, owned PNG access, cross-account denial and a decoded
 full deed after reconnect. Across diagnostic retries, six disposable customers
