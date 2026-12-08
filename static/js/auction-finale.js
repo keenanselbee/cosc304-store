@@ -405,7 +405,7 @@
       options.speak('No. No opening. Gruk specifically paid for sealed.', {id: 'prism-cracking', priority: 5});
     }
     if (elapsed >= 5800 && elapsed < 6000 && !active.departureSpoken) {
-      active.departureSpoken = true; options.speak('Oh, that bad. EVERY ORC FOR HIMSELF! Gruk outta here!', {id: 'prism-departure', priority: 5});
+      active.departureSpoken = true; options.speak('Oh, that bad. EVERY ORC FOR THEMSELF! Gruk outta here!', {id: 'prism-departure', priority: 5});
     }
     timer = setTimeout(tick, 100);
   }

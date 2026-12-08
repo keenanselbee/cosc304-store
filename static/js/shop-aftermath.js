@@ -20,7 +20,7 @@
     ['Are you all right?', 'Gruk taking inventory. Two arms. Two legs. No ceiling. Could be worse.'],
     ['Can I get a refund?', 'Look around. Even the refunds gone.'],
     ['When will you reopen?', 'When inside stays inside.'],
-    ['I will leave you to it.', null],
+    ["I'll leave you to it.", null],
   ];
   let actor, prepared, busy = false, closed = false, answers = 0, idle, generation = 0;
   const poseReady = {}, decodedPoses = new Set();

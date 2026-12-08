@@ -198,6 +198,8 @@ def get_room_state(actor):
                 can_change_demo=True,
                 demo_jump_pending=bool(presentation.get('demo_start_pending')),
                 lineup_position=room['lineupPosition'],
+                previous_item_slug=presentation.get('previous_item_slug') if lot or upcoming else
+                    presentation.get('lineup_current', {}).get('slug'),
                 next_item_slug='astral-prism' if presentation.get('finale_queued') else
                     presentation.get('next_item') or (demo.START_SLUG if presentation.get('demo_start_pending') else None),
                 round=round_state, upcoming_item=upcoming, result=result, bids=bids,
@@ -324,7 +326,14 @@ def perform_action(actor, data):
                 require_current_visit(room, data)
                 receipt.update(status='accepted', bid_id=accept_bid(cursor, room, user, data, now))
             else:
+                changes_display = action in ('pause', 'resume', 'settings', 'select_item',
+                                             'queue_finale', 'cancel_finale', 'reset_room')
+                if changes_display:
+                    remember_displayed_item(cursor, room)
                 admin_action(cursor, room, user, action, data, receipt, now)
+                if changes_display:
+                    lifecycle.refresh(cursor, room)
+                    remember_displayed_item(cursor, room)
             cursor.execute('''INSERT INTO auction_request_receipt(eventId,customerId,requestId,payload,response)
                 VALUES (?,?,?,?,?)''', room['eventId'], user['customerId'], request_id, payload, encode(receipt))
             changed(cursor, room)
@@ -505,6 +514,21 @@ def admin_action(cursor, room, user, action, data, receipt, now):
         raise AuctionError('unsupported_action', 'That control is not part of the basic SQL auction.', 422)
 
 
+def remember_displayed_item(cursor, room):
+    """Save display changes under the writer lock, never during state polling."""
+    lot = current_round(cursor, room)
+    state = sql_presentation.room_state(room)
+    item = json.loads(lot['itemSnapshot']) if lot else None
+    if not lot and room['phase'] in ('gathering', 'waking'):
+        item = catalogue_item(cursor, room,
+            'astral-prism' if state.get('finale_queued') else
+            state.get('next_item') or state.get('demo_preview', {}).get('slug'), preview=True)
+    if item:
+        sql_presentation.remember_item(state, item['slug'], lot['roundId'] if lot else None)
+        if encode(state) != room.get('presentationState'):
+            sql_presentation.save_room(cursor, room, state)
+
+
 def catalogue_item(cursor, room, slug=None, *, preview=False):
     position = 'q.position'
     item = one(cursor, f'''SELECT TOP (1) i.itemId AS id,i.slug,i.itemName AS name,i.kind,i.description,
@@ -613,10 +637,17 @@ def advance(cursor, room, now):
             room['phase'] != 'waiting' and room['deadline'] is None):
         raise AuctionError('unavailable', 'The auction phase needs review.', 503)
     online = present(cursor, room['eventId'], now)
+    previous_display = (room['phase'], room['generation'])
+    # An existing room may predate display tracking. Capture its current item
+    # before advancing, without inventing history from catalogue neighbours.
+    if room['phase'] not in ('waiting', 'sleeping') and not sql_presentation.room_state(room).get('lineup_current'):
+        remember_displayed_item(cursor, room)
     lifecycle.apply_pending(cursor, room, now, online)
     if lifecycle.observe_presence(cursor, room, now, online):
         return
     phase = room['phase']
+    if phase in ('gathering', 'waking') and previous_display != (phase, room['generation']):
+        remember_displayed_item(cursor, room)
     lot = None
     if phase == 'results':
         lot = current_round(cursor, room)
@@ -632,6 +663,8 @@ def advance(cursor, room, now):
         else:
             cursor.execute("UPDATE auction_room SET phase='gathering',deadline=? WHERE eventId=?",
                            now + timedelta(seconds=room['rules']['gathering_seconds']), room['eventId'])
+            lifecycle.refresh(cursor, room)
+            remember_displayed_item(cursor, room)
     elif now < room['deadline']:
         if phase == 'bidding':
             lot = current_round(cursor, room)

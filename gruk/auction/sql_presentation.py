@@ -36,8 +36,22 @@ def dialogue_state(lot):
                 reply=next((i for i, line in enumerate(item.get('lines', [])) if line['cue'] == 'reply'), None))
 
 
+def remember_item(state, slug, round_id=None):
+    """Track displayed items, including previews replaced before bidding starts."""
+    current = state.get('lineup_current', {})
+    different = current.get('slug') != slug
+    repeated = round_id is not None and current.get('round_id') not in (None, round_id)
+    if current and (different or repeated):
+        state['previous_item_slug'] = current['slug']
+    # Starting a preview's round is the same display. A later round of that
+    # same item is a repeat; retain its identity through pause/wake previews.
+    state['lineup_current'] = dict(slug=slug,
+        round_id=round_id if round_id is not None else None if different else current.get('round_id'))
+
+
 def new_round(cursor, room, round_id, item):
     state = room_state(room)
+    remember_item(state, item['slug'], round_id)
     state['older'] = state['previous']
     state['previous'], state['current'] = state['current'], []
     if state['juice']['available']:
@@ -60,6 +74,8 @@ def reset(cursor, room):
     state.pop('demo_start_pending', None)
     state.pop('demo_preview', None)
     state.pop('next_item', None)
+    state.pop('lineup_current', None)
+    state.pop('previous_item_slug', None)
     state.update(juice=dict(level=0, available=False), older=[], previous=[], current=[], finale_queued=False)
     save_room(cursor, room, state)  # Preserve idle pools and the event's appearance seed.
 

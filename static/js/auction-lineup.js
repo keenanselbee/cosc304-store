@@ -38,10 +38,9 @@
     });
     return state => {
       const selected = resolve(state, items);
-      const position = items.findIndex(item => item.slug === selected.current);
-      const previous = position > 0 ? items[position - 1].slug : '';
+      const previous = state.previous_item_slug || '';
       const queued = Boolean(state.round && selected.next && selected.next === state.next_item_slug);
-      const nextSignature = selected.current + '/' + selected.next + '/' + queued;
+      const nextSignature = previous + '/' + selected.current + '/' + selected.next + '/' + queued;
       if (signature === nextSignature) return selected;
       signature = nextSignature;
       for (const node of nodes) {

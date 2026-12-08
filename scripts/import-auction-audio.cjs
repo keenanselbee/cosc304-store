@@ -146,8 +146,8 @@ if (prismOnly) {
   gruk(item.slug + '-unsold', item.slug, item.unsold_comment, 'dismissive');
   item.lines.forEach((line, i) => gruk(item.slug + '-line-' + i, item.slug, line.text, 'casual'));
   gruk(item.slug + '-cracking', item.slug, 'No. No opening. Gruk specifically paid for sealed.', 'suspicious');
-  gruk(item.slug + '-departure', item.slug, 'Oh, that bad. EVERY ORC FOR HIMSELF! Gruk outta here!', 'excited',
-    ['Oh, that bad.', 'EVERY ORC FOR HIMSELF!', 'Gruk outta here!']);
+  gruk(item.slug + '-departure', item.slug, 'Oh, that bad. EVERY ORC FOR THEMSELF! Gruk outta here!', 'excited',
+    ['Oh, that bad.', 'EVERY ORC FOR THEMSELF!', 'Gruk outta here!']);
   prismSpell();
   writePartial();
   console.log('Prepared Astral Prism performances; existing voices and effects preserved.');
@@ -173,8 +173,8 @@ if (!ronniOnly) for (const item of catalogue) {
 }
 if (!ronniOnly) {
   gruk('astral-prism-cracking', 'astral-prism', 'No. No opening. Gruk specifically paid for sealed.', 'suspicious');
-  gruk('astral-prism-departure', 'astral-prism', 'Oh, that bad. EVERY ORC FOR HIMSELF! Gruk outta here!', 'excited',
-    ['Oh, that bad.', 'EVERY ORC FOR HIMSELF!', 'Gruk outta here!']);
+  gruk('astral-prism-departure', 'astral-prism', 'Oh, that bad. EVERY ORC FOR THEMSELF! Gruk outta here!', 'excited',
+    ['Oh, that bad.', 'EVERY ORC FOR THEMSELF!', 'Gruk outta here!']);
   gruk('gruk-sold', '*', 'Sold. Good purchase. No refunds.', 'pleased');
   gruk('gruk-vanished', 'unobtainium', "Oh, so that's why it's called that. Keep your ears.", 'suspicious');
 } else {

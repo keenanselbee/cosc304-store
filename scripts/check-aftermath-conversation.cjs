@@ -28,7 +28,7 @@ module.exports = async function finishAftermath(page, conversation = false) {
     assert.equal(await page.locator('#gruk-dialogue button:disabled').count(),1);
     assert(await page.evaluate(()=>document.querySelector('#gruk-dialogue').contains(document.activeElement)));
   }
-  await page.getByRole('button',{name:'I will leave you to it.',exact:true}).click();
+  await page.getByRole('button',{name:"I'll leave you to it.",exact:true}).click();
   await page.waitForFunction(()=>window.shopAftermath.snapshot().closed,null,{timeout:20000});
   assert(await page.locator('.renovation-notice').isVisible());
 };

@@ -60,6 +60,13 @@ transaction that retires the round, whether sold or unsold. Restarting a process
 does not lose the mode, and rollback cannot clear it without completing the finale.
 Fresh admission then starts the normal lineup with saved balances and winnings.
 
+The public `previous_item_slug` comes from the last displayed item saved in the
+room presentation snapshot, including a gathering preview replaced before its
+auction starts. Queuing a future item does not change Previous until that item
+becomes current. Repeats count as another round; reloads retain the history, and
+room resets clear it. Older rooms begin tracking from their current display
+instead of guessing a catalogue predecessor. State polls remain read-only.
+
 `scripts/optimize-browser-images.py` creates checked-in quality-90 WebP
 copies of active shop/auction art, textures, lights, effects and characters.
 Textures and most auction item art retain full resolution. Shop product art fits
@@ -427,7 +434,7 @@ cohorts start at 6.5 seconds with small individual delays. Sprites and debris ar
 removed when their animations finish, and late arrivals skip completed paths.
 All hundred characters finish before 13 seconds. Cleanup cancels animations and
 restores the room; the base auction background remains unchanged and lossless.
-Gruk says “Oh, that bad. EVERY ORC FOR HIMSELF! Gruk outta here!”
+Gruk says “Oh, that bad. EVERY ORC FOR THEMSELF! Gruk outta here!”
 as one performance with two 350-ms pauses, now starting at 5.8 seconds. He ducks at 9.8 seconds, leaving time for the departure line
 to finish without delaying the audience or the server's 15-second finale.
 Both normal flare layers and the Prism-bent flame bed use cell-wrapper edge masks.

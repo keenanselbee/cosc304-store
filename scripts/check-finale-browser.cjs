@@ -160,7 +160,7 @@ module.exports = async function checkFinale(page, {action, json, waitState}) {
   assert(sound.lines.includes('Sold! No refunds.'));
   assert(sound.lines.includes('BREAK.') && sound.lines.includes('UNMAKE.'));
   assert(sound.lines.includes('No. No opening. Gruk specifically paid for sealed.'));
-  assert(sound.lines.includes('Oh, that bad. EVERY ORC FOR HIMSELF! Gruk outta here!'));
+  assert(sound.lines.includes('Oh, that bad. EVERY ORC FOR THEMSELF! Gruk outta here!'));
   assert(!sound.lines.includes('Nobody touch the nothing!'));
   const underVoice = sound.samples.filter(s => s.elapsed > 5900 && s.elapsed < 7000);
   assert(underVoice.length && underVoice.every(s => s.playing && Math.abs(s.gain - .85) < .001), 'Wind stays at full gain under dialogue');

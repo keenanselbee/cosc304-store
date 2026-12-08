@@ -29,7 +29,7 @@ test('gathering shows the selected item now, then advances or follows a pending 
   assert.equal(resolve({...gathering, demo_jump_pending: true, next_item_slug: 'ronni-the-witch'}, items).next, 'ronni-the-witch');
   assert.equal(resolve(state('holy-grail', {demo_jump_pending: true}), items).next, 'astral-prism');
 });
-test('three slots handle queued repeats and boundaries without mutations on identical polls', () => {
+function rail() {
   let mutations = 0;
   const nodes = ['previous', 'current', 'next'].map(slot => ({dataset: {slot},
     classList: {toggle() {mutations++;}}, setAttribute() {mutations++;}, removeAttribute() {mutations++;},
@@ -38,16 +38,22 @@ test('three slots handle queued repeats and boundaries without mutations on iden
       : selector === '.auction-lineup-label' ? this.label : this.icon;}}));
   const update = mount({querySelectorAll: () => nodes, addEventListener() {},
     querySelector: () => ({textContent: JSON.stringify(items.map((item, icon) => ({...item, icon, name: item.slug})))})});
-  update(state('ronni-the-witch'));
-  const first = mutations;
-  for (let i = 0; i < 100; i++) update(state('ronni-the-witch', {server_time: i, roster: []}));
-  assert.equal(mutations, first);
-  assert.equal(nodes[0].dataset.slug, 'devil-fruit');
+  return {update, nodes, mutations: () => mutations};
+}
+test('three slots handle queued repeats and boundaries without mutations on identical polls', () => {
+  const {update, nodes, mutations} = rail();
+  const current = state('ronni-the-witch', {previous_item_slug: 'thundergrumble'});
+  update(current);
+  const first = mutations();
+  for (let i = 0; i < 100; i++) update({...current, server_time: i, roster: []});
+  assert.equal(mutations(), first);
+  assert.equal(nodes[0].dataset.slug, 'thundergrumble');
   assert.equal(nodes[1].tip.textContent, 'Current: ronni-the-witch');
   assert.equal(nodes[2].tip.textContent, 'Next: seven-wish-orbs');
-  update(state('ronni-the-witch', {next_item_slug: 'astral-prism'}));
+  update({...current, next_item_slug: 'astral-prism'});
+  assert.equal(nodes[0].dataset.slug, 'thundergrumble');
   assert.equal(nodes[2].tip.textContent, 'Queued next: astral-prism');
-  update(state('ronni-the-witch', {next_item_slug: 'ronni-the-witch'}));
+  update({...current, next_item_slug: 'ronni-the-witch'});
   assert.equal(nodes[1].dataset.slug, nodes[2].dataset.slug);
   assert.equal(nodes[2].label.textContent, 'Queued next');
   update(state('thundergrumble'));
@@ -55,8 +61,32 @@ test('three slots handle queued repeats and boundaries without mutations on iden
   assert.equal(nodes[0].icon.hidden, true);
   assert.equal(nodes[0].label.textContent, 'Start');
   update(state('astral-prism'));
-  assert.equal(nodes[0].dataset.slug, 'holy-grail');
+  assert.equal(nodes[0].disabled, true);
   assert.equal(nodes[2].disabled, true);
   assert.equal(nodes[2].icon.hidden, true);
   assert.equal(nodes[2].label.textContent, 'End');
+});
+test('immediate preview jumps and reloads use shared history, never catalogue neighbours', () => {
+  const {update, nodes} = rail();
+  update(state(null, {upcoming_item: {slug: 'thundergrumble'}}));
+  const jumped = state(null, {upcoming_item: {slug: 'astral-prism'}, previous_item_slug: 'thundergrumble'});
+  update(jumped);
+  assert.equal(nodes[0].tip.textContent, 'Previous: thundergrumble');
+  assert.equal(nodes[1].dataset.slug, 'astral-prism');
+  const reload = rail();
+  reload.update(jumped);
+  assert.equal(reload.nodes[0].dataset.slug, 'thundergrumble');
+  update(state('astral-prism', {previous_item_slug: 'thundergrumble'}));
+  assert.equal(nodes[0].dataset.slug, 'thundergrumble');
+  update(state(null));
+  assert.equal(nodes[0].disabled, true);
+});
+test('history-only changes repaint Previous, including repeats and backward jumps', () => {
+  const {update, nodes, mutations} = rail();
+  update(state('thundergrumble', {previous_item_slug: 'wabbajack'}));
+  assert.equal(nodes[0].dataset.slug, 'wabbajack');
+  const before = mutations();
+  update(state('thundergrumble', {previous_item_slug: 'thundergrumble'}));
+  assert.ok(mutations() > before);
+  assert.equal(nodes[0].dataset.slug, nodes[1].dataset.slug);
 });

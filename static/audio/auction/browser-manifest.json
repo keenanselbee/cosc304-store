@@ -2531,7 +2531,7 @@
       "id": "astral-prism-departure",
       "item_slug": "astral-prism",
       "speaker": "Gruk",
-      "text": "Oh, that bad. EVERY ORC FOR HIMSELF! Gruk outta here!",
+      "text": "Oh, that bad. EVERY ORC FOR THEMSELF! Gruk outta here!",
       "intent": "excited",
       "gain": 0.85,
       "url": "/static/audio/auction/astral-prism-departure.mp3",
@@ -2563,7 +2563,7 @@
         },
         {
           "at": 1.9254995606407617,
-          "word": "HIMSELF!"
+          "word": "THEMSELF!"
         },
         {
           "at": 2.6675538091696778,

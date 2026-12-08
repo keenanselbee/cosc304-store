@@ -35,7 +35,7 @@ test('The shared spell lead-in does not shorten dialogue, evacuation or the roar
   const f = fixture(false,0,true);
   for (let t=100;t<=13200;t+=100) f.advance(t);
   assert.deepEqual(f.spoken.map(line=>line.text), ['BREAK.','UNMAKE.',
-    'No. No opening. Gruk specifically paid for sealed.', 'Oh, that bad. EVERY ORC FOR HIMSELF! Gruk outta here!']);
+    'No. No opening. Gruk specifically paid for sealed.', 'Oh, that bad. EVERY ORC FOR THEMSELF! Gruk outta here!']);
   assert.deepEqual(f.spoken.map(line=>line.at),[200,1600,3600,9000]);
   assert(f.poses.some(p=>p.pose==='hide' && p.at===13000));
 });
@@ -56,7 +56,7 @@ for (const reduced of [false, true]) test(`Gruk finishes his departure before hi
   const f = fixture(reduced);
   for (let t = 100; t <= 9900; t += 100) f.advance(t);
   assert.deepEqual(f.spoken.map(line => line.text), [
-    'No. No opening. Gruk specifically paid for sealed.', 'Oh, that bad. EVERY ORC FOR HIMSELF! Gruk outta here!',
+    'No. No opening. Gruk specifically paid for sealed.', 'Oh, that bad. EVERY ORC FOR THEMSELF! Gruk outta here!',
   ]);
   for (let i = 0; i < f.spoken.length; i++) {
     const current = f.spoken[i], audio = lines.find(line => line.text === current.text);
