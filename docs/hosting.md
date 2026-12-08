@@ -1,9 +1,9 @@
 # Public classroom demo
 
 The live site is https://gruk.bid on the 4-vCPU/8-GB DigitalOcean Droplet.
-Verified December 8, 2026: schema **19**, application source `e7acada00dce78cee16ae4da6f9bc4e70300346a`,
-release `e7acada00dce78cee16ae4da6f9bc4e70300346a-3d401d68`,
-image `sha256:cd9a64f30f67951be7aab08974ebc4102054c5170d672c49ae960b99e7b9cfe7`.
+Verified December 8, 2026: schema **19**, application source `ca1065234b64e62ed2235b31be5f311a35f0c3e8`,
+release `ca1065234b64e62ed2235b31be5f311a35f0c3e8-88355b6d`,
+image `sha256:8e87872ef31c22fff02a219ea78375a31a9abcf4d9de162c1ab8f321ad100253`.
 
 The first arrival starts the normal ten-item run: Thundergrumble, Cube,
 Unobtainium, Demon Fruit, Ronni, Seven Wish Orbs, Necronomicon, Wabbajack,
@@ -42,14 +42,26 @@ and its reserved space while retaining the full menu height. Shop/aftermath bubb
 leave Gruk's face and title lettering clear. The established 1820x1268 and 1920x1080
 desktop geometry is unchanged; physical laptop/display checks remain separate.
 
-Normal public DNS/HTTPS Chrome verification matched all **14 changed CSS/JavaScript
-asset hashes**. The compact framing, private Gruk controls and `no-store` state
-passed. Two fresh Quick Characters entered and placed competing bids. The winner
-was charged once, the loser balance stayed unchanged, and the decoded winner deed
-appeared **19.5 ms** after the results response made it due. Private Loot, full deed
-and PNG access, cross-account denial, reconnect, password claim and sign-in all
-passed with no JavaScript errors. These are functional smoke checks, not a new
-capacity trial or complete demo-sequence pass.
+The current presentation changes passed local Chrome/Firefox focus, lineup-edge
+and aftermath checks, including reduced motion, mute, blocked storage and missing
+voice. The final lineup ends flush at Current without an End tile. Skip receives
+its visible keyboard outline only when selected. Four vocal sounds match the
+four-word farewell, preserving its roughly 4.2-second tired delivery.
+
+Normal public DNS/HTTPS Chrome verification matched all **five changed CSS/JavaScript
+asset hashes**. Private Gruk controls, `no-store` state and the actual Skip keyboard
+flow passed. The aftermath began revealing at **2.03 seconds** from navigation;
+the farewell played once for **4.15 seconds**. No JavaScript errors occurred.
+The two-second minimum overlaps document/artwork loading, as the separate local
+delayed-load checks confirmed. These checks do not establish a full Prism sequence.
+
+The preceding checkpoint's public two-customer smoke check passed Quick Character
+entry, competing bids, one winner charge, unchanged loser balance, private
+Loot/deed/PNG access, cross-account denial, reconnect, password claim and sign-in.
+Its decoded winner deed appeared **19.5 ms** after the results response made it due.
+That production-data-mutating check was not repeated for this release, at the
+user's request. Neither checkpoint's functional smoke checks establish capacity
+or a complete demo-sequence pass.
 
 Deployment used the verified image, `--skip-backup`, no schema migration and no
 reset. Existing database records and room settings were retained. SQL, web,
@@ -105,8 +117,9 @@ The 100-customer retry failed its strict acceptance targets:
 The current release promotes current artwork, gates reveal on decoding
 with a bounded placeholder fallback, and reserves audio capacity for current cues.
 Opening-burst bidding is measured separately from the winner test. These changes
-have passed the public two-account functional checks above; the 50/100-customer
-public capacity trials have not been repeated for this release. Do not call the
+passed the preceding checkpoint's public two-account functional checks above;
+the latest presentation update did not repeat those checks or the 50/100-customer
+public capacity trials. Do not call the
 100-customer presentation fully verified yet.
 
 The separate 100-client API trial provides broader bidding evidence:
