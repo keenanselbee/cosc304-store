@@ -61,24 +61,37 @@ transaction that retires the round, whether sold or unsold. Restarting a process
 does not lose the mode, and rollback cannot clear it without completing the finale.
 Fresh admission then starts the normal lineup with saved balances and winnings.
 
-Shop Tools can queue/cancel this same mode through the ordinary CSRF-protected,
-admin-only action endpoint. Queueing is allowed only in an inactive waiting room;
+Shop Tools exposes a minimal `/auction/live/demo` GET/POST endpoint to all visitors.
+GET returns only status and queue availability. CSRF-protected POST can queue the
+same mode without login; cancellation rechecks the SQL administrator role.
+Queueing requires an inactive waiting room with no unfinished lot and no unexpired
+human presence lease, including Gruk. The room write lock serializes the check
+with arrivals and other queue requests. Repeated queueing is a no-op. Public status
+uses 30/browser and 6,000/network requests per minute; queue/cancel uses 6/600,
+in addition to the existing bounded burst guard. The menu polls only while open
+and visible. The legacy host action keeps the same empty-room requirement;
 the durable `class_demo_queued` flag waits for a non-admin eligible customer lease.
 Consumption, demo settings and the Thundergrumble position change under the room
 lock. This explicit demo request starts even when normal auto-start is disabled;
 the saved normal setting stays intact. Account identities remain unchanged.
 
-`auction_participant.classDemoBonus` records a one-time bonus equal to the original
-`startingEars`, per customer/event. New entrants receive it when class mode is
+`auction_participant.classDemoBonus` records a one-time bonus equal to twice the
+original `startingEars`, giving a triple allowance per customer/event. New entrants
+receive it when class mode is
 queued or active; present customers receive it when the host enables the mode or
-the scheduler admits the crowd. A conditional SQL UPDATE adds the bonus to the
-remaining balance and stores the amount together. It never refunds spending and
+the scheduler admits the crowd. A conditional SQL UPDATE adds the missing bonus
+to the remaining balance and stores the total together. Existing double allowances
+receive only one additional base allowance. It never refunds spending and
 excludes Gruk and simulated actors. Toggles, room resets, reconnects and guest
 claims preserve the marker. An existing balance too close to the 1,000,000 ceiling
 defers the bonus until it fits. Entrance reads room mode before acquiring the
 customer participation lock, preserving room-before-participant lock ordering.
-The welcome allowance and explicit host allowance resets include the saved bonus;
-spoken welcome audio and entrance choreography remain unchanged.
+The entrance response and explicit host allowance resets include the saved bonus.
+The balance displays the total without a separate bonus notice or tooltip;
+welcome choices, spoken audio and entrance choreography remain unchanged.
+Schema 21 expands the bonus constraint to accept both historical double and new
+triple allowances. Migration preserves all balances and grants; eligible entrance
+or scheduler processing supplies any missing bonus, with the same balance ceiling.
 
 Schema 20 extends the non-login NPC ledger to IDs 8-49, preserving the original
 seven ID/name constraints and all money, seat, bid and award foreign keys. The
@@ -99,6 +112,26 @@ arrival delay, current leader and funds under the room lock. It uses the existin
 bid ledger, bounded deadline extensions and transactional settlement/award path.
 No automatic classmate refills occur between rounds. Historical awards retain
 their owner-name and result snapshots when a later demo reuses its fixed actors.
+Classmate opportunities are spaced 1.2-1.8 seconds apart. Both fake bidder paths
+also consult the same last accepted bid time: in Demo mode they wait a stable
+1.2-1.8 seconds after a simulated offer, and in either mode at least 1.5 seconds
+after a human offer. Existing slower original-NPC policies still apply. This
+shared spacing also exceeds a one-second individual simulated-bidder cooldown.
+
+The Bid button keeps exact displayed prices. `auction-bid-input.js` shares a
+one-second browser cadence between clicks and holding, discards extra clicks and
+never catches up after delays. Holding waits through pending/leading states and
+stops on release, pointer exit/cancel, focus loss, hidden tabs, disconnection or
+round/account/generation changes. The server retains its 30-per-browser and
+4,000-per-network minute limits, identity/funds/deadline checks and request receipts.
+A definitive low offer returns the authoritative minimum in the same response;
+the browser refreshes the displayed offer without sending another single-click
+bid. Unknown responses retry only the identical request ID and amount.
+
+Demo round snapshots override the stranger threshold to 400. The probability
+curve doubles and caps at one while demo mode is active, preserving zero chance
+at/above 400, disabled/zero-chance settings, gift bands, cooldowns, pity handling
+and private transactional delivery. Saved normal settings remain untouched.
 
 Public state distinguishes `kind: demo` from fixed NPC artwork, supplies preferred
 visual seats and at most three pending arrivals for low-priority image warming.
@@ -167,6 +200,11 @@ Placement reserves that growth and prioritizes the local label. Winner and curse
 colours retain priority, and reduced motion removes the size transition.
 The disposable browser check covers 25/50/75/100 preview characters, unchanged
 polls, changed labels/reactions, departures, resizing and reduced-motion recovery.
+`node scripts/check-bidder-nameplates-browser.cjs` is a separate local rendering
+check using the class cast and real artwork without SQL or account writes. It
+checks each visible active bidder for a correct, unclipped, non-overlapping name
+at four laptop/desktop room sizes with normal and reduced motion. It requires
+Python and Playwright (or `PYTHON` and `PLAYWRIGHT_MODULE` paths).
 
 Necronomicon mouth frames follow the six recordings' existing word timestamps.
 The shared mouth helper starts again at actual voice playback, closes during word
@@ -1493,8 +1531,8 @@ It creates the round, top-ups and audit atomically, with
 one funding entry per round so retries/recovery cannot fund twice. Room reset
 preserves balances; a subsequent new round can perform its configured top-up.
 
-Raise `AuctionError(code, message, status=409, retry_after=None)`. The adapter emits
-`{error, code, retry_after}` JSON; global early guard errors emit `{error}` JSON,
+Raise `AuctionError(code, message, status=409, retry_after=None, minimum=None)`. The adapter emits
+`{error, code, retry_after}` JSON, plus `minimum` on a price rejection; global early guard errors emit `{error}` JSON,
 including GET polls without a JSON content type. Include `Retry-After` seconds for
 429. Codes include `unauthenticated`/401; `not_joined`, `forbidden`, `restricted`/403;
 `not_owned`/404; `stale_generation`, `stale_round`, `round_closed`, `not_present`,
@@ -1524,7 +1562,7 @@ For example, an authenticated customer's bid request is:
 An accepted response includes `{"ok":true,"request_id":"bid-demo-001",
 "status":"accepted","bid_id":1}` plus the complete authoritative `state` above.
 A competing stale amount receives `{"code":"too_low","error":"The next bid is
-at least 20 ears.","retry_after":null}` with HTTP 409. The backend never silently
+at least 20 ears.","retry_after":null,"minimum":20}` with HTTP 409. The backend never silently
 turns that request into a 20-ear bid. Test actors, examples, and assertions are in
 `tests/test_auction_sql.py` and `tests/test_auction_sql_handoff.py`.
 Shared SQL setup lives in `tests/auction_sql_fixture.py`; pure policy/render tests
@@ -2404,9 +2442,11 @@ real seat assignment. The 25/50/75/100 targets include existing seated attendees
 no real attendee is removed. Preview entries never enter the shared roster or
 audio roster, and disappear on Actual/reload. Label placement reserves Gruk's authored stage footprint, his nameplate and the
 current item (with hover margins). It measures once per layout and searches a bounded list of nearby positions in stable priority/seat
-order; it does not run a per-frame collision simulation. Winner, leader and self
-reserve the remaining space first. Sideways/lower candidates precede upward
-offsets; labels that cannot fit are hidden. Item decode schedules a fresh layout. Idle labels in front of large NPCs with conflicting default
+order; it does not run a per-frame collision simulation. The active bidder reserves
+space first, followed by self, winner/curse and previous bidders. Bidding/reaction
+names can try wider horizontal offsets beside the podium, with pointers to their
+heads. Partially cropped figures keep an edge-clamped label anchor. Labels that
+still cannot fit are hidden. Item decode schedules a fresh layout. Idle labels in front of large NPCs with conflicting default
 positions get the last choice, with pointers connecting displaced labels.
 
 `auction-room-effects.js` consumes the existing deduplicated `sale_impact` cue.

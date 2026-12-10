@@ -160,7 +160,8 @@ def require_limit(action):
                            'entry': (60, 600), 'cart': (120, 1200),
                            'auction_bid': (30, 4000), 'auction_presence': (240, 24000),
                            'auction_admin': (60, 600), 'auction_deed': (12, 1200),
-                           'auction_deed_preview': (60, 6000)}[action]
+                           'auction_deed_preview': (60, 6000),
+                           'auction_demo_status': (30, 6000), 'auction_demo_queue': (6, 600)}[action]
     if current_app.config.get('AUCTION_BACKEND') == 'sql' and action in ('login', 'register'):
         network = 300
     try:

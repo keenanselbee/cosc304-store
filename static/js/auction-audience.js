@@ -665,17 +665,21 @@
     const mountedIds = new Set(Array.from(audience.querySelectorAll('.audience-person'), element => element.dataset.person));
     for (const person of attendees) {
       if (!mountedIds.has(person.id)) continue;
-      const x = offsetX + person.seat.headX * scale;
+      const headX = offsetX + person.seat.headX * scale;
+      const centre = offsetX + person.seat.x * scale, halfWidth = person.seat.size * scale / 2;
+      const x = Math.max(4, Math.min(bounds.width - 4, headX));
       const top = offsetY + person.seat.head * scale;
       const bottom = offsetY + person.seat.y * scale;
-      if (top < bounds.height && bottom > 0 && x >= 0 && x <= bounds.width) visible.push({person, x, top});
+      if (top < bounds.height && bottom > 0 && centre + halfWidth > 0 && centre - halfWidth < bounds.width)
+        visible.push({person, x, top});
     }
     const existingLabels = new Map([...labels.children].map(label => [label.dataset.person, label]));
     const visibleIds = new Set(visible.map(entry => entry.person.id));
     for (const [id, label] of existingLabels) if (!visibleIds.has(id)) label.remove();
     // Important names reserve space first. A foreground idle character in a
     // large NPC's sightline gets the last choice of nearby label positions.
-    const priority = person => person.id === visitor || isCursed(person.id) ? 5 : person.id === winner || person.id === confusedId ? 4 : person.id === selected ? 3 : Number(person.npc);
+    const priority = person => person.id === selected ? 6 : person.id === visitor || isCursed(person.id) ? 5
+      : person.id === winner || person.id === confusedId ? 4 : person.latestBid ? 2 : Number(person.npc);
     for (const entry of visible) {
       const {person} = entry;
       const label = existingLabels.get(person.id) || document.createElement('span');
@@ -713,6 +717,14 @@
       const candidates = [[0, 0], [-24, 0], [24, 0], [-48, 0], [48, 0], [-40, -14], [40, -14], [0, -24]];
       for (const rise of [h + 8, 2 * (h + 8), 3 * (h + 8)]) {
         for (const shift of [0, -40, 40, -72, 72]) candidates.push([shift, rise]);
+      }
+      // Inner seats can sit directly below the reserved podium area. Give
+      // bidding/reaction names room beside it before hiding them. Keep the
+      // search bounded, collision checked and linked back to the same head.
+      if (priority(person) >= 2) {
+        for (const shift of [-112, 112, -160, 160, -224, 224, -288, 288]) {
+          for (const rise of [0, h + 8, 2 * (h + 8)]) candidates.push([shift, rise]);
+        }
       }
       for (const [shift, rise] of candidates) {
         const left = Math.max(4, Math.min(bounds.width - w - 4, x - w / 2 + shift));

@@ -52,16 +52,21 @@ clearing cookies. No email or address is required to register.
    good stuff. > No > Dozens, Hundreds or Lost count**. Register or sign in when
    prompted. Bid with another customer and check the winner's Loot and deed.
 
-Gruk can pause/resume the auction, queue an item and enable **Class demo mode**
-for a shorter presentation with simulated classmates. From the shop, **Tools >
-Queue class demo** arms the next customer visit: sign out, create a Quick Character
-and enter normally. Classmates join gradually, growing toward 50 seated characters.
+Gruk can pause/resume the auction, queue an item and enable **Demo mode**
+for a shorter presentation with simulated classmates. Anyone, including a signed-out
+visitor, can use shop **Tools > Queue demo** when the room is empty and idle.
+The next customer enters normally to begin. Classmates join gradually, growing toward 50 seated characters.
 Their finite Dozens/Hundreds/Lost count budgets carry across rounds. Real players
-receive a one-time bonus: their usual starting allowance is doubled
+receive a one-time bonus: their usual starting allowance is tripled
 when joining a queued or active class demo. Existing spending stays spent.
 The demo runs
 Thundergrumble, Ronni, Seven Orbs, Necronomicon, Wabbajack and Astral Prism.
 The normal ten-item lineup remains available with demo mode off.
+In either mode, click for one exact bid or hold to bid again when outbid, at most
+once per second. Release to stop; holding never carries into the next round.
+The existing 30-attempts-per-minute limit still applies. During Demo mode, the
+stranger can help below 400 ears with twice the normal probability curve, capped
+at 100%; normal-mode assistance and gift sizes stay unchanged.
 Manually queueing Big Friendly Greeting Device instead returns to Thundergrumble
 after its round and turns demo mode off, keeping balances and Loot.
 See the [auction controls and rotation](docs/auction-plan.md#approved-rotation-and-administrator-preview-order)

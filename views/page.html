@@ -38,6 +38,7 @@
   <script defer src="{{ url_for('static', filename='js/auction-crowd-plan.js') }}"></script>
   <script defer src="{{ url_for('static', filename='js/auction-crowd-engine.js') }}"></script>
   <script defer src="{{ url_for('static', filename='js/auction-bid-plan.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/auction-bid-input.js') }}"></script>
   <script defer src="{{ url_for('static', filename='js/auction-audio.js') }}"></script>
   <script defer src="{{ url_for('static', filename='js/auction-throws.js') }}"></script>
   <script defer src="{{ url_for('static', filename='js/deed-images.js') }}"></script>
@@ -49,6 +50,7 @@
   <script defer src="{{ url_for('static', filename='js/auction-patron.js') }}"></script>
   {% endif %}
   <script defer src="{{ url_for('static', filename='js/tools.js') }}"></script>
+  {% if auction_live and not auction %}<script defer src="{{ url_for('static', filename='js/demo-tools.js') }}"></script>{% endif %}
   {% if endpoint == 'listorder.list_orders' %}
   <script defer src="{{ url_for('static', filename='js/deed-previews.js') }}"></script>
   {% endif %}
@@ -114,17 +116,21 @@
         <form method="post" action="{{ url_for('lab_tools.reset_gruk') }}">
           <input type="hidden" name="csrf_token" value="{{ tools_csrf_token }}">
           <button type="submit" class="tools-action">Reset Gruk dialogue</button>
-          <small>Restart the conversation and reopen the shop. Your auction access and balance are kept.</small>
+          <small>Keeps your ears and Loot.</small>
         </form>
+        {% if auction_live %}
+        <div id="demo-tools" data-url="{{ url_for('auction_live.demo_queue') }}" data-csrf="{{ tools_csrf_token }}">
+          <button type="button" class="tools-action" data-demo-action="queue" disabled>Queue demo</button>
+          {% if is_admin %}<button type="button" class="tools-action" data-demo-action="cancel" hidden>Cancel queued demo</button>{% endif %}
+          <small id="demo-tools-status" role="status"></small>
+        </div>
+        {% endif %}
         {% if is_admin %}
         {% if auction_live %}
         <div id="auction-store-control">
           <script type="application/json" id="auction-live-config">{{ auction_live_config|tojson }}</script>
-          <button type="button" class="tools-action button" data-auction-action="queue_class_demo">Queue class demo</button>
-          <button type="button" class="tools-action button button-secondary" data-auction-action="cancel_class_demo" hidden>Cancel queued class demo</button>
-          <small id="class-demo-queue-status" role="status">Start a classroom crowd on your next customer visit.</small>
-          <button type="button" class="tools-action button button-warning" data-auction-action="reset_room">Reset auction room</button>
-          <small>Restart the lineup after the current result. Balances and winnings are kept.</small>
+          <button type="button" class="tools-action tools-action--danger" data-auction-action="reset_room">Reset auction room</button>
+          <small>Keeps balances and winnings.</small>
           <p id="auction-admin-status" role="status"></p>
         </div>
         {% endif %}

@@ -2,7 +2,7 @@
 import os
 import secrets
 from gruk.security.passwords import hash_password
-from gruk.database.auction_schema import catalogue_and_awards, room_lifecycle, balance_adjustments, npc_bidding, scheduler_health, patron_recovery, shared_presentation, deed_jobs, class_demo_actors
+from gruk.database.auction_schema import catalogue_and_awards, room_lifecycle, balance_adjustments, npc_bidding, scheduler_health, patron_recovery, shared_presentation, deed_jobs, class_demo_actors, triple_class_allowance
 
 
 def secure_accounts(cursor):
@@ -238,4 +238,4 @@ MIGRATIONS = {2: secure_accounts, 3: request_counters, 4: shipment_orders, 5: ch
               9: host_auction_allowance, 10: auction_rounds, 11: catalogue_and_awards,
               12: room_lifecycle, 13: balance_adjustments, 14: npc_bidding, 15: scheduler_health,
               16: patron_recovery, 17: shared_presentation, 18: deed_jobs, 19: quick_accounts,
-              20: class_demo_actors}
+              20: class_demo_actors, 21: triple_class_allowance}

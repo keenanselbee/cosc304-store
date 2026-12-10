@@ -104,6 +104,40 @@ def present(cursor, event_id, now):
                                            event_id, now)}
 
 
+def demo_availability(cursor, room, now):
+    presentation = sql_presentation.room_state(room)
+    occupied = cursor.execute('''SELECT TOP (1) 1 FROM auction_presence
+        WHERE eventId=? AND expiresAt>?''', room['eventId'], now).fetchone()
+    idle = room['phase'] == 'waiting' and not room['hasStarted'] and not current_round(cursor, room)
+    status = ('queued' if presentation.get('class_demo_queued') else 'active' if room['rules']['demo_mode']
+              else 'ready' if idle and not occupied else 'busy')
+    return dict(status=status, can_queue=bool(idle and not occupied and status == 'ready'))
+
+
+def demo_queue(action=None, actor=None):
+    """Minimal public queue capability. No public roster, identity or host controls."""
+    with transaction(bool(action), require_health=True) as (cursor, room, now):
+        if action == 'cancel':
+            if not actor or not person(cursor, room, actor, require_join=False)['isAdmin']:
+                raise AuctionError('forbidden', 'Administrator access is required.', 403)
+        elif action not in (None, 'queue'):
+            raise AuctionError('invalid_input', 'Choose queue or cancel.', 422)
+        available = demo_availability(cursor, room, now)
+        if action == 'queue' and available['status'] != 'queued' and not available['can_queue']:
+            raise AuctionError('round_busy', 'The auction must be empty and idle to queue a demo.')
+        if action and ((action == 'queue' and available['can_queue']) or
+                       (action == 'cancel' and available['status'] == 'queued')):
+            presentation = sql_presentation.room_state(room)
+            if action == 'queue':
+                presentation['class_demo_queued'] = True
+            else:
+                presentation.pop('class_demo_queued', None)
+            sql_presentation.save_room(cursor, room, presentation)
+            changed(cursor, room)
+            available = demo_availability(cursor, room, now)
+        return available
+
+
 def visit_state(actor):
     """Capture admission for one freshly opened auction document, not each poll."""
     with transaction() as (cursor, room, now):
@@ -380,7 +414,7 @@ def accept_bid(cursor, room, user, data, now):
     rules = json.loads(lot['settingsSnapshot'])
     minimum = lot['offer'] + rules['increment'] if lot['offer'] else rules['opening']
     if amount < minimum:
-        raise AuctionError('too_low', f'The next bid is at least {minimum} ears.')
+        raise AuctionError('too_low', f'The next bid is at least {minimum} ears.', minimum=minimum)
     if amount > user['balance']:
         raise AuctionError('insufficient_funds', 'You do not have enough ears for that bid.')
     deadline = min(lot['hardDeadline'], max(lot['bidDeadline'], now + timedelta(seconds=rules['bid_extension_seconds'])))
@@ -435,8 +469,8 @@ def admin_action(cursor, room, user, action, data, receipt, now):
                 sql_presentation.save_room(cursor, room, presentation)
         cursor.execute('UPDATE auction_room SET settings=?,settingsRevision=settingsRevision+1 WHERE eventId=?', encode(rules), event)
     elif action in ('queue_class_demo', 'cancel_class_demo'):
-        if action == 'queue_class_demo' and (room['phase'] != 'waiting' or room['hasStarted'] or current_round(cursor, room)):
-            raise AuctionError('round_busy', 'Queue a class demo when the auction is inactive. Use the auction toggle for a running room.')
+        if action == 'queue_class_demo' and not demo_availability(cursor, room, now)['can_queue']:
+            raise AuctionError('round_busy', 'The auction must be empty and idle to queue a demo.')
         state = sql_presentation.room_state(room)
         if action == 'queue_class_demo':
             state['class_demo_queued'] = True
@@ -715,7 +749,7 @@ def advance(cursor, room, now):
     elif now < room['deadline']:
         if phase == 'bidding':
             lot = current_round(cursor, room)
-            if lot and sql_npcs.tick(cursor, lot, online, now):
+            if lot and sql_npcs.tick(cursor, lot, online, now, demo=room['rules']['demo_mode']):
                 changed(cursor, room)
             if lot and sql_presentation.speak(cursor, room, lot, now, online):
                 changed(cursor, room)

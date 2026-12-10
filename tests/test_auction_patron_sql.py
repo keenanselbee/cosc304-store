@@ -56,6 +56,22 @@ class SqlPatronTests(unittest.TestCase):
         self.assertEqual(backend.get_room_state(self.alice)['phase'], 'waiting')
 
     @patch('gruk.auction.sql_patron.random', return_value=0)
+    def test_demo_stranger_can_help_below_400_but_not_at_400(self, _):
+        self.settings(demo_mode=True)
+        self.core.presence(self.alice)
+        self.core.presence(self.bob)
+        backend.tick()  # Grant entry allowances before modelling later spent balances.
+        self.fixture.set_balance(self.alice['id'], 399)
+        self.fixture.set_balance(self.bob['id'], 400)
+        self.results()
+        self.assertEqual(backend.get_room_state(self.alice)['patron']['status'], 'scheduled')
+        self.assertIsNone(backend.get_room_state(self.bob)['patron'])
+        self.due()
+        backend.tick()
+        self.assertEqual(self.decision(), [('granted', 55, 399, 454, 1, False)])
+        self.assertEqual(backend.get_room_state(self.bob)['me']['balance'], 400)
+
+    @patch('gruk.auction.sql_patron.random', return_value=0)
     def test_saved_private_decision_and_concurrent_delivery_credit_exactly_once(self, chance):
         self.results()
         own = backend.get_room_state(self.alice)['patron']

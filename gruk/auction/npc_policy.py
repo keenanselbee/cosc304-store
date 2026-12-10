@@ -1,6 +1,22 @@
 """Small item-interest presets; the room snapshots decisions before bidding."""
 from math import ceil
 from random import random, uniform
+from datetime import timedelta
+from hashlib import sha256
+
+
+def can_react(lot, last_bid_at, now, demo=False):
+    """Shared minimum reaction time, on top of each NPC's slower policy."""
+    if not last_bid_at:
+        return True
+    if lot.get('leaderId'):
+        delay = 1500
+    elif demo:
+        seed = f'{lot["roundId"]}:{last_bid_at.isoformat()}'
+        delay = 1200 + int.from_bytes(sha256(seed.encode()).digest()[:4], 'big') % 601
+    else:
+        return True
+    return now >= last_bid_at + timedelta(milliseconds=delay)
 
 # Hard-mode ceilings/opportunities, price-band chances, delay range, Karr chance.
 INTEREST = {

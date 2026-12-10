@@ -5,7 +5,8 @@ START_SLUG = 'ronni-the-witch'
 
 def effective_settings(settings):
     if settings.get('demo_mode', False):
-        return dict(settings, bid_seconds=15, bid_extension_seconds=5, bid_max_seconds=30)
+        return dict(settings, bid_seconds=15, bid_extension_seconds=5, bid_max_seconds=30,
+                    patron_threshold=400)
     return dict(settings)
 
 

@@ -31,6 +31,52 @@ class AuctionLiveTests(unittest.TestCase):
     def post(self, path, data, **kwargs):
         return self.client.post('/auction/live/' + path, json=data, headers=self.headers, **kwargs)
 
+    def test_public_demo_only_exposes_queue_and_requires_csrf_and_limits(self):
+        self.current_user.return_value = None
+        self.backend.demo_queue.return_value = dict(status='queued', can_queue=False)
+        self.assertEqual(self.client.get('/auction/live/demo').json, dict(status='queued', can_queue=False))
+        self.assertEqual(self.client.post('/auction/live/demo', json={'action':'queue'}).status_code, 403)
+        self.assertEqual(self.post('demo', {'action':'reset_room'}).status_code, 422)
+        self.assertEqual(self.post('demo', {'action':'cancel','is_admin':True}).status_code, 401)
+        self.backend.demo_queue.reset_mock()
+        self.assertEqual(self.post('demo', {'action':'queue','actor_id':'customer:999'}).status_code, 200)
+        self.backend.demo_queue.assert_called_once_with('queue', None)
+        for _ in range(3):
+            self.assertEqual(self.post('demo', {'action':'queue'}).status_code, 200)
+        self.assertEqual(self.post('demo', {'action':'queue'}).status_code, 429)
+
+    def test_public_demo_cancellation_still_requires_real_admin(self):
+        self.assertEqual(self.post('demo', {'action':'cancel','is_admin':True}).status_code, 403)
+        self.backend.demo_queue.assert_not_called()
+        self.user['is_admin'] = True
+        self.backend.demo_queue.return_value = dict(status='ready', can_queue=True)
+        self.assertEqual(self.post('demo', {'action':'cancel'}).status_code, 200)
+        self.assertEqual(self.backend.demo_queue.call_args.args[1]['id'], 'customer:12')
+
+    def test_public_queue_allows_35_independent_browsers_on_shared_ip(self):
+        self.app.config['RATE_LIMIT_ENABLED'] = True
+        self.current_user.return_value = None
+        self.backend.demo_queue.return_value = dict(status='queued', can_queue=False)
+        for index in range(35):
+            client = self.app.test_client()
+            token = f'queue-csrf-{index}'
+            with client.session_transaction() as saved:
+                saved['csrf_token'] = token
+            self.assertEqual(client.get('/auction/live/demo').status_code, 200)
+            response = client.post('/auction/live/demo', json={'action':'queue'},
+                                   headers={'X-CSRF-Token':token})
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json, dict(status='queued', can_queue=False))
+        self.current_user.assert_not_called()
+
+    def test_rejected_bid_returns_minimum_without_accepting_higher_offer(self):
+        self.backend.perform_action.side_effect = AuctionError('too_low', 'Bid too low.', 409, minimum=45)
+        response = self.post('action', dict(action='bid', amount=40))
+        self.assert_error(response, 409, 'too_low')
+        self.assertEqual(response.json['minimum'], 45)
+        self.backend.perform_action.assert_called_once()
+        self.assertEqual(self.backend.perform_action.call_args.args[1]['amount'], 40)
+
     def assert_error(self, response, status, code):
         self.assertEqual(response.status_code, status)
         self.assertTrue(response.is_json)

@@ -166,7 +166,7 @@ class SqlNpcTests(unittest.TestCase):
         self.assertEqual(pending[1], 45)
         self.assertEqual(self.sql('''SELECT DATEDIFF(millisecond,b.acceptedAt,p.pendingDue)
             FROM auction_npc_round p JOIN auction_bid b ON b.bidId=p.triggerBidId WHERE p.roundId=?''', round_id), [(4500,)])
-        self.sql('UPDATE auction_npc_round SET pendingDue=DATEADD(millisecond,-50,SYSUTCDATETIME()) WHERE roundId=?', round_id)
+        self.sql('UPDATE auction_npc_round SET lastBidAt=DATEADD(second,-5,SYSUTCDATETIME()), pendingDue=DATEADD(millisecond,-50,SYSUTCDATETIME()) WHERE roundId=?', round_id)
         deadline = self.sql('SELECT bidDeadline FROM auction_round WHERE roundId=?', round_id)
         with ThreadPoolExecutor(max_workers=6) as workers:
             list(workers.map(lambda _: backend.tick(), range(6)))
@@ -186,14 +186,14 @@ class SqlNpcTests(unittest.TestCase):
         with patch('gruk.auction.sql_npcs.random', return_value=0):
             self.core.bid(self.bob, 50, round_id)
         self.assertIsNotNone(self.sql('SELECT pendingDue FROM auction_npc_round WHERE roundId=?', round_id)[0][0])
-        self.sql('UPDATE auction_npc_round SET pendingDue=DATEADD(second,-2,SYSUTCDATETIME()) WHERE roundId=?', round_id)
+        self.sql('UPDATE auction_npc_round SET lastBidAt=DATEADD(second,-7,SYSUTCDATETIME()), pendingDue=DATEADD(second,-2,SYSUTCDATETIME()) WHERE roundId=?', round_id)
         backend.tick()
         self.assertEqual(self.sql('SELECT pendingDue,karrCounters FROM auction_npc_round WHERE roundId=?', round_id), [(None,0)])
         self.assertEqual(backend.get_room_state(self.host)['round']['leader']['id'], self.bob['id'])
 
     def test_failed_karr_counter_rolls_back_bid_budget_and_cooldown_together(self):
         round_id = self.queue_karr()
-        self.sql('UPDATE auction_npc_round SET pendingDue=DATEADD(millisecond,-50,SYSUTCDATETIME()) WHERE roundId=?', round_id)
+        self.sql('UPDATE auction_npc_round SET lastBidAt=DATEADD(second,-5,SYSUTCDATETIME()), pendingDue=DATEADD(millisecond,-50,SYSUTCDATETIME()) WHERE roundId=?', round_id)
         before = self.core.snapshot()
         with self.fixture.fail_statement('UPDATE auction_npc_participant SET karrReadyAt=', after=True), self.assertRaises(RuntimeError):
             backend.tick()

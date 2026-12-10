@@ -1,6 +1,15 @@
 """Forward auction schema upgrades; content changes use the catalogue importer."""
 
 
+def triple_class_allowance(cursor):
+    # Retain existing 2x grants. The ordinary grant path supplies their missing
+    # difference only when eligible for a queued/active demo, never at migration.
+    cursor.execute('''ALTER TABLE auction_participant DROP CONSTRAINT CK_class_demo_bonus;
+        ALTER TABLE auction_participant ADD CONSTRAINT CK_class_demo_bonus CHECK
+        (classDemoBonus=0 OR (startingEars BETWEEN 40 AND 1000 AND
+            (classDemoBonus=startingEars OR classDemoBonus=2*startingEars)));''')
+
+
 def class_demo_actors(cursor):
     cursor.execute('''ALTER TABLE auction_participant ADD classDemoBonus int NOT NULL
         CONSTRAINT DF_class_demo_bonus DEFAULT 0,

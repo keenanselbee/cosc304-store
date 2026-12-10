@@ -41,3 +41,10 @@ class PatronGiftTests(unittest.TestCase):
         settings = validate_settings(DEFAULT_SETTINGS, {'patron_threshold': 200, 'patron_chance': 80})
         self.assertAlmostEqual(patron_probability(100, settings), .4)
         self.assertEqual(patron_probability(200, settings), 0)
+
+    def test_demo_doubles_curve_under_400_and_caps_at_one(self):
+        settings = dict(DEFAULT_SETTINGS, demo_mode=True)
+        for balance, expected in [(0,1),(100,1),(200,.95),(300,.475),(399,.00475),(400,0),(1000,0)]:
+            self.assertAlmostEqual(patron_probability(balance, settings), expected)
+        self.assertEqual(patron_probability(10, dict(settings, patron_chance=0)), 0)
+        self.assertEqual(DEFAULT_SETTINGS['patron_threshold'], 200)

@@ -10,7 +10,7 @@ import json
 from random import Random
 from uuid import uuid4
 
-from gruk.auction import sql_presentation, class_bonus
+from gruk.auction import sql_presentation, class_bonus, npc_policy
 
 LINEUP = ('thundergrumble', 'ronni-the-witch', 'seven-wish-orbs',
           'necronomicon', 'wabbajack', 'astral-prism')
@@ -91,10 +91,14 @@ def tick(cursor, room, lot, online, now):
         delay = rng(f'{crowd["seed"]}:join:{npc}').randint(650, 950) if npc < 20 else 1800
         crowd['next_join'] = clock + delay
         dirty = True
-    if lot and room['phase'] == 'bidding' and clock >= crowd['next_bid'] and now < lot['bidDeadline']:
+    # The bid ledger also exists when ordinary NPC difficulty is off.
+    last_bid = cursor.execute('''SELECT TOP (1) acceptedAt FROM auction_bid
+        WHERE roundId=? ORDER BY bidId DESC''', lot['roundId']).fetchone() if lot and room['phase'] == 'bidding' else None
+    if (lot and room['phase'] == 'bidding' and clock >= crowd['next_bid'] and now < lot['bidDeadline']
+            and npc_policy.can_react(lot, last_bid[0] if last_bid else None, now, demo=True)):
         random = rng(f'{crowd["seed"]}:{lot["roundId"]}:{crowd["attempts"]}')
         crowd['attempts'] += 1
-        crowd['next_bid'] = clock + random.randint(350, 750)
+        crowd['next_bid'] = clock + random.randint(1200, 1800)
         dirty = True
         # One opportunity per tick, no catch-up burst after a restart or pause.
         if random.random() < .9 and now >= lot['bidStartedAt'] + timedelta(seconds=2):

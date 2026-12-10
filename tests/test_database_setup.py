@@ -586,6 +586,37 @@ class DatabaseSetupTests(unittest.TestCase):
         with self.assertRaises(Exception):
             self.sql("UPDATE auction_npc_participant SET name='Classmate' WHERE npcId=1")
 
+    def test_triple_allowance_upgrade_preserves_old_grants_and_rolls_back_constraint(self):
+        previous = {v: migrate for v, migrate in MIGRATIONS.items() if v <= 20}
+        with patch.dict('gruk.database.setup.MIGRATIONS', previous, clear=True), \
+                patch('gruk.database.setup.VERSION', 20):
+            setup_database(self.database)
+        self.sql("INSERT INTO auction_participant(eventId,customerId,elfCount,startingEars,balance,classDemoBonus) VALUES(1,3,'dozens',50,17,50)")
+        people_query, people = self.table_snapshot('auction_participant')
+        before = self.snapshot()
+        upgrade = MIGRATIONS[21]
+
+        def fail(cursor):
+            upgrade(cursor)
+            raise RuntimeError('Triple allowance migration interrupted')
+
+        with patch.dict(MIGRATIONS, {21: fail}), self.assertRaisesRegex(RuntimeError, 'Triple allowance migration'):
+            setup_database(self.database)
+        self.assertEqual(self.sql('SELECT MAX(version) FROM schema_version'), [(20,)])
+        self.assertEqual(self.sql(people_query), people)
+        with self.assertRaises(Exception):
+            self.sql('UPDATE auction_participant SET classDemoBonus=100 WHERE customerId=3')
+        for _ in range(2):
+            setup_database(self.database)
+            self.assertEqual(self.snapshot(), before)
+            self.assertEqual(self.sql(people_query), people)
+        for bonus in (0, 50, 100):
+            self.sql('UPDATE auction_participant SET classDemoBonus=? WHERE customerId=3', [bonus])
+        for bonus in (-1, 49, 51, 150):
+            with self.assertRaises(Exception):
+                self.sql('UPDATE auction_participant SET classDemoBonus=? WHERE customerId=3', [bonus])
+        self.assertEqual(self.sql('SELECT balance FROM auction_participant WHERE customerId=3'), [(17,)])
+
     def test_partial_npc_schema_fails_without_resetting_existing_data(self):
         setup_database(self.database)
         before = self.snapshot()

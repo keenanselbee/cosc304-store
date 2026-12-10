@@ -100,9 +100,11 @@ def accept(cursor, lot, npc, amount, request_id, now):
         WHERE roundId=?''', now, lot['roundId'])
 
 
-def tick(cursor, lot, online, now):
+def tick(cursor, lot, online, now, demo=False):
     policy = one(cursor, 'SELECT * FROM auction_npc_round WHERE roundId=?', lot['roundId'])
     if not policy:
+        return False
+    if not npc_policy.can_react(lot, policy['lastBidAt'], now, demo):
         return False
     if not online or now >= lot['bidDeadline'] - timedelta(milliseconds=policy['quietMs']):
         if policy['pendingDue']:

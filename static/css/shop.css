@@ -300,9 +300,15 @@ footer a { color: #f0d6a5; margin-left: 15px; } footer a:hover { color: white; }
 .tools-menu summary { list-style: none; }
 .tools-menu summary::-webkit-details-marker { display: none; }
 .tools-menu[open] > summary { background: #49351f; border-color: #e5bc75; }
-.tools-panel { position: absolute; right: 0; bottom: calc(100% + 10px); width: 290px; max-height: calc(100vh - 100px); overflow: auto; padding: 10px; border: 1px solid #b89962; border-radius: 7px; background: #241b12; color: #f4e0be; box-shadow: 0 6px 24px #10070399; }
+.tools-panel { position: absolute; right: 0; bottom: calc(100% + 10px); width: 290px; max-height: calc(100vh - 100px); overflow: auto; padding: 14px; border: 1px solid #b89962; border-radius: 7px; background: #241b12; color: #f4e0be; box-shadow: 0 6px 24px #10070399; }
 .tools-panel .tools-action, .tools-panel button.tools-action { display: block; width: 100%; padding: 10px; border: 0; border-radius: 4px; background: transparent; color: #f4e0be; box-shadow: none; font-size: 16px; font-weight: normal; line-height: 1.4; text-align: left; text-decoration: none; }
-.tools-panel .tools-action:hover, .tools-panel button.tools-action:hover { background: #49351f; color: #fff0ca; }
+.tools-panel .tools-action:not(:disabled):hover, .tools-panel button.tools-action:not(:disabled):hover { background: #49351f; color: #fff0ca; }
+.tools-panel .tools-action:disabled { opacity: .65; cursor: default; }
+.tools-panel .tools-action:focus-visible { outline: 2px solid #e5bc75; outline-offset: -2px; }
+.tools-panel button.tools-action--danger { color: #e4ab94; }
+#auction-store-control { margin-top: 10px; padding-top: 8px; border-top: 1px solid #715639; }
+.tools-panel #auction-admin-status { margin: 6px 10px 0; font-size: 12px; font-weight: normal; }
+.tools-panel :is(#demo-tools-status, #auction-admin-status):empty { display: none; }
 .tools-panel form { margin: 0 0 6px; padding-bottom: 10px; border-bottom: 1px solid #715639; }
 .tools-panel small { display: block; padding: 0 10px; color: #ccb995; font-size: 12px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }

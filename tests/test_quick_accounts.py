@@ -233,16 +233,28 @@ class QuickAccountTests(DatabaseTest):
                 connection.execute('UPDATE auction_room SET settings=?,presentationState=? WHERE eventId=?', row[1], row[2], row[0])
         self.addCleanup(restore)
 
-    def test_running_demo_doubles_quick_allowance_and_reentry_does_not_refund_spending(self):
+    def test_running_demo_triples_quick_allowance_and_reentry_does_not_refund_spending(self):
         self.set_class_mode(active=True)
         identity, _, reply = self.join()
         base, bonus, balance = read_rows('SELECT startingEars,classDemoBonus,balance FROM auction_participant WHERE customerId=?', [identity])[0]
-        self.assertEqual((bonus, balance, reply['starting_ears'], reply['balance']), (base, base * 2, base * 2, base * 2))
+        self.assertEqual((bonus, balance, reply['starting_ears'], reply['balance']), (base * 2, base * 3, base * 3, base * 3))
         with get_connection() as connection:
             connection.execute('UPDATE auction_participant SET balance=balance-25 WHERE customerId=?', identity)
         again = self.choose(self.client, 'start').json
-        self.assertEqual(again['balance'], base * 2 - 25)
-        self.assertEqual(again['class_demo_bonus'], base)
+        self.assertEqual(again['balance'], base * 3 - 25)
+        self.assertEqual(again['class_demo_bonus'], base * 2)
+
+    def test_existing_double_allowance_is_topped_up_only_in_queued_or_active_demo(self):
+        identity, _, reply = self.join()
+        base = reply['starting_ears']
+        with get_connection() as connection:
+            connection.execute('UPDATE auction_participant SET balance=17,classDemoBonus=startingEars WHERE customerId=?', identity)
+        self.assertEqual(self.choose(self.client, 'start').json['balance'], 17)
+        self.set_class_mode(queued=True)
+        again = self.choose(self.client, 'start').json
+        self.assertEqual((again['balance'], again['starting_ears'], again['class_demo_bonus']),
+                         (17 + base, base * 3, base * 2))
+        self.assertEqual(self.choose(self.client, 'start').json['balance'], 17 + base)
 
     def test_35_queued_demo_guests_get_owned_bonus_once_through_claim_and_reconnect(self):
         self.set_class_mode(queued=True)
@@ -259,7 +271,7 @@ class QuickAccountTests(DatabaseTest):
                 browser.environ_base['REMOTE_ADDR'] = '198.51.100.212' if expect_bonus else '198.51.100.211'
                 identity, offer, reply = self.join(browser,number % 6)
                 base, bonus, balance = read_rows('SELECT startingEars,classDemoBonus,balance FROM auction_participant WHERE customerId=?', [identity])[0]
-                self.assertEqual(bonus, base if expect_bonus else 0)
+                self.assertEqual(bonus, base * 2 if expect_bonus else 0)
                 self.assertEqual(reply['starting_ears'], base + bonus)
                 self.assertEqual(balance, base + bonus)
                 self.assertEqual(browser.get('/auction').status_code,200)

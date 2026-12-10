@@ -13,6 +13,8 @@
   let connected = false, cueTimers = [], sound, pendingAdmin = null;
   let bidNotice = '', bidNoticeUntil = 0;
   let selectedOffer = null;
+  let rejectedMinimum = null;
+  let bidInput = null;
   let bidHold = null, bidHoldTimer;
   function stopBidHold() {
     clearTimeout(bidHoldTimer);
@@ -626,11 +628,13 @@
       const error = new Error(data.error || 'The request could not be completed.');
       // A throttled retry says nothing about an earlier uncertain submission.
       // Keep its request identity until the action endpoint returns a receipt.
-      error.definite = response.status < 500 && response.status !== 429; error.code = data.code; throw error;
+      error.definite = response.status < 500 && response.status !== 429;
+      error.code = data.code; error.minimum = data.minimum; throw error;
     }
     return data;
   }
   function stopIdentity() {
+    bidInput?.stop();
     clearDeedPreviews();
     window.auctionAudio?.stop();
     window.auctionLoot?.stop();
@@ -663,6 +667,7 @@
     }
     window.auctionLoot?.restore(next.result);
     const previous = state;
+    if (previous && (previous.generation !== next.generation || previous.round?.id !== next.round?.id || next.phase !== 'bidding')) bidInput?.stop();
     state = next; lastReceived = Date.now(); clockOffset = next.server_time - Date.now(); failures = 0;
     state.effective_next_slug = window.auctionLineup?.update(state)?.next ?? state.next_item_slug;
     if (previous && previous.generation !== next.generation) { clearDeedPreviews(true); resetEffects(); currentLot = ''; resultShown = ''; }
@@ -863,8 +868,6 @@
     }
     message('.hud-current', leader ? `Highest bid: ${round.amount} ears · ${leader.name}` : `Opening bid: ${round?.opening || state.settings.opening} ears`);
     showBalance(state.me.balance);
-    if ($('.hud-balance')) $('.hud-balance').title = state.me.class_demo_bonus
-      ? `Includes a one-time class demo bonus of ${state.me.class_demo_bonus} ears.` : '';
     if (state.phase !== previous?.phase && ['settlement_pending', 'results'].includes(state.phase)) cancelCues(true);
     if (result) presentResultCue(result);
     const finale = Boolean(result?.finale_ends_at);
@@ -941,9 +944,11 @@
     const button = $('.hud-bid');
     if (!button || !state || stopped) return;
     const round = state.round;
-    const minimum = round?.leader ? Number(round.amount) + Number(round.increment) : Number(round?.opening || state.settings.opening);
+    let minimum = round?.leader ? Number(round.amount) + Number(round.increment) : Number(round?.opening || state.settings.opening);
+    if (rejectedMinimum?.round === round?.id && rejectedMinimum.generation === state.generation)
+      minimum = Math.max(minimum, rejectedMinimum.amount);
     const amount = selectedOffer ?? minimum;
-    let label = `Bid ${amount} ears`, hint = `Minimum raise: ${round?.increment || state.settings.increment} ears`, disabled = false;
+    let label = `Bid ${amount} ears`, hint = 'Hold to bid again when outbid.', disabled = false;
     if (pendingBid) { label = pendingBid.uncertain ? 'Checking bid...' : 'Sending...'; hint = `Checking your ${pendingBid.amount}-ear offer`; disabled = true; }
     else if (!connected || Date.now() - lastReceived > 4000 || failures) { label = 'Reconnecting...'; hint = 'Bidding resumes when connected.'; disabled = true; }
     else if (state.available === false) { label = 'Auction recovering'; hint = 'Waiting for the auction server.'; disabled = true; }
@@ -951,6 +956,7 @@
     else if (!state.me.eligible) { label = 'Bidding unavailable'; hint = 'The host has disabled bidding for your account.'; disabled = true; }
     else if (state.phase !== 'bidding' || !round || now() >= (round.bid_deadline || state.deadline)) { label = state.paused ? 'Auction paused' : 'Bidding closed'; hint = state.phase === 'settlement_pending' ? 'Confirming the result...' : 'Waiting for the next bidding round'; disabled = true; }
     else if (round.leader?.id === state.me.id) { label = "You're leading"; hint = `Your bid: ${round.amount} ears`; disabled = true; }
+    else if (bidInput?.remaining()) disabled = true;
     const canAdjust = !disabled;
     if (canAdjust && amount < minimum) { hint = `Minimum now ${minimum} ears. Press + to raise your offer.`; disabled = true; }
     else if (canAdjust && (amount > Number(state.me.balance) || amount > 1000000)) { hint = `Offer too high. Your balance: ${state.me.balance} ears.`; disabled = true; }
@@ -971,19 +977,26 @@
     message('#auction-live-status', failures || Date.now() - lastReceived > 4000 ? 'Connection interrupted. Reconnecting...' : locallyClosed ? 'Bidding closed. Confirming the result...' : state.phase === 'bidding' ? biddingStatus : phases[state.phase] || state.phase);
   }
   async function sendBid() {
-    if (!pendingBid || stopped) return;
+    if (!pendingBid || stopped || pendingBid.inFlight) return;
     const saved = pendingBid;
+    saved.inFlight = true;
     try {
       const response = await request(config.action_url, saved.payload);
       if (pendingBid !== saved) return;
       if (response.state) acceptState(response.state);
-      pendingBid = null;
-      selectedOffer = null;
+      pendingBid = null; selectedOffer = null;
       bidNotice = 'Your offer was accepted.'; bidNoticeUntil = Date.now() + 3000;
     } catch (error) {
       if (pendingBid !== saved || stopped) return;
+      if (error.definite && error.code === 'too_low' && Number.isInteger(error.minimum) &&
+          state?.generation === saved.payload.generation && state.round?.id === saved.payload.round_id) {
+        rejectedMinimum = {amount:error.minimum, round:state.round.id, generation:state.generation};
+        selectedOffer = null;
+      }
       if (error.definite) { pendingBid = null; bidNotice = error.message; bidNoticeUntil = Date.now() + 5000; }
       else { saved.uncertain = true; message('#bid-status', 'Connection interrupted. Confirming your last offer.'); }
+    } finally {
+      saved.inFlight = false;
     }
     renderBid();
   }
@@ -1197,22 +1210,11 @@
   }
   function renderAdmin() {
     if (!config.is_admin || !state) return;
-    const queueDemo = $('[data-auction-action="queue_class_demo"]');
-    if (queueDemo) {
-      queueDemo.disabled = Boolean(pendingAdmin) || !state.can_queue_class_demo || state.class_demo_queued;
-      $('[data-auction-action="cancel_class_demo"]').hidden = !state.class_demo_queued;
-      $('[data-auction-action="cancel_class_demo"]').disabled = Boolean(pendingAdmin);
-      message('#class-demo-queue-status', state.class_demo_queued
-        ? 'Class demo queued. Sign out, create a Quick Character and enter the auction.'
-        : state.settings.demo_mode ? 'Class demo is active.' : state.can_queue_class_demo
-          ? 'Queue the next run, starting with Thundergrumble. Classmates arrive gradually.'
-          : 'Auction in progress. Enable Class demo mode in Auction controls.');
-    }
     const demoToggle = $('#auction-demo-mode');
     if (demoToggle) {
       demoToggle.checked = Boolean(state.settings.demo_mode);
       demoToggle.disabled = !state.can_change_demo;
-      message('#auction-demo-status', 'Classmates arrive gradually, growing to about 50 characters. Short lineup through Ronni, Orbs, Necronomicon, Wabbajack and Prism. Bidding: 15 seconds, 30 maximum. Turns off after Astral Prism.' +
+      message('#auction-demo-status', 'Short rounds with simulated classmates. Ends after Astral Prism.' +
         (state.demo_jump_pending ? ' The current round finishes first.' : ''));
     }
     message('#auction-finale-status', state.admin?.finale_queued ? 'Astral Prism queued for the next round.' : 'Finale is not queued.');
@@ -1295,7 +1297,11 @@
         $('#auction-grant-result').showModal();
         emitCue(`${state.generation}:grant:${response.award.award_id ?? response.award.round_id}:received`, 'item_received', {popup: '#auction-grant-result'});
       }
-      message('#auction-admin-status', `Control ${response.status || 'applied'}.${response.error ? ` ${response.error}` : ''}`);
+      const notice = response.error || (action === 'reset_room' ? 'Auction reset queued.' : 'Done.');
+      message('#auction-admin-status', notice);
+      setTimeout(() => {
+        if (!pendingAdmin && $('#auction-admin-status')?.textContent === notice) message('#auction-admin-status', '');
+      }, 3000);
       pendingAdmin = null;
     } catch (error) {
       if (error.definite) {
@@ -1345,12 +1351,41 @@
   const speechLayout = new ResizeObserver(positionSpeech);
   speechLayout.observe(room);
   for (const selector of ['#auction-speech', '#auction-item-speech', '#auction-curse-speech']) if ($(selector)) speechLayout.observe($(selector));
-  $('.hud-bid').addEventListener('click', () => {
-    if ($('.hud-bid').disabled || pendingBid) return;
+  const bidButton = $('.hud-bid');
+  bidInput = window.auctionBidInput.create({context: () => {
+    if (stopped || document.hidden || failures || !connected || Date.now() - lastReceived > 4000 ||
+        Date.now() < retryAt || state?.phase !== 'bidding' || state.available === false || state.paused ||
+        !state.me.eligible || now() >= state.round?.bid_deadline) return null;
+    return `${state.me.id}:${state.generation}:${state.round.id}`;
+  }, submit: () => {
+    renderBid();
+    if (bidButton.disabled || pendingBid) return false;
     const amount = Number($('.hud-bid').dataset.amount);
-    pendingBid = {amount, payload: {action: 'bid', request_id: crypto.randomUUID(), generation: state.generation, finale_seen: window.auctionVisit?.finaleId ?? null, round_id: state.round.id, amount}};
-    renderBid(); sendBid();
+    pendingBid = {amount, payload: {action: 'bid', request_id: crypto.randomUUID(), generation: state.generation,
+      finale_seen: window.auctionVisit?.finaleId ?? null, round_id: state.round.id, amount}};
+    renderBid(); void sendBid(); return true;
+  }});
+  bidButton.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || !event.isPrimary || bidButton.disabled) return;
+    event.preventDefault(); bidButton.focus({preventScroll:true}); bidInput.press();
   });
+  // Mouse clicks were handled on press; assistive/synthetic clicks remain one offer.
+  bidButton.addEventListener('click', event => { if (!event.detail) bidInput.attempt(); });
+  bidButton.addEventListener('keydown', event => {
+    if (![' ', 'Enter'].includes(event.key)) return;
+    event.preventDefault(); if (!event.repeat && !bidButton.disabled) bidInput.press();
+  });
+  document.addEventListener('keyup', event => { if ([' ', 'Enter'].includes(event.key)) { event.preventDefault(); bidInput.stop(); } }, true);
+  document.addEventListener('keydown', event => { if (['Tab', 'Escape'].includes(event.key)) bidInput.stop(); }, true);
+  document.addEventListener('pointerup', () => bidInput.stop(), true);
+  document.addEventListener('pointercancel', () => bidInput.stop(), true);
+  document.addEventListener('pointermove', event => {
+    const box = bidButton.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) bidInput.stop();
+  }, true);
+  window.addEventListener('blur', () => bidInput.stop());
+  document.addEventListener('visibilitychange', () => { if (document.hidden) bidInput.stop(); });
+  window.addEventListener('pagehide', () => bidInput.stop());
   for (const step of document.querySelectorAll('.hud-bid-step')) {
     let pointerClick = false;
     function adjust() {

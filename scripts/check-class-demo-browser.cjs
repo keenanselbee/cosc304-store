@@ -22,6 +22,13 @@ let proxy,browser,lastState,customer=false;
  browser=await pw.chromium.launch({channel:'chrome',headless:true});
  const context=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:1536,height:864}});
  const page=await context.newPage();page.setDefaultTimeout(30000);
+ await page.addInitScript(()=>{
+  window.reviewBidRequests=[];const send=window.fetch;
+  window.fetch=function(url,options){
+   if(options?.body){try{const body=JSON.parse(options.body);if(body.action==='bid')window.reviewBidRequests.push({at:Date.now(),id:body.request_id,amount:body.amount});}catch(_){}}
+   return send.apply(this,arguments);
+  };
+ });
  page.on('pageerror',e=>report.errors.push(e.message));
  page.on('requestfailed',r=>report.failedRequests.push({url:new URL(r.url()).pathname,error:r.failure()?.errorText,at:Date.now()}));
  page.on('response',async response=>{
@@ -46,12 +53,14 @@ let proxy,browser,lastState,customer=false;
  try{
   await page.goto(base+'/login');await page.locator('[name=username]').fill('gruk');await page.locator('[name=password]').fill(settings.GRUK_PASSWORD);
   await page.locator('form[action="/validateLogin"] button').click();await page.waitForURL(base+'/');
-  await page.locator('#tools-menu > summary').click();
-  await page.locator('[data-auction-action="queue_class_demo"]').click();
-  await page.waitForFunction(()=>document.querySelector('#class-demo-queue-status')?.textContent.startsWith('Class demo queued.'));
-  assert.equal(await page.locator('[data-auction-action="queue_class_demo"]').isEnabled(),false);
-  assert.equal(lastState.phase,'waiting');assert.equal(lastState.settings.demo_mode,false);
   await page.locator('.nav-logout button').click();await page.waitForURL(base+'/');
+  await page.locator('#tools-menu > summary').click();
+  assert.equal(await page.locator('[data-auction-action="reset_room"]').count(),0);
+  await page.locator('[data-demo-action="queue"]').click();
+  await page.waitForFunction(()=>document.querySelector('[data-demo-action="queue"]')?.textContent==='Demo queued');
+  assert.equal(await page.locator('[data-demo-action="queue"]').isEnabled(),false);
+  await page.screenshot({path:path.join(output,'anonymous-demo-queued.png')});
+  await page.keyboard.press('Escape');
   customer=true;lastState=null;report.started=Date.now();
   await page.locator('[data-gruk-auction]').click();await page.locator('[data-gruk-topic="backroom"]').click();
   await page.locator('[data-entry-action="elf"][data-answer="no"]').click();
@@ -62,11 +71,11 @@ let proxy,browser,lastState,customer=false;
    page.locator('#quick-join').click()]);
   const entry=await entryResponse.json();
   report.allowance={starting:entry.starting_ears,bonus:entry.class_demo_bonus,balance:entry.balance};
-  assert(entry.class_demo_bonus>=400&&entry.class_demo_bonus<=1000);
-  assert.equal(entry.starting_ears,entry.class_demo_bonus*2);assert.equal(entry.balance,entry.starting_ears);
-  await page.locator('#entry-allowance').waitFor({state:'visible'});
-  assert((await page.locator('#entry-allowance').textContent()).includes(`${entry.starting_ears} ears`));
-  await page.screenshot({path:path.join(output,'welcome-bonus.png')});
+  assert(entry.class_demo_bonus>=800&&entry.class_demo_bonus<=2000);
+  assert.equal(entry.starting_ears,entry.class_demo_bonus/2*3);assert.equal(entry.balance,entry.starting_ears);
+  assert.equal(await page.locator('#entry-allowance').count(),0);
+  await page.locator('[data-dialogue-step="main"]').waitFor({state:'visible'});
+  await page.screenshot({path:path.join(output,'welcome-dialogue.png')});
   await page.waitForURL(base+'/auction',{timeout:45000});
   await page.waitForFunction(()=>document.querySelector('#auction-room')?.classList.contains('is-ready'));
   report.roomReadyMs=Date.now()-report.started;
@@ -85,7 +94,21 @@ let proxy,browser,lastState,customer=false;
      report.rounds.find(r=>r.id===state.round.id).visual=visual;
     }
     if(slug==='thundergrumble'&&state.phase==='bidding'&&!report.acceptedCustomerBids&&attempts<3){
-     const button=page.locator('.hud-bid');if(await button.isEnabled()){attempts++;await button.click();}
+     const button=page.locator('.hud-bid');if(await button.isEnabled()){
+      attempts++;
+      if(!report.holdChecked){
+       const box=await button.boundingBox();await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+       await page.mouse.down();await page.waitForTimeout(4200);await page.mouse.up();
+       const sent=await page.evaluate(()=>window.reviewBidRequests);
+       await page.waitForTimeout(1500);
+       const after=await page.evaluate(()=>window.reviewBidRequests);
+       assert.equal(after.length,sent.length,'Release must stop further offers');
+       const unique=sent.filter((v,i,a)=>a.findIndex(x=>x.id===v.id)===i);
+       assert(unique.length>=1,'Holding must send an offer');
+       assert(unique.slice(1).every((v,i)=>v.at-unique[i].at>=1000),'Fresh offers obey the one-second cadence');
+       report.holdChecked={offers:unique.length,requests:sent};
+      }else await button.click();
+     }
     }
    }
    await page.waitForTimeout(1000);

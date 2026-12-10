@@ -224,7 +224,7 @@ assisted rather than a self-service feature. These are class-demo limitations.
 - Each joining guest adds an audience character at a stable bench position, with their accepted name above their head. Keep seat assignment and appearance consistent across browsers and reconnects. Plan capacity for 100 guests in addition to the NPCs.
 - Reuse guest artwork as attendance grows; each guest still has a distinct identity and position. Scale figures by row depth and layer them behind the appropriate bench foreground. Generate one properly seated character and a bench mask before producing the full cast.
 - Keep labels as HTML text, separate from the artwork. Idle names are subdued. On an accepted bid, show the amount beside the bidder's name and make that label more opaque and place it above non-bidding labels. Highlight the leading bidder distinctly; a participant's older bid must not look like the current highest offer.
-- Crowded-room labels try nearby horizontal and upward offsets with short pointers. Winner, leader and current visitor retain priority; idle characters directly in front of a large NPC's colliding name are placed last. Remaining names use stable seat order. The Bidders list retains access to actual participants when all labels cannot fit. Host controls offer browser-only audience previews of 25, 50, 75 or 100 total seated characters, including actual attendees and NPCs; Actual or reload clears the preview. These extras never bid or affect SQL, balances, room activity, difficulty or crowd audio.
+- Crowded-room labels try nearby horizontal and upward offsets with pointers. The active bidder gets first priority, followed by the current visitor, winner/curse and previous bidders. Bidding and reaction names can move farther sideways to clear the podium; partially cropped characters keep labels at the room edge. Idle characters directly in front of a large NPC's colliding name are placed last. Remaining names use stable seat order. The Bidders list retains access to actual participants when all labels cannot fit. Host controls offer browser-only audience previews of 25, 50, 75 or 100 total seated characters, including actual attendees and NPCs; Actual or reload clears the preview. These extras never bid or affect SQL, balances, room activity, difficulty or crowd audio.
 - Run the ten enabled SQL items in stored order, ending with Astral Prism and returning everyone to the shuttered shop. Refreshing the shop and deliberately re-entering starts a new run without resetting balances or Loot. Keep this catalogue distinct from ordinary shop products. Show only the current item name, without a lot number or cycle counter. Use the [approved order](#approved-rotation-and-administrator-preview-order); do not randomize it independently in browsers.
 - Each appearance is a new lot with its own round ID, bids and result. A normal sold round represents one awarded collectible copy; repeated appearances can produce separate wins of the same catalogue item. Keep those wins independently addressable in Loot, without deducting ordinary shop inventory or maintaining a second authoritative winnings copy.
 - Target laptops. A mobile layout is outside the agreed scope.
@@ -650,10 +650,11 @@ Big Friendly Greeting Device is manual-only, outside these automatic lot numbers
 Its catalogue flag stays disabled; explicit host selection is allowed without
 changing SQL identities or saved ownership records.
 
-The optional **Class demo mode** follows Thundergrumble, Ronni, Seven Orbs,
-Necronomicon, Wabbajack and Astral Prism. Gruk can queue it from shop Tools while
-the room is inactive, sign out and enter as a Quick Character. The queue waits
-for an eligible customer, not the host. Cancel is available before it starts.
+The optional **Demo mode** follows Thundergrumble, Ronni, Seven Orbs,
+Necronomicon, Wabbajack and Astral Prism. Anyone, including signed-out visitors,
+can use **Tools > Queue demo** while the room is empty and idle with no unfinished
+lot. Gruk counts as an occupant. The queue waits for an eligible customer, not the
+host; only Gruk can cancel it before it starts.
 The in-auction toggle enables the same mode during a run, preserving the current
 round or gathering preview and its deadline. Later rounds follow the shortened
 lineup without rewinding; an explicit item queue still wins for the selected lot.
@@ -671,9 +672,23 @@ arrivals; disabling stops further classmate arrivals/bidding but preserves accep
 bids and results. These non-login actors never use the classmates' actual accounts.
 The lecture informs appearance and general energy, not exact winners or prices.
 Real customers entering while class mode is queued or active receive a one-time
-bonus equal to their original starting allowance. Already present customers get
+bonus equal to twice their original starting allowance, for three times the total.
+Already present customers get
 the bonus when the host enables class mode. Spending and winnings remain intact;
 the customer/event bonus cannot repeat on toggles, room resets or reconnects.
+Earlier double allowances receive only the missing difference when eligible.
+Shop Tools calls this **Queue demo**, available even when signed out, but only
+while no human is present and no unfinished auction remains. Gruk alone can cancel
+the queue or use other host controls. In Demo mode the stranger's threshold is
+400 ears and the probability curve doubles, capped at 100%; gift sizes and
+cooldowns remain unchanged.
+
+In both modes, a click submits exactly the displayed offer. Holding repeats only
+when outbid, with one request in flight and a shared one-second click/hold cadence.
+Extra clicks are discarded. Release, pointer exit, focus loss or round end stops
+holding. The existing server minute limits remain. Simulated bidders allow at
+least 1.5 seconds after a human offer; Demo mode also spaces all simulated offers
+1.2-1.8 seconds apart, preserving any slower original-NPC timing.
 
 The juice gag starts after a successful wish and advances through later rounds;
 an unsold set creates no drink. Wish Orbs separates Ronni and Necronomicon.

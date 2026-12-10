@@ -13,17 +13,22 @@ ordering but available through the host queue. Its round returns to Thundergrumb
 and turns demo mode off while preserving accounts, presence, balances and Loot.
 Prism advertises BFG as Next but still ends the session normally.
 
-**Class demo mode** is off by default. Gruk can use **Tools > Queue class demo**
-from the shop while the auction is inactive, then sign out and enter as a new
-Quick Character. The queue waits for a customer. It starts at Thundergrumble,
+The local candidate calls the existing mode **Demo mode**, off by default.
+Anyone, including signed-out visitors, can use **Tools > Queue demo** from the shop
+while the auction is empty and idle with no unfinished lot. Gruk counts as an
+occupant; only Gruk can cancel the queue. The queue waits for a customer.
+It starts at Thundergrumble,
 then follows Ronni, Seven Orbs, Necronomicon, Wabbajack and Prism. The in-auction
 toggle enables the same mode without changing the current item or deadline.
 Simulated classmates arrive over 8-12 seconds, with further groups growing toward
 50 seated characters during Wabbajack. Their finite Dozens/Hundreds/Lost count
 budgets and accepted purchases never affect classmates' real accounts.
-Real players receive double their usual starting allowance once per account/event
+Real players receive triple their usual starting allowance once per account/event
 when entering a queued or active class demo. Existing players receive the same
 bonus without refunding spending; room resets and reconnects cannot repeat it.
+Earlier double allowances receive only the missing difference when eligible.
+The triple allowance is a local candidate requiring schema 21; the verified live
+release above still provides double allowances until that candidate is deployed.
 Demo bidding starts at 15 seconds, with five-second replies and a 30-second
 maximum. **Queue next item** is visible directly in
 Auction controls and confirms **Next: [item]**; **Gift to yourself** is expandable.

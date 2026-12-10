@@ -7,6 +7,28 @@ from gruk.auction import class_crowd, sql_backend as backend, sql_presentation
 
 
 class ClassDemoTests(SqlAuctionCase):
+    def test_public_queue_is_idempotent_and_only_host_can_cancel(self):
+        from concurrent.futures import ThreadPoolExecutor
+        self.assertEqual(backend.demo_queue(), dict(status='ready', can_queue=True))
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            replies = list(pool.map(lambda _: backend.demo_queue('queue'), range(16)))
+        self.assertTrue(all(reply == dict(status='queued', can_queue=False) for reply in replies))
+        self.assert_error('forbidden', backend.demo_queue, 'cancel')
+        self.assert_error('forbidden', backend.demo_queue, 'cancel', self.alice)
+        self.assertEqual(backend.demo_queue('cancel', self.admin), dict(status='ready', can_queue=True))
+        self.assertEqual(backend.get_room_state(self.alice)['me']['balance'], 100)
+
+    def test_public_queue_rechecks_presence_including_host_and_unfinished_round(self):
+        for actor in (self.alice, self.admin):
+            self.presence(actor)
+            self.assertEqual(backend.demo_queue()['status'], 'busy')
+            self.assert_error('round_busy', backend.demo_queue, 'queue')
+            self.assert_error('round_busy', backend.perform_action, self.admin, self.payload('queue_class_demo'))
+            self.presence(actor, visible=False)
+        self.open_round()
+        self.sql('DELETE FROM auction_presence WHERE eventId=?', self.event)
+        self.assert_error('round_busy', backend.demo_queue, 'queue')
+
     def toggle(self, enabled):
         state = backend.get_room_state(self.admin)
         return backend.perform_action(self.admin, self.payload('settings',
@@ -32,7 +54,7 @@ class ClassDemoTests(SqlAuctionCase):
         self.assertTrue(state['settings']['demo_mode'])
         self.assertFalse(state['settings']['auto_start'], 'The normal saved setting stays intact')
         self.assertEqual(state['upcoming_item']['slug'], 'thundergrumble')
-        self.assertEqual(state['me']['balance'], 200)
+        self.assertEqual(state['me']['balance'], 300)
         self.assertEqual(self.sql('SELECT COUNT(*) FROM auction_npc_participant WHERE eventId=?', self.event)[0][0], 49)
         self.assert_error('round_busy', backend.perform_action, self.admin, self.payload('queue_class_demo'))
 
@@ -79,7 +101,7 @@ class ClassDemoTests(SqlAuctionCase):
             amount = lot['offer']
         self.close_bidding(); backend.tick(); backend.tick()
         self.assertEqual(self.sql('SELECT balance FROM auction_npc_participant WHERE eventId=? AND npcId=8', self.event)[0][0], 50 - amount)
-        self.assertEqual(backend.get_room_state(self.alice)['me']['balance'], 200)
+        self.assertEqual(backend.get_room_state(self.alice)['me']['balance'], 300)
         self.assertEqual(backend.get_winnings(self.alice), [])
         self.assertEqual(self.sql('SELECT COUNT(*) FROM auction_award WHERE roundId=?', round_id)[0][0], 1)
 
@@ -92,6 +114,26 @@ class ClassDemoTests(SqlAuctionCase):
         self.assertEqual(self.snapshot(), before)
         self.toggle(True); self.open_round()
         self.assertEqual(self.sql('SELECT COUNT(*) FROM auction_npc_cap WHERE eventId=? AND npcId>=8', self.event)[0][0], 0)
+
+    def test_human_reaction_grace_also_holds_with_ordinary_npcs_off(self):
+        self.toggle(True)
+        state = backend.get_room_state(self.admin)
+        backend.perform_action(self.admin, self.payload('settings', settings={'difficulty':'off'},
+            settings_revision=state['settings_revision']))
+        round_id = self.open_round()
+        self.bid(self.alice, 5, round_id)
+        with backend.transaction(True) as (cursor, room, now):
+            stamp = cursor.execute('SELECT acceptedAt FROM auction_bid WHERE roundId=?', round_id).fetchone()[0]
+            presentation = sql_presentation.room_state(room)
+            presentation['class_crowd']['next_bid'] = 0
+            before = presentation['class_crowd']['attempts']
+            sql_presentation.save_room(cursor, room, presentation)
+            lot = backend.current_round(cursor, room)
+            online = {int(self.alice['id'].split(':')[1])}
+            class_crowd.tick(cursor, room, lot, online, stamp + timedelta(milliseconds=1499))
+            self.assertEqual(sql_presentation.room_state(room)['class_crowd']['attempts'], before)
+            class_crowd.tick(cursor, room, lot, online, stamp + timedelta(milliseconds=1500))
+            self.assertEqual(sql_presentation.room_state(room)['class_crowd']['attempts'], before + 1)
 
     def test_room_target_respects_real_customers_and_empty_room_stops(self):
         self.toggle(True); self.open_round('wabbajack')

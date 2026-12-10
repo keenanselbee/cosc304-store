@@ -31,7 +31,8 @@ class ActionGuard:
     def consume(self, action, visitor, network):
         now = monotonic()
         individual, shared = {'bid': (30, 4000), 'presence': (240, 24000),
-                              'admin': (60, 600), 'deed': (12, 1200), 'deed_preview': (60, 6000)}[action]
+                              'admin': (60, 600), 'deed': (12, 1200), 'deed_preview': (60, 6000),
+                              'demo_status': (30, 6000), 'demo_queue': (6, 600)}[action]
         with self.lock:
             updates = []
             for key, maximum in (((action, 'browser', visitor), individual),
@@ -121,7 +122,8 @@ def error_response(error):
     if isinstance(error, AuctionError):
         if error.code == 'unauthenticated':
             clear_identity()
-        response = jsonify(error=str(error), code=error.code, retry_after=error.retry_after)
+        response = jsonify(error=str(error), code=error.code, retry_after=error.retry_after,
+                           **({'minimum': error.minimum} if error.minimum is not None else {}))
         response.status_code = error.status
         if error.retry_after:
             response.headers['Retry-After'] = str(error.retry_after)
@@ -142,6 +144,25 @@ def private_response(response):
 def state():
     backend, actor = access(state_read=True)
     return jsonify(backend.get_room_state(actor))
+
+
+@bp.route('/demo', methods=['GET', 'POST'])
+def demo_queue():
+    if not enabled():
+        abort(404)
+    backend = current_app.extensions['auction_backend']
+    if request.method == 'GET':
+        limit('demo_status')
+        return jsonify(backend.demo_queue())
+    data = body()
+    limit('demo_queue')
+    action = data.get('action')
+    if action not in ('queue', 'cancel'):
+        raise AuctionError('invalid_input', 'Choose queue or cancel.', 422)
+    actor = access()[1] if action == 'cancel' else None
+    if actor and not actor['is_admin']:
+        raise AuctionError('forbidden', 'Administrator access is required.', 403)
+    return jsonify(backend.demo_queue(action, actor))
 
 
 @bp.post('/presence')

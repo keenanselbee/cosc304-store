@@ -24,13 +24,16 @@ MAX_BALANCE = 1000000
 
 def patron_probability(balance, settings):
     """Linear recovery chance, with zero chance at/above the configured threshold."""
-    return settings['patron_chance'] / 100 * max(0, 1 - balance / settings['patron_threshold'])
+    threshold = 400 if settings.get('demo_mode') else settings['patron_threshold']
+    multiplier = 2 if settings.get('demo_mode') else 1
+    return min(1, multiplier * settings['patron_chance'] / 100 * max(0, 1 - balance / threshold))
 
 
 class AuctionError(Exception):
-    def __init__(self, code, message, status=409, retry_after=None):
+    def __init__(self, code, message, status=409, retry_after=None, minimum=None):
         super().__init__(message)
         self.code, self.status, self.retry_after = code, status, retry_after
+        self.minimum = minimum
 
 
 def integer(value, low, high, label):
