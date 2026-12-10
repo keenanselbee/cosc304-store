@@ -119,7 +119,7 @@
           <small>Keeps your ears and Loot.</small>
         </form>
         {% if auction_live %}
-        <div id="demo-tools" data-url="{{ url_for('auction_live.demo_queue') }}" data-csrf="{{ tools_csrf_token }}">
+        <div id="demo-tools" data-url="{{ url_for('auction_live.demo_queue') }}" data-csrf="{{ auction_live_config.csrf }}">
           <button type="button" class="tools-action" data-demo-action="queue" disabled>Queue demo</button>
           {% if is_admin %}<button type="button" class="tools-action" data-demo-action="cancel" hidden>Cancel queued demo</button>{% endif %}
           <small id="demo-tools-status" role="status"></small>

@@ -1,12 +1,29 @@
 """Tools authorization, safe GETs and session-scoped reset without destructive DB calls."""
 import unittest
-from unittest.mock import patch
+import re
+from unittest.mock import Mock, patch
 from app import app
 from gruk.presentation import html_page
 from support import DatabaseTest, read_rows
 
 
 class ToolsTests(DatabaseTest):
+    def test_public_demo_button_uses_auction_csrf_not_tools_form_token(self):
+        backend = Mock()
+        backend.demo_queue.return_value = dict(status='queued', can_queue=False)
+        with patch.dict(app.config, AUCTION_BACKEND='sql'), patch.dict(app.extensions, auction_backend=backend):
+            response = self.client.get('/login')
+            token = re.search(r'id="demo-tools"[^>]+data-csrf="([^"]+)"', response.get_data(as_text=True)).group(1)
+            with self.client.session_transaction() as saved:
+                self.assertEqual(token, saved['csrf_token'])
+                tools_token = saved['tools_csrf']
+            self.assertNotEqual(token, tools_token)
+            self.assertEqual(self.client.post('/auction/live/demo', json={'action':'queue'},
+                headers={'X-CSRF-Token':tools_token}).status_code, 403)
+            self.assertEqual(self.client.post('/auction/live/demo', json={'action':'queue'},
+                headers={'X-CSRF-Token':token}).status_code, 200)
+            backend.demo_queue.assert_called_once_with('queue', None)
+
     def setUp(self):
         super().setUp()
         reset = patch('gruk.routes.loaddata.setup_database')

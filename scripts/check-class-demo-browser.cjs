@@ -32,7 +32,7 @@ let proxy,browser,lastState,customer=false;
  page.on('pageerror',e=>report.errors.push(e.message));
  page.on('requestfailed',r=>report.failedRequests.push({url:new URL(r.url()).pathname,error:r.failure()?.errorText,at:Date.now()}));
  page.on('response',async response=>{
-  if(!/\/auction\/live\/(state|presence|action)$/.test(new URL(response.url()).pathname))return;
+  if(!/\/auction\/live\/(state|presence|action|demo)$/.test(new URL(response.url()).pathname))return;
   try{
    const body=await response.json(),state=body.state||body;
    if(!response.ok())report.httpErrors.push({path:new URL(response.url()).pathname,status:response.status(),code:body.code});
@@ -53,6 +53,11 @@ let proxy,browser,lastState,customer=false;
  try{
   await page.goto(base+'/login');await page.locator('[name=username]').fill('gruk');await page.locator('[name=password]').fill(settings.GRUK_PASSWORD);
   await page.locator('form[action="/validateLogin"] button').click();await page.waitForURL(base+'/');
+  await page.locator('#tools-menu > summary').click();
+  await page.waitForFunction(()=>!document.querySelector('[data-demo-action="queue"]')?.disabled);
+  await page.screenshot({path:path.join(output,'host-tools.png')});
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#tools-menu').getAttribute('open'),null);
   await page.locator('.nav-logout button').click();await page.waitForURL(base+'/');
   await page.locator('#tools-menu > summary').click();
   assert.equal(await page.locator('[data-auction-action="reset_room"]').count(),0);
