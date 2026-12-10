@@ -1,9 +1,9 @@
 # Public classroom demo
 
 The live site is https://gruk.bid on the 4-vCPU/8-GB DigitalOcean Droplet.
-Verified December 10, 2026: schema **20**, application source `d14f78331140d96bc8aefcbae8455adc7a09e337`,
-release `d14f78331140d96bc8aefcbae8455adc7a09e337-4fac6c2c`,
-image `sha256:163cfdd2de31444d33e9ad9ecac6852b7041cc38b988d891a0206186d13dc4b9`.
+Verified December 10, 2026: schema **21**, application source `39d27245f1c391dd67b02c436c103e20e4d80e1f`,
+release `39d27245f1c391dd67b02c436c103e20e4d80e1f-b85be549`,
+image `sha256:7ea29d0b46ed1793aeacaa1eb4af2bb39ef43697aa3de3dc3d978361ac683d71`.
 
 The first arrival starts the normal ten-item run: Thundergrumble, Cube,
 Unobtainium, Demon Fruit, Ronni, Seven Wish Orbs, Necronomicon, Wabbajack,
@@ -13,7 +13,7 @@ ordering but available through the host queue. Its round returns to Thundergrumb
 and turns demo mode off while preserving accounts, presence, balances and Loot.
 Prism advertises BFG as Next but still ends the session normally.
 
-The local candidate calls the existing mode **Demo mode**, off by default.
+**Demo mode** is off by default.
 Anyone, including signed-out visitors, can use **Tools > Queue demo** from the shop
 while the auction is empty and idle with no unfinished lot. Gruk counts as an
 occupant; only Gruk can cancel the queue. The queue waits for a customer.
@@ -27,8 +27,13 @@ Real players receive triple their usual starting allowance once per account/even
 when entering a queued or active class demo. Existing players receive the same
 bonus without refunding spending; room resets and reconnects cannot repeat it.
 Earlier double allowances receive only the missing difference when eligible.
-The triple allowance is a local candidate requiring schema 21; the verified live
-release above still provides double allowances until that candidate is deployed.
+In Demo mode the stranger can help below 400 ears, with twice the probability
+curve capped at 100%; gift amounts, cooldown and duplicate-grant protection stay intact.
+Both modes use exact-price clicks and hold-to-bid after an outbid, sharing a
+one-second browser cadence. Extra clicks are discarded; existing server limits
+remain 30 bid attempts per browser/minute and 4,000 per network/minute.
+Demo NPCs share a varying 1.2-1.8-second minimum reaction delay, with at least 1.5 seconds
+after an accepted human bid in either mode. Slower ordinary NPC rules still apply.
 Demo bidding starts at 15 seconds, with five-second replies and a 30-second
 maximum. **Queue next item** is visible directly in
 Auction controls and confirms **Next: [item]**; **Gift to yourself** is expandable.
@@ -47,31 +52,42 @@ and [architecture](architecture.md) for implementation details.
 
 ## Current verification
 
-The deployed checkpoint passed **487 Python/SQL tests**, **109 JavaScript tests**,
+The deployed checkpoint passed **503 Python/SQL tests**, **116 JavaScript tests**,
 built-image packaging, audio-manifest checks and disposable SQL production
 activation/startup/HTTP checks. Shared-IP tests cover 35 independent Quick
 Characters with and without a queued class demo, ownership through claiming and
 reconnect, regular accounts and administrator access after another visitor's
-failed guesses. Bonus tests cover concurrent grants, rollback, spent balances,
-room resets and the existing balance ceiling.
+failed guesses. Public queue checks also cover 35 independent browsers on one
+IP, CSRF, host-only cancellation, occupied/unfinished rooms and concurrent queueing.
+Bonus tests cover concurrent grants, rollback, spent balances, old double-allowance
+top-ups, room resets and the existing balance ceiling. Schema-21 checks preserve
+existing records through migration, repeated setup and interrupted-upgrade rollback.
 
-Normal public DNS/HTTPS Chrome verification confirmed the authenticated host's
-available shop **Queue class demo** control and exact release-byte hashes for
-the live controller, entry flow, lineup and audience scripts. The audience script
-was fetched separately because it is not loaded on the shop page. No browser
-JavaScript errors occurred. These checks added no live customers, bids, awards or
-room-setting changes. The optional live bidding smoke remained skipped.
+Normal public DNS/HTTPS Chrome verification confirmed anonymous and authenticated
+host Tools and exact release-byte hashes for the live controller, entry flow,
+audience, bid-input and demo-tools scripts. The audience script was fetched
+separately because it is not loaded on the shop page. The existing active Demo
+state was preserved and both menus correctly showed disabled **Demo active**.
+No browser JavaScript errors occurred. These checks added no live customers,
+bids, awards or room-setting changes. The optional live bidding smoke remained skipped.
 
 The complete local Chrome class-demo rehearsal used one actual browser customer
 and reached 50 seated characters, including seven regular NPCs and 42 simulated
-classmates. The first twelve classmates arrived over **10.2 seconds**. All six
-rounds settled, then Prism returned to the aftermath. Prices were **545, 440, 300,
-550, 395 and 645 ears** in lineup order. The real customer's ordinary 745-ear
-allowance became **1,490**, matching the visible welcome notice and balance.
+classmates. All six rounds settled, then Prism returned to the aftermath.
+Prices were **135, 150, 325, 125, 160 and 245 ears** in lineup order. This single
+run shows a calmer crowd, not a guaranteed price distribution. The customer's
+ordinary 756-ear allowance became **2,268**. Normal dialogue choices returned
+without an allowance notice. Holding submitted two accepted exact-price offers
+1.898 seconds apart; releasing stopped further offers.
 There were no JavaScript errors, failed requests or undecoded character images
 at the six sampled round starts. This is a full local class-demo sequence check,
-not a 50-browser capacity or public playback result. The existing BFG queue,
-normal ten-item order, ownership and transaction cases remain in the SQL suite.
+not a 50-browser capacity or public playback result. Separate Chrome input checks
+covered clicking, holding, keyboard release and dragging off the disabled button,
+with no queued clicks or sub-second fresh offers. Nameplate checks covered every
+onscreen leader in a 50-character room at four desktop/laptop sizes, with normal
+and reduced motion, without missing, overlapping or clipped leader labels.
+The existing BFG queue, normal ten-item order, ownership and transaction cases
+remain in the SQL suite.
 
 Retained layout verification matched the approved category ordering. The auction header measured **90px at
 1280 x 600** and **142px at 1800 x 1250**, with no horizontal overflow or reserved
@@ -80,31 +96,26 @@ and Loot across laptop/desktop viewport and display-scaling scenarios. The large
 desktop header retained its original proportions. SQL regression tests cover an
 unfinished introduction sleeping or pausing without duplicating Previous/Current.
 
-The preceding public customer checks passed Quick Character entry, competing bids,
-duplicate-request retry, one winner charge with the loser balance unchanged,
-the visible winner popup, owned PNG access, cross-account denial and a decoded
-full deed after reconnect. Across diagnostic retries, six disposable customers
-and two test awards were retained. Room settings were not changed.
-No browser JavaScript errors occurred. The first navigation timed out; subsequent
-normal DNS/HTTPS entry worked. The diagnostic needed corrections for the current
-finale token, extra polling that hit per-browser limits, the expected cold-PNG
-retry response and data-URL image detection. Saved-session follow-up passed
-without application changes. These retries are not capacity evidence.
+Deployment used the verified image with `--migrate`, applying schema 21 without
+resetting the database. The pre-upgrade backup was downloaded and checksum-verified.
+Web, scheduler and renderer are healthy and no activation is pending.
 
-Deployment used the verified image with `--skip-backup --migrate`, applying
-schema 20 and the required worker grants without resetting the database. SQL,
-web, scheduler and renderer are healthy, the tunnel is running, and no activation
-is pending. The live room remains unqueued and ready for the host.
-
-The isolated one-minute local solo trial on the released image measured **20.96
-seconds**, within the existing 19.4-21.0-second reference range. Signup took
-147 ms; the authored welcome accounted for 10.81 seconds. No visible asset gaps,
+The isolated one-minute local solo trial on the released image measured **21.00
+seconds**, comparable to the upper end of the existing 19.4-21.0-second reference.
+Signup took 218 ms; the authored welcome accounted for 10.79 seconds. No visible asset gaps,
 failed requests or late observed item/speech cues occurred. Its legacy ten-second
 overall reveal assertion still failed; that failure and the existing reference
 were preserved. This paced local origin check does not establish public delivery
 or physical classroom performance. No classroom stress trial was repeated.
-Reports, screenshots and resolved fixture failures are archived under
-`Z:\backup\grukdemo\2026-12-10-class-demo-crowd`.
+Browser checks caught and resolved two candidate defects before deployment:
+the queue button used the wrong CSRF token, and initial waiting-room rendering
+dereferenced a missing rejected-price record. Earlier SQL fixtures moved NPC
+counter deadlines without moving the preceding bid timestamp, and the stranger
+fixture modelled spent funds before granting its entry allowance; both were
+corrected without relaxing assertions. One disposable setup also exhausted local
+Docker address pools; removing completed test networks resolved it while retaining
+their databases. Failed runs, final checks, screenshots and the database backup
+are archived under `Z:\backup\grukdemo\2026-12-10-demo-ux`.
 
 The first remote 100-customer attempt stopped during preparation with `room_full`.
 Read-only diagnostics found 100 assigned customer seats whose highest number was
