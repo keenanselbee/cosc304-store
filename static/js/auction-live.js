@@ -945,7 +945,7 @@
     if (!button || !state || stopped) return;
     const round = state.round;
     let minimum = round?.leader ? Number(round.amount) + Number(round.increment) : Number(round?.opening || state.settings.opening);
-    if (rejectedMinimum?.round === round?.id && rejectedMinimum.generation === state.generation)
+    if (rejectedMinimum && rejectedMinimum.round === round?.id && rejectedMinimum.generation === state.generation)
       minimum = Math.max(minimum, rejectedMinimum.amount);
     const amount = selectedOffer ?? minimum;
     let label = `Bid ${amount} ears`, hint = 'Hold to bid again when outbid.', disabled = false;
@@ -994,7 +994,10 @@
         selectedOffer = null;
       }
       if (error.definite) { pendingBid = null; bidNotice = error.message; bidNoticeUntil = Date.now() + 5000; }
-      else { saved.uncertain = true; message('#bid-status', 'Connection interrupted. Confirming your last offer.'); }
+      else {
+        bidInput?.stop(); saved.uncertain = true;
+        message('#bid-status', 'Connection interrupted. Confirming your last offer.');
+      }
     } finally {
       saved.inFlight = false;
     }

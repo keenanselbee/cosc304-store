@@ -22,6 +22,15 @@ test('round, account, visibility and connection context changes cancel holding',
  }
 });
 const fs=require('node:fs'),vm=require('node:vm');
+test('initial waiting state renders before a round or rejected price exists',()=>{
+ const source=fs.readFileSync('static/js/auction-live.js','utf8'),button={dataset:{}};
+ const scope={state:{phase:'waiting',round:null,settings:{opening:5},me:{eligible:true,balance:100}},stopped:false,
+  rejectedMinimum:null,selectedOffer:null,pendingBid:null,bidInput:null,connected:true,failures:0,
+  lastReceived:Date.now(),retryAt:0,bidNoticeUntil:0,$:()=>button,now:Date.now,message:()=>{},
+  document:{querySelectorAll:()=>[]}};
+ vm.createContext(scope);vm.runInContext(source.slice(source.indexOf('  function renderBid()'),source.indexOf('  async function sendBid()')),scope);
+ scope.renderBid();assert.equal(button.disabled,true);assert.equal(button.textContent,'Bidding closed');
+});
 function sender(respond){
  const source=fs.readFileSync('static/js/auction-live.js','utf8'),calls=[];
  const pending={amount:50,payload:{action:'bid',amount:50,request_id:'original',generation:3,round_id:9}};
@@ -29,6 +38,7 @@ function sender(respond){
  config:{action_url:'bid'},acceptState:fresh=>scope.state=fresh,renderBid:()=>{},message:()=>{},
  selectedOffer:null,bidNotice:'',bidNoticeUntil:0,
  request:async(url,payload)=>{calls.push({...payload});return respond(calls.length);}};
+ scope.bidInput={stop:()=>{scope.holdingStopped=true;}};
  vm.createContext(scope);vm.runInContext(source.slice(source.indexOf('  async function sendBid()'),source.indexOf('  async function poll()')),scope);
  return {scope,calls,send:()=>scope.sendBid()};
 }
@@ -38,7 +48,7 @@ test('price rejection updates minimum without issuing another offer',async()=>{
 });
 test('lost responses confirm the exact same bid, and one acceptance ends it',async()=>{
  const f=sender(n=>{if(n===1)throw new Error('Lost response');return {status:'accepted'};});
- await f.send();assert(f.scope.pendingBid.uncertain);await f.send();await f.send();
+ await f.send();assert(f.scope.pendingBid.uncertain);assert(f.scope.holdingStopped);await f.send();await f.send();
  assert.equal(f.calls.length,2);assert.deepEqual(f.calls[0],f.calls[1]);assert.equal(f.scope.pendingBid,null);
 });
 test('one request stays in flight even with repeated sends',async()=>{
