@@ -84,7 +84,8 @@ class ProductionAuctionTests(unittest.TestCase):
             state = backend.get_room_state(self.core.alice)
             self.assertTrue(state['settings']['demo_mode'])
             self.assertEqual(state['upcoming_item']['slug'], 'thundergrumble')
-            self.assertEqual(state['me']['balance'], 100)
+            self.assertEqual(state['me']['balance'], 200)
+            self.assertEqual(state['me']['class_demo_bonus'], 100)
         self.assertEqual(self.core.sql('SELECT COUNT(*) FROM auction_npc_participant WHERE eventId=?', self.core.event)[0][0], 49)
 
     def test_stale_health_closes_mutations_but_keeps_owned_reads_and_recovers(self):

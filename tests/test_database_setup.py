@@ -522,7 +522,7 @@ class DatabaseSetupTests(unittest.TestCase):
             for table in ('auction_round','auction_bid')}
         saved = {table: self.sql('SELECT ' + projection + ' FROM ' + table) for table, projection in columns.items()}
         balances = self.sql('SELECT * FROM auction_npc_participant')
-        people = self.sql('SELECT * FROM auction_participant')
+        people_query, people = self.table_snapshot('auction_participant')
         room_query, room = self.table_snapshot('auction_room')
         upgrade = MIGRATIONS[14]
 
@@ -539,7 +539,7 @@ class DatabaseSetupTests(unittest.TestCase):
             for table, projection in columns.items():
                 self.assertEqual(self.sql('SELECT ' + projection + ' FROM ' + table), saved[table])
             self.assertEqual(self.sql('SELECT * FROM auction_npc_participant'), balances)
-            self.assertEqual(self.sql('SELECT * FROM auction_participant'), people)
+            self.assertEqual(self.sql(people_query), people)
             self.assertEqual(self.sql(room_query), room)
         self.assertEqual(self.sql('SELECT COUNT(*) FROM auction_npc_round'), [(0,)])
         self.assertEqual(self.sql('SELECT npcId FROM auction_bid'), [(None,)])
@@ -554,6 +554,9 @@ class DatabaseSetupTests(unittest.TestCase):
                 patch('gruk.database.setup.VERSION', 19):
             setup_database(self.database)
         self.sql('UPDATE auction_npc_participant SET balance=17 WHERE npcId=1')
+        self.sql("INSERT INTO auction_participant(eventId,customerId,elfCount,startingEars,balance) VALUES(1,3,'dozens',50,43)")
+        people_query, people = self.table_snapshot('auction_participant')
+        actors = self.sql('SELECT * FROM auction_npc_participant')
         before = self.snapshot()
         upgrade = MIGRATIONS[20]
 
@@ -564,6 +567,7 @@ class DatabaseSetupTests(unittest.TestCase):
         with patch.dict(MIGRATIONS, {20: fail}), self.assertRaisesRegex(RuntimeError, 'Class actor migration'):
             setup_database(self.database)
         self.assertEqual(self.sql('SELECT MAX(version) FROM schema_version'), [(19,)])
+        self.assertEqual(self.sql("SELECT COL_LENGTH('auction_participant','classDemoBonus')"), [(None,)])
         self.assertEqual(self.snapshot(), before)
         insert = '''INSERT INTO auction_npc_participant(eventId,npcId,name,seat,startingEars,balance)
             VALUES(1,?,'Classmate',?,?,?)'''
@@ -572,6 +576,9 @@ class DatabaseSetupTests(unittest.TestCase):
         for _ in range(2):
             setup_database(self.database)
             self.assertEqual(self.snapshot(), before)
+            self.assertEqual(self.sql(people_query), people)
+            self.assertEqual(self.sql('SELECT * FROM auction_npc_participant'), actors)
+            self.assertEqual(self.sql('SELECT classDemoBonus FROM auction_participant'), [(0,)])
         self.sql(insert, [8, 7, 50, 50])
         for values in ([50, 49, 50, 50], [9, 99, 50, 50], [9, 8, 50, -1]):
             with self.assertRaises(Exception):
@@ -595,7 +602,7 @@ class DatabaseSetupTests(unittest.TestCase):
         self.sql("INSERT INTO auction_participant(eventId,customerId,elfCount,startingEars,balance) VALUES(1,3,'dozens',50,43)")
         before = self.snapshot()
         room_query, room = self.table_snapshot('auction_room')
-        people = self.sql('SELECT * FROM auction_participant')
+        people_query, people = self.table_snapshot('auction_participant')
         upgrade = MIGRATIONS[15]
 
         def fail(cursor):
@@ -610,7 +617,7 @@ class DatabaseSetupTests(unittest.TestCase):
             setup_database(self.database)
             self.assertEqual(self.snapshot(), before)
             self.assertEqual(self.sql(room_query), room)
-            self.assertEqual(self.sql('SELECT * FROM auction_participant'), people)
+            self.assertEqual(self.sql(people_query), people)
         self.assertEqual(self.sql('SELECT eventId,heartbeatAt,failedAt,errorCode FROM auction_scheduler_state'),
                          [(1, None, None, None)])
 
@@ -622,7 +629,7 @@ class DatabaseSetupTests(unittest.TestCase):
         self.sql("INSERT INTO auction_participant(eventId,customerId,elfCount,startingEars,balance) VALUES(1,3,'dozens',50,43)")
         before = self.snapshot()
         room_query, room = self.table_snapshot('auction_room')
-        people = self.sql('SELECT * FROM auction_participant')
+        people_query, people = self.table_snapshot('auction_participant')
         upgrade = MIGRATIONS[16]
 
         def fail(cursor):
@@ -638,7 +645,7 @@ class DatabaseSetupTests(unittest.TestCase):
             setup_database(self.database)
             self.assertEqual(self.snapshot(), before)
             self.assertEqual(self.sql(room_query), room)
-            self.assertEqual(self.sql('SELECT * FROM auction_participant'), people)
+            self.assertEqual(self.sql(people_query), people)
             self.assertEqual(self.sql('SELECT * FROM auction_patron_history'), [])
             self.assertEqual(self.sql('SELECT * FROM auction_patron_decision'), [])
 

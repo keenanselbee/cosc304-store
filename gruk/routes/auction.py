@@ -55,6 +55,7 @@ def accept_entry(count):
               f"Hmm. {guest['name']}. You look a trustable sort. Come around back.")
     return state_reply('accepted', speech,
                        name=guest['name'], starting_ears=guest['starting_ears'],
+                       class_demo_bonus=guest['class_demo_bonus'], balance=guest['balance'],
                        csrf=session.get('auction_csrf'), enter=True)
 
 
@@ -90,9 +91,11 @@ def entry():
     if action == "start":
         guest = participant()
         if guest:
+            guest = join_event(guest['elf_count'])
             speech = _HOST_WELCOME if current_user()['is_admin'] else "Gruk remembers you. Come around back."
             return state_reply("accepted", speech,
                                name=guest["name"], starting_ears=guest.get("starting_ears"),
+                               class_demo_bonus=guest['class_demo_bonus'], balance=guest['balance'],
                                enter=True)
         session.pop("auction_count", None)
         return state_reply("elf", "You not an elf, are you?")

@@ -32,7 +32,7 @@ class ClassDemoTests(SqlAuctionCase):
         self.assertTrue(state['settings']['demo_mode'])
         self.assertFalse(state['settings']['auto_start'], 'The normal saved setting stays intact')
         self.assertEqual(state['upcoming_item']['slug'], 'thundergrumble')
-        self.assertEqual(state['me']['balance'], 100)
+        self.assertEqual(state['me']['balance'], 200)
         self.assertEqual(self.sql('SELECT COUNT(*) FROM auction_npc_participant WHERE eventId=?', self.event)[0][0], 49)
         self.assert_error('round_busy', backend.perform_action, self.admin, self.payload('queue_class_demo'))
 
@@ -79,7 +79,7 @@ class ClassDemoTests(SqlAuctionCase):
             amount = lot['offer']
         self.close_bidding(); backend.tick(); backend.tick()
         self.assertEqual(self.sql('SELECT balance FROM auction_npc_participant WHERE eventId=? AND npcId=8', self.event)[0][0], 50 - amount)
-        self.assertEqual(backend.get_room_state(self.alice)['me']['balance'], 100)
+        self.assertEqual(backend.get_room_state(self.alice)['me']['balance'], 200)
         self.assertEqual(backend.get_winnings(self.alice), [])
         self.assertEqual(self.sql('SELECT COUNT(*) FROM auction_award WHERE roundId=?', round_id)[0][0], 1)
 

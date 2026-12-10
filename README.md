@@ -56,7 +56,10 @@ Gruk can pause/resume the auction, queue an item and enable **Class demo mode**
 for a shorter presentation with simulated classmates. From the shop, **Tools >
 Queue class demo** arms the next customer visit: sign out, create a Quick Character
 and enter normally. Classmates join gradually, growing toward 50 seated characters.
-Their finite Dozens/Hundreds/Lost count budgets carry across rounds. The demo runs
+Their finite Dozens/Hundreds/Lost count budgets carry across rounds. Real players
+receive a one-time bonus: their usual starting allowance is doubled
+when joining a queued or active class demo. Existing spending stays spent.
+The demo runs
 Thundergrumble, Ronni, Seven Orbs, Necronomicon, Wabbajack and Astral Prism.
 The normal ten-item lineup remains available with demo mode off.
 Manually queueing Big Friendly Greeting Device instead returns to Thundergrumble

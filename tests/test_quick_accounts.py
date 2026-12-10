@@ -1,5 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
+import json
 from unittest.mock import patch
 from flask import session
 from app import app
@@ -8,6 +9,7 @@ from gruk.security.registration import RegistrationError
 from gruk.security.passwords import hash_password
 from gruk.routes.validate_login import authenticate
 from support import DatabaseTest, read_rows, TrackedConnection
+from gruk.database.connection import get_connection
 
 
 class QuickAccountTests(DatabaseTest):
@@ -219,12 +221,47 @@ class QuickAccountTests(DatabaseTest):
         self.assertEqual(self.client.get('/auction').status_code,302)
         self.assertEqual(read_rows('SELECT guestKey,authVersion FROM customer WHERE customerId=?',[identity]),[(None,2)])
 
+    def set_class_mode(self, *, queued=False, active=False):
+        with get_connection() as connection:
+            row = connection.execute('SELECT eventId,settings,presentationState FROM auction_room WHERE eventId=(SELECT eventId FROM auction_event WHERE isOpen=1)').fetchone()
+            settings = json.loads(row[1]); settings['demo_mode'] = active
+            presentation = json.loads(row[2] or '{}'); presentation['class_demo_queued'] = queued
+            connection.execute('UPDATE auction_room SET settings=?,presentationState=? WHERE eventId=?',
+                               json.dumps(settings), json.dumps(presentation), row[0])
+        def restore():
+            with get_connection() as connection:
+                connection.execute('UPDATE auction_room SET settings=?,presentationState=? WHERE eventId=?', row[1], row[2], row[0])
+        self.addCleanup(restore)
+
+    def test_running_demo_doubles_quick_allowance_and_reentry_does_not_refund_spending(self):
+        self.set_class_mode(active=True)
+        identity, _, reply = self.join()
+        base, bonus, balance = read_rows('SELECT startingEars,classDemoBonus,balance FROM auction_participant WHERE customerId=?', [identity])[0]
+        self.assertEqual((bonus, balance, reply['starting_ears'], reply['balance']), (base, base * 2, base * 2, base * 2))
+        with get_connection() as connection:
+            connection.execute('UPDATE auction_participant SET balance=balance-25 WHERE customerId=?', identity)
+        again = self.choose(self.client, 'start').json
+        self.assertEqual(again['balance'], base * 2 - 25)
+        self.assertEqual(again['class_demo_bonus'], base)
+
+    def test_35_queued_demo_guests_get_owned_bonus_once_through_claim_and_reconnect(self):
+        self.set_class_mode(queued=True)
+        self.shared_guest_visits(expect_bonus=True)
+
     def test_35_guest_browsers_share_network_keep_individual_ownership_and_claim(self):
+        self.shared_guest_visits()
+
+    def shared_guest_visits(self, expect_bonus=False):
         with patch.dict(app.config,RATE_LIMIT_ENABLED=True):
             def visit(number):
                 browser = app.test_client()
-                browser.environ_base['REMOTE_ADDR'] = '198.51.100.211'
+                # Each scenario represents its own shared classroom network.
+                browser.environ_base['REMOTE_ADDR'] = '198.51.100.212' if expect_bonus else '198.51.100.211'
                 identity, offer, reply = self.join(browser,number % 6)
+                base, bonus, balance = read_rows('SELECT startingEars,classDemoBonus,balance FROM auction_participant WHERE customerId=?', [identity])[0]
+                self.assertEqual(bonus, base if expect_bonus else 0)
+                self.assertEqual(reply['starting_ears'], base + bonus)
+                self.assertEqual(balance, base + bonus)
                 self.assertEqual(browser.get('/auction').status_code,200)
                 self.assertEqual(browser.get('/admin').status_code,403)
                 self.assertEqual(self.choose(browser,'start').json['starting_ears'],reply['starting_ears'])

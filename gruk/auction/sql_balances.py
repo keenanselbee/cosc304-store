@@ -5,7 +5,7 @@ from gruk.auction.contracts import AuctionError, MAX_BALANCE, NPC_RESET_ALLOWANC
 
 
 def participants(cursor, event_id):
-    rows = cursor.execute('''SELECT p.customerId,NULL AS npcId,c.isAdmin,p.startingEars
+    rows = cursor.execute('''SELECT p.customerId,NULL AS npcId,c.isAdmin,p.startingEars+p.classDemoBonus
         FROM auction_participant p JOIN customer c ON c.customerId=p.customerId WHERE p.eventId=?
         UNION ALL SELECT NULL,npcId,0,startingEars FROM auction_npc_participant WHERE eventId=? AND npcId<=7''',
         event_id, event_id)

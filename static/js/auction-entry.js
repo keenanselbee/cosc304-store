@@ -84,6 +84,8 @@
       group.hidden = group.dataset.dialogueStep !== name;
     });
     flowError.hidden = true;
+    const allowance = document.querySelector('#entry-allowance');
+    if (allowance) allowance.hidden = true;
     if (focus) document.querySelector(`[data-dialogue-step="${name}"] button`)?.focus({preventScroll: true});
   }
   function positionNameDialog() {
@@ -175,6 +177,13 @@
         say(data.speech);
         const boardWasLocked = nav.dataset.unlocked !== 'true';
         revealAuction();
+        const allowance = document.querySelector('#entry-allowance');
+        if (allowance) {
+          if (data.class_demo_bonus) step('accepted', false);
+          allowance.hidden = !data.class_demo_bonus;
+          allowance.textContent = data.class_demo_bonus
+            ? `Class demo allowance: ${data.starting_ears} ears, including a ${data.class_demo_bonus}-ear bonus. Your balance: ${data.balance} ears.` : '';
+        }
         if (data.enter) {
           entryScheduled = true;
           // Read the welcome for two seconds; allow another 850 ms only if the board falls.

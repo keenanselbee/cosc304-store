@@ -257,7 +257,7 @@ class ItemQueueTests(SqlAuctionCase):
         self.assertFalse(restarted['settings']['demo_mode'])
         self.assertEqual(restarted['generation'], before['generation'])
         self.assertEqual(restarted['settings_revision'], before['settings_revision'] + 1)
-        self.assertEqual(backend.get_room_state(self.alice)['me']['balance'], 95)
+        self.assertEqual(backend.get_room_state(self.alice)['me']['balance'], 195)
         self.assertEqual(backend.get_winnings(self.alice)[0]['item']['slug'], 'big-friendly-greeting-device')
         self.assertEqual(restarted['round']['settings']['bid_seconds'], before['settings']['bid_seconds'])
 

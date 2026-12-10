@@ -187,6 +187,8 @@ def setup_database(database=None, *, reset=False, configure_admin=False):
                     cursor.execute('UPDATE auction_room SET settings=?', json.dumps(settings))
             if VERSION >= 15:
                 cursor.execute('SELECT TOP (0) eventId,heartbeatAt,failedAt,errorCode FROM auction_scheduler_state')
+            if VERSION >= 20:
+                cursor.execute('SELECT TOP (0) classDemoBonus FROM auction_participant')
             if VERSION >= 16:
                 cursor.execute('SELECT TOP (0) eventId,customerId,misses,lastGrantedNumber,queuedTest FROM auction_patron_history')
                 cursor.execute('''SELECT TOP (0) eventId,roundId,customerId,completedNumber,status,isTest,amount,

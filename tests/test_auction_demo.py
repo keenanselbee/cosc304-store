@@ -184,7 +184,7 @@ class DemoTests(SqlAuctionCase):
         ended = backend.get_room_state(self.alice)
         self.assertEqual(ended['settings'], normal)
         self.assertFalse(ended['demo_jump_pending'])
-        self.assertEqual(ended['me']['balance'], 95 if sold else 100)
+        self.assertEqual(ended['me']['balance'], 195 if sold else 200)
         self.assertEqual(len(backend.get_winnings(self.alice)), int(sold))
         self.presence(self.alice); backend.tick(); self.expire_phase(); backend.tick()
         restarted = backend.get_room_state(self.alice)

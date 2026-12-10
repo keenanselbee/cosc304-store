@@ -6,6 +6,7 @@ from flask import abort, current_app, g
 from gruk.database.auction_catalogue import STATIC
 from gruk.database.connection import get_connection, close_connection
 from gruk.security.auth import current_user
+from gruk.auction import class_bonus
 
 ALLOCATIONS = {'dozens': (40, 60), 'hundreds': (200, 400), 'lost-count': (400, 1000)}
 HOST_STARTING_EARS = 56723
@@ -70,12 +71,13 @@ def participant():
     connection = get_connection()
     cursor = None
     try:
-        row = connection.cursor().execute('''SELECT p.eventId,p.elfCount,p.startingEars,p.balance
+        row = connection.cursor().execute('''SELECT p.eventId,p.elfCount,p.startingEars,p.balance,p.classDemoBonus
             FROM auction_participant p JOIN auction_event e ON e.eventId=p.eventId
             WHERE p.customerId=? AND e.isOpen=1''', user['id']).fetchone()
         if row:
             g.auction_participant = {'id': f'{row[0]}-{user["id"]}', 'name': user['username'],
-                'elf_count': row[1], 'starting_ears': row[2], 'balance': row[3]}
+                'elf_count': row[1], 'starting_ears': row[2] + row[4], 'balance': row[3],
+                'class_demo_bonus': row[4]}
         return g.auction_participant
     except Exception:
         current_app.logger.exception('Unable to load auction participation')
@@ -96,6 +98,9 @@ def join_event(count):
         event = cursor.execute('SELECT eventId FROM auction_event WITH (HOLDLOCK) WHERE isOpen=1').fetchone()
         if not event:
             abort(409, description='No auction event is open.')
+        # Read room mode before locking/inserting this customer's participation.
+        # Scheduler writers lock room then participation; never invert that order.
+        bonus_available = not user['is_admin'] and class_bonus.available(cursor, event[0])
         # One lock per customer/event serializes concurrent submissions without
         # blocking everyone else. The primary key is a second uniqueness boundary.
         cursor.execute('''DECLARE @result int;
@@ -108,6 +113,8 @@ def join_event(count):
             amount = HOST_STARTING_EARS if user['is_admin'] else low + secrets.randbelow(high - low + 1)
             cursor.execute('''INSERT INTO auction_participant(eventId,customerId,elfCount,startingEars,balance)
                 VALUES (?,?,?,?,?)''', event[0], user['id'], count, amount, amount)
+        if bonus_available:
+            class_bonus.grant(cursor, event[0], customer=user['id'])
         connection.commit()
     except Exception:
         connection.rollback()

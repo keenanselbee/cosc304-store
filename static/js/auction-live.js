@@ -863,6 +863,8 @@
     }
     message('.hud-current', leader ? `Highest bid: ${round.amount} ears · ${leader.name}` : `Opening bid: ${round?.opening || state.settings.opening} ears`);
     showBalance(state.me.balance);
+    if ($('.hud-balance')) $('.hud-balance').title = state.me.class_demo_bonus
+      ? `Includes a one-time class demo bonus of ${state.me.class_demo_bonus} ears.` : '';
     if (state.phase !== previous?.phase && ['settlement_pending', 'results'].includes(state.phase)) cancelCues(true);
     if (result) presentResultCue(result);
     const finale = Boolean(result?.finale_ends_at);

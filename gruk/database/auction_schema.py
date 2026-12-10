@@ -2,6 +2,10 @@
 
 
 def class_demo_actors(cursor):
+    cursor.execute('''ALTER TABLE auction_participant ADD classDemoBonus int NOT NULL
+        CONSTRAINT DF_class_demo_bonus DEFAULT 0,
+        CONSTRAINT CK_class_demo_bonus CHECK (classDemoBonus=0 OR
+            (classDemoBonus=startingEars AND classDemoBonus BETWEEN 40 AND 1000));''')
     # Extend the existing non-login ledger, retaining all keys, balances and awards.
     # Only the original ID/name checks change; money and seat constraints remain.
     checks = list(cursor.execute('''SELECT name,definition FROM sys.check_constraints

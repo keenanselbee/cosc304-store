@@ -66,15 +66,27 @@ admin-only action endpoint. Queueing is allowed only in an inactive waiting room
 the durable `class_demo_queued` flag waits for a non-admin eligible customer lease.
 Consumption, demo settings and the Thundergrumble position change under the room
 lock. This explicit demo request starts even when normal auto-start is disabled;
-the saved normal setting stays intact. No account identity or admission allowance
-is changed.
+the saved normal setting stays intact. Account identities remain unchanged.
+
+`auction_participant.classDemoBonus` records a one-time bonus equal to the original
+`startingEars`, per customer/event. New entrants receive it when class mode is
+queued or active; present customers receive it when the host enables the mode or
+the scheduler admits the crowd. A conditional SQL UPDATE adds the bonus to the
+remaining balance and stores the amount together. It never refunds spending and
+excludes Gruk and simulated actors. Toggles, room resets, reconnects and guest
+claims preserve the marker. An existing balance too close to the 1,000,000 ceiling
+defers the bonus until it fits. Entrance reads room mode before acquiring the
+customer participation lock, preserving room-before-participant lock ordering.
+The welcome allowance and explicit host allowance resets include the saved bonus;
+spoken welcome audio and entrance choreography remain unchanged.
 
 Schema 20 extends the non-login NPC ledger to IDs 8-49, preserving the original
 seven ID/name constraints and all money, seat, bid and award foreign keys. The
 fixed roster lives in `auction/class_crowd.py`; no classmates' real customer IDs
 are used. The scheduler alone initializes these simulated actors' run budgets.
 Existing scheduler permissions expand to insert non-login actors and update their
-starting allowance/eligibility. The web worker receives no new grants. Ordinary
+starting allowance/eligibility. Web and scheduler workers can update the customer
+bonus column alongside the existing balance column. Ordinary
 NPC funding, caps and administrator balance batches remain restricted to IDs 1-7.
 
 The bounded `class_crowd` room snapshot stores a run seed, arrival times, joined

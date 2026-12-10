@@ -11,7 +11,7 @@ def grant_web(cursor):
     cursor.execute('GRANT DELETE ON dbo.auction_presence TO [gruk_app]')
     cursor.execute('GRANT UPDATE ON dbo.auction_presence (expiresAt) TO [gruk_app]')
     for table, columns in (
-            ('auction_participant', 'balance,seat,isEligible'),
+            ('auction_participant', 'balance,seat,isEligible,classDemoBonus'),
             ('auction_npc_participant', 'balance,isEligible'),
             ('auction_round', 'leaderId,leaderNpcId,leaderName,offer,bidDeadline,isCurrent'),
             ('auction_npc_round', 'lastBidAt,triggerBidId,pendingAmount,pendingDue')):
@@ -36,7 +36,7 @@ def grant_scheduler(cursor):
     for table in ('auction_round', 'auction_room', 'auction_npc_round', 'auction_scheduler_state',
                   'auction_adjustment_batch', 'auction_adjustment_row', 'auction_patron_history', 'auction_patron_decision'):
         cursor.execute(f'GRANT UPDATE ON dbo.{table} TO [gruk_scheduler]')
-    for table, columns in (('auction_participant', 'balance'),
+    for table, columns in (('auction_participant', 'balance,classDemoBonus'),
                            ('auction_npc_participant', 'balance,karrReadyAt,startingEars,isEligible'),
                            ('auction_host_operation', 'status,error,appliedAt')):
         cursor.execute(f'GRANT UPDATE ON dbo.{table} ({columns}) TO [gruk_scheduler]')

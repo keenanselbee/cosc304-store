@@ -56,7 +56,17 @@ let proxy,browser,lastState,customer=false;
   await page.locator('[data-gruk-auction]').click();await page.locator('[data-gruk-topic="backroom"]').click();
   await page.locator('[data-entry-action="elf"][data-answer="no"]').click();
   await page.locator('[data-entry-action="count"][data-answer="lost-count"]').click();
-  await page.locator('#quick-choices button').first().click();await page.locator('#quick-join').click();
+  await page.locator('#quick-choices button').first().click();
+  const [entryResponse]=await Promise.all([
+   page.waitForResponse(r=>new URL(r.url()).pathname==='/auction/entry'&&r.request().postDataJSON()?.action==='name'),
+   page.locator('#quick-join').click()]);
+  const entry=await entryResponse.json();
+  report.allowance={starting:entry.starting_ears,bonus:entry.class_demo_bonus,balance:entry.balance};
+  assert(entry.class_demo_bonus>=400&&entry.class_demo_bonus<=1000);
+  assert.equal(entry.starting_ears,entry.class_demo_bonus*2);assert.equal(entry.balance,entry.starting_ears);
+  await page.locator('#entry-allowance').waitFor({state:'visible'});
+  assert((await page.locator('#entry-allowance').textContent()).includes(`${entry.starting_ears} ears`));
+  await page.screenshot({path:path.join(output,'welcome-bonus.png')});
   await page.waitForURL(base+'/auction',{timeout:45000});
   await page.waitForFunction(()=>document.querySelector('#auction-room')?.classList.contains('is-ready'));
   report.roomReadyMs=Date.now()-report.started;

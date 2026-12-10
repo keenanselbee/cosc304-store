@@ -21,6 +21,9 @@ toggle enables the same mode without changing the current item or deadline.
 Simulated classmates arrive over 8-12 seconds, with further groups growing toward
 50 seated characters during Wabbajack. Their finite Dozens/Hundreds/Lost count
 budgets and accepted purchases never affect classmates' real accounts.
+Real players receive double their usual starting allowance once per account/event
+when entering a queued or active class demo. Existing players receive the same
+bonus without refunding spending; room resets and reconnects cannot repeat it.
 Demo bidding starts at 15 seconds, with five-second replies and a 30-second
 maximum. **Queue next item** is visible directly in
 Auction controls and confirms **Next: [item]**; **Gift to yourself** is expandable.

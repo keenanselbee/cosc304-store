@@ -670,6 +670,10 @@ their reduced funds through the run. Toggling does not replenish funds or replay
 arrivals; disabling stops further classmate arrivals/bidding but preserves accepted
 bids and results. These non-login actors never use the classmates' actual accounts.
 The lecture informs appearance and general energy, not exact winners or prices.
+Real customers entering while class mode is queued or active receive a one-time
+bonus equal to their original starting allowance. Already present customers get
+the bonus when the host enables class mode. Spending and winnings remain intact;
+the customer/event bonus cannot repeat on toggles, room resets or reconnects.
 
 The juice gag starts after a successful wish and advances through later rounds;
 an unsold set creates no drink. Wish Orbs separates Ronni and Necronomicon.

@@ -10,7 +10,7 @@ import json
 from random import Random
 from uuid import uuid4
 
-from gruk.auction import sql_presentation
+from gruk.auction import sql_presentation, class_bonus
 
 LINEUP = ('thundergrumble', 'ronni-the-witch', 'seven-wish-orbs',
           'necronomicon', 'wabbajack', 'astral-prism')
@@ -67,12 +67,13 @@ def tick(cursor, room, lot, online, now):
     if not room['rules'].get('demo_mode') or not online or room['paused']:
         return False
     start(cursor, room, now)
+    granted_bonus = class_bonus.grant(cursor, room['eventId'], now=now)
     state = sql_presentation.room_state(room)
     crowd = state['class_crowd']
     clock = ms(now)
     slug = json.loads(lot['itemSnapshot'])['slug'] if lot else 'thundergrumble'
     stage = LINEUP.index(slug) if slug in LINEUP else 0
-    dirty = False
+    dirty = granted_bonus
     if stage > crowd['stage']:
         crowd.update(stage=stage, stage_at=clock)
         dirty = True

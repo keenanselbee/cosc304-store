@@ -16,6 +16,7 @@ from gruk.auction import sql_presentation
 from gruk.auction import health
 from gruk.auction import demo
 from gruk.auction import class_crowd
+from gruk.auction import class_bonus
 
 BASIC_SETTINGS = dict(DEFAULT_SETTINGS, difficulty='off', crowd_scaling=False,
                       npc_round_funding=False, crowd_throws=False, patron_enabled=False)
@@ -75,7 +76,7 @@ def person(cursor, room, actor, require_join=True):
     match = re.fullmatch(r'customer:([1-9][0-9]{0,9})', str(actor.get('id', '')))
     if not match or int(match[1]) > 2147483647:
         raise AuctionError('unauthenticated', 'Sign in again.', 401)
-    user = one(cursor, '''SELECT c.customerId,c.userid,c.isAdmin,c.authVersion,p.balance,p.seat,p.isEligible
+    user = one(cursor, '''SELECT c.customerId,c.userid,c.isAdmin,c.authVersion,p.balance,p.seat,p.isEligible,p.classDemoBonus
         FROM customer c LEFT JOIN auction_participant p ON p.customerId=c.customerId AND p.eventId=?
         WHERE c.customerId=? AND c.isActive=1''', room['eventId'], int(match[1]))
     if not user:
@@ -216,7 +217,8 @@ def get_room_state(actor):
                 roster=roster, appearance_seed=f'sql-{room["eventId"]}',
                 stage_clutter=presentation.get('older', []) + presentation['previous'] + presentation['current'], patron=None,
                 juice=presentation['juice'], me=dict(id=actor['id'], name=user['userid'],
-                balance=user['balance'] or 0, eligible=bool(user['isEligible']), is_admin=bool(user['isAdmin'])))
+                balance=user['balance'] or 0, class_demo_bonus=user['classDemoBonus'] or 0,
+                eligible=bool(user['isEligible']), is_admin=bool(user['isAdmin'])))
     if user['isAdmin']:
         state['admin'] = admin_state
     if lot and room['phase'] == 'results':
@@ -410,6 +412,8 @@ def admin_action(cursor, room, user, action, data, receipt, now):
             raise AuctionError('stale_settings', 'Settings changed. Reload before editing.')
         rules = validate_settings(room['rules'], changes)
         if rules['demo_mode'] != room['rules']['demo_mode']:
+            if rules['demo_mode']:
+                class_bonus.grant(cursor, event, now=now)
             lot = current_round(cursor, room)
             presentation = sql_presentation.room_state(room)
             presentation.pop('class_demo_queued', None)
