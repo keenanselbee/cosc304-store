@@ -184,6 +184,16 @@ class ItemQueueTests(SqlAuctionCase):
         self.open_round()
         self.queue('wabbajack'); self.mode(True)
         self.assertEqual(self.advance()['round']['item']['slug'], 'wabbajack')
+        self.assertEqual(self.advance()['round']['item']['slug'], 'astral-prism')
+
+    def test_explicit_grail_queue_overrides_short_class_lineup(self):
+        self.open_round('wabbajack'); self.mode(True)
+        self.queue('holy-grail')
+        self.assertEqual(self.advance()['round']['item']['slug'], 'holy-grail')
+        self.assertEqual(self.advance()['round']['item']['slug'], 'astral-prism')
+
+    def test_normal_wabbajack_still_continues_to_grail(self):
+        self.open_round('wabbajack')
         self.assertEqual(self.advance()['round']['item']['slug'], 'holy-grail')
 
     def test_normal_jump_continues_from_catalogue_position(self):

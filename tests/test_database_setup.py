@@ -548,6 +548,37 @@ class DatabaseSetupTests(unittest.TestCase):
         with self.assertRaises(Exception):
             self.sql('UPDATE auction_round SET leaderNpcId=1')
 
+    def test_class_actor_upgrade_preserves_data_and_rolls_back_constraints(self):
+        previous = {v: migrate for v, migrate in MIGRATIONS.items() if v <= 19}
+        with patch.dict('gruk.database.setup.MIGRATIONS', previous, clear=True), \
+                patch('gruk.database.setup.VERSION', 19):
+            setup_database(self.database)
+        self.sql('UPDATE auction_npc_participant SET balance=17 WHERE npcId=1')
+        before = self.snapshot()
+        upgrade = MIGRATIONS[20]
+
+        def fail(cursor):
+            upgrade(cursor)
+            raise RuntimeError('Class actor migration interrupted')
+
+        with patch.dict(MIGRATIONS, {20: fail}), self.assertRaisesRegex(RuntimeError, 'Class actor migration'):
+            setup_database(self.database)
+        self.assertEqual(self.sql('SELECT MAX(version) FROM schema_version'), [(19,)])
+        self.assertEqual(self.snapshot(), before)
+        insert = '''INSERT INTO auction_npc_participant(eventId,npcId,name,seat,startingEars,balance)
+            VALUES(1,?,'Classmate',?,?,?)'''
+        with self.assertRaises(Exception):
+            self.sql(insert, [8, 7, 50, 50])
+        for _ in range(2):
+            setup_database(self.database)
+            self.assertEqual(self.snapshot(), before)
+        self.sql(insert, [8, 7, 50, 50])
+        for values in ([50, 49, 50, 50], [9, 99, 50, 50], [9, 8, 50, -1]):
+            with self.assertRaises(Exception):
+                self.sql(insert, values)
+        with self.assertRaises(Exception):
+            self.sql("UPDATE auction_npc_participant SET name='Classmate' WHERE npcId=1")
+
     def test_partial_npc_schema_fails_without_resetting_existing_data(self):
         setup_database(self.database)
         before = self.snapshot()
