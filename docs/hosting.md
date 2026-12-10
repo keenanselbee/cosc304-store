@@ -1,9 +1,9 @@
 # Public classroom demo
 
 The live site is https://gruk.bid on the 4-vCPU/8-GB DigitalOcean Droplet.
-Verified December 8, 2026: schema **19**, application source `791fddea49f3d65ce4c2f0bf672977daf9e26c52`,
-release `791fddea49f3d65ce4c2f0bf672977daf9e26c52-0f61aabe`,
-image `sha256:233e132f9e8bcee89e9b7e1c82d4301d51dd89e4f169da8327121072008afdc9`.
+Verified December 10, 2026: schema **20**, application source `d14f78331140d96bc8aefcbae8455adc7a09e337`,
+release `d14f78331140d96bc8aefcbae8455adc7a09e337-4fac6c2c`,
+image `sha256:163cfdd2de31444d33e9ad9ecac6852b7041cc38b988d891a0206186d13dc4b9`.
 
 The first arrival starts the normal ten-item run: Thundergrumble, Cube,
 Unobtainium, Demon Fruit, Ronni, Seven Wish Orbs, Necronomicon, Wabbajack,
@@ -42,20 +42,31 @@ and [architecture](architecture.md) for implementation details.
 
 ## Current verification
 
-The deployed checkpoint passed **472 Python/SQL tests**, **106 JavaScript tests**,
+The deployed checkpoint passed **487 Python/SQL tests**, **109 JavaScript tests**,
 built-image packaging, audio-manifest checks and disposable SQL production
-activation/startup/HTTP checks. The refreshed lean submission also builds, and
-every packaged runtime file matches the verified release image.
+activation/startup/HTTP checks. Shared-IP tests cover 35 independent Quick
+Characters with and without a queued class demo, ownership through claiming and
+reconnect, regular accounts and administrator access after another visitor's
+failed guesses. Bonus tests cover concurrent grants, rollback, spent balances,
+room resets and the existing balance ceiling.
 
 Normal public DNS/HTTPS Chrome verification confirmed the authenticated host's
-BFG queue option, manual-only preview metadata and exact CSS, JavaScript and
-versioned atlas hashes, with no browser JavaScript errors. Local browser checks
-queued BFG, completed its round, observed Thundergrumble next with demo mode off,
-then confirmed Prism advertises BFG and the icon's keyboard tooltip works.
-SQL tests cover sold/unsold BFG, pause/sleep, explicit queue precedence,
-Prism's queue guard and transactional rollback. The expanded lossless atlas is
-89,316 bytes; the original ten decoded icons remain pixel-identical.
-These checks added no live bids, awards or room-setting changes.
+available shop **Queue class demo** control and exact release-byte hashes for
+the live controller, entry flow, lineup and audience scripts. The audience script
+was fetched separately because it is not loaded on the shop page. No browser
+JavaScript errors occurred. These checks added no live customers, bids, awards or
+room-setting changes. The optional live bidding smoke remained skipped.
+
+The complete local Chrome class-demo rehearsal used one actual browser customer
+and reached 50 seated characters, including seven regular NPCs and 42 simulated
+classmates. The first twelve classmates arrived over **10.2 seconds**. All six
+rounds settled, then Prism returned to the aftermath. Prices were **545, 440, 300,
+550, 395 and 645 ears** in lineup order. The real customer's ordinary 745-ear
+allowance became **1,490**, matching the visible welcome notice and balance.
+There were no JavaScript errors, failed requests or undecoded character images
+at the six sampled round starts. This is a full local class-demo sequence check,
+not a 50-browser capacity or public playback result. The existing BFG queue,
+normal ten-item order, ownership and transaction cases remain in the SQL suite.
 
 Retained layout verification matched the approved category ordering. The auction header measured **90px at
 1280 x 600** and **142px at 1800 x 1250**, with no horizontal overflow or reserved
@@ -75,17 +86,20 @@ finale token, extra polling that hit per-browser limits, the expected cold-PNG
 retry response and data-URL image detection. Saved-session follow-up passed
 without application changes. These retries are not capacity evidence.
 
-Deployment used the verified image, `--skip-backup`, no schema migration and no
-database reset. SQL, web, scheduler and renderer are healthy, the tunnel is
-running, and no activation is pending. The lean submission's own README and
-environment were preserved while its updated files were hash-checked.
+Deployment used the verified image with `--skip-backup --migrate`, applying
+schema 20 and the required worker grants without resetting the database. SQL,
+web, scheduler and renderer are healthy, the tunnel is running, and no activation
+is pending. The live room remains unqueued and ready for the host.
 
-The isolated local solo entrance measured 20.27 seconds, within the existing
-19.4-21.0-second reference range, with no failed game assets or late observed
-speech cues. Its legacy ten-second overall reveal assertion still failed because
-it includes the authored entrance; the reference was not replaced. The current
-functional checks do not establish capacity, a full Prism sequence or performance
-on the physical presentation laptop. No classroom stress trial was repeated.
+The isolated one-minute local solo trial on the released image measured **20.96
+seconds**, within the existing 19.4-21.0-second reference range. Signup took
+147 ms; the authored welcome accounted for 10.81 seconds. No visible asset gaps,
+failed requests or late observed item/speech cues occurred. Its legacy ten-second
+overall reveal assertion still failed; that failure and the existing reference
+were preserved. This paced local origin check does not establish public delivery
+or physical classroom performance. No classroom stress trial was repeated.
+Reports, screenshots and resolved fixture failures are archived under
+`Z:\backup\grukdemo\2026-12-10-class-demo-crowd`.
 
 The first remote 100-customer attempt stopped during preparation with `room_full`.
 Read-only diagnostics found 100 assigned customer seats whose highest number was
@@ -634,7 +648,7 @@ python scripts/release.py status --host root@165.227.52.171
 ```
 
 Add `--migrate` only for schema upgrades or changed worker grants. The first
-schema-4-to-19 upgrades and resource-limit configuration are complete.
+schema-4-to-20 upgrades and resource-limit configuration are complete.
 The tool verifies bundle hashes, loads the tested image, records the old image,
 stops public access and writers, runs authorized setup, starts the candidate and
 checks SQL-backed HTTP before reopening the tunnel. It never rebuilds on the
