@@ -70,6 +70,7 @@ def new_round(cursor, room, round_id, item):
 
 def reset(cursor, room):
     state = room_state(room)
+    state.pop('class_crowd', None)
     state.pop('demo_restart_pending', None)
     state.pop('demo_start_pending', None)
     state.pop('demo_preview', None)
@@ -161,6 +162,8 @@ def result(cursor, room, lot, outcome, online):
             people[f'customer:{customer}'] = dict(kind='admin' if admin else 'customer',
                 eligible=bool(active and eligible), seat=seat if seat is not None else -1)
         for npc, eligible, seat in cursor.execute('SELECT npcId,isEligible,seat FROM auction_npc_participant WHERE eventId=?', room['eventId']):
+            if npc >= 8 and npc not in state.get('class_crowd', {}).get('joined', []):
+                continue
             people[f'npc:{npc}'] = dict(kind='npc', eligible=bool(eligible), seat=seat)
     present = {f'customer:{customer}' for customer in online}
     outcome['crowd_throws'] = plan_throws(people, present, outcome['bidder_ids'], outcome['winner_id'],

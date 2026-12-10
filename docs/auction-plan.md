@@ -650,15 +650,26 @@ Big Friendly Greeting Device is manual-only, outside these automatic lot numbers
 Its catalogue flag stays disabled; explicit host selection is allowed without
 changing SQL identities or saved ownership records.
 
-The optional **Class demo mode** jumps forward to Ronni after the current round
-if it is earlier in this order. At Ronni or later it continues without repeating
-items. The current round or gathering preview keeps its timing. Disabling cancels
-a pending jump without rewinding; an explicit item queue wins over the jump and
-continues from that item's shared position. Demo rounds
-use 15-second bidding, five-second late-bid replies and a 30-second hard maximum.
-Queue Prism during Wabbajack or Grail to fit the presentation time. Prism ending,
-sold or unsold, switches demo mode off and restores saved normal timing/order,
-preserving accounts, balances and Loot. Toggling never rewrites catalogue positions.
+The optional **Class demo mode** follows Thundergrumble, Ronni, Seven Orbs,
+Necronomicon, Wabbajack and Astral Prism. Gruk can queue it from shop Tools while
+the room is inactive, sign out and enter as a Quick Character. The queue waits
+for an eligible customer, not the host. Cancel is available before it starts.
+The in-auction toggle enables the same mode during a run, preserving the current
+round or gathering preview and its deadline. Later rounds follow the shortened
+lineup without rewinding; an explicit item queue still wins for the selected lot.
+Demo rounds use 15-second bidding, five-second replies and a 30-second maximum.
+Prism completion switches demo mode off and restores normal timing/order.
+
+Most pictured classmates arrive over the first 8-12 seconds; further small groups
+join during later rounds, approaching 50 seated characters during Wabbajack,
+including the seven regular NPCs and actual customers. Preferred pictured seats
+never displace present customers. Each simulated classmate has a finite starting
+budget: Dozens 40-60, Hundreds 200-400 or Lost count 400-1000 ears. Shared bidding
+varies delays, passes and occasional larger raises. Winners pay once and keep
+their reduced funds through the run. Toggling does not replenish funds or replay
+arrivals; disabling stops further classmate arrivals/bidding but preserves accepted
+bids and results. These non-login actors never use the classmates' actual accounts.
+The lecture informs appearance and general energy, not exact winners or prices.
 
 The juice gag starts after a successful wish and advances through later rounds;
 an unsold set creates no drink. Wish Orbs separates Ronni and Necronomicon.

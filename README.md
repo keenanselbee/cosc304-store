@@ -53,7 +53,12 @@ clearing cookies. No email or address is required to register.
    prompted. Bid with another customer and check the winner's Loot and deed.
 
 Gruk can pause/resume the auction, queue an item and enable **Class demo mode**
-for a shorter presentation. The ten-item lineup ends with Astral Prism.
+for a shorter presentation with simulated classmates. From the shop, **Tools >
+Queue class demo** arms the next customer visit: sign out, create a Quick Character
+and enter normally. Classmates join gradually, growing toward 50 seated characters.
+Their finite Dozens/Hundreds/Lost count budgets carry across rounds. The demo runs
+Thundergrumble, Ronni, Seven Orbs, Necronomicon, Wabbajack and Astral Prism.
+The normal ten-item lineup remains available with demo mode off.
 Manually queueing Big Friendly Greeting Device instead returns to Thundergrumble
 after its round and turns demo mode off, keeping balances and Loot.
 See the [auction controls and rotation](docs/auction-plan.md#approved-rotation-and-administrator-preview-order)

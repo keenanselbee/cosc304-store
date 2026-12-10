@@ -3,6 +3,7 @@ from unittest.mock import patch
 
 from auction_sql_fixture import SqlAuctionCase
 from gruk.auction import sql_backend as backend
+from gruk.auction.class_crowd import LINEUP
 from gruk.database.auction_catalogue import load_catalogue
 
 
@@ -49,17 +50,17 @@ class DemoTests(SqlAuctionCase):
         self.open_round('holy-grail'); self.settings(demo_mode=True)
         backend.perform_action(self.admin, self.payload('select_item', slug='thundergrumble'))
         self.assertEqual(self.advance()['round']['item']['slug'], 'thundergrumble')
-        self.assertEqual(self.advance()['round']['item']['slug'], 'affectionate-cube')
+        self.assertEqual(self.advance()['round']['item']['slug'], 'ronni-the-witch')
 
     def test_demo_lineup_preview_and_disabled_items(self):
         self.settings(demo_mode=True)
         self.presence(self.alice); backend.tick()
-        self.assertEqual(backend.get_room_state(self.alice)['upcoming_item']['slug'], 'ronni-the-witch')
+        self.assertEqual(backend.get_room_state(self.alice)['upcoming_item']['slug'], 'thundergrumble')
         with backend.transaction() as (cursor, room, _):
             observed = []
             while item := backend.catalogue_item(cursor, room):
                 observed.append(item['slug']); room['lineupPosition'] = item['position'] + 1
-            self.assertEqual(observed, [i['slug'] for i in load_catalogue() if i.get('enabled', True)][4:])
+            self.assertEqual(observed, list(LINEUP))
         self.sql('''UPDATE q SET isEnabled=0 FROM auction_event_item q JOIN auction_item i ON i.itemId=q.itemId
             WHERE q.eventId=? AND i.slug='ronni-the-witch' ''', self.event)
         with backend.transaction() as (cursor, room, _):
@@ -150,7 +151,7 @@ class DemoTests(SqlAuctionCase):
         backend.perform_action(self.admin, self.payload('select_item', slug='affectionate-cube'))
         self.assertFalse(backend.get_room_state(self.alice)['demo_jump_pending'])
         self.expire_phase(); backend.tick()
-        self.assertEqual(self.advance()['round']['item']['slug'], 'unobtainium')
+        self.assertEqual(self.advance()['round']['item']['slug'], 'ronni-the-witch')
 
     def test_enable_during_prism_still_ends_and_clears_pending_restart(self):
         self.open_round('astral-prism')

@@ -674,12 +674,13 @@
       window.auctionLoot?.notify(previous.result);
     }
     if (!connected && next.round?.dialogue) spokenLines.add(`shared:${next.round.dialogue.id}`);
-    renderAdmin(); connected = true;
+    connected = true;
     if (config.is_admin && !pendingAdmin) {
       document.querySelectorAll(adminControls).forEach(button => { button.disabled = false; });
       updateAdjustmentPreview();
       if (!previous) message('#auction-admin-status', '');
     }
+    renderAdmin();
     return true;
   }
   function loadLotImage(source, priority) {
@@ -1194,11 +1195,21 @@
   }
   function renderAdmin() {
     if (!config.is_admin || !state) return;
+    const queueDemo = $('[data-auction-action="queue_class_demo"]');
+    if (queueDemo) {
+      queueDemo.disabled = !state.can_queue_class_demo || state.class_demo_queued;
+      $('[data-auction-action="cancel_class_demo"]').hidden = !state.class_demo_queued;
+      message('#class-demo-queue-status', state.class_demo_queued
+        ? 'Class demo queued. Sign out, create a Quick Character and enter the auction.'
+        : state.settings.demo_mode ? 'Class demo is active.' : state.can_queue_class_demo
+          ? 'Queue the next run, starting with Thundergrumble. Classmates arrive gradually.'
+          : 'Auction in progress. Enable Class demo mode in Auction controls.');
+    }
     const demoToggle = $('#auction-demo-mode');
     if (demoToggle) {
       demoToggle.checked = Boolean(state.settings.demo_mode);
       demoToggle.disabled = !state.can_change_demo;
-      message('#auction-demo-status', 'Skips forward to Ronni after an early round; later rounds continue in order. Bidding: 15 seconds, 30 maximum. Turns off after Astral Prism.' +
+      message('#auction-demo-status', 'Classmates arrive gradually, growing to about 50 characters. Short lineup through Ronni, Orbs, Necronomicon, Wabbajack and Prism. Bidding: 15 seconds, 30 maximum. Turns off after Astral Prism.' +
         (state.demo_jump_pending ? ' The current round finishes first.' : ''));
     }
     message('#auction-finale-status', state.admin?.finale_queued ? 'Astral Prism queued for the next round.' : 'Finale is not queued.');

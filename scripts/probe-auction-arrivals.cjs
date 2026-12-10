@@ -7,7 +7,7 @@ const crypto=require('node:crypto'),assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process');
 const {performance,monitorEventLoopDelay}=require('node:perf_hooks');
 const {acceptClientState,expireClientVisit,periodicClient,notePresenceState}=require('./arrival-client-state.cjs');
-const {chromium}=require('../tmp/browser-tools/node_modules/playwright');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'../tmp/browser-tools/node_modules/playwright');
 const root=path.resolve(__dirname,'..'),live=process.argv[2]==='--live-gruk-bid',file=path.resolve(process.argv[2]||''),count=Number(process.argv[3]);
 const apiOnly=process.argv.includes('--api-only');
 const observeOnly=process.argv.includes('--observe-only');

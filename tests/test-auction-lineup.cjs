@@ -7,6 +7,13 @@ const items = ['thundergrumble', 'affectionate-cube', 'unobtainium', 'devil-frui
 const state = (slug, extra = {}) => ({lineup_position: items.find(x => x.slug === slug)?.position || 1,
   round: slug ? {item: {slug}} : null, ...extra});
 
+test('class lineup keeps Thundergrumble, skips optional lots and honors explicit queues', () => {
+  const demo_lineup = ['thundergrumble', 'ronni-the-witch', 'seven-wish-orbs', 'necronomicon', 'wabbajack', 'astral-prism'];
+  assert.equal(resolve(state('thundergrumble', {demo_lineup}), items).next, 'ronni-the-witch');
+  assert.equal(resolve(state('wabbajack', {demo_lineup}), items).next, 'astral-prism');
+  assert.equal(resolve(state('wabbajack', {demo_lineup, next_item_slug: 'holy-grail'}), items).next, 'holy-grail');
+});
+
 test('normal progress, empty waiting and a reset use the authoritative position', () => {
   assert.deepEqual(resolve(state('thundergrumble'), items), {current: 'thundergrumble', next: 'affectionate-cube'});
   assert.deepEqual(resolve(state(null, {lineup_position: 7}), items), {current: '', next: 'necronomicon'});

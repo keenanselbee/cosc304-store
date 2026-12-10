@@ -438,11 +438,31 @@
   }
   let sharedRoster = room.dataset.live === 'true' ? [] : null;
   let previewCount = 0;
+  const warmedClassArt = new Map();
+  function warmClassArrivals(roster) {
+    if (!room.classList.contains('is-ready')) return;
+    const occupied = new Set([...customerSeats.values()].map(p => p.seat.id));
+    const available = liveSeatOrder.filter(p => !occupied.has(p.seat.id));
+    for (const person of roster.filter(p => p.kind === 'demo' && !p.present).slice(0, 3)) {
+      let index = available.findIndex(p => p.seat.id === person.visual_seat);
+      if (index < 0) index = 0;
+      const appearance = available.splice(index, 1)[0];
+      if (!appearance) continue;
+      const preferred = guestsBySeat.get(person.visual_seat);
+      const asset = characterArt[appearanceKey(preferred || appearance)];
+      if (!asset || warmedClassArt.has(asset.file)) continue;
+      const image = new Image();
+      image.fetchPriority = 'low';
+      image.src = `/static/images/auction/characters/${asset.file.replace(/\.png$/, '.webp')}`;
+      warmedClassArt.set(asset.file, image);
+      image.decode().catch(() => warmedClassArt.delete(asset.file));
+    }
+  }
   const previewStarts = ['Bor', 'Vel', 'Gar', 'Mor', 'Zar', 'Ner', 'Kor', 'Ruk', 'Vor', 'Tal', 'Drak'];
   const previewEnds = ['an', 'eth', 'ok', 'in', 'ash', 'or', 'ul', 'ek', 'ar', 'oth', 'en'];
 
   function customerAppearances(roster) {
-    const present = roster.filter(p => p.kind === 'customer' && p.present);
+    const present = roster.filter(p => ['customer', 'demo'].includes(p.kind) && p.present);
     const identities = new Set(present.map(p => p.id));
     // Historical participation must not exhaust the visible room. Retain each
     // present customer's place in this browser, releasing it when they leave.
@@ -453,15 +473,24 @@
     const assigned = customerSeats;
     for (const person of present.sort((a, b) => a.seat - b.seat)) {
       if (assigned.has(person.id)) continue;
+      const preferredArt = person.kind === 'demo' ? guestsBySeat.get(person.visual_seat) : null;
+      const race = person.race || preferredArt?.race;
       const safeRemain = available.some(p => !stageOverflow(p.seat));
       const eligible = p => !safeRemain || !stageOverflow(p.seat);
-      let index = person.race ? available.findIndex(p => eligible(p) && p.race === person.race) : available.findIndex(eligible);
+      let index = race ? available.findIndex(p => eligible(p) && p.race === race) : available.findIndex(eligible);
+      if (person.kind === 'demo' && person.visual_seat) {
+        const preferred = available.findIndex(p => p.seat.id === person.visual_seat);
+        if (preferred >= 0) index = preferred;
+      }
       if (index < 0) index = available.findIndex(eligible);
       const appearance = available.splice(index, 1)[0];
       if (!appearance) continue;
-      if (person.race && person.race !== appearance.race && races[person.race]) {
-        const asset = guestArt.find(a => a.race === person.race);
-        assigned.set(person.id, {...appearance, race: person.race, replacementArt: asset.id,
+      if (preferredArt && appearance.seat.id !== preferredArt.seat.id) {
+        assigned.set(person.id, {...appearance, race, replacementArt: appearanceKey(preferredArt),
+          widthLimit: appearance.seat.space * .95});
+      } else if (race && race !== appearance.race && races[race]) {
+        const asset = guestArt.find(a => a.race === race);
+        assigned.set(person.id, {...appearance, race, replacementArt: asset.id,
           widthLimit: appearance.seat.space * .95});
       } else assigned.set(person.id, appearance);
     }
@@ -936,7 +965,7 @@
     update(roster, leader, visitorId, result = null, celebrationEnd = null, serverTime = Date.now(), appearanceSeed = '') {
       const previousPresentation = presentationKey();
       const layoutRoster = people => (people || []).filter(person => person.present && person.kind !== 'admin')
-        .map(({id, kind, seat, race}) => [id, kind, seat, race]);
+        .map(({id, kind, seat, race, visual_seat}) => [id, kind, seat, race, visual_seat]);
       const shuffled = shuffleLiveSeats(appearanceSeed);
       const changed = shuffled || JSON.stringify(layoutRoster(sharedRoster)) !== JSON.stringify(layoutRoster(roster));
       sharedRoster = roster;
@@ -965,6 +994,7 @@
         }
         if (previousPresentation !== presentationKey()) scheduleLayout();
       }
+      warmClassArrivals(roster);
       updateRosterText();
     },
     members: () => attendees.map(({id, name, race, seat}) => ({id, name, race, seat: seat.id})),

@@ -31,13 +31,13 @@ def grant_scheduler(cursor):
     cursor.execute('GRANT SELECT ON dbo.customer (customerId,userid,isAdmin,isActive) TO [gruk_scheduler]')
     for table in ('auction_round', 'auction_bid', 'auction_award', 'auction_adjustment_batch',
                   'auction_adjustment_row', 'auction_npc_round', 'auction_npc_cap', 'auction_scheduler_state',
-                  'auction_patron_history', 'auction_patron_decision'):
+                  'auction_patron_history', 'auction_patron_decision', 'auction_npc_participant'):
         cursor.execute(f'GRANT INSERT ON dbo.{table} TO [gruk_scheduler]')
     for table in ('auction_round', 'auction_room', 'auction_npc_round', 'auction_scheduler_state',
                   'auction_adjustment_batch', 'auction_adjustment_row', 'auction_patron_history', 'auction_patron_decision'):
         cursor.execute(f'GRANT UPDATE ON dbo.{table} TO [gruk_scheduler]')
     for table, columns in (('auction_participant', 'balance'),
-                           ('auction_npc_participant', 'balance,karrReadyAt'),
+                           ('auction_npc_participant', 'balance,karrReadyAt,startingEars,isEligible'),
                            ('auction_host_operation', 'status,error,appliedAt')):
         cursor.execute(f'GRANT UPDATE ON dbo.{table} ({columns}) TO [gruk_scheduler]')
     cursor.execute('GRANT DELETE ON dbo.auction_presence TO [gruk_scheduler]')

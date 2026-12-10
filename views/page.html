@@ -120,6 +120,9 @@
         {% if auction_live %}
         <div id="auction-store-control">
           <script type="application/json" id="auction-live-config">{{ auction_live_config|tojson }}</script>
+          <button type="button" class="tools-action button" data-auction-action="queue_class_demo">Queue class demo</button>
+          <button type="button" class="tools-action button button-secondary" data-auction-action="cancel_class_demo" hidden>Cancel queued class demo</button>
+          <small id="class-demo-queue-status" role="status">Start a classroom crowd on your next customer visit.</small>
           <button type="button" class="tools-action button button-warning" data-auction-action="reset_room">Reset auction room</button>
           <small>Restart the lineup after the current result. Balances and winnings are kept.</small>
           <p id="auction-admin-status" role="status"></p>

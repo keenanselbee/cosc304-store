@@ -72,6 +72,21 @@ class ProductionAuctionTests(unittest.TestCase):
             self.assertEqual(backend.get_room_state(self.core.alice)['me']['balance'], 95)
             self.assertEqual(backend.owned_deed(self.core.alice, round_id)['charge'], 5)
 
+    def test_restricted_host_queues_and_scheduler_creates_class_actors(self):
+        with self.role('gruk_scheduler'):
+            backend.tick()
+        with self.role('gruk_app'):
+            backend.perform_action(self.core.admin, self.core.payload('queue_class_demo'))
+            self.core.presence(self.core.alice)
+        with self.role('gruk_scheduler'):
+            backend.tick()
+        with self.role('gruk_app'):
+            state = backend.get_room_state(self.core.alice)
+            self.assertTrue(state['settings']['demo_mode'])
+            self.assertEqual(state['upcoming_item']['slug'], 'thundergrumble')
+            self.assertEqual(state['me']['balance'], 100)
+        self.assertEqual(self.core.sql('SELECT COUNT(*) FROM auction_npc_participant WHERE eventId=?', self.core.event)[0][0], 49)
+
     def test_stale_health_closes_mutations_but_keeps_owned_reads_and_recovers(self):
         round_id = self.core.open_round()
         self.core.sql('UPDATE auction_scheduler_state SET heartbeatAt=DATEADD(second,-10,SYSUTCDATETIME()) WHERE eventId=?', self.core.event)

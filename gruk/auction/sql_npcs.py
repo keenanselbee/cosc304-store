@@ -19,7 +19,7 @@ def create_round(cursor, room, round_id, item, online, now):
         return
     policy = npc_policy.policy(item.get('npc_interest', 'low'), settings['difficulty'])
     npcs = list(cursor.execute('''SELECT npcId,balance FROM auction_npc_participant
-        WHERE eventId=? AND isEligible=1 ORDER BY npcId''', event))
+        WHERE eventId=? AND isEligible=1 AND npcId<=7 ORDER BY npcId''', event))
     humans = list(cursor.execute('''SELECT p.customerId,c.isAdmin,p.balance FROM auction_participant p
         JOIN customer c ON c.customerId=p.customerId WHERE p.eventId=?''', event))
     count = sum(not admin and balance >= settings['opening'] for id_, admin, balance in humans if id_ in online)
@@ -111,7 +111,7 @@ def tick(cursor, lot, online, now):
         return False
     cursor.execute('''SELECT n.npcId,n.name,n.balance,n.isEligible,n.karrReadyAt,COALESCE(c.ceiling,0) AS ceiling
         FROM auction_npc_participant n LEFT JOIN auction_npc_cap c ON c.eventId=n.eventId AND c.npcId=n.npcId AND c.roundId=?
-        WHERE n.eventId=? ORDER BY n.npcId''', lot['roundId'], lot['eventId'])
+        WHERE n.eventId=? AND n.npcId<=7 ORDER BY n.npcId''', lot['roundId'], lot['eventId'])
     names = [col[0] for col in cursor.description]
     npcs = {row[0]: dict(zip(names, row)) for row in cursor.fetchall()}
     if lot['leaderNpcId'] and sum(bool(n['isEligible']) for n in npcs.values()) <= len(online):

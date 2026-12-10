@@ -39,9 +39,10 @@ Public sound attributions read only title, creator and source/license links from
 ## Browser artwork and audience updates
 
 Class demo mode is an optional boolean in the existing SQL room settings. It
-defaults to false for existing records. `auction/demo.py` supplies a Ronni start
-position lookup and a 15/5/30-second bidding override for new round snapshots.
-Normal and demo modes share the stored catalogue order. A bounded
+defaults to false for existing records. `auction/demo.py` supplies a Ronni jump
+lookup and a 15/5/30-second bidding override for new round snapshots.
+`class_crowd.LINEUP` filters automatic demo selection to Thundergrumble, Ronni,
+Seven Orbs, Necronomicon, Wabbajack and Prism without rewriting catalogue data. A bounded
 `demo_start_pending` presentation flag skips forward to Ronni after an earlier
 round finishes; enabling at Ronni or later never rewinds. Disabling cancels the
 pending jump and restores saved timing for subsequent rounds. Explicit queues
@@ -59,6 +60,40 @@ Prism completion clears the flag and increments settingsRevision in the same
 transaction that retires the round, whether sold or unsold. Restarting a process
 does not lose the mode, and rollback cannot clear it without completing the finale.
 Fresh admission then starts the normal lineup with saved balances and winnings.
+
+Shop Tools can queue/cancel this same mode through the ordinary CSRF-protected,
+admin-only action endpoint. Queueing is allowed only in an inactive waiting room;
+the durable `class_demo_queued` flag waits for a non-admin eligible customer lease.
+Consumption, demo settings and the Thundergrumble position change under the room
+lock. This explicit demo request starts even when normal auto-start is disabled;
+the saved normal setting stays intact. No account identity or admission allowance
+is changed.
+
+Schema 20 extends the non-login NPC ledger to IDs 8-49, preserving the original
+seven ID/name constraints and all money, seat, bid and award foreign keys. The
+fixed roster lives in `auction/class_crowd.py`; no classmates' real customer IDs
+are used. The scheduler alone initializes these simulated actors' run budgets.
+Existing scheduler permissions expand to insert non-login actors and update their
+starting allowance/eligibility. The web worker receives no new grants. Ordinary
+NPC funding, caps and administrator balance batches remain restricted to IDs 1-7.
+
+The bounded `class_crowd` room snapshot stores a run seed, arrival times, joined
+IDs and the next bidding opportunity. It persists across toggles/restarts; room
+reset/finale clears it for the next run. Arrival groups unlock with lineup progress,
+with one arrival at a time and real customers counted toward 50 seated characters.
+No viewers means no automated arrivals or bids; simulated actors never create
+presence leases. One shared bidder routine rechecks phase/deadline, eligibility,
+arrival delay, current leader and funds under the room lock. It uses the existing
+bid ledger, bounded deadline extensions and transactional settlement/award path.
+No automatic classmate refills occur between rounds. Historical awards retain
+their owner-name and result snapshots when a later demo reuses its fixed actors.
+
+Public state distinguishes `kind: demo` from fixed NPC artwork, supplies preferred
+visual seats and at most three pending arrivals for low-priority image warming.
+The audience allocator preserves occupied seats and hides newcomers until their
+sprites decode. Existing crowd audio, result reactions, throws and the book-owner
+Prism spell use the same actor IDs. `check-class-demo-browser.cjs` is an optional
+complete disposable-stack rehearsal, separate from normal release and load checks.
 
 Big Friendly Greeting Device remains outside automatic ordering, but is available
 through the existing host item queue. It finishes the current round before its
@@ -1581,7 +1616,7 @@ and batch belongs to the same event.
 | `auction_room` | eventId PK/FK, generation/revision/settingsRevision, phase, paused, lineupPosition, hasStarted, currentRoundId nullable, phaseDeadline/emptyDeadline nullable, validated settings and idle-cycle snapshot. One row per event is the serialization point; currentRoundId and unique event/sequence protect one active lot. |
 | `auction_round` | roundId PK, eventId FK, generation, sequence (unique per event across resets), itemId FK plus immutable item/artwork/settlement and settings snapshots, opening/increment, phase times, leader and final winner nullable customer/NPC FKs, offer/charge/outcome/settledAt/cueId, NPC opportunity count/next deadline/policy. CHECK outcome/winner/charge consistency; persist settlement and transition operation receipts. |
 | `auction_bid` | bidId PK, eventId/roundId FK, customerId/npcId XOR, amount, acceptedAt, requestId; actor/request uniqueness and round/time index. Preserve exact submitted amount. |
-| `auction_npc_participant` | eventId/npcId PK, fixed name/seat, startingEars/balance bounds, eligibility; seven finite non-login identities. Spend/refill history uses the same rounds and adjustment rows. |
+| `auction_npc_participant` | eventId/npcId PK, fixed seat, startingEars/balance bounds, eligibility; seven regular NPCs and up to 42 class-demo actors. Spend history uses the same rounds/awards; ordinary refill batches exclude classmates. |
 | `auction_presence` | eventId/customerId FK, hashed server session identity, tabId, expiresAt; composite PK across those identities and expiry index. Bounded live leases; expired tab deletion cannot delete participation or another login's tab. |
 | `auction_adjustment_batch` | batchId PK, eventId/adminCustomerId FKs, requestId unique for authenticated admin/event, mode/scope/includeAdmin, amount or snapshotted NPC allowance, reason, queued/applied/failed status, createdAt/appliedAt/error. Also queue reset operations in a small ordered control table or equivalent room-operation records. |
 | `auction_adjustment_row` | batchId plus customerId/npcId XOR, eventId FKs, beforeBalance/afterBalance and appliedAt; unique batch/actor (filtered indexes). Recipient rows are captured at confirmation; before/after values are recorded when the whole batch applies. |

@@ -1,6 +1,21 @@
 """Forward auction schema upgrades; content changes use the catalogue importer."""
 
 
+def class_demo_actors(cursor):
+    # Extend the existing non-login ledger, retaining all keys, balances and awards.
+    # Only the original ID/name checks change; money and seat constraints remain.
+    checks = list(cursor.execute('''SELECT name,definition FROM sys.check_constraints
+        WHERE parent_object_id=OBJECT_ID('auction_npc_participant')'''))
+    for name, definition in checks:
+        if 'npcId' in definition and ('Morg' in definition or '7' in definition):
+            cursor.execute('ALTER TABLE auction_npc_participant DROP CONSTRAINT [' + name.replace(']', ']]') + ']')
+    cursor.execute('''ALTER TABLE auction_npc_participant ADD CONSTRAINT CK_auction_actor_id
+        CHECK (npcId BETWEEN 1 AND 49), CONSTRAINT CK_auction_actor_name
+        CHECK (npcId>=8 OR (npcId=1 AND name='Morg') OR (npcId=2 AND name='Thrak')
+            OR (npcId=3 AND name='Vesh') OR (npcId=4 AND name='Durn')
+            OR (npcId=5 AND name='Nix') OR (npcId=6 AND name='Karr') OR (npcId=7 AND name='Zug'));''')
+
+
 def deed_jobs(cursor):
     cursor.execute('''CREATE TABLE auction_deed_render (
         jobId bigint IDENTITY PRIMARY KEY,

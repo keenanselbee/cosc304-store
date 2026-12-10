@@ -15,6 +15,7 @@ from gruk.auction import sql_patron
 from gruk.auction import sql_presentation
 from gruk.auction import health
 from gruk.auction import demo
+from gruk.auction import class_crowd
 
 BASIC_SETTINGS = dict(DEFAULT_SETTINGS, difficulty='off', crowd_scaling=False,
                       npc_round_funding=False, crowd_throws=False, patron_enabled=False)
@@ -158,9 +159,15 @@ def get_room_state(actor):
     # room lock. Release it before formatting the response, so Python work
     # cannot delay the scheduler or bids. No snapshot is cached across users.
     roster = []
+    joined = presentation.get('class_crowd', {}).get('joined', [])
+    warming = list(class_crowd.BY_ID)[len(joined):len(joined) + 3] if room['rules']['demo_mode'] else []
     for npc, name, seat, eligible, balance in npc_rows:
-        row = dict(id=f'npc:{npc}', name=name, kind='npc', seat=seat, present=True,
+        if npc >= 8 and npc not in joined and npc not in warming:
+            continue
+        row = dict(id=f'npc:{npc}', name=name, kind='npc', seat=seat, present=npc < 8 or npc in joined,
                    leading=bool(lot and lot['leaderNpcId'] == npc))
+        if npc >= 8:
+            row.update(kind='demo', visual_seat=class_crowd.BY_ID[npc]['visual_seat'])
         if user['isAdmin']:
             row.update(eligible=bool(eligible), balance=balance)
         roster.append(row)
@@ -196,6 +203,9 @@ def get_room_state(actor):
                 empty_deadline=milliseconds(room['emptyDeadline']), paused=bool(room['paused']), settings=room['rules'],
                 settings_revision=room['settingsRevision'], next_settings=demo.effective_settings(room['rules']),
                 can_change_demo=True,
+                class_demo_queued=bool(presentation.get('class_demo_queued')),
+                can_queue_class_demo=room['phase'] == 'waiting' and not room['hasStarted'] and not lot,
+                demo_lineup=list(class_crowd.LINEUP) if room['rules']['demo_mode'] else None,
                 demo_jump_pending=bool(presentation.get('demo_start_pending')),
                 lineup_position=room['lineupPosition'],
                 previous_item_slug=presentation.get('previous_item_slug') if lot or upcoming else
@@ -402,6 +412,8 @@ def admin_action(cursor, room, user, action, data, receipt, now):
         if rules['demo_mode'] != room['rules']['demo_mode']:
             lot = current_round(cursor, room)
             presentation = sql_presentation.room_state(room)
+            presentation.pop('class_demo_queued', None)
+            sql_presentation.save_room(cursor, room, presentation)
             preview = None if lot or room['phase'] not in ('gathering', 'waking') else catalogue_item(cursor, room,
                 'astral-prism' if presentation.get('finale_queued') else
                 presentation.get('next_item') or presentation.get('demo_preview', {}).get('slug'))
@@ -414,13 +426,20 @@ def admin_action(cursor, room, user, action, data, receipt, now):
                 presentation['demo_start_pending'] = bool(rules['demo_mode'] and
                     (preview['position'] if preview else room['lineupPosition']) < demo.start_position(cursor, event))
                 sql_presentation.save_room(cursor, room, presentation)
-            elif rules['demo_mode'] and not presentation.get('next_item') and not presentation.get('finale_queued'):
-                cursor.execute('UPDATE auction_room SET lineupPosition=? WHERE eventId=?',
-                    max(room['lineupPosition'], demo.start_position(cursor, event)), event)
             if not rules['demo_mode']:
                 presentation.pop('demo_start_pending', None)
                 sql_presentation.save_room(cursor, room, presentation)
         cursor.execute('UPDATE auction_room SET settings=?,settingsRevision=settingsRevision+1 WHERE eventId=?', encode(rules), event)
+    elif action in ('queue_class_demo', 'cancel_class_demo'):
+        if action == 'queue_class_demo' and (room['phase'] != 'waiting' or room['hasStarted'] or current_round(cursor, room)):
+            raise AuctionError('round_busy', 'Queue a class demo when the auction is inactive. Use the auction toggle for a running room.')
+        state = sql_presentation.room_state(room)
+        if action == 'queue_class_demo':
+            state['class_demo_queued'] = True
+        else:
+            state.pop('class_demo_queued', None)
+        sql_presentation.save_room(cursor, room, state)
+        receipt['status'] = 'queued' if action == 'queue_class_demo' else 'cancelled'
     elif action in ('queue_finale', 'cancel_finale'):
         lot = current_round(cursor, room)
         if lot and json.loads(lot['itemSnapshot'])['slug'] == 'astral-prism':
@@ -531,6 +550,9 @@ def remember_displayed_item(cursor, room):
 
 def catalogue_item(cursor, room, slug=None, *, preview=False):
     position = 'q.position'
+    demo_filter = ''
+    if not slug and room['rules'].get('demo_mode'):
+        demo_filter = ' AND i.slug IN (' + ','.join('?' for _ in class_crowd.LINEUP) + ')'
     item = one(cursor, f'''SELECT TOP (1) i.itemId AS id,i.slug,i.itemName AS name,i.kind,i.description,
         i.imagePath AS image,i.effectKey AS effect,i.displayHeight AS height,i.introduction,
         i.salesPitch AS sales_pitch,i.presentation,i.speakerName AS speaker,{position} AS position,
@@ -539,7 +561,8 @@ def catalogue_item(cursor, room, slug=None, *, preview=False):
         WHERE q.eventId=? AND ((q.isEnabled=1 AND i.slug<>'big-friendly-greeting-device')
             OR (i.slug IN ('astral-prism','big-friendly-greeting-device') AND i.slug=?))
         AND (? IS NULL OR i.slug=?) AND (? IS NOT NULL OR ({position})>=?)
-        ORDER BY position''', room['eventId'], slug, slug, slug, slug, room['lineupPosition'])
+        {demo_filter} ORDER BY position''', room['eventId'], slug, slug, slug, slug, room['lineupPosition'],
+        *(class_crowd.LINEUP if demo_filter else ()))
     if not item:
         return
     if preview:
@@ -638,6 +661,23 @@ def advance(cursor, room, now):
             room['phase'] != 'waiting' and room['deadline'] is None):
         raise AuctionError('unavailable', 'The auction phase needs review.', 503)
     online = present(cursor, room['eventId'], now)
+    presentation = sql_presentation.room_state(room)
+    if presentation.get('class_demo_queued'):
+        customers = {r[0] for r in cursor.execute('''SELECT DISTINCT a.customerId FROM auction_presence a
+            JOIN customer c ON c.customerId=a.customerId WHERE a.eventId=? AND a.expiresAt>?
+            AND c.isAdmin=0 AND c.isActive=1''', room['eventId'], now)}
+        if not online.intersection(customers):
+            return  # The host can queue, sign out and record a fresh customer's arrival.
+        presentation.pop('class_demo_queued')
+        presentation.pop('class_crowd', None)
+        presentation.pop('next_item', None)
+        presentation.pop('demo_preview', None)
+        presentation['finale_queued'] = False
+        sql_presentation.save_room(cursor, room, presentation)
+        room['rules'] = dict(room['rules'], demo_mode=True)
+        cursor.execute('''UPDATE auction_room SET settings=?,settingsRevision=settingsRevision+1,
+            lineupPosition=1,paused=0 WHERE eventId=?''', encode(room['rules']), room['eventId'])
+        lifecycle.refresh(cursor, room)
     previous_display = (room['phase'], room['generation'])
     # An existing room may predate display tracking. Capture its current item
     # before advancing, without inventing history from catalogue neighbours.
@@ -647,6 +687,8 @@ def advance(cursor, room, now):
     if lifecycle.observe_presence(cursor, room, now, online):
         return
     phase = room['phase']
+    if room['rules']['demo_mode'] and class_crowd.tick(cursor, room, current_round(cursor, room), online, now):
+        changed(cursor, room)
     if phase in ('gathering', 'waking') and previous_display != (phase, room['generation']):
         remember_displayed_item(cursor, room)
     lot = None
@@ -657,7 +699,7 @@ def advance(cursor, room, now):
         if sql_patron.deliver(cursor, room, lot, now):
             changed(cursor, room)
     if phase == 'waiting':
-        if not online or room['paused'] or not room['rules']['auto_start']:
+        if not online or room['paused'] or not (room['rules']['auto_start'] or room['rules']['demo_mode']):
             return
         if room['hasStarted']:
             new_round(cursor, room, now)

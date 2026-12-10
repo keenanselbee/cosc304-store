@@ -15,7 +15,8 @@
     let position = current ? (bySlug(current)?.position ?? state.lineup_position) + 1
       : state.lineup_position;
     if (state.demo_jump_pending) position = Math.max(position, bySlug('ronni-the-witch')?.position ?? position);
-    return {current, next: items.find(item => !item.manual_only && item.position >= position)?.slug || ''};
+    return {current, next: items.find(item => !item.manual_only && item.position >= position &&
+      (!state.demo_lineup || state.demo_lineup.includes(item.slug)))?.slug || ''};
   }
   function mount(root) {
     const nodes = Array.from(root.querySelectorAll('[data-slot]'));
