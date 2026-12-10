@@ -49,6 +49,7 @@ let proxy,browser,lastState,customer=false;
   await page.locator('#tools-menu > summary').click();
   await page.locator('[data-auction-action="queue_class_demo"]').click();
   await page.waitForFunction(()=>document.querySelector('#class-demo-queue-status')?.textContent.startsWith('Class demo queued.'));
+  assert.equal(await page.locator('[data-auction-action="queue_class_demo"]').isEnabled(),false);
   assert.equal(lastState.phase,'waiting');assert.equal(lastState.settings.demo_mode,false);
   await page.locator('.nav-logout button').click();await page.waitForURL(base+'/');
   customer=true;lastState=null;report.started=Date.now();

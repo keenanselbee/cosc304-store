@@ -1197,8 +1197,9 @@
     if (!config.is_admin || !state) return;
     const queueDemo = $('[data-auction-action="queue_class_demo"]');
     if (queueDemo) {
-      queueDemo.disabled = !state.can_queue_class_demo || state.class_demo_queued;
+      queueDemo.disabled = Boolean(pendingAdmin) || !state.can_queue_class_demo || state.class_demo_queued;
       $('[data-auction-action="cancel_class_demo"]').hidden = !state.class_demo_queued;
+      $('[data-auction-action="cancel_class_demo"]').disabled = Boolean(pendingAdmin);
       message('#class-demo-queue-status', state.class_demo_queued
         ? 'Class demo queued. Sign out, create a Quick Character and enter the auction.'
         : state.settings.demo_mode ? 'Class demo is active.' : state.can_queue_class_demo
@@ -1314,6 +1315,7 @@
     }
     if (!pendingAdmin && state && !stopped) document.querySelectorAll(adminControls).forEach(button => { button.disabled = false; });
     updateAdjustmentPreview();
+    renderAdmin();
   }
   document.querySelectorAll('[data-auction-action]').forEach(button => button.addEventListener('click', async () => {
     if (!state || !room) await poll();
