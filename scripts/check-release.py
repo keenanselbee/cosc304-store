@@ -11,7 +11,7 @@ from gruk.database.setup import SCHEMA
 
 
 def check_packaging(root):
-    for name in ('tests', 'scripts', 'tmp', '.git', '.github', '.env',
+    for name in ('tests', 'scripts', 'tmp', 'delay-orc', '.git', '.github', '.env',
                  '.env.production', 'login_credentials.md', 'assets/design', 'assets/audio/masters'):
         if (root / name).exists():
             raise RuntimeError(f'Unexpected packaged file: {name}')

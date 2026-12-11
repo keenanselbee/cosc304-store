@@ -42,6 +42,11 @@ class PackagingTests(unittest.TestCase):
                 finally:
                     entry.rmdir() if entry.is_dir() else entry.unlink()
 
+    def test_audio_workshop_is_not_runtime_content(self):
+        (self.root / 'delay-orc').mkdir()
+        with self.assertRaisesRegex(RuntimeError, 'Unexpected packaged file: delay-orc'):
+            check_release.check_packaging(self.root)
+
     def test_private_configuration_is_still_rejected(self):
         (self.root / '.env').write_text('Test fixture only', encoding='utf-8')
         with self.assertRaisesRegex(RuntimeError, 'Unexpected packaged file: .env'):

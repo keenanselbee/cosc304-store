@@ -1,0 +1,770 @@
+[
+  {
+    "profile": "merchant",
+    "sound": "uh-short",
+    "peak": 0.5554467655777084,
+    "rms": 0.15000000000000027,
+    "seconds": 0.17011337868480725,
+    "sourcePeak": 0.2930566966533661
+  },
+  {
+    "profile": "merchant",
+    "sound": "uh-long",
+    "peak": 0.5249715255753005,
+    "rms": 0.1499999999999998,
+    "seconds": 0.41573696145124717,
+    "sourcePeak": 0.2930566966533661
+  },
+  {
+    "profile": "merchant",
+    "sound": "oh-short",
+    "peak": 0.5804578589878028,
+    "rms": 0.15,
+    "seconds": 0.16997732426303855,
+    "sourcePeak": 0.2930566966533661
+  },
+  {
+    "profile": "merchant",
+    "sound": "oh-long",
+    "peak": 0.5495888082689666,
+    "rms": 0.14999999999999988,
+    "seconds": 0.41560090702947844,
+    "sourcePeak": 0.2930566966533661
+  },
+  {
+    "profile": "merchant",
+    "sound": "ah-short",
+    "peak": 0.575661846171664,
+    "rms": 0.1500000000000003,
+    "seconds": 0.1701360544217687,
+    "sourcePeak": 0.3179202973842621
+  },
+  {
+    "profile": "merchant",
+    "sound": "ah-long",
+    "peak": 0.5488124894326007,
+    "rms": 0.1499999999999994,
+    "seconds": 0.41575963718820863,
+    "sourcePeak": 0.3179202973842621
+  },
+  {
+    "profile": "merchant",
+    "sound": "oo-short",
+    "peak": 0.5820836415075422,
+    "rms": 0.14999999999999974,
+    "seconds": 0.16934240362811792,
+    "sourcePeak": 0.30056825280189514
+  },
+  {
+    "profile": "merchant",
+    "sound": "oo-long",
+    "peak": 0.5505324316591249,
+    "rms": 0.1500000000000004,
+    "seconds": 0.41496598639455784,
+    "sourcePeak": 0.30056825280189514
+  },
+  {
+    "profile": "merchant",
+    "sound": "question",
+    "peak": 0.5233859049872772,
+    "rms": 0.1499999999999999,
+    "seconds": 0.3531065759637188,
+    "sourcePeak": 0.2930566966533661
+  },
+  {
+    "profile": "merchant",
+    "sound": "statement",
+    "peak": 0.5721297846619232,
+    "rms": 0.15000000000000027,
+    "seconds": 0.31213151927437643,
+    "sourcePeak": 0.3025836944580078
+  },
+  {
+    "profile": "merchant",
+    "sound": "bark",
+    "peak": 0.5174599614581759,
+    "rms": 0.14999999999999997,
+    "seconds": 0.1817233560090703,
+    "sourcePeak": 0.3079673647880554
+  },
+  {
+    "profile": "merchant",
+    "sound": "hum",
+    "peak": 0.5970594463184091,
+    "rms": 0.15000000000000038,
+    "seconds": 0.5538775510204081,
+    "sourcePeak": 0.30987274646759033
+  },
+  {
+    "profile": "merchant",
+    "sound": "amused",
+    "peak": 0.64,
+    "rms": 0.12972850906874298,
+    "seconds": 0.6435147392290249,
+    "sourcePeak": 0.29046326875686646
+  },
+  {
+    "profile": "merchant",
+    "sound": "approve",
+    "peak": 0.5683089905415474,
+    "rms": 0.1500000000000002,
+    "seconds": 0.2922448979591837,
+    "sourcePeak": 0.30757227540016174
+  },
+  {
+    "profile": "merchant",
+    "sound": "doubt",
+    "peak": 0.5641222093698692,
+    "rms": 0.14999999999999947,
+    "seconds": 0.4599546485260771,
+    "sourcePeak": 0.2956501245498657
+  },
+  {
+    "profile": "merchant",
+    "sound": "growl",
+    "peak": 0.64,
+    "rms": 0.14009770562604404,
+    "seconds": 0.5849433106575964,
+    "sourcePeak": 0.3134818375110626
+  },
+  {
+    "profile": "brute",
+    "sound": "uh-short",
+    "peak": 0.5727724448975167,
+    "rms": 0.14999999999999927,
+    "seconds": 0.1628798185941043,
+    "sourcePeak": 0.2932324707508087
+  },
+  {
+    "profile": "brute",
+    "sound": "uh-long",
+    "peak": 0.5271751617035266,
+    "rms": 0.14999999999999983,
+    "seconds": 0.40886621315192745,
+    "sourcePeak": 0.2932324707508087
+  },
+  {
+    "profile": "brute",
+    "sound": "oh-short",
+    "peak": 0.574061581632665,
+    "rms": 0.15000000000000002,
+    "seconds": 0.1633106575963719,
+    "sourcePeak": 0.297323614358902
+  },
+  {
+    "profile": "brute",
+    "sound": "oh-long",
+    "peak": 0.5399921709293414,
+    "rms": 0.14999999999999983,
+    "seconds": 0.409297052154195,
+    "sourcePeak": 0.297323614358902
+  },
+  {
+    "profile": "brute",
+    "sound": "ah-short",
+    "peak": 0.5883965444847491,
+    "rms": 0.14999999999999958,
+    "seconds": 0.16312925170068027,
+    "sourcePeak": 0.33366966247558594
+  },
+  {
+    "profile": "brute",
+    "sound": "ah-long",
+    "peak": 0.5518430151072207,
+    "rms": 0.15000000000000063,
+    "seconds": 0.4091156462585034,
+    "sourcePeak": 0.33366966247558594
+  },
+  {
+    "profile": "brute",
+    "sound": "oo-short",
+    "peak": 0.5488664875982443,
+    "rms": 0.1499999999999996,
+    "seconds": 0.16351473922902493,
+    "sourcePeak": 0.2921856939792633
+  },
+  {
+    "profile": "brute",
+    "sound": "oo-long",
+    "peak": 0.5148604477981716,
+    "rms": 0.15000000000000052,
+    "seconds": 0.40950113378684805,
+    "sourcePeak": 0.2921856939792633
+  },
+  {
+    "profile": "brute",
+    "sound": "question",
+    "peak": 0.5398998596555833,
+    "rms": 0.15000000000000008,
+    "seconds": 0.35419501133786846,
+    "sourcePeak": 0.2921856939792633
+  },
+  {
+    "profile": "brute",
+    "sound": "statement",
+    "peak": 0.557308791639702,
+    "rms": 0.14999999999999986,
+    "seconds": 0.32625850340136053,
+    "sourcePeak": 0.29546114802360535
+  },
+  {
+    "profile": "brute",
+    "sound": "bark",
+    "peak": 0.5405412618697689,
+    "rms": 0.15000000000000016,
+    "seconds": 0.18780045351473923,
+    "sourcePeak": 0.3306973874568939
+  },
+  {
+    "profile": "brute",
+    "sound": "hum",
+    "peak": 0.558351001896689,
+    "rms": 0.14999999999999994,
+    "seconds": 0.5466893424036281,
+    "sourcePeak": 0.297137975692749
+  },
+  {
+    "profile": "brute",
+    "sound": "amused",
+    "peak": 0.64,
+    "rms": 0.1288790870579995,
+    "seconds": 0.6443764172335601,
+    "sourcePeak": 0.28970953822135925
+  },
+  {
+    "profile": "brute",
+    "sound": "approve",
+    "peak": 0.5556401943507426,
+    "rms": 0.14999999999999922,
+    "seconds": 0.27231292517006805,
+    "sourcePeak": 0.3002740442752838
+  },
+  {
+    "profile": "brute",
+    "sound": "doubt",
+    "peak": 0.5491500422406363,
+    "rms": 0.14999999999999938,
+    "seconds": 0.46043083900226756,
+    "sourcePeak": 0.29466181993484497
+  },
+  {
+    "profile": "brute",
+    "sound": "growl",
+    "peak": 0.5211608139366318,
+    "rms": 0.15000000000000008,
+    "seconds": 0.5784126984126984,
+    "sourcePeak": 0.2996141314506531
+  },
+  {
+    "profile": "storyteller",
+    "sound": "uh-short",
+    "peak": 0.5546952122322779,
+    "rms": 0.15000000000000047,
+    "seconds": 0.1728798185941043,
+    "sourcePeak": 0.29961466789245605
+  },
+  {
+    "profile": "storyteller",
+    "sound": "uh-long",
+    "peak": 0.5258095685596956,
+    "rms": 0.1499999999999999,
+    "seconds": 0.4164625850340136,
+    "sourcePeak": 0.29961466789245605
+  },
+  {
+    "profile": "storyteller",
+    "sound": "oh-short",
+    "peak": 0.5585281770262172,
+    "rms": 0.1500000000000003,
+    "seconds": 0.17299319727891158,
+    "sourcePeak": 0.29961466789245605
+  },
+  {
+    "profile": "storyteller",
+    "sound": "oh-long",
+    "peak": 0.5328487693380671,
+    "rms": 0.1499999999999998,
+    "seconds": 0.4165759637188209,
+    "sourcePeak": 0.29961466789245605
+  },
+  {
+    "profile": "storyteller",
+    "sound": "ah-short",
+    "peak": 0.5586683899386721,
+    "rms": 0.15000000000000005,
+    "seconds": 0.1726984126984127,
+    "sourcePeak": 0.3150109648704529
+  },
+  {
+    "profile": "storyteller",
+    "sound": "ah-long",
+    "peak": 0.5284981010859554,
+    "rms": 0.15000000000000038,
+    "seconds": 0.416281179138322,
+    "sourcePeak": 0.3150109648704529
+  },
+  {
+    "profile": "storyteller",
+    "sound": "oo-short",
+    "peak": 0.5658551261892298,
+    "rms": 0.14999999999999994,
+    "seconds": 0.17294784580498868,
+    "sourcePeak": 0.29961466789245605
+  },
+  {
+    "profile": "storyteller",
+    "sound": "oo-long",
+    "peak": 0.5382002592684592,
+    "rms": 0.1500000000000001,
+    "seconds": 0.41653061224489796,
+    "sourcePeak": 0.29961466789245605
+  },
+  {
+    "profile": "storyteller",
+    "sound": "question",
+    "peak": 0.5213075879931066,
+    "rms": 0.1500000000000005,
+    "seconds": 0.3675510204081633,
+    "sourcePeak": 0.29961466789245605
+  },
+  {
+    "profile": "storyteller",
+    "sound": "statement",
+    "peak": 0.5482898517113528,
+    "rms": 0.1500000000000007,
+    "seconds": 0.31820861678004536,
+    "sourcePeak": 0.29961466789245605
+  },
+  {
+    "profile": "storyteller",
+    "sound": "bark",
+    "peak": 0.5281736943896136,
+    "rms": 0.15000000000000044,
+    "seconds": 0.19043083900226757,
+    "sourcePeak": 0.3173542022705078
+  },
+  {
+    "profile": "storyteller",
+    "sound": "hum",
+    "peak": 0.5675364329704817,
+    "rms": 0.15000000000000013,
+    "seconds": 0.5532879818594104,
+    "sourcePeak": 0.30511218309402466
+  },
+  {
+    "profile": "storyteller",
+    "sound": "amused",
+    "peak": 0.64,
+    "rms": 0.13198651964241148,
+    "seconds": 0.6391609977324263,
+    "sourcePeak": 0.29686591029167175
+  },
+  {
+    "profile": "storyteller",
+    "sound": "approve",
+    "peak": 0.5611420667201513,
+    "rms": 0.15000000000000013,
+    "seconds": 0.286281179138322,
+    "sourcePeak": 0.32268592715263367
+  },
+  {
+    "profile": "storyteller",
+    "sound": "doubt",
+    "peak": 0.5595169070065397,
+    "rms": 0.1500000000000007,
+    "seconds": 0.45675736961451247,
+    "sourcePeak": 0.30236342549324036
+  },
+  {
+    "profile": "storyteller",
+    "sound": "growl",
+    "peak": 0.6096549510580834,
+    "rms": 0.15000000000000022,
+    "seconds": 0.5859863945578231,
+    "sourcePeak": 0.30786094069480896
+  },
+  {
+    "profile": "deep-chest",
+    "sound": "uh-short",
+    "peak": 0.5684777399966509,
+    "rms": 0.15000000000000022,
+    "seconds": 0.17421768707482993,
+    "sourcePeak": 0.2835315465927124
+  },
+  {
+    "profile": "deep-chest",
+    "sound": "uh-long",
+    "peak": 0.5401894123074324,
+    "rms": 0.15000000000000016,
+    "seconds": 0.46312925170068026,
+    "sourcePeak": 0.2835315465927124
+  },
+  {
+    "profile": "deep-chest",
+    "sound": "oh-short",
+    "peak": 0.5741721117689694,
+    "rms": 0.14999999999999944,
+    "seconds": 0.17369614512471657,
+    "sourcePeak": 0.2835315465927124
+  },
+  {
+    "profile": "deep-chest",
+    "sound": "oh-long",
+    "peak": 0.5480049685356255,
+    "rms": 0.1499999999999997,
+    "seconds": 0.46263038548752833,
+    "sourcePeak": 0.2835315465927124
+  },
+  {
+    "profile": "deep-chest",
+    "sound": "ah-short",
+    "peak": 0.6106561629155098,
+    "rms": 0.1500000000000001,
+    "seconds": 0.1735827664399093,
+    "sourcePeak": 0.34676679968833923
+  },
+  {
+    "profile": "deep-chest",
+    "sound": "ah-long",
+    "peak": 0.5911687766006023,
+    "rms": 0.14999999999999927,
+    "seconds": 0.46249433106575966,
+    "sourcePeak": 0.34676679968833923
+  },
+  {
+    "profile": "deep-chest",
+    "sound": "oo-short",
+    "peak": 0.576418495685943,
+    "rms": 0.15000000000000016,
+    "seconds": 0.17396825396825397,
+    "sourcePeak": 0.2835315465927124
+  },
+  {
+    "profile": "deep-chest",
+    "sound": "oo-long",
+    "peak": 0.5512966693161344,
+    "rms": 0.1499999999999998,
+    "seconds": 0.4628798185941043,
+    "sourcePeak": 0.2835315465927124
+  },
+  {
+    "profile": "deep-chest",
+    "sound": "question",
+    "peak": 0.5404814315895573,
+    "rms": 0.15000000000000008,
+    "seconds": 0.3901360544217687,
+    "sourcePeak": 0.2835315465927124
+  },
+  {
+    "profile": "deep-chest",
+    "sound": "statement",
+    "peak": 0.5626734331917993,
+    "rms": 0.15000000000000074,
+    "seconds": 0.35408163265306125,
+    "sourcePeak": 0.2835315465927124
+  },
+  {
+    "profile": "deep-chest",
+    "sound": "bark",
+    "peak": 0.5462514108972902,
+    "rms": 0.15000000000000063,
+    "seconds": 0.2123809523809524,
+    "sourcePeak": 0.314903199672699
+  },
+  {
+    "profile": "deep-chest",
+    "sound": "hum",
+    "peak": 0.579587864920787,
+    "rms": 0.15000000000000072,
+    "seconds": 0.5959863945578231,
+    "sourcePeak": 0.28821802139282227
+  },
+  {
+    "profile": "deep-chest",
+    "sound": "amused",
+    "peak": 0.64,
+    "rms": 0.12426128157384594,
+    "seconds": 0.7099773242630385,
+    "sourcePeak": 0.28118830919265747
+  },
+  {
+    "profile": "deep-chest",
+    "sound": "approve",
+    "peak": 0.5978175635199154,
+    "rms": 0.1500000000000005,
+    "seconds": 0.3178231292517007,
+    "sourcePeak": 0.3153254985809326
+  },
+  {
+    "profile": "deep-chest",
+    "sound": "doubt",
+    "peak": 0.576219710017857,
+    "rms": 0.15000000000000033,
+    "seconds": 0.48882086167800454,
+    "sourcePeak": 0.28587478399276733
+  },
+  {
+    "profile": "deep-chest",
+    "sound": "growl",
+    "peak": 0.64,
+    "rms": 0.14774254188626618,
+    "seconds": 0.6295918367346939,
+    "sourcePeak": 0.2905612587928772
+  },
+  {
+    "profile": "throat-gravel",
+    "sound": "uh-short",
+    "peak": 0.6328425573397997,
+    "rms": 0.14999999999999966,
+    "seconds": 0.16387755102040816,
+    "sourcePeak": 0.2905612587928772
+  },
+  {
+    "profile": "throat-gravel",
+    "sound": "uh-long",
+    "peak": 0.603205291299887,
+    "rms": 0.15000000000000024,
+    "seconds": 0.47489795918367345,
+    "sourcePeak": 0.2905612587928772
+  },
+  {
+    "profile": "throat-gravel",
+    "sound": "oh-short",
+    "peak": 0.6332205626956825,
+    "rms": 0.1500000000000002,
+    "seconds": 0.1633560090702948,
+    "sourcePeak": 0.2905612587928772
+  },
+  {
+    "profile": "throat-gravel",
+    "sound": "oh-long",
+    "peak": 0.6161822446893398,
+    "rms": 0.14999999999999955,
+    "seconds": 0.4743764172335601,
+    "sourcePeak": 0.2905612587928772
+  },
+  {
+    "profile": "throat-gravel",
+    "sound": "ah-short",
+    "peak": 0.6399999999999999,
+    "rms": 0.14466249800419775,
+    "seconds": 0.16321995464852607,
+    "sourcePeak": 0.3553643226623535
+  },
+  {
+    "profile": "throat-gravel",
+    "sound": "ah-long",
+    "peak": 0.6399999999999999,
+    "rms": 0.14652910951693998,
+    "seconds": 0.4742403628117914,
+    "sourcePeak": 0.3553643226623535
+  },
+  {
+    "profile": "throat-gravel",
+    "sound": "oo-short",
+    "peak": 0.64,
+    "rms": 0.14422206918615366,
+    "seconds": 0.16360544217687076,
+    "sourcePeak": 0.2907184958457947
+  },
+  {
+    "profile": "throat-gravel",
+    "sound": "oo-long",
+    "peak": 0.64,
+    "rms": 0.14924416343907357,
+    "seconds": 0.4746485260770975,
+    "sourcePeak": 0.2907184958457947
+  },
+  {
+    "profile": "throat-gravel",
+    "sound": "question",
+    "peak": 0.6096254795096687,
+    "rms": 0.15000000000000016,
+    "seconds": 0.3851700680272109,
+    "sourcePeak": 0.2905612587928772
+  },
+  {
+    "profile": "throat-gravel",
+    "sound": "statement",
+    "peak": 0.64,
+    "rms": 0.1497576863073086,
+    "seconds": 0.3409750566893424,
+    "sourcePeak": 0.2905612587928772
+  },
+  {
+    "profile": "throat-gravel",
+    "sound": "bark",
+    "peak": 0.6213554265800547,
+    "rms": 0.15000000000000033,
+    "seconds": 0.21741496598639456,
+    "sourcePeak": 0.34158697724342346
+  },
+  {
+    "profile": "throat-gravel",
+    "sound": "hum",
+    "peak": 0.64,
+    "rms": 0.14695059793983,
+    "seconds": 0.6280498866213152,
+    "sourcePeak": 0.29524773359298706
+  },
+  {
+    "profile": "throat-gravel",
+    "sound": "amused",
+    "peak": 0.64,
+    "rms": 0.11286847219458726,
+    "seconds": 0.7419727891156462,
+    "sourcePeak": 0.28821802139282227
+  },
+  {
+    "profile": "throat-gravel",
+    "sound": "approve",
+    "peak": 0.64,
+    "rms": 0.14338839055434152,
+    "seconds": 0.3405668934240363,
+    "sourcePeak": 0.32009294629096985
+  },
+  {
+    "profile": "throat-gravel",
+    "sound": "doubt",
+    "peak": 0.64,
+    "rms": 0.14636360513196592,
+    "seconds": 0.5014512471655329,
+    "sourcePeak": 0.29290449619293213
+  },
+  {
+    "profile": "throat-gravel",
+    "sound": "growl",
+    "peak": 0.64,
+    "rms": 0.1263468071890208,
+    "seconds": 0.6638321995464853,
+    "sourcePeak": 0.297590970993042
+  },
+  {
+    "profile": "cavern",
+    "sound": "uh-short",
+    "peak": 0.64,
+    "rms": 0.14554636618888842,
+    "seconds": 0.20108843537414967,
+    "sourcePeak": 0.297590970993042
+  },
+  {
+    "profile": "cavern",
+    "sound": "uh-long",
+    "peak": 0.6399956522539307,
+    "rms": 0.1499999999999995,
+    "seconds": 0.4812018140589569,
+    "sourcePeak": 0.297590970993042
+  },
+  {
+    "profile": "cavern",
+    "sound": "oh-short",
+    "peak": 0.64,
+    "rms": 0.1424485206601431,
+    "seconds": 0.20052154195011337,
+    "sourcePeak": 0.297590970993042
+  },
+  {
+    "profile": "cavern",
+    "sound": "oh-long",
+    "peak": 0.64,
+    "rms": 0.14643273446527325,
+    "seconds": 0.4806575963718821,
+    "sourcePeak": 0.297590970993042
+  },
+  {
+    "profile": "cavern",
+    "sound": "ah-short",
+    "peak": 0.64,
+    "rms": 0.14267668448184997,
+    "seconds": 0.20038548752834467,
+    "sourcePeak": 0.32413381338119507
+  },
+  {
+    "profile": "cavern",
+    "sound": "ah-long",
+    "peak": 0.64,
+    "rms": 0.14395150092181522,
+    "seconds": 0.4805215419501134,
+    "sourcePeak": 0.32413381338119507
+  },
+  {
+    "profile": "cavern",
+    "sound": "oo-short",
+    "peak": 0.64,
+    "rms": 0.14557639221240234,
+    "seconds": 0.2007936507936508,
+    "sourcePeak": 0.297590970993042
+  },
+  {
+    "profile": "cavern",
+    "sound": "oo-long",
+    "peak": 0.64,
+    "rms": 0.14878884046050672,
+    "seconds": 0.4809297052154195,
+    "sourcePeak": 0.297590970993042
+  },
+  {
+    "profile": "cavern",
+    "sound": "question",
+    "peak": 0.64,
+    "rms": 0.1491192339932227,
+    "seconds": 0.42439909297052153,
+    "sourcePeak": 0.297590970993042
+  },
+  {
+    "profile": "cavern",
+    "sound": "statement",
+    "peak": 0.6399999999999999,
+    "rms": 0.14278642954920887,
+    "seconds": 0.3684126984126984,
+    "sourcePeak": 0.297590970993042
+  },
+  {
+    "profile": "cavern",
+    "sound": "bark",
+    "peak": 0.64,
+    "rms": 0.1457616635709787,
+    "seconds": 0.22081632653061226,
+    "sourcePeak": 0.35005608201026917
+  },
+  {
+    "profile": "cavern",
+    "sound": "hum",
+    "peak": 0.64,
+    "rms": 0.14069067490991144,
+    "seconds": 0.6605895691609978,
+    "sourcePeak": 0.30227744579315186
+  },
+  {
+    "profile": "cavern",
+    "sound": "amused",
+    "peak": 0.64,
+    "rms": 0.10571801381024012,
+    "seconds": 0.7719274376417233,
+    "sourcePeak": 0.29524773359298706
+  },
+  {
+    "profile": "cavern",
+    "sound": "approve",
+    "peak": 0.64,
+    "rms": 0.13610968326515116,
+    "seconds": 0.3126077097505669,
+    "sourcePeak": 0.3309614658355713
+  },
+  {
+    "profile": "cavern",
+    "sound": "doubt",
+    "peak": 0.6399999999999999,
+    "rms": 0.13973886508207448,
+    "seconds": 0.5667120181405896,
+    "sourcePeak": 0.2999342083930969
+  },
+  {
+    "profile": "cavern",
+    "sound": "growl",
+    "peak": 0.64,
+    "rms": 0.12893003819568133,
+    "seconds": 0.6983219954648526,
+    "sourcePeak": 0.3046206831932068
+  }
+]

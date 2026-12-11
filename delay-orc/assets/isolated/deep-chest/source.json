@@ -1,0 +1,21 @@
+{
+  "sourceFile": "dist/audio/deep-chest-audition.wav",
+  "sourceSha256": "80a5198a692aa6cbdcf95253022ea99f2141a89ca32d487c83e47d336b6ccb06",
+  "cues": {
+    "gruk": {
+      "from": 1.85,
+      "to": 2.15,
+      "sample": "ah-short"
+    },
+    "an": {
+      "from": 5.95,
+      "to": 6.25,
+      "sample": "ah-short"
+    },
+    "elf": {
+      "from": 6.25,
+      "to": 6.6,
+      "sample": "bark"
+    }
+  }
+}

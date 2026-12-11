@@ -1,0 +1,42 @@
+{
+  "status": "current-catalogue",
+  "source": "gruk/database/auction-catalogue.json",
+  "itemSlug": "necronomicon",
+  "lines": [
+    {
+      "id": "reply",
+      "label": "The interruption",
+      "intent": "dry",
+      "cue": "reply",
+      "text": "He wanted a book he could lose himself in."
+    },
+    {
+      "id": "cursed",
+      "label": "Offended by the listing",
+      "intent": "offended",
+      "cue": "idle",
+      "text": "Slightly used? I am extensively cursed."
+    },
+    {
+      "id": "corners",
+      "label": "A quiet threat",
+      "intent": "threat",
+      "cue": "idle",
+      "text": "Do not fold the corners."
+    },
+    {
+      "id": "clearance",
+      "label": "Ancient indignity",
+      "intent": "weary",
+      "cue": "idle",
+      "text": "I was promised a summoning. This is a clearance sale."
+    },
+    {
+      "id": "low-bid",
+      "label": "A low offer (future trigger)",
+      "intent": "offended",
+      "cue": "bid",
+      "text": "I have swallowed kingdoms. Thou offerest pocket change."
+    }
+  ]
+}

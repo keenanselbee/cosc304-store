@@ -1,0 +1,33 @@
+﻿// Three original stylized sheep bleats and a timed, presentation-only Gruk gag.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto'),{spawnSync}=require('node:child_process');
+const root=path.resolve(__dirname,'..'),assets=path.join(root,'assets/sheep'),out=path.join(root,'dist/audio/sheep'),rate=24000,rawRate=44100;for(const d of [assets,out,path.join(assets,'raw'),path.join(assets,'masters')])fs.mkdirSync(d,{recursive:true});
+const specs=[{id:'closed',note:55,bend:1500,voice:78,ms:2600},{id:'open',note:55,bend:12300,voice:78,ms:2600}];
+function at(a,p){const i=Math.floor(p);return i<0||i>=a.length-1?0:a[i]*(1-p+i)+a[i+1]*(p-i);}
+function stats(a){let peak=0,sum=0;for(const x of a){assert(Number.isFinite(x));peak=Math.max(peak,Math.abs(x));sum+=x*x;}return {peak,rms:Math.sqrt(sum/a.length),seconds:a.length/rate};}
+function wav(a){const b=Buffer.alloc(44+a.length*2);b.write('RIFF');b.writeUInt32LE(b.length-8,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(rate,24);b.writeUInt32LE(rate*2,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(a.length*2,40);for(let i=0;i<a.length;i++){assert(Math.abs(a[i])<.8);b.writeInt16LE(Math.round(a[i]*32767),44+i*2);}return b;}
+function save(name,a){const b=wav(a),url='audio/sheep/'+name+'.wav';fs.writeFileSync(path.join(root,'dist',url),b);fs.writeFileSync(path.join(assets,'masters',name+'.wav'),b);return url;}
+const raw={},sources=[];for(const s of specs){const file=path.join(assets,'raw',s.id+'.wav');if(!process.argv.includes('--reuse-raw')||!fs.existsSync(file)){const r=spawnSync(path.join(root,'tools/RenderLama.exe'),[path.join(root,'tools/delay-lama/Delay Lama.dll'),file,''+s.note,''+s.bend,''+s.voice,''+s.ms,'90'],{encoding:'utf8',timeout:15000});if(r.status!==0)throw Error(r.stderr||r.stdout);}const b=fs.readFileSync(file);assert.equal(b.readUInt16LE(20),3);const channels=b.readUInt16LE(22);assert.equal(b.readUInt32LE(24),rawRate);raw[s.id]=Float64Array.from({length:(b.length-44)/(channels*4)},(_,i)=>{let x=0;for(let c=0;c<channels;c++)x+=b.readFloatLE(44+4*(i*channels+c))/channels;return x;});sources.push({file:'assets/sheep/raw/'+s.id+'.wav',sha256:crypto.createHash('sha256').update(b).digest('hex')});}
+const variants=[{id:'bewildered',name:'Bewildered baa',description:'One clear, wavering baa. A sheep trying to understand what just happened.',seconds:1.08,speed:1,vibrato:6.7,depth:.075,tremolo:.23},{id:'grumpy',name:'Grumpy sheep',description:'Lower, shorter and chestier. Still recognizably annoyed Gruk.',seconds:.86,speed:.79,vibrato:5.5,depth:.055,tremolo:.18},{id:'indignant',name:'Indignant bleat',description:'A longer rising protest, with a stronger wobble and a falling finish.',seconds:1.32,speed:1.12,vibrato:8.2,depth:.105,tremolo:.31}];
+const samples={};for(const [index,v]of variants.entries()){
+ const a=new Float64Array(Math.round((v.seconds+.1)*rate));let pos=.18*rawRate,lp=0,hp=0,prev=0,noiseState=71+index,noiseLP=0;
+ for(let i=0;i<a.length;i++){
+  const t=i/rate,u=Math.min(1,t/v.seconds),attack=Math.min(1,t/.025),release=Math.max(0,Math.min(1,(v.seconds-t)/.17)),vowel=Math.max(0,Math.min(1,(t-.025)/.10)),curve=v.id==='indignant'?1+.14*Math.sin(Math.PI*u)-.13*u:v.id==='grumpy'?1.04-.16*u:1.03-.1*u;
+  const wobble=Math.sin(2*Math.PI*v.vibrato*t+.35*Math.sin(2*Math.PI*2.1*t));pos+=rawRate/rate*v.speed*curve*(1+v.depth*wobble);
+  let x=at(raw.closed,pos)*(1-vowel)+at(raw.open,pos)*vowel;hp=.985*(hp+x-prev);prev=x;lp+=(1-Math.exp(-2*Math.PI*3600/rate))*(hp-lp);x=lp*(1-v.tremolo+v.tremolo*(.5+.5*wobble));
+  noiseState=(Math.imul(noiseState,1664525)+1013904223)>>>0;const noise=noiseState/4294967296*2-1;noiseLP+=.28*(noise-noiseLP);const breath=noiseLP*.016*Math.exp(-t*16);
+  a[i]=(x+breath)*attack*release;
+ }
+ const s=stats(a),gain=Math.min(.12/s.rms,.54/s.peak);for(let i=0;i<a.length;i++)a[i]*=gain;a[0]=a[a.length-1]=0;samples[v.id]=a;v.url=save(v.id+'-baa',a);Object.assign(v,stats(a));
+}
+// Both words remain in the selected sheep's voice: two clipped, naturally falling bleats.
+const speech={text:'Sale final.',voice:'selected-sheep',cues:[{word:'Sale',index:0,at:.06},{word:'final.',index:1,at:.46}],clips:[]},speechSamples={};
+for(const v of variants){const source=samples[v.id],voice=new Float64Array(Math.round(.99*rate));
+ for(const word of [{at:.06,seconds:.28,offset:.015,from:1.01,to:.97},{at:.46,seconds:.43,offset:.035,from:.98,to:.90}]){
+  const frames=Math.round(word.seconds*rate),start=Math.round(word.at*rate);let position=word.offset*rate;
+  for(let i=0;i<frames;i++){const u=i/Math.max(1,frames-1),envelope=Math.max(0,Math.min(1,i/(rate*.015),(frames-1-i)/(rate*.055)));voice[start+i]+=at(source,position)*envelope;position+=word.from+(word.to-word.from)*u;}
+ }
+ const level=stats(voice),gain=Math.min(.11/level.rms,.52/level.peak);for(let i=0;i<voice.length;i++)voice[i]*=gain;speechSamples[v.id]=voice;speech.clips.push({id:v.id,url:save(v.id+'-sale-final',voice),...stats(voice)});
+}
+speech.url=save('sale-final',speechSamples.indignant);speech.seconds=speech.clips[0].seconds;
+const demos=[];for(const v of variants){const voice=speechSamples[v.id],clip=speech.clips.find(c=>c.id===v.id),baaAt=1.75,finalAt=baaAt+v.seconds+.65,restoreAt=finalAt+clip.seconds+.55,end=restoreAt+.65,mix=new Float64Array(Math.ceil(end*rate));for(const [a,start,gain]of [[samples[v.id],baaAt,1],[voice,finalAt,1]])for(let i=0;i<a.length;i++)mix[Math.round(start*rate)+i]+=a[i]*gain;demos.push({id:v.id,speechId:v.id,speechUrl:clip.url,baaAt,finalAt,restoreAt,end,url:save(v.id+'-gag',mix),previewUrl:save(v.id+'-preview',mix.map(x=>x*.65)),...stats(mix)});}
+const data={character:'Gruk transformed into a sheep',status:'Indignant bleat approved for the planned Wabbajack gag, including sheep-voiced Sale final; integration deferred.',source:'Fresh original Delay Lama hum/ah vowels, breath synthesis, pitch wobble and tremolo. No external animal recording.',defaultVariant:'indignant',approvedVariant:'indignant',defaultVolume:.65,sampleRate:rate,specs,sources,variants,speech,demos,sequence:{magicAt:.35,puffAt:.8,sheepAt:1,baaAt:1.75},copySource:'User-provided transformation plan',pitch:'Changes anything into anything. Gruk knows which end to hold.'};fs.writeFileSync(path.join(assets,'manifest.json'),JSON.stringify(data,null,2)+'\n');fs.writeFileSync(path.join(root,'dist/sheep-manifest.js'),'window.SHEEP_AUDITIONS = '+JSON.stringify(data,null,2)+';\n');console.log(JSON.stringify({variants:variants.map(v=>({id:v.id,seconds:v.seconds,peak:v.peak})),speechSeconds:speech.seconds,demos:demos.map(d=>({id:d.id,seconds:d.seconds}))}));

@@ -2014,7 +2014,9 @@ is also available in admin Voice review. Wish-orb closing copy matches the curre
 caption. The existing Solar torrent remains selected.
 
 `node scripts/import-auction-audio.cjs [path-to-delay-orc]` reproduces the imports
-and new rendered lines without modifying the workshop or its plugin takes. Runtime
+and new rendered lines without modifying the workshop or its plugin takes. The
+default source is the repository-local `delay-orc/` directory; an explicit path
+still overrides it. Runtime
 clips live in `static/audio/auction/`, newly rendered masters in
 `assets/audio/masters/auction/`, and sources/hashes in
 [auction-voices-source.json](../assets/audio/auction-voices-source.json).

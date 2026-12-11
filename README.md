@@ -95,6 +95,13 @@ node scripts/rehearse-auction-production.cjs preview MANIFEST
 Running `demo` again creates a new database. To delete a disposable demo and its
 data permanently, run `node scripts/rehearse-auction-production.cjs remove MANIFEST`.
 
+## Audio workshop
+
+The optional [Delay Orc workshop](delay-orc/README.md) contains the original
+voice banks, render scripts and local listening previews. Run
+`delay-orc\start-preview.cmd` on Windows to open its local server.
+It is not required to run the shop and is excluded from deployment images.
+
 ## Tests
 
 With a local SQL demo running, these PowerShell commands run the Python/database

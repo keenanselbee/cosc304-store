@@ -1,7 +1,7 @@
 // Import the same approved Gruk bank/planner used by auction voices. No workshop writes.
 // node scripts/import-shop-voice.cjs [path-to-delay-orc]
 const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto'), assert = require('node:assert/strict');
-const root = path.resolve(__dirname, '..'), source = path.resolve(process.argv[2] || path.join(root, '../delay-orc'));
+const root = path.resolve(__dirname, '..'), source = path.resolve(process.argv[2] || path.join(root, 'delay-orc'));
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
 const bank = read(path.join(source, 'assets/speech/manifest.json'));
 const approved = read(path.join(root, 'assets/audio/auction-voices-source.json')).grukSources;

@@ -1,7 +1,7 @@
 // Reuse approved Delay Orc assets without changing the workshop or plugin takes.
 // node scripts/import-auction-audio.cjs [path-to-delay-orc]
 const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto'), assert = require('node:assert/strict');
-const root = path.resolve(__dirname, '..'), source = path.resolve(process.argv.slice(2).find(arg => !arg.startsWith('--')) || path.join(root, '../delay-orc'));
+const root = path.resolve(__dirname, '..'), source = path.resolve(process.argv.slice(2).find(arg => !arg.startsWith('--')) || path.join(root, 'delay-orc'));
 const unsoldOnly = process.argv.includes('--unsold-only');
 const ronniOnly = process.argv.includes('--ronni-only');
 const prismOnly = process.argv.includes('--prism-only');

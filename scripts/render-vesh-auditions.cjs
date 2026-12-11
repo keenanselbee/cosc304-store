@@ -2,7 +2,7 @@
 const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
 const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
-const source = path.resolve(process.argv[2] || path.join(root, '../delay-orc'));
+const source = path.resolve(process.argv[2] || path.join(root, 'delay-orc'));
 const output = path.join(root, 'tmp/vesh-auditions'), rate = 24000;
 fs.mkdirSync(output, {recursive: true});
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');

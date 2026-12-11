@@ -1,0 +1,33 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark"><title>Gruk · Voice Workshop</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<script defer src="manifest.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<main>
+<header><div class="eyebrow"><span class="sigil" aria-hidden="true">G</span> DELAY ORC <span class="separator">/</span> VOICE WORKSHOP</div><div class="draft">DEEPER BRUTE AUDITIONS</div></header>
+<section class="intro"><p class="kicker">A voice for the keeper of questionable goods.</p><h1>Gruk has something<br>to <em>grumble.</em></h1><p class="lead">Dungeon brute, taken deeper. Compare three new throatier voices, or listen straight to the low hums and growls.</p></section>
+<p class="mapping"><a style="color:var(--gold)" href="focus.html">Selected Deep chest sounds: Gruk and an elf, isolated with variations</a></p>
+<p class="mapping"><a style="color:var(--gold)" href="speech.html">New speech demo: A little lower</a></p>
+<p class="mapping"><a style="color:var(--gold)" href="bid-voices.html">Character bid voices: Gruk and the seven regulars</a></p>
+<p class="mapping"><a style="color:var(--gold)" href="audience.html">Audience workshop: murmurs, creature voices, and sale celebrations</a></p>
+<p class="mapping"><a style="color:var(--gold)" href="book.html">Necronomicon: three cursed voice auditions</a></p>
+<p class="mapping"><a style="color:var(--gold)" href="sheep.html">Gruk the sheep: bleats and the Wabbajack gag</a></p>
+<div class="toolbar"><div class="volume"><label for="volume">Volume</label><input id="volume" type="range" min="0" max="1" step=".05" value=".55"><output id="volume-value" for="volume">55%</output></div><div class="actions"><button id="mute" aria-pressed="false">Mute</button><button id="stop" class="quiet">Stop all</button></div></div>
+<section aria-labelledby="voices-heading"><div class="section-heading"><h2 id="voices-heading">Deeper into the dungeon</h2><p>Each audition is 8 seconds. Nothing plays automatically.</p></div><div id="voice-cards" class="cards"></div><details id="originals"><summary>Compare with the original Dungeon brute and earlier voices</summary><div id="original-cards" class="cards"></div></details></section>
+<section class="stage" aria-labelledby="stage-heading">
+<div class="stage-label"><span class="kicker" id="stage-heading">GRUK SAYS</span><span id="playing-label">Ready to grumble</span></div>
+<blockquote id="bubble">You bring ears. Gruk brings gear. Good arrangement.</blockquote>
+<div class="stage-foot"><span>Orc sounds, human subtitles.</span><span id="status" role="status" aria-live="polite">Choose an audition above.</span></div>
+</section>
+<section class="workbench" aria-labelledby="workbench-heading">
+<div><p class="kicker">MAKE HIM TALK</p><h2 id="workbench-heading">A little nonsense.<br>A lot of character.</h2><p class="muted">The sounds follow words and pauses. They don't pronounce the sentence.</p><label for="line">Gruk's dialogue</label><textarea id="line" maxlength="240" rows="3">You bring ears. Gruk brings gear. Good arrangement.</textarea><div class="presets" aria-label="Example dialogue"><button data-line="You not an elf, are you?">Suspicious</button><button data-line="Gruk impressed! What's your name?">Impressed</button><button data-line="Not worth Gruk time.">Unimpressed</button></div><button id="speak" class="primary">Try this dialogue</button></div>
+<div class="controls"><label for="speed">Speaking speed <output id="speed-value">1.0×</output></label><input id="speed" type="range" min=".7" max="1.4" step=".1" value="1"><label for="depth">Voice pitch <output id="depth-value">Original</output></label><input id="depth" type="range" min="-3" max="3" step="1" value="0"><label for="variation">Variation <output id="variation-value">Subtle</output></label><input id="variation" type="range" min="0" max="1" step=".1" value=".3"><p class="hint">Small pitch shifts help the chatter breathe. Start with the original pitch when comparing voices.</p><div class="selected-note"><span class="kicker">CURRENT VOICE</span><strong id="selected-name">Grumbly merchant</strong><span id="bank-size"></span></div></div>
+</section>
+<section aria-labelledby="samples-heading"><div class="section-heading"><div><p class="kicker">THE BUILDING BLOCKS</p><h2 id="samples-heading">Sixteen small sounds.</h2></div><p>Play a vowel, a change in tone, or a reaction.</p></div><div id="soundboard" class="soundboard"></div></section>
+<footer><p>Draft voices made from the original AudioNerdz Delay Lama, shaped for Gruk. Choose a favourite before we finalize the kit.</p><p>Local workshop · No account or uploads required.</p></footer>
+</main>
+</body></html>

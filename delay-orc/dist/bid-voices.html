@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Every bidder has a voice - Delay Orc</title><link rel="icon" href="data:,"><link rel="stylesheet" href="bid-voices.css"><script defer src="bid-voices-manifest.js"></script><script defer src="bid-voices.js"></script></head>
+<body><main>
+<nav aria-label="Workshop"><a href="index.html">Delay Orc</a><a href="audience.html">Audience workshop</a><a href="bids.html">Bid effects</a></nav>
+<header><p class="eyebrow">Bid voice auditions / eight characters</p><h1>Hear who wants it.</h1><p class="intro">Short, bold calls from Gruk and the seven regulars. Three takes each, built from the existing voices. Listen alone, over Gruk, or as a bidding contest.</p><span class="draft">Listening drafts - not connected to the auction</span></header>
+<section class="toolbar" aria-label="Playback controls">
+<label>Call level <input id="call-level" type="range" min="0" max="1" step=".05" value=".8"><output id="call-value">80%</output></label>
+<label>Gruk level <input id="speech-level" type="range" min="0" max="1" step=".05" value=".65"><output id="speech-value">65%</output></label>
+<label><input id="with-tap" type="checkbox"> Add current bid tap</label>
+<button id="mute" aria-pressed="false">Mute</button><button id="stop">Stop all</button>
+</section>
+<section class="compare" aria-label="Compare the cast"><button id="compare">Meet all eight</button><button id="contest">Bidding contest over Gruk</button><p id="status" role="status">Choose a character. The calls are louder than background chatter; the sliders let you balance them against dialogue.</p></section>
+<section id="cards" class="cards" aria-label="Character voices"></section>
+<details class="notes"><summary>Voice direction and later integration</summary><p>These are melodic gibberish calls, not spoken bid amounts. Gruk keeps his chosen voice. The seven NPCs use distinct pitch, rhythm, and texture; the proposed Nix voice uses nonspectral Ronni vowels. Customer characters could use the matching creature voice with a stable variation assigned per account.</p><p>Start with one short call per accepted bid, independent of the dialogue channel. Keep the current tap optional until you have compared it. Allow at most two overlapping calls and fade the oldest during rapid bidding. Do not queue a backlog of late calls, replay bids after reconnecting, or sound rejected offers.</p><p>Each downloadable WAV is a standalone call, without Gruk's comparison speech, the tap, or player gain. Source hashes, processing settings, and credits are saved in assets/bid-voices/manifest.json. Voices derive from the existing AudioNerdz Delay Lama source banks. The optional tap is the existing Pixabay Place cue by 89o / freesound_community, used under the Pixabay Content License.</p><p>Stop, Escape, mute, switching previews, or leaving the tab cancels current and scheduled sound. No dialogue ducking. The final mix uses a peak compressor to control overlapping calls.</p></details>
+</main></body></html>

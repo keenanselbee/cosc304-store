@@ -19,6 +19,8 @@ docs/**
 # The public credits page reads only the inspiration table from this document.
 !docs/PROVENANCE.md
 assets/design/
+# Offline audio authoring tools and original VST are never served.
+delay-orc/
 tests/
 scripts/
 .vscode/

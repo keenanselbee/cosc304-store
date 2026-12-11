@@ -1,0 +1,6 @@
+﻿tools/RenderLama.exe
+*.log
+
+
+# Temporary local sound experiments.
+.scratch/

@@ -94,17 +94,20 @@ stationery; those dynamic text and ribbon elements are code-rendered.
 
 ## Sound effects
 
-**Delay Orc audio workshop:** Keenan's separate `delay-orc` project is where he
+**Delay Orc audio workshop:** Keenan's repository-local `delay-orc` workshop is where he
 synthesizes and auditions character voices and sound effects with Codex assistance.
 Its voice experiments use AudioNerdz's freeware **Delay Lama** synthesizer
 ([original download](http://www.audionerdz.nl/download/Delay%20Lama.zip)), alongside
-custom procedural synthesis and audio processing. The live rehearsal imports
+custom procedural synthesis and audio processing. The live auction imports
 rendered character performances alongside the procedural effects.
 
 Our use of Delay Lama to synthesize audio for this noncommercial educational
 project is consistent with our understanding of the AudioNerdz manual bundled
 with the original download. Only rendered audio is used in the website;
-the plugin itself is not distributed with this project.
+the plugin itself is excluded from the runtime image. The optional offline
+workshop retains the complete original package and its documentation. Its terms
+allow redistribution with all accompanying files, prohibit sale or inclusion in
+a commercial package or promotion, and are not an open-source license.
 
 **Shutter:** Keenan edited and mixed these external recordings into
 `static/audio/shutter-close.wav`. They are not AI-generated sounds.
@@ -201,7 +204,7 @@ source banks. Sources, processing, and hashes are in
 [its importer](../scripts/import-bid-voices.cjs). Other sources, hashes and selections
 are recorded in [the voice manifest](../assets/audio/auction-voices-source.json);
 [the importer](../scripts/import-auction-audio.cjs) reproduces the runtime assets.
-New render masters are kept outside deployment. The Delay Lama plugin is not bundled.
+New render masters are kept outside deployment. The Delay Lama plugin is not bundled in the runtime image.
 
 **Storefront Gruk speech:** the same approved "A little lower" Delay Orc bank and
 speech planner used for auction Gruk, assembled locally into one voice buffer per

@@ -1,0 +1,73 @@
+{
+  "plugin": "Original AudioNerdz Delay Lama Windows VST",
+  "specs": [
+    {
+      "id": "eh",
+      "label": "Soft vowel",
+      "note": 62,
+      "bend": 9400,
+      "voice": 122,
+      "ms": 160
+    },
+    {
+      "id": "ah",
+      "label": "Open vowel",
+      "note": 61,
+      "bend": 12500,
+      "voice": 122,
+      "ms": 180
+    },
+    {
+      "id": "oo",
+      "label": "Rounded vowel",
+      "note": 60,
+      "bend": 2400,
+      "voice": 122,
+      "ms": 170
+    },
+    {
+      "id": "hum",
+      "label": "Closed hum",
+      "note": 60,
+      "bend": 1600,
+      "voice": 116,
+      "ms": 190
+    },
+    {
+      "id": "held",
+      "label": "Held vowel",
+      "note": 63,
+      "bend": 8500,
+      "voice": 122,
+      "ms": 340
+    },
+    {
+      "id": "fall",
+      "label": "Falling finish",
+      "note": 61,
+      "bend": 6800,
+      "voice": 122,
+      "ms": 240
+    },
+    {
+      "id": "warning",
+      "label": "Clipped warning",
+      "note": 62,
+      "bend": 11400,
+      "voice": 122,
+      "ms": 125
+    },
+    {
+      "id": "breath",
+      "label": "Quiet sigh",
+      "ms": 270
+    }
+  ],
+  "processing": "Revision feminine-v2: higher base notes 60-63, Lama Voice 116-122, dominant original additive formant synthesis with brighter upper resonances, reduced fundamental weight and low chest energy, more synthesized air. Original formant layer 80%, filtered fresh Lama layer 12%, breath contribution 9% before normalization. No distortion. The same composed/spectral treatments and phrase onsets remain. Sentence pairs are RMS matched.",
+  "catalogueSource": "../gruk/database/auction-catalogue.json",
+  "artwork": {
+    "source": "static/images/auction/items/ronni-talking-doll-front.png",
+    "sha256": "9763865dce534fd533b48bc7b5a66732bca27178d77f2276bcba09d339235803",
+    "note": "Existing project artwork, copied unchanged for local audition context."
+  }
+}

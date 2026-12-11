@@ -1,0 +1,152 @@
+<html>
+<head>
+<title>Delay Lama&#153; Documentation</title>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+</head>
+
+<body bgcolor="#FFFFFF">
+<p align="center"><img src="picz/an.jpg" width="250" height="50"></p>
+<p><font face="Verdana, Arial, Helvetica, sans-serif"><b><font size="+1">Delay 
+  Lama&#153; documentation</font></b> </font></p>
+<p><font face="Verdana, Arial, Helvetica, sans-serif" size="-2">Thank you for 
+  downloading the Delay Lama&#153;. Read this documentation for information on 
+  how to use Delay Lama&#153;. Delay Lama&#153; is a VST (2) instrument plugin 
+  and will run under a VST (2) hosting application such as Cubase or Logic. Delay 
+  Lama&#153; is the first VST-instrument to offer both vocal synthesis and a real-time 
+  animated 3D interface. Its advanced monophonic vocal synthesis engine enables 
+  your computer to sound just like an Eastern monk, with real-time, high resolution 
+  control over the vowel sound. What's more, the plug-in window displays a 3D 
+  animation of a singing monk, that reacts directly to your input. </font></p>
+<p><font face="Verdana, Arial, Helvetica, sans-serif" size="-2" color="#FF0000">Delay 
+  Lama&#153; is offered completeley free of charge, but if you enjoy the plugin 
+  as much as we did making it, you are kindly requested to make a donation at 
+  <a href="http://www.savetibet.org" target="_blanc">www.savetibet.org</a> . </font></p>
+<p align="center"><img src="picz/dlam.jpg" width="300" height="210"></p>
+<p align="left"><font face="Verdana, Arial, Helvetica, sans-serif"><b>Installation 
+  Notes </b></font><br>
+  <font face="Verdana, Arial, Helvetica, sans-serif" size="-2">To play the Delay 
+  Lama&#153;, you will need a VST host application. To learn more about VST instruments 
+  you could take a look at <a href="http://www.sospubs.co.uk/sos/dec00/articles/vst.asp" target="_blanc">www.sospubs.co.uk/sos/dec00/articles/vst.asp</a>, 
+  here you will find a lot of useful information about VST instruments and how 
+  to use them. What basically needs to happen is that you need to move the plugin 
+  to a folder called &quot;VstPlugIns&quot; in the folder of your host application. 
+  If you (re)start your host application now, you are able to open the Delay Lama&#153; 
+  and play it.</font></p>
+<p align="left"><b></b></p>
+<table width="520" border="0" cellspacing="0" cellpadding="0">
+  <tr> 
+    <td height="137" width="252"> 
+      <p><b><font face="Verdana, Arial, Helvetica, sans-serif">Playing the Plug</font></b></p>
+      <p><font face="Verdana, Arial, Helvetica, sans-serif" size="-2">Once you 
+        have the plugin up and running you are able to play it both from the on-screen 
+        interface and with your midi keyboard. For the full midi implementation 
+        specifications, see the 'Midi Implementation' chapter of this document. 
+        Lets take a look at the on-screen interface:</font><br>
+      </p>
+    </td>
+    <td height="137" width="268">&nbsp;&nbsp;&nbsp;&nbsp;<img src="picz/interface.jpg" width="224" height="137"> 
+    </td>
+  </tr>
+</table>
+<p align="left"><font face="Verdana, Arial, Helvetica, sans-serif" size="-2">In 
+  the above screenshot of the interface there are some indicated numbers. About 
+  the indications:<br>
+  <b>1:</b> This is an on wood painted tibetan flag which here functions as an 
+  XY-controller. Click your mouse on the surface of the flag to let the monk sing. 
+  On this surface the Y-axis controls the vowel sound en the X-axis controls the 
+  pitch of the singing. The two little triangles (in dutch: 'dingetjes') will 
+  indicate your position on the XY-pad. <br>
+  <b>2:</b> This is the 'Glide' knob, which is used to set the glide-time. It 
+  will only be useful when the Delay Lama&#153; is played from a midi keyboard.<br>
+  <b>3:</b> This fader is used to set the level of the delayed signal. Fully opened 
+  (most right) the monk will sound like in a echoing environment, fully closed 
+  (most left) it will sound like in a anechoic-room.<br>
+  <b>4:</b> This is the 'Voice' knob. In center position the monk will sound like 
+  the monk he is supposed to be. Turn it left to make the monk more bariton. Turn 
+  it right to make more soprano. <br>
+  <b>5:</b> The '?' button will show the quick-help window. </font></p>
+<p align="left"><font face="Verdana, Arial, Helvetica, sans-serif" size="-2">Have 
+  fun playing the Delay Lama&#153;. </font></p>
+<p><font face="Verdana, Arial, Helvetica, sans-serif"><b>Midi Implementation</b><br>
+  <font size="-2">Delay Lama&#153; can be controlled with a MIDI keyboard. In 
+  this case pitch will be controlled by the note you play on the keyboard, and 
+  the pitchbend controller acts as a high-resolution vowel controller. Futhermore 
+  all the knobs in the interface are remotely controllable by MIDI and all incoming 
+  events are handled with sample-accuracy. So how does it work? It's easy, if 
+  you want to control the knobs, here is the controller list:<br>
+  Midi pitchbender controls the vowel sound of the voice.</font></font><font face="Verdana, Arial, Helvetica, sans-serif"><font size="-2"><br>
+  Midi controller 1 controls the vibrato of the voice (not available in on-screen 
+  interface). <br>
+  Midi controller 5 controls the portamento time. <br>
+  Midi controller 7 controls the volume of the voice (not available in on-screen 
+  interface). <br>
+  Midi controller 12 controls the amount of the delayed signal mix. <br>
+  Midi controller 13 controls the voice caracter.</font></font></p>
+<table width="520" border="0" cellspacing="0" cellpadding="0" height="39">
+  <tr>
+    <td width="216" height="219"> 
+      <p><img src="picz/cb_menu.jpg" width="191" height="212"></p>
+      </td>
+    <td width="304" height="219"> 
+      <p><font face="Verdana, Arial, Helvetica, sans-serif" size="-2">What's more: 
+        you can record your moves made on the XY-pad of the interface. If your 
+        host application supports the plug to send midi data, it is able to record 
+        the midi data coming from the XY-pad. </font></p>
+      <p><font face="Verdana, Arial, Helvetica, sans-serif" size="-2">If you want 
+        to play the plug by midi, or want to record your moves from the XY-pad, 
+        you will have to select the plug as the midi output destination. The picture 
+        left here shows how this can be done in Cubase.</font></p>
+      </td>
+  </tr>
+</table>
+<p><font face="Verdana, Arial, Helvetica, sans-serif"><b>System Requirements</b><br>
+  <font size="-2">A PC or Macintosh computer capable of running a VST host. At 
+  least 8 MB of free RAM for the plugin. If you open the plugin in your host and 
+  do not see the animated monk, you should reserve more memory for the host application.<br>
+  On Macintosh platform this is possible by selecting the host application in 
+  the finder, then selecting 'Get Info' from the 'File' menu (or pressing command-i). 
+  Select the 'Memory' option from the 'Show' dialog box and increase the amount 
+  of memory in the 'Preferred Size' box. Restart your host application to see 
+  the result.<br>
+  On Macintosh computers it is highly recommended to disable Virtual Memory. This 
+  can be done in the Memory control panel.<br>
+  On PC's it is highly recommended to enable the hardware excelaration of your 
+  graphic card driver. </font></font> </p>
+<p><font face="Verdana, Arial, Helvetica, sans-serif"><b>Thank yous: </b><br>
+  <font size="-2">AudioNerdz would like to thank (in no particular order): <br>
+  -Tibet Support Group, The Netherlands. <br>
+  -AudioEase: Arjen van der Schoot and Peter Bakker. <br>
+  -Xavier Rodet (IRCAM) for for the original algorithm.<br>
+  -Faculty of Art, Media &amp; Technology of the Utrecht School of the Arts.</font></font></p>
+<p><font face="Verdana, Arial, Helvetica, sans-serif"><b>Contact</b> <br>
+  <font size="-2">AudioNerdz would like to hear your results from the Delay Lama 
+  or find out about your experiences with the Delay Lama&#153;. You can contact 
+  us at: </font></font></p>
+<p><font face="Verdana, Arial, Helvetica, sans-serif" size="-2"><a href="mailto:info@audionerdz.com">info@audionerdz.com</a> 
+  <br>
+  or visit us at <a href="http://www.audionerdz.com" target="_blanc">www.audionerdz.com</a> 
+  </font></p>
+<p><font face="Verdana, Arial, Helvetica, sans-serif"><b>Disclaimer</b> <br>
+  <font size="-2">Any resemblence to a person either in excistence or deceased 
+  is strictly co&iuml;ncidental and not intended as such.</font></font></p>
+<p><font face="Verdana, Arial, Helvetica, sans-serif"><b>Legal Stuff </b><br>
+  <font size="-3">VST is a trademark of Steinberg Soft- und Hardware GmbH, Germany. 
+  <br>
+  Macintosh, Cubase, Logic are trademarks or registered trademarks of their respective 
+  owners. <br>
+  Delay Lama&#153; is supplied as is. AudioNerdz hereby disclaim all warrenties 
+  relating to this software, whether express or implied, including without limitation 
+  any implied warranties of merchantability or fitness for a particular purpose. 
+  AudioNerdz will not be liable for any special, incidental, consequential, indirect 
+  or similar damages due to loss of data or any other reason , even if AudioNerdz 
+  has been advised of the possibility of such damages. The person using the software 
+  bears all risk as to the quality and performance of the software. <br>
+  This software is provided free of charge and may be distributed freely, as long 
+  as all the files are distributed along with the plugin file. It may not be sold 
+  or included in any commercial package, nor used as part of any commercial promotion. 
+  Contact AudioNerdz if you wish to include it on a CD collection.</font></font></p>
+<p>&nbsp;</p>
+<p align="center"><font face="Verdana, Arial, Helvetica, sans-serif" size="-1">(c) 
+  AudioNerdz 2002</font></p>
+</body>
+</html>
